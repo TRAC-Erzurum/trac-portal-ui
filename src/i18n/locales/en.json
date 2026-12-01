@@ -1648,7 +1648,42 @@
       "MEDIUM": "Medium",
       "HIGH": "High",
       "CRITICAL": "Critical"
-    }
+    },
+    "confidence": {
+      "LIKELY_TRUE": "Likely true",
+      "NEEDS_CONFIRMATION": "Needs confirmation",
+      "CONFLICTING": "Conflicting",
+      "MISLEADING": "May be misleading"
+    },
+    "recordStatus": {
+      "OPEN": "Open",
+      "CLOSED": "Closed",
+      "REFUTED": "Wrong report",
+      "CLOSURE_REFUTED": "Closure disputed"
+    },
+    "needStage": {
+      "OPEN": "Open",
+      "DISPATCHED": "Dispatched",
+      "DELIVERED": "Delivered",
+      "FULFILLED": "Fulfilled"
+    },
+    "filters": {
+      "ariaLabel": "Record filters",
+      "confidence": "Confidence",
+      "resourceKind": "Resource kind",
+      "state": "Status",
+      "stateOpen": "Open",
+      "stateClosed": "Closed",
+      "stateAll": "All",
+      "allSeverities": "All severities",
+      "allConfidences": "All confidence levels",
+      "allResourceKinds": "All resource kinds",
+      "allProvinces": "All provinces",
+      "allDistricts": "All districts",
+      "reset": "Clear filters",
+      "noResults": "No records match the filters"
+    },
+    "openReports": "{n} open reports"
   },
   "oidc": {
     "consent": {

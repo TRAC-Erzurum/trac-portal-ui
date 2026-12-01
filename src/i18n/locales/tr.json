@@ -1647,7 +1647,42 @@
       "MEDIUM": "Orta",
       "HIGH": "Yüksek",
       "CRITICAL": "Kritik"
-    }
+    },
+    "confidence": {
+      "LIKELY_TRUE": "Muhtemelen doğru",
+      "NEEDS_CONFIRMATION": "Teyit gerekiyor",
+      "CONFLICTING": "Çelişkili",
+      "MISLEADING": "Yanıltıcı olabilir"
+    },
+    "recordStatus": {
+      "OPEN": "Açık",
+      "CLOSED": "Kapandı",
+      "REFUTED": "Yanlış bildirim",
+      "CLOSURE_REFUTED": "Kapanış çürütüldü"
+    },
+    "needStage": {
+      "OPEN": "Açık",
+      "DISPATCHED": "Yönlendirildi",
+      "DELIVERED": "Ulaştı",
+      "FULFILLED": "Karşılandı"
+    },
+    "filters": {
+      "ariaLabel": "Kayıt filtreleri",
+      "confidence": "Güvenilirlik",
+      "resourceKind": "İhtiyaç türü",
+      "state": "Durum",
+      "stateOpen": "Açık",
+      "stateClosed": "Kapalı",
+      "stateAll": "Tümü",
+      "allSeverities": "Tüm önem dereceleri",
+      "allConfidences": "Tüm güvenilirlik düzeyleri",
+      "allResourceKinds": "Tüm ihtiyaç türleri",
+      "allProvinces": "Tüm iller",
+      "allDistricts": "Tüm ilçeler",
+      "reset": "Filtreleri temizle",
+      "noResults": "Filtrelere uyan kayıt yok"
+    },
+    "openReports": "{n} açık bildirim"
   },
   "oidc": {
     "consent": {
