@@ -4,13 +4,14 @@ import { useI18n } from 'vue-i18n'
 import { AlertTriangle, Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import { getUploadedFileUrl } from '@/composables'
-import { formatDateTime } from '@/lib/formatters'
+import { formatDateTime, formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import type {
   Observation,
   ObservationFeedbackType,
   ObservationPhoto,
+  ObservationResourceKind,
   ObservationSeverity,
   ObservationType,
   RankedObservation,
@@ -22,6 +23,9 @@ interface TimelineEntry {
   eventTime: string
   severity: ObservationSeverity | null
   description: string | null
+  resourceKind: ObservationResourceKind | null
+  /** Label of the record this follow-up acts on, e.g. "Yangın 14:05". */
+  followsLabel: string | null
   reporter: string
   isOwn: boolean
   supportCount: number
@@ -86,19 +90,30 @@ function severityDotClass(severity: ObservationSeverity | null): string {
 }
 
 const timeline = computed((): TimelineEntry[] => {
-  const toEntry = (o: Observation): TimelineEntry => ({
-    id: o.id,
-    type: o.type,
-    eventTime: o.eventTime,
-    severity: o.severity ?? null,
-    description: o.description ?? null,
-    reporter: reporterFor(o),
-    isOwn:
-      props.currentUserId != null && o.createdByUserId === props.currentUserId,
-    supportCount: o.supportCount,
-    contradictCount: o.contradictCount,
-    photos: o.photos ?? [],
-  })
+  const byId = new Map<string, Observation>()
+  for (const o of [props.observation, ...props.children]) {
+    byId.set(o.id, o)
+  }
+  const toEntry = (o: Observation): TimelineEntry => {
+    const target = o.followsObservationId ? byId.get(o.followsObservationId) : undefined
+    return {
+      id: o.id,
+      type: o.type,
+      eventTime: o.eventTime,
+      severity: o.severity ?? null,
+      description: o.description ?? null,
+      resourceKind: o.resourceKind ?? null,
+      followsLabel: target
+        ? `${t(`disaster.observationType.${target.type}`)} ${formatTime(target.eventTime, locale.value)}`
+        : null,
+      reporter: reporterFor(o),
+      isOwn:
+        props.currentUserId != null && o.createdByUserId === props.currentUserId,
+      supportCount: o.supportCount,
+      contradictCount: o.contradictCount,
+      photos: o.photos ?? [],
+    }
+  }
   const entries: TimelineEntry[] = [toEntry(props.observation)]
   const sorted = [...props.children].sort(
     (a, b) => new Date(a.eventTime).getTime() - new Date(b.eventTime).getTime(),
@@ -167,6 +182,9 @@ watch(enlargedPhotoUrl, (url) => {
           <p class="text-sm font-medium inline-flex items-center gap-1.5">
             <component :is="getObservationTypeIcon(entry.type)" class="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ t(`disaster.observationType.${entry.type}`) }}
+            <span v-if="entry.resourceKind" class="text-xs font-normal text-muted-foreground">
+              · {{ t(`disaster.resourceKind.${entry.resourceKind}`) }}
+            </span>
           </p>
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <span class="inline-flex items-center gap-1" :title="t('disaster.lastUpdate')">
@@ -186,6 +204,9 @@ watch(enlargedPhotoUrl, (url) => {
               {{ entry.reporter }}
             </span>
           </div>
+          <p v-if="entry.followsLabel" class="mt-0.5 text-xs text-muted-foreground">
+            → {{ entry.followsLabel }}
+          </p>
           <p v-if="entry.description" class="mt-1 text-sm">{{ entry.description }}</p>
           <div class="mt-1.5 flex items-center gap-1">
             <button

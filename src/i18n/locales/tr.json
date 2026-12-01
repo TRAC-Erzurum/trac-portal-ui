@@ -1623,8 +1623,25 @@
       "DEBRIS_REMOVED": "Enkaz kaldırıldı",
       "STRUCTURE_SECURED": "Yapı güvenli hale getirildi",
       "ROAD_OPENED": "Yol açıldı",
-      "SERVICE_RESTORED": "Hizmet yeniden sağlandı"
+      "SERVICE_RESTORED": "Hizmet yeniden sağlandı",
+      "ASSEMBLY_AREA_CLOSED": "Toplanma alanı kullanım dışı",
+      "MEDICAL_POINT_CLOSED": "Sağlık noktası kapandı",
+      "SITUATION_RESOLVED": "Durum sona erdi",
+      "DECEASED_TRANSFERRED": "Cenaze nakledildi"
     },
+    "resourceKind": {
+      "WATER": "Su",
+      "FOOD": "Gıda",
+      "SHELTER": "Barınma / battaniye",
+      "MEDICAL_SUPPLIES": "İlaç ve tıbbi malzeme",
+      "ENERGY": "Enerji / yakıt",
+      "PERSONNEL": "Personel / operatör",
+      "OTHER": "Diğer"
+    },
+    "resourceKindLabel": "İhtiyaç türü",
+    "note": "Not",
+    "followTarget": "Hangi kayıt için?",
+    "followTargetNone": "Bu tür için önce uygun bir kayıt eklenmeli.",
     "severityLevel": {
       "LOW": "Düşük",
       "MEDIUM": "Orta",

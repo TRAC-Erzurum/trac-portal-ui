@@ -250,6 +250,15 @@ function hasLocationChoice(): boolean {
   return !!location.value || !!selectedProvince.value
 }
 
+// Structured location, same fallbacks as the label: the dropdown wins, then the map's geocoded name.
+function buildProvince(): string | undefined {
+  return selectedProvince.value || location.value?.city || undefined
+}
+
+function buildDistrict(): string | undefined {
+  return selectedDistrict.value || location.value?.district || undefined
+}
+
 async function createObservation(manageLoading = true) {
   if (!type.value || !hasLocationChoice()) {
     toast.error(t('form.validation.required'))
@@ -265,6 +274,8 @@ async function createObservation(manageLoading = true) {
         lat: location.value?.lat,
         lng: location.value?.lng,
         locationLabel: buildLocationLabel(),
+        province: buildProvince(),
+        district: buildDistrict(),
         severity: severity.value === 'NONE' ? undefined : severity.value,
         description: description.value.trim() || undefined,
         eventTime: eventTime.value ? new Date(eventTime.value).toISOString() : undefined,
