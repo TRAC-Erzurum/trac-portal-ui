@@ -35,6 +35,19 @@ export type ObservationType =
   | 'STRUCTURE_SECURED'
   | 'ROAD_OPENED'
   | 'SERVICE_RESTORED'
+  | 'ASSEMBLY_AREA_CLOSED'
+  | 'MEDICAL_POINT_CLOSED'
+  | 'SITUATION_RESOLVED'
+  | 'DECEASED_TRANSFERRED'
+
+export type ObservationResourceKind =
+  | 'WATER'
+  | 'FOOD'
+  | 'SHELTER'
+  | 'MEDICAL_SUPPLIES'
+  | 'ENERGY'
+  | 'PERSONNEL'
+  | 'OTHER'
 
 export interface DisasterMetadata {
   magnitude?: number
@@ -117,6 +130,13 @@ export interface Observation {
   lat: number | null
   lng: number | null
   locationLabel: string | null
+  /** Structured location, roots only (children copy them from the parent). */
+  province: string | null
+  district: string | null
+  /** Set on follow-up records: the specific record this one closes or progresses. */
+  followsObservationId: string | null
+  /** Set on RESOURCE_NEED records only. */
+  resourceKind: ObservationResourceKind | null
   severity: ObservationSeverity | null
   description: string | null
   eventTime: string

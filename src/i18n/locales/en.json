@@ -1624,8 +1624,25 @@
       "DEBRIS_REMOVED": "Debris removed",
       "STRUCTURE_SECURED": "Structure secured",
       "ROAD_OPENED": "Road opened",
-      "SERVICE_RESTORED": "Service restored"
+      "SERVICE_RESTORED": "Service restored",
+      "ASSEMBLY_AREA_CLOSED": "Assembly area out of use",
+      "MEDICAL_POINT_CLOSED": "Medical point closed",
+      "SITUATION_RESOLVED": "Situation resolved",
+      "DECEASED_TRANSFERRED": "Deceased transferred"
     },
+    "resourceKind": {
+      "WATER": "Water",
+      "FOOD": "Food",
+      "SHELTER": "Shelter / blankets",
+      "MEDICAL_SUPPLIES": "Medicine and medical supplies",
+      "ENERGY": "Energy / fuel",
+      "PERSONNEL": "Personnel / operator",
+      "OTHER": "Other"
+    },
+    "resourceKindLabel": "Resource kind",
+    "note": "Note",
+    "followTarget": "Which record?",
+    "followTargetNone": "A matching record must be added first for this type.",
     "severityLevel": {
       "LOW": "Low",
       "MEDIUM": "Medium",
