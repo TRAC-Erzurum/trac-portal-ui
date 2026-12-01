@@ -35,6 +35,33 @@ export type ObservationType =
   | 'STRUCTURE_SECURED'
   | 'ROAD_OPENED'
   | 'SERVICE_RESTORED'
+  | 'ASSEMBLY_AREA_CLOSED'
+  | 'MEDICAL_POINT_CLOSED'
+  | 'SITUATION_RESOLVED'
+  | 'DECEASED_TRANSFERRED'
+
+export type ObservationResourceKind =
+  | 'WATER'
+  | 'FOOD'
+  | 'SHELTER'
+  | 'MEDICAL_SUPPLIES'
+  | 'ENERGY'
+  | 'PERSONNEL'
+  | 'OTHER'
+
+export type ObservationConfidenceLabel =
+  | 'LIKELY_TRUE'
+  | 'NEEDS_CONFIRMATION'
+  | 'CONFLICTING'
+  | 'MISLEADING'
+
+export type ObservationStatus = 'OPEN' | 'CLOSED' | 'REFUTED'
+
+export interface ObservationLatestFollowUp {
+  id: string
+  type: ObservationType
+  eventTime: string
+}
 
 export interface DisasterMetadata {
   magnitude?: number
@@ -124,6 +151,11 @@ export interface Observation {
   supportCount: number
   contradictCount: number
   createdByUserId: string
+  /** Set on closing and progress follow-ups: the record this follow-up acts on. */
+  followsObservationId: string | null
+  resourceKind: ObservationResourceKind | null
+  province: string | null
+  district: string | null
   createdBy?: string
   reporterCallSign?: string | null
   reporterEmail?: string | null
@@ -135,7 +167,27 @@ export interface Observation {
 
 export interface RankedObservation extends Observation {
   rankingScore: number
+  /** Kept for compatibility; true when confidenceLabel is CONFLICTING. */
   conflicting: boolean
+  confidenceLabel: ObservationConfidenceLabel
+  /** Null on follow-up types. */
+  status: ObservationStatus | null
+  /** Null on follow-up types. */
+  closureRefuted: boolean | null
+  latestFollowUp: ObservationLatestFollowUp | null
+  /** Roots only. */
+  openCount: number | null
+  /** Roots only. */
+  groupStatus: ObservationStatus | null
+}
+
+export interface ObservationFilters {
+  severity: ObservationSeverity | 'all'
+  confidence: ObservationConfidenceLabel | 'all'
+  openState: 'open' | 'closed' | 'all'
+  resourceKind: ObservationResourceKind | 'all'
+  province: string | 'all'
+  district: string | 'all'
 }
 
 export interface ObservationFeedback {

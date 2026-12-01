@@ -8,6 +8,7 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import AddInformationSheet from '@/components/disasters/AddInformationSheet.vue'
 import CreateObservationSheet from '@/components/disasters/CreateObservationSheet.vue'
 import DisasterObservationsMap from '@/components/disasters/DisasterObservationsMap.vue'
+import ObservationFilterBar from '@/components/disasters/ObservationFilterBar.vue'
 import EditDisasterSheet from '@/components/disasters/EditDisasterSheet.vue'
 import ManageMembersSheet from '@/components/disasters/ManageMembersSheet.vue'
 import PublishingSheet from '@/components/disasters/PublishingSheet.vue'
@@ -34,6 +35,8 @@ import type {
   DisasterMembership,
   Observation,
   ObservationFeedbackType,
+  ObservationFilters,
+  ObservationStatus,
   ObservationType,
   RankedObservation,
 } from '@/types/disaster'
@@ -76,7 +79,7 @@ const rootObservations = computed(() =>
 )
 
 const childrenByParentId = computed(() => {
-  const map = new Map<string, Observation[]>()
+  const map = new Map<string, RankedObservation[]>()
   for (const obs of allObservations.value) {
     if (!obs.parentObservationId) continue
     const list = map.get(obs.parentObservationId) ?? []
@@ -85,6 +88,68 @@ const childrenByParentId = computed(() => {
   }
   return map
 })
+
+const filters = ref<ObservationFilters>({
+  severity: 'all',
+  confidence: 'all',
+  openState: 'open',
+  resourceKind: 'all',
+  province: 'all',
+  district: 'all',
+})
+
+function uniqueSortedLocations(values: Array<string | null>): string[] {
+  const present = values.filter((v): v is string => !!v)
+  return [...new Set(present)].sort((a, b) => a.localeCompare(b, locale.value))
+}
+
+const provinceOptions = computed(() =>
+  uniqueSortedLocations(allObservations.value.map(o => o.province)),
+)
+
+const districtOptions = computed(() =>
+  uniqueSortedLocations(
+    allObservations.value
+      .filter(o => filters.value.province === 'all' || o.province === filters.value.province)
+      .map(o => o.district),
+  ),
+)
+
+function matchesFilters(root: RankedObservation): boolean {
+  const f = filters.value
+  if (f.severity !== 'all' && root.severity !== f.severity) return false
+  if (f.confidence !== 'all' && root.confidenceLabel !== f.confidence) return false
+  if (f.openState === 'open' && root.groupStatus !== 'OPEN') return false
+  // REFUTED counts as closed.
+  if (f.openState === 'closed' && root.groupStatus === 'OPEN') return false
+  if (f.resourceKind !== 'all') {
+    const children = childrenByParentId.value.get(root.id) ?? []
+    const hasKind = children.some(
+      c => c.type === 'RESOURCE_NEED' && c.resourceKind === f.resourceKind,
+    )
+    if (!hasKind) return false
+  }
+  if (f.province !== 'all' && root.province !== f.province) return false
+  if (f.district !== 'all' && root.district !== f.district) return false
+  return true
+}
+
+const GROUP_STATUS_ORDER: Record<ObservationStatus, number> = {
+  OPEN: 0,
+  CLOSED: 1,
+  REFUTED: 2,
+}
+
+// One filtered list feeds both the map and the cards. Open groups come first.
+const filteredRootObservations = computed(() =>
+  rootObservations.value
+    .filter(matchesFilters)
+    .sort(
+      (a, b) =>
+        GROUP_STATUS_ORDER[a.groupStatus ?? 'CLOSED'] -
+        GROUP_STATUS_ORDER[b.groupStatus ?? 'CLOSED'],
+    ),
+)
 
 async function fetchDisaster() {
   isLoading.value = true
@@ -338,9 +403,16 @@ onMounted(() => {
         @select="openCreateObservation"
       />
 
+      <ObservationFilterBar
+        v-if="rootObservations.length > 0"
+        v-model="filters"
+        :provinces="provinceOptions"
+        :districts="districtOptions"
+      />
+
       <section id="disaster-map-heading" :aria-label="t('disaster.mapTitle')" class="scroll-mt-4">
         <DisasterObservationsMap
-          :observations="rootObservations"
+          :observations="filteredRootObservations"
           :highlighted-id="highlightedObservationId"
           :allow-create="!readOnly"
           @select="handleMapSelect"
@@ -359,9 +431,13 @@ onMounted(() => {
           <p class="text-sm text-muted-foreground">{{ t('disaster.observationsEmpty') }}</p>
         </div>
 
+        <div v-else-if="filteredRootObservations.length === 0" class="py-8 text-center">
+          <p class="text-sm text-muted-foreground">{{ t('disaster.filters.noResults') }}</p>
+        </div>
+
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <ObservationCard
-            v-for="obs in rootObservations"
+            v-for="obs in filteredRootObservations"
             :key="obs.id"
             :observation="obs"
             :children="childrenByParentId.get(obs.id) ?? []"

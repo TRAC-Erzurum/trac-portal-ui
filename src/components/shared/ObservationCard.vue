@@ -1,20 +1,25 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { AlertTriangle, Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
+import { Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import { getUploadedFileUrl } from '@/composables'
-import { formatDateTime } from '@/lib/formatters'
+import { formatDateTime, formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
+import { isFollowUpType } from '@/lib/observation-lifecycle'
 import type {
-  Observation,
+  ObservationConfidenceLabel,
   ObservationFeedbackType,
+  ObservationLatestFollowUp,
   ObservationPhoto,
   ObservationSeverity,
   ObservationType,
   RankedObservation,
 } from '@/types/disaster'
+
+type RecordStatusKey = 'OPEN' | 'CLOSED' | 'REFUTED' | 'CLOSURE_REFUTED'
+type NeedStageKey = 'OPEN' | 'DISPATCHED' | 'DELIVERED' | 'FULFILLED'
 
 interface TimelineEntry {
   id: string
@@ -27,11 +32,14 @@ interface TimelineEntry {
   supportCount: number
   contradictCount: number
   photos: ObservationPhoto[]
+  confidenceLabel: ObservationConfidenceLabel
+  statusKey: RecordStatusKey | null
+  stageKey: NeedStageKey | null
 }
 
 const props = defineProps<{
   observation: RankedObservation
-  children: Observation[]
+  children: RankedObservation[]
   readOnly?: boolean
   userFeedbackMap?: Record<string, ObservationFeedbackType | null>
   highlighted?: boolean
@@ -55,7 +63,77 @@ const showActionRow = computed(
   () => !props.readOnly && allowedChildTypes.value.length > 0,
 )
 
-function reporterFor(o: Observation): string {
+const SEVERITY_BADGE_CLASS: Record<ObservationSeverity, string> = {
+  LOW: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
+  MEDIUM: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  HIGH: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
+  CRITICAL: 'bg-red-500/15 text-red-700 dark:text-red-300',
+}
+
+const CONFIDENCE_BADGE_CLASS: Record<ObservationConfidenceLabel, string> = {
+  LIKELY_TRUE: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  NEEDS_CONFIRMATION: 'bg-muted text-muted-foreground',
+  CONFLICTING: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  MISLEADING: 'bg-red-500/15 text-red-700 dark:text-red-300',
+}
+
+function recordStatusKey(o: RankedObservation): RecordStatusKey | null {
+  if (o.status == null) return null
+  if (o.closureRefuted) return 'CLOSURE_REFUTED'
+  return o.status
+}
+
+function needStageKey(latest: ObservationLatestFollowUp | null): NeedStageKey {
+  switch (latest?.type) {
+    case 'RESOURCE_DISPATCHED':
+      return 'DISPATCHED'
+    case 'RESOURCE_DELIVERED':
+      return 'DELIVERED'
+    case 'RESOURCE_FULFILLED':
+      return 'FULFILLED'
+    default:
+      return 'OPEN'
+  }
+}
+
+// Group state: a CLOSED or REFUTED card is dimmed and carries a badge.
+const groupBadgeKey = computed((): 'CLOSED' | 'REFUTED' | null => {
+  const g = props.observation.groupStatus
+  return g === 'CLOSED' || g === 'REFUTED' ? g : null
+})
+
+const groupBadgeClass = computed(() =>
+  groupBadgeKey.value === 'REFUTED'
+    ? 'bg-red-500/15 text-red-700 dark:text-red-300'
+    : 'bg-muted text-muted-foreground',
+)
+
+// A card with one non-follow-up record shows that record's latest state;
+// a card with several records shows the open count instead.
+const recordCount = computed(
+  () =>
+    [props.observation, ...props.children].filter(o => !isFollowUpType(o.type)).length,
+)
+
+const lastUpdateAt = computed(() =>
+  [props.observation, ...props.children].reduce(
+    (latest, o) => (new Date(o.eventTime).getTime() > new Date(latest).getTime() ? o.eventTime : latest),
+    props.observation.eventTime,
+  ),
+)
+
+const statusLine = computed(() => {
+  if (recordCount.value > 1) {
+    return `${t('disaster.openReports', { n: props.observation.openCount ?? 0 })} · ${formatTime(lastUpdateAt.value, locale.value)}`
+  }
+  const latest = props.observation.latestFollowUp
+  if (latest) {
+    return `${t(`disaster.observationType.${latest.type}`)} · ${formatTime(latest.eventTime, locale.value)}`
+  }
+  return `${typeLabel.value} · ${formatTime(props.observation.eventTime, locale.value)}`
+})
+
+function reporterFor(o: RankedObservation): string {
   return o.reporterCallSign || o.reporterEmail || o.createdBy || ''
 }
 
@@ -86,25 +164,29 @@ function severityDotClass(severity: ObservationSeverity | null): string {
 }
 
 const timeline = computed((): TimelineEntry[] => {
-  const toEntry = (o: Observation): TimelineEntry => ({
+  // The root description is shown in the card header, so the first entry omits it.
+  const toEntry = (o: RankedObservation, isRoot: boolean): TimelineEntry => ({
     id: o.id,
     type: o.type,
     eventTime: o.eventTime,
     severity: o.severity ?? null,
-    description: o.description ?? null,
+    description: isRoot ? null : (o.description ?? null),
     reporter: reporterFor(o),
     isOwn:
       props.currentUserId != null && o.createdByUserId === props.currentUserId,
     supportCount: o.supportCount,
     contradictCount: o.contradictCount,
     photos: o.photos ?? [],
+    confidenceLabel: o.confidenceLabel,
+    statusKey: recordStatusKey(o),
+    stageKey: o.type === 'RESOURCE_NEED' ? needStageKey(o.latestFollowUp) : null,
   })
-  const entries: TimelineEntry[] = [toEntry(props.observation)]
+  const entries: TimelineEntry[] = [toEntry(props.observation, true)]
   const sorted = [...props.children].sort(
     (a, b) => new Date(a.eventTime).getTime() - new Date(b.eventTime).getTime(),
   )
   for (const child of sorted) {
-    entries.push(toEntry(child))
+    entries.push(toEntry(child, false))
   }
   return entries
 })
@@ -125,6 +207,7 @@ watch(enlargedPhotoUrl, (url) => {
     class="p-4 rounded-lg border bg-background transition-all"
     :class="[
       highlighted ? 'border-primary ring-1 ring-primary/30' : 'border-border/50',
+      groupBadgeKey ? 'opacity-60' : '',
     ]"
   >
     <div class="flex flex-wrap items-start justify-between gap-2">
@@ -135,13 +218,27 @@ watch(enlargedPhotoUrl, (url) => {
             {{ typeLabel }}
           </h3>
           <span
-            v-if="observation.conflicting"
-            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 inline-flex items-center gap-1"
+            v-if="observation.severity"
+            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
+            :class="SEVERITY_BADGE_CLASS[observation.severity]"
           >
-            <AlertTriangle class="h-3 w-3" aria-hidden="true" />
-            {{ t('disaster.conflictingInfo') }}
+            {{ t(`disaster.severityLevel.${observation.severity}`) }}
+          </span>
+          <span
+            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
+            :class="CONFIDENCE_BADGE_CLASS[observation.confidenceLabel]"
+          >
+            {{ t(`disaster.confidence.${observation.confidenceLabel}`) }}
+          </span>
+          <span
+            v-if="groupBadgeKey"
+            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
+            :class="groupBadgeClass"
+          >
+            {{ t(`disaster.recordStatus.${groupBadgeKey}`) }}
           </span>
         </div>
+        <p class="mt-1 text-sm font-medium text-muted-foreground">{{ statusLine }}</p>
         <button
           type="button"
           class="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-sm"
@@ -187,7 +284,26 @@ watch(enlargedPhotoUrl, (url) => {
             </span>
           </div>
           <p v-if="entry.description" class="mt-1 text-sm">{{ entry.description }}</p>
-          <div class="mt-1.5 flex items-center gap-1">
+          <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full" :class="CONFIDENCE_BADGE_CLASS[entry.confidenceLabel]">
+              {{ t(`disaster.confidence.${entry.confidenceLabel}`) }}
+            </span>
+            <span v-if="entry.statusKey" class="text-xs font-medium text-muted-foreground">
+              {{ t(`disaster.recordStatus.${entry.statusKey}`) }}
+            </span>
+            <span v-if="entry.stageKey" class="text-xs font-medium text-muted-foreground">
+              {{ t(`disaster.needStage.${entry.stageKey}`) }}
+            </span>
+            <span v-if="readOnly" class="inline-flex items-center gap-1 text-xs text-muted-foreground" :title="t('disaster.observedToo')">
+              <ThumbsUp class="h-3 w-3" aria-hidden="true" />
+              {{ entry.supportCount }}
+            </span>
+            <span v-if="readOnly" class="inline-flex items-center gap-1 text-xs text-muted-foreground" :title="t('disaster.observationDifferent')">
+              <ThumbsDown class="h-3 w-3" aria-hidden="true" />
+              {{ entry.contradictCount }}
+            </span>
+          </div>
+          <div v-if="!readOnly" class="mt-1 flex items-center gap-1">
             <button
               type="button"
               :disabled="!canVoteEntry(entry)"

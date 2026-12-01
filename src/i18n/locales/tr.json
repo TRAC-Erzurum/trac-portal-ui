@@ -1623,14 +1623,62 @@
       "DEBRIS_REMOVED": "Enkaz kaldırıldı",
       "STRUCTURE_SECURED": "Yapı güvenli hale getirildi",
       "ROAD_OPENED": "Yol açıldı",
-      "SERVICE_RESTORED": "Hizmet yeniden sağlandı"
+      "SERVICE_RESTORED": "Hizmet yeniden sağlandı",
+      "ASSEMBLY_AREA_CLOSED": "Toplanma alanı kullanım dışı",
+      "MEDICAL_POINT_CLOSED": "Sağlık noktası kapandı",
+      "SITUATION_RESOLVED": "Durum sona erdi",
+      "DECEASED_TRANSFERRED": "Cenaze nakledildi"
     },
     "severityLevel": {
       "LOW": "Düşük",
       "MEDIUM": "Orta",
       "HIGH": "Yüksek",
       "CRITICAL": "Kritik"
-    }
+    },
+    "resourceKind": {
+      "WATER": "Su",
+      "FOOD": "Gıda",
+      "SHELTER": "Barınma / battaniye",
+      "MEDICAL_SUPPLIES": "İlaç ve tıbbi malzeme",
+      "ENERGY": "Enerji / yakıt",
+      "PERSONNEL": "Personel / operatör",
+      "OTHER": "Diğer"
+    },
+    "confidence": {
+      "LIKELY_TRUE": "Muhtemelen doğru",
+      "NEEDS_CONFIRMATION": "Teyit gerekiyor",
+      "CONFLICTING": "Çelişkili",
+      "MISLEADING": "Yanıltıcı olabilir"
+    },
+    "recordStatus": {
+      "OPEN": "Açık",
+      "CLOSED": "Kapandı",
+      "REFUTED": "Yanlış bildirim",
+      "CLOSURE_REFUTED": "Kapanış çürütüldü"
+    },
+    "needStage": {
+      "OPEN": "Açık",
+      "DISPATCHED": "Yönlendirildi",
+      "DELIVERED": "Ulaştı",
+      "FULFILLED": "Karşılandı"
+    },
+    "filters": {
+      "ariaLabel": "Kayıt filtreleri",
+      "confidence": "Güvenilirlik",
+      "resourceKind": "İhtiyaç türü",
+      "state": "Durum",
+      "stateOpen": "Açık",
+      "stateClosed": "Kapalı",
+      "stateAll": "Tümü",
+      "allSeverities": "Tüm önem dereceleri",
+      "allConfidences": "Tüm güvenilirlik düzeyleri",
+      "allResourceKinds": "Tüm ihtiyaç türleri",
+      "allProvinces": "Tüm iller",
+      "allDistricts": "Tüm ilçeler",
+      "reset": "Filtreleri temizle",
+      "noResults": "Filtrelere uyan kayıt yok"
+    },
+    "openReports": "{n} açık bildirim"
   },
   "oidc": {
     "consent": {
