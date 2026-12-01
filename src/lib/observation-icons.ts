@@ -1,15 +1,18 @@
 import type { Component } from 'vue'
 import {
   Ambulance,
+  ArrowRightLeft,
   Ban,
   Bandage,
   Building,
   Building2,
   CheckCheck,
   CircleCheck,
+  CircleCheckBig,
   CircleHelp,
   Droplets,
   Flame,
+  HeartOff,
   HeartPulse,
   LifeBuoy,
   Lock,
@@ -59,9 +62,9 @@ export const OBSERVATION_TYPE_ICONS: Record<ObservationType, Component> = {
   ROAD_OPENED: Route,
   SERVICE_RESTORED: Plug,
   ASSEMBLY_AREA_CLOSED: Ban,
-  MEDICAL_POINT_CLOSED: Ban,
-  SITUATION_RESOLVED: CircleCheck,
-  DECEASED_TRANSFERRED: Ambulance,
+  MEDICAL_POINT_CLOSED: HeartOff,
+  SITUATION_RESOLVED: CircleCheckBig,
+  DECEASED_TRANSFERRED: ArrowRightLeft,
 }
 
 export const ROOT_OBSERVATION_TYPE_ICONS = Object.fromEntries(

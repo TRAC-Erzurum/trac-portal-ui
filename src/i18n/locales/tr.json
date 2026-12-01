@@ -1629,12 +1629,6 @@
       "SITUATION_RESOLVED": "Durum sona erdi",
       "DECEASED_TRANSFERRED": "Cenaze nakledildi"
     },
-    "severityLevel": {
-      "LOW": "Düşük",
-      "MEDIUM": "Orta",
-      "HIGH": "Yüksek",
-      "CRITICAL": "Kritik"
-    },
     "resourceKind": {
       "WATER": "Su",
       "FOOD": "Gıda",
@@ -1643,6 +1637,16 @@
       "ENERGY": "Enerji / yakıt",
       "PERSONNEL": "Personel / operatör",
       "OTHER": "Diğer"
+    },
+    "resourceKindLabel": "İhtiyaç türü",
+    "note": "Not",
+    "followTarget": "Hangi kayıt için?",
+    "followTargetNone": "Bu tür için önce uygun bir kayıt eklenmeli.",
+    "severityLevel": {
+      "LOW": "Düşük",
+      "MEDIUM": "Orta",
+      "HIGH": "Yüksek",
+      "CRITICAL": "Kritik"
     },
     "confidence": {
       "LIKELY_TRUE": "Muhtemelen doğru",

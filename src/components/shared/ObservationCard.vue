@@ -13,6 +13,7 @@ import type {
   ObservationFeedbackType,
   ObservationLatestFollowUp,
   ObservationPhoto,
+  ObservationResourceKind,
   ObservationSeverity,
   ObservationType,
   RankedObservation,
@@ -27,6 +28,9 @@ interface TimelineEntry {
   eventTime: string
   severity: ObservationSeverity | null
   description: string | null
+  resourceKind: ObservationResourceKind | null
+  /** Label of the record this follow-up acts on, e.g. "Yangın 14:05". */
+  followsLabel: string | null
   reporter: string
   isOwn: boolean
   supportCount: number
@@ -164,23 +168,34 @@ function severityDotClass(severity: ObservationSeverity | null): string {
 }
 
 const timeline = computed((): TimelineEntry[] => {
+  const byId = new Map<string, RankedObservation>()
+  for (const o of [props.observation, ...props.children]) {
+    byId.set(o.id, o)
+  }
   // The root description is shown in the card header, so the first entry omits it.
-  const toEntry = (o: RankedObservation, isRoot: boolean): TimelineEntry => ({
-    id: o.id,
-    type: o.type,
-    eventTime: o.eventTime,
-    severity: o.severity ?? null,
-    description: isRoot ? null : (o.description ?? null),
-    reporter: reporterFor(o),
-    isOwn:
-      props.currentUserId != null && o.createdByUserId === props.currentUserId,
-    supportCount: o.supportCount,
-    contradictCount: o.contradictCount,
-    photos: o.photos ?? [],
-    confidenceLabel: o.confidenceLabel,
-    statusKey: recordStatusKey(o),
-    stageKey: o.type === 'RESOURCE_NEED' ? needStageKey(o.latestFollowUp) : null,
-  })
+  const toEntry = (o: RankedObservation, isRoot: boolean): TimelineEntry => {
+    const target = o.followsObservationId ? byId.get(o.followsObservationId) : undefined
+    return {
+      id: o.id,
+      type: o.type,
+      eventTime: o.eventTime,
+      severity: o.severity ?? null,
+      description: isRoot ? null : (o.description ?? null),
+      resourceKind: o.resourceKind ?? null,
+      followsLabel: target
+        ? `${t(`disaster.observationType.${target.type}`)} ${formatTime(target.eventTime, locale.value)}`
+        : null,
+      reporter: reporterFor(o),
+      isOwn:
+        props.currentUserId != null && o.createdByUserId === props.currentUserId,
+      supportCount: o.supportCount,
+      contradictCount: o.contradictCount,
+      photos: o.photos ?? [],
+      confidenceLabel: o.confidenceLabel,
+      statusKey: recordStatusKey(o),
+      stageKey: o.type === 'RESOURCE_NEED' ? needStageKey(o.latestFollowUp) : null,
+    }
+  }
   const entries: TimelineEntry[] = [toEntry(props.observation, true)]
   const sorted = [...props.children].sort(
     (a, b) => new Date(a.eventTime).getTime() - new Date(b.eventTime).getTime(),
@@ -264,6 +279,9 @@ watch(enlargedPhotoUrl, (url) => {
           <p class="text-sm font-medium inline-flex items-center gap-1.5">
             <component :is="getObservationTypeIcon(entry.type)" class="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ t(`disaster.observationType.${entry.type}`) }}
+            <span v-if="entry.resourceKind" class="text-xs font-normal text-muted-foreground">
+              · {{ t(`disaster.resourceKind.${entry.resourceKind}`) }}
+            </span>
           </p>
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <span class="inline-flex items-center gap-1" :title="t('disaster.lastUpdate')">
@@ -283,6 +301,9 @@ watch(enlargedPhotoUrl, (url) => {
               {{ entry.reporter }}
             </span>
           </div>
+          <p v-if="entry.followsLabel" class="mt-0.5 text-xs text-muted-foreground">
+            → {{ entry.followsLabel }}
+          </p>
           <p v-if="entry.description" class="mt-1 text-sm">{{ entry.description }}</p>
           <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
             <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full" :class="CONFIDENCE_BADGE_CLASS[entry.confidenceLabel]">

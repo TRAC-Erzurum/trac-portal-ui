@@ -1,8 +1,9 @@
 import type { ObservationType } from '@/types/disaster'
 
-// Mirror of the API's closing and progress maps (trac-portal-api
-// src/disaster/constants/observation-lifecycle.ts). The API stays authoritative.
+// Mirror of the API's lifecycle maps (trac-portal-api src/disaster/constants/observation-lifecycle.ts).
+// The API is authoritative; keep these two in sync.
 
+/** Follow-up type -> target types it CLOSES. */
 export const CLOSING_TARGETS: Readonly<Partial<Record<ObservationType, readonly ObservationType[]>>> = {
   STRUCTURE_SECURED: ['COLLAPSED_BUILDING', 'DAMAGED_BUILDING'],
   DEBRIS_REMOVED: ['COLLAPSED_BUILDING'],
@@ -20,6 +21,7 @@ export const CLOSING_TARGETS: Readonly<Partial<Record<ObservationType, readonly 
   RESOURCE_FULFILLED: ['RESOURCE_NEED'],
 }
 
+/** Follow-up type -> target types it only PROGRESSES (does not close). */
 export const PROGRESS_TARGETS: Readonly<Partial<Record<ObservationType, readonly ObservationType[]>>> = {
   DEBRIS_REMOVED: ['ROAD_BLOCKED'],
   RESOURCE_DISPATCHED: ['RESOURCE_NEED'],

@@ -1630,12 +1630,6 @@
       "SITUATION_RESOLVED": "Situation resolved",
       "DECEASED_TRANSFERRED": "Deceased transferred"
     },
-    "severityLevel": {
-      "LOW": "Low",
-      "MEDIUM": "Medium",
-      "HIGH": "High",
-      "CRITICAL": "Critical"
-    },
     "resourceKind": {
       "WATER": "Water",
       "FOOD": "Food",
@@ -1644,6 +1638,16 @@
       "ENERGY": "Energy / fuel",
       "PERSONNEL": "Personnel / operator",
       "OTHER": "Other"
+    },
+    "resourceKindLabel": "Resource kind",
+    "note": "Note",
+    "followTarget": "Which record?",
+    "followTargetNone": "A matching record must be added first for this type.",
+    "severityLevel": {
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High",
+      "CRITICAL": "Critical"
     },
     "confidence": {
       "LIKELY_TRUE": "Likely true",

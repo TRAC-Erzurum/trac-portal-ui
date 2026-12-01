@@ -476,6 +476,7 @@ onMounted(() => {
       v-model:open="showAddInformationSheet"
       :disaster-id="disasterId"
       :parent-observation="addInformationParent"
+      :children="addInformationParent ? (childrenByParentId.get(addInformationParent.id) ?? []) : []"
       :initial-type="addInformationType"
       @created="handleObservationCreated"
     />

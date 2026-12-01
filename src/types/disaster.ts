@@ -144,6 +144,13 @@ export interface Observation {
   lat: number | null
   lng: number | null
   locationLabel: string | null
+  /** Structured location, roots only (children copy them from the parent). */
+  province: string | null
+  district: string | null
+  /** Set on follow-up records: the specific record this one closes or progresses. */
+  followsObservationId: string | null
+  /** Set on RESOURCE_NEED records only. */
+  resourceKind: ObservationResourceKind | null
   severity: ObservationSeverity | null
   description: string | null
   eventTime: string
@@ -151,11 +158,6 @@ export interface Observation {
   supportCount: number
   contradictCount: number
   createdByUserId: string
-  /** Set on closing and progress follow-ups: the record this follow-up acts on. */
-  followsObservationId: string | null
-  resourceKind: ObservationResourceKind | null
-  province: string | null
-  district: string | null
   createdBy?: string
   reporterCallSign?: string | null
   reporterEmail?: string | null
