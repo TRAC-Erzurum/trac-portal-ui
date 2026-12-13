@@ -30,7 +30,7 @@ import { withCartoApiKey } from '@/lib/carto'
 import { toast } from 'vue-sonner'
 import { useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
-import { getReportExportStyles, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
+import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
 import EditNetSheet from '@/components/nets/EditNetSheet.vue'
 import ShareReportSheet from '@/components/nets/ShareReportSheet.vue'
@@ -805,6 +805,7 @@ const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
   try {
     await nextTick()
     await new Promise(r => requestAnimationFrame(r))
+    await document.fonts.ready
     const canvas = await html2canvas(templateHtmlEl, {
       backgroundColor: '#ffffff',
       onclone: (clonedDoc: Document, clonedNode: Element) => {
@@ -812,12 +813,14 @@ const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
         if (head) {
           head.querySelectorAll('link[rel="stylesheet"], style').forEach(el => el.remove())
           const style = clonedDoc.createElement('style')
-          style.textContent = getReportExportStyles(REPORT_EXPORT_WIDTH)
+          style.textContent = getReportFontFaceStyles() + getReportExportStyles(REPORT_EXPORT_WIDTH)
           head.appendChild(style)
         }
         const htmlEl = clonedNode as HTMLElement
         htmlEl.style.width = `${REPORT_EXPORT_WIDTH}px`
         htmlEl.style.minWidth = `${REPORT_EXPORT_WIDTH}px`
+        // html2canvas waits for this promise, so text is measured with Rajdhani loaded.
+        return loadReportFonts(clonedDoc)
       }
     })
     return canvas
@@ -908,8 +911,9 @@ const exportToPdf = async () => {
     const reportClone = templateEl.cloneNode(true) as HTMLElement
     reportClone.className = 'report-container'
     const title = escapeHtml(netName)
-    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportExportStyles(REPORT_EXPORT_WIDTH)}${REPORT_PRINT_STYLES}</style></head><body>${reportClone.outerHTML}</body></html>`)
-    win.addEventListener('load', () => {
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportFontFaceStyles()}${getReportExportStyles(REPORT_EXPORT_WIDTH)}${REPORT_PRINT_STYLES}</style></head><body>${reportClone.outerHTML}</body></html>`)
+    win.addEventListener('load', async () => {
+      await loadReportFonts(win.document)
       win.focus()
       win.print()
     }, { once: true })
