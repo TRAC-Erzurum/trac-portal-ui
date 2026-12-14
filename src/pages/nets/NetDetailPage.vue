@@ -102,6 +102,7 @@ interface Net {
   totalDurationMinutes?: number
   attendeeCount: number
   operator: Operator
+  operatorCallSign?: string | null
   branchId?: string
   branch?: {
     id: string
@@ -1299,7 +1300,7 @@ const fetchComparePrevious = async () => {
       @updated="handleNetUpdated" />
 
     <ExportReportTemplate v-if="net" ref="exportTemplateRef" :net-name="net.name"
-      :operator-call-sign="net.operator.callSign" :operator-name="net.operator.fullName"
+      :operator-call-sign="net.operatorCallSign ?? net.operator.callSign" :operator-name="net.operator.fullName"
       :attendees="exportAttendees" :date-info="getNetDateInfo()" :branch-name="net.branch?.name"
       :branch-call-sign="net.branchCallSign?.callSign" :branch-is-headquarters="net.branch?.isHeadquarters"
       :communication-channels="net.communicationChannels" />
