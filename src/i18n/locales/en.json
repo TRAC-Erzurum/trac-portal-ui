@@ -68,6 +68,7 @@
     "callSignRequestPending": "You already have a pending request.",
     "callSignRequestConflict": "This call sign belongs to another user on these dates.",
     "callSignRequestNotPending": "This request is no longer pending.",
+  "callSignPeriodOverlap": "These dates overlap another of your call signs.",
     "atLeastOneCallSignRequired": "At least one call sign is required.",
     "duplicateCallSigns": "Duplicate call signs are not allowed.",
     "cannotEditHeadquarters": "Headquarters cannot be edited in this way.",

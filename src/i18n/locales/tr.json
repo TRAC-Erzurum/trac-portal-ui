@@ -68,6 +68,7 @@
     "callSignRequestPending": "Bekleyen bir talebiniz var.",
     "callSignRequestConflict": "Bu çağrı işareti bu tarihlerde başka bir kullanıcıya ait.",
     "callSignRequestNotPending": "Bu talep artık beklemede değil.",
+    "callSignPeriodOverlap": "Bu tarihler başka bir çağrı işaretinizle çakışıyor.",
     "atLeastOneCallSignRequired": "En az bir çağrı işareti gerekli.",
     "duplicateCallSigns": "Aynı çağrı işareti birden fazla kez eklenemez.",
     "cannotEditHeadquarters": "Genel merkez bu şekilde düzenlenemez.",

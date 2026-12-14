@@ -34,6 +34,7 @@ const callSign = ref('')
 const validFrom = ref('')
 const validTo = ref('')
 const isSubmitted = ref(false)
+const datesSubmitted = ref(false)
 const isLoading = ref(false)
 const preview = ref<CallSignPreview | null>(null)
 
@@ -73,18 +74,31 @@ async function fetchPreview(query: Record<string, string>): Promise<CallSignPrev
   }
 }
 
+// Bumped by resetForm and by call sign changes, so a late "Devam" response is ignored.
+let continueSeq = 0
+
+function cancelPendingContinue() {
+  continueSeq++
+  isLoading.value = false
+}
+
+watch(callSign, cancelPendingContinue)
+
 async function handleContinue() {
   isSubmitted.value = true
   if (callSignError.value) return
 
+  const seq = ++continueSeq
+  const plain = callSign.value.trim()
   isLoading.value = true
   try {
-    const result = await fetchPreview({ callSign: callSign.value.trim() })
+    const result = await fetchPreview({ callSign: plain })
+    if (seq !== continueSeq || callSign.value.trim() !== plain) return
     validFrom.value = result?.firstDate ?? ''
     validTo.value = result?.lastDate ?? ''
     step.value = 'dates'
   } finally {
-    isLoading.value = false
+    if (seq === continueSeq) isLoading.value = false
   }
 }
 
@@ -120,8 +134,10 @@ function resetForm() {
   validFrom.value = ''
   validTo.value = ''
   isSubmitted.value = false
+  datesSubmitted.value = false
   preview.value = null
   previewSeq++
+  cancelPendingContinue()
 }
 
 function handleOpenChange(isOpen: boolean) {
@@ -134,6 +150,7 @@ async function handleSubmit() {
     await handleContinue()
     return
   }
+  datesSubmitted.value = true
   if (!canSubmit.value || isLoading.value) return
 
   isLoading.value = true
@@ -190,6 +207,7 @@ async function handleSubmit() {
               class="w-full h-10 block"
               @update:model-value="onValidFromChange"
             />
+            <p v-if="datesSubmitted && !validFrom" class="text-xs text-destructive">{{ t('form.validation.required') }}</p>
           </div>
 
           <div class="space-y-2">
@@ -202,7 +220,8 @@ async function handleSubmit() {
               class="w-full h-10 block"
               @update:model-value="onValidToChange"
             />
-            <p v-if="dateError" class="text-xs text-destructive">{{ dateError }}</p>
+            <p v-if="datesSubmitted && !validTo" class="text-xs text-destructive">{{ t('form.validation.required') }}</p>
+            <p v-else-if="dateError" class="text-xs text-destructive">{{ dateError }}</p>
           </div>
 
           <div v-if="preview" class="space-y-1 text-sm">

@@ -113,7 +113,10 @@ const currentCallSignValidFrom = computed(() =>
 )
 
 const canChangeCallSign = computed(() =>
-  hasOperator.value && profile.value?.operator?.callSignVerified === true && !pendingCallSignRequest.value
+  hasOperator.value &&
+  callSignOverview.value !== null &&
+  profile.value?.operator?.callSignVerified === true &&
+  !pendingCallSignRequest.value
 )
 
 const callSignStatus = computed<CallSignStatusLine | null>(() => {
