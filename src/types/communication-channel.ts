@@ -14,6 +14,8 @@ export interface CommunicationChannel {
   branch?: Branch
   description?: string
   location?: string
+  country?: string | null
+  city?: string | null
   district?: string
   latitude?: number
   longitude?: number

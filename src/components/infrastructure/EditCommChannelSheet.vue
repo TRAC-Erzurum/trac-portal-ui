@@ -2,18 +2,18 @@
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { useFormValidation } from '@/composables'
+import { useAsyncStaleGuard, useFormValidation } from '@/composables'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { LocationMapPicker, type LocationSelection } from '@/components/shared'
-import { Check, Plus, TowerControl, Globe, Navigation, X } from 'lucide-vue-next'
+import { LocationField } from '@/components/shared'
+import { Check, Plus, TowerControl, Globe, Navigation, TriangleAlert, X } from 'lucide-vue-next'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { WGS84ToMaidenhead } from '@/lib/maidenhead'
+import { DEFAULT_COUNTRY, emptyLocation, isSameLocation, toLocationPayload, type LocationValue } from '@/types/location'
 import type { CommunicationChannel } from '@/types/communication-channel'
 
 type InfrastructureType = 'vhf_uhf_repeater' | 'echolink' | 'aprs'
@@ -64,39 +64,44 @@ const { t } = useI18n()
 const type = ref<InfrastructureType>('vhf_uhf_repeater')
 const description = ref('')
 const location = ref('')
-const district = ref('')
+const place = ref<LocationValue>(emptyLocation())
+let initialPlace: LocationValue = emptyLocation()
 
-const latitude = ref<number | undefined>()
-const longitude = ref<number | undefined>()
 const altitude = ref<number | undefined>()
 const coverage = ref('')
 
-const locationSelection = computed({
-  get(): LocationSelection | null {
-    const lat = latitude.value
-    const lng = longitude.value
-    if (lat == null || lng == null || !Number.isFinite(lat) || !Number.isFinite(lng)) return null
-    return {
-      gridSquare: WGS84ToMaidenhead({ lat, lng }, 6),
-      city: props.branchCity ?? props.channel.branch?.city ?? '',
-      district: district.value?.trim() ?? '',
-      lat,
-      lng,
-      altitude: altitude.value ?? null
+const elevationGuard = useAsyncStaleGuard()
+let elevationRequest: Promise<void> = Promise.resolve()
+
+async function fetchAltitude(lat: number | null, lng: number | null) {
+  const token = elevationGuard.beginReplace()
+  if (lat == null || lng == null) return
+  try {
+    const data = await api.get<{ elevation: number | null }>(
+      `/qth/elevation?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`
+    )
+    if (elevationGuard.isCurrent(token) && typeof data.elevation === 'number') {
+      altitude.value = data.elevation
     }
-  },
-  set(val: LocationSelection | null) {
-    if (!val) {
-      latitude.value = undefined
-      longitude.value = undefined
-      altitude.value = undefined
-      return
-    }
-    latitude.value = val.lat
-    longitude.value = val.lng
-    altitude.value = val.altitude ?? undefined
-    district.value = val.district
+  } catch {
+    // Altitude is optional: leave it empty.
   }
+}
+
+// Only user changes arrive here, so loading the sheet never overwrites a saved altitude.
+function onPlaceChange(next: LocationValue) {
+  const pointChanged = next.lat !== place.value.lat || next.lng !== place.value.lng
+  place.value = next
+  if (!pointChanged) return
+  altitude.value = undefined
+  elevationRequest = fetchAltitude(next.lat, next.lng)
+}
+
+const branchProvince = computed(() => (props.branchCity ?? props.channel.branch?.city ?? '').trim())
+const outsideBranchProvince = computed(() => {
+  const city = place.value.city.trim()
+  if (!city || !branchProvince.value) return false
+  return city.toLocaleLowerCase('tr') !== branchProvince.value.toLocaleLowerCase('tr')
 })
 
 const rxFrequency = ref('')
@@ -214,8 +219,6 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
   { description: description }
 )
 
-const showDistrictField = computed(() => type.value !== 'echolink')
-
 const showLocationFields = computed(() => {
   return type.value === 'vhf_uhf_repeater' || type.value === 'aprs'
 })
@@ -254,10 +257,20 @@ function loadForm() {
   type.value = props.channel.type as InfrastructureType
   description.value = props.channel.description || ''
   location.value = props.channel.location || ''
-  district.value = props.channel.district || ''
-  latitude.value = props.channel.latitude ? Number(props.channel.latitude) : undefined
-  longitude.value = props.channel.longitude ? Number(props.channel.longitude) : undefined
-  altitude.value = props.channel.altitude ? Number(props.channel.altitude) : undefined
+  const country = props.channel.country ?? DEFAULT_COUNTRY
+  // The branch's province stands in for a missing one, but not abroad.
+  const branchCity = country === DEFAULT_COUNTRY ? (props.branchCity ?? props.channel.branch?.city) : ''
+  initialPlace = {
+    country,
+    city: props.channel.city ?? branchCity ?? '',
+    district: props.channel.district ?? '',
+    lat: props.channel.latitude != null ? Number(props.channel.latitude) : null,
+    lng: props.channel.longitude != null ? Number(props.channel.longitude) : null,
+  }
+  place.value = initialPlace
+  elevationGuard.beginReplace()
+  elevationRequest = Promise.resolve()
+  altitude.value = props.channel.altitude != null ? Number(props.channel.altitude) : undefined
   coverage.value = props.channel.coverage || ''
   
   rxFrequency.value = formatFreq(props.channel.rxFrequency)
@@ -368,13 +381,18 @@ async function handleSubmit() {
     const payload: Record<string, unknown> = {
       type: type.value,
       description: description.value.trim() || null,
-      district: showDistrictField.value ? district.value.trim() || null : null,
     }
 
+    // Echolink channels have no location fields; their district is cleared.
+    if (type.value === 'echolink') payload.district = null
+
     if (showLocationFields.value) {
+      await elevationRequest
       payload.location = location.value.trim() || null
-      payload.latitude = latitude.value ?? null
-      payload.longitude = longitude.value ?? null
+      // An untouched location is not sent, so legacy values do not block other edits.
+      if (!isSameLocation(place.value, initialPlace)) {
+        Object.assign(payload, toLocationPayload(place.value))
+      }
       payload.altitude = altitude.value ?? null
       payload.coverage = coverage.value.trim() || null
     }
@@ -534,11 +552,20 @@ async function handleSubmit() {
 
             <div class="space-y-2">
               <Label>{{ t('communicationChannels.selectLocationOnMap') }}</Label>
-              <LocationMapPicker
-                v-model="locationSelection"
-                :allowed-province="branchCity ?? channel?.branch?.city"
+              <LocationField
+                :model-value="place"
                 :standalone="false"
+                id-prefix="edit-channel"
+                @update:model-value="onPlaceChange"
               />
+              <p
+                v-if="outsideBranchProvince"
+                role="status"
+                class="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200"
+              >
+                <TriangleAlert class="h-4 w-4 shrink-0" aria-hidden="true" />
+                {{ t('communicationChannels.locationOutsideBranchProvince', { city: place.city, branchCity: branchProvince }) }}
+              </p>
             </div>
 
             <div class="space-y-2">
