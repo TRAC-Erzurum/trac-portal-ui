@@ -3,7 +3,7 @@ import { computed, inject, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { Building2, Check, CheckCircle2, ChevronRight, Key, X } from 'lucide-vue-next'
+import { Building2, Check, CheckCircle2, ChevronRight, Key, Radio, X } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -44,9 +44,25 @@ interface PasswordResetRequest {
   operator?: { callSign: string; fullName?: string }
 }
 
+interface AdminCallSignRequest {
+  id: string
+  type: 'renewal' | 'historical' | 'registration'
+  status: string
+  callSign: string
+  validFrom: string | null
+  validTo: string | null
+  createdAt: string
+  user: { id: string; fullName?: string }
+  currentCallSign: string
+  recordCount: number
+  conflict: boolean
+  incomingDmrId: number | null
+}
+
 interface AdminPendingResponse {
   membershipRequests: BranchRequests[]
   passwordResetRequests: PasswordResetRequest[]
+  callSignRequests?: AdminCallSignRequest[]
 }
 
 const { t } = useI18n()
@@ -56,6 +72,12 @@ const refreshPendingRequestsCount = inject<() => Promise<void>>('refreshPendingR
 const isLoading = ref(true)
 const membershipRequests = ref<BranchRequests[]>([])
 const passwordResetRequests = ref<PasswordResetRequest[]>([])
+const callSignRequests = ref<AdminCallSignRequest[]>([])
+const callSignConflictIds = ref<Record<string, boolean>>({})
+const processingCallSignId = ref<string | null>(null)
+const showRejectCallSignDialog = ref(false)
+const pendingRejectCallSignId = ref<string | null>(null)
+const callSignRejectReason = ref('')
 const processingMembershipId = ref<string | null>(null)
 const processingPasswordResetId = ref<string | null>(null)
 const rejectReason = ref<Record<string, string>>({})
@@ -72,17 +94,19 @@ const pendingRejectPwId = ref<string | null>(null)
 const approvePwNewPassword = ref('')
 const approvePwConfirmPassword = ref('')
 
-async function fetchPending() {
-  isLoading.value = true
+async function fetchPending(options: { silent?: boolean } = {}) {
+  if (!options.silent) isLoading.value = true
   try {
     const data = await api.get<AdminPendingResponse>('/auth/admin/pending-requests')
     membershipRequests.value = data.membershipRequests || []
     passwordResetRequests.value = data.passwordResetRequests || []
+    callSignRequests.value = data.callSignRequests || []
+    callSignConflictIds.value = {}
   } catch (e) {
     const err = e as ApiError
     toast.error(translateError(err.message))
   } finally {
-    isLoading.value = false
+    if (!options.silent) isLoading.value = false
   }
 }
 
@@ -199,6 +223,77 @@ async function confirmRejectPasswordReset() {
   }
 }
 
+function getCallSignTypeLabel(type: AdminCallSignRequest['type']): string {
+  if (type === 'renewal') return t('admin.callSignTypeRenewal')
+  if (type === 'historical') return t('admin.callSignTypeHistorical')
+  return t('admin.callSignTypeRegistration')
+}
+
+function getCallSignRequestedLabel(r: AdminCallSignRequest): string {
+  return r.type === 'renewal' ? `${r.currentCallSign} → ${r.callSign}` : r.callSign
+}
+
+function getCallSignDatesLabel(r: AdminCallSignRequest): string | null {
+  if (r.type === 'registration') return null
+  const from = formatDateSimple(r.validFrom)
+  const to = formatDateSimple(r.validTo)
+  if (r.type === 'renewal') return t('admin.callSignRenewalDates', { validFrom: from, validTo: to })
+  return t('admin.callSignHistoricalDates', { validFrom: from, validTo: to })
+}
+
+function isCallSignConflict(r: AdminCallSignRequest): boolean {
+  return r.conflict || !!callSignConflictIds.value[r.id]
+}
+
+async function approveCallSignRequest(r: AdminCallSignRequest) {
+  processingCallSignId.value = r.id
+  try {
+    await api.post(`/call-sign-requests/${r.id}/approve`)
+    toast.success(t('admin.callSignApproved'))
+    callSignRequests.value = callSignRequests.value.filter((x) => x.id !== r.id)
+    await fetchPending({ silent: true })
+    await refreshPendingRequestsCount?.()
+  } catch (e) {
+    const err = e as ApiError
+    if (err.statusCode === 409) {
+      callSignConflictIds.value = { ...callSignConflictIds.value, [r.id]: true }
+    } else {
+      await fetchPending({ silent: true })
+    }
+    toast.error(translateError(err.message))
+  } finally {
+    processingCallSignId.value = null
+  }
+}
+
+function openRejectCallSignDialog(requestId: string) {
+  pendingRejectCallSignId.value = requestId
+  callSignRejectReason.value = ''
+  showRejectCallSignDialog.value = true
+}
+
+async function confirmRejectCallSignRequest() {
+  const requestId = pendingRejectCallSignId.value
+  if (!requestId) return
+  const reason = callSignRejectReason.value.trim() || undefined
+  showRejectCallSignDialog.value = false
+  pendingRejectCallSignId.value = null
+  processingCallSignId.value = requestId
+  try {
+    await api.post(`/call-sign-requests/${requestId}/reject`, { reason })
+    toast.success(t('admin.callSignRejected'))
+    callSignRequests.value = callSignRequests.value.filter((x) => x.id !== requestId)
+    await fetchPending({ silent: true })
+    await refreshPendingRequestsCount?.()
+  } catch (e) {
+    const err = e as ApiError
+    await fetchPending({ silent: true })
+    toast.error(translateError(err.message))
+  } finally {
+    processingCallSignId.value = null
+  }
+}
+
 function getMemberLabel(m: PendingMembership): string {
   if (m.operator?.callSign) return m.operator.callSign
   return m.operator?.fullName || m.operator?.user?.fullName || m.id.slice(0, 8)
@@ -222,7 +317,7 @@ const totalPendingCount = computed(() => {
     (sum, b) => sum + b.pendingMemberships.length,
     0
   )
-  return membership + passwordResetRequests.value.length
+  return membership + passwordResetRequests.value.length + callSignRequests.value.length
 })
 const hasAnyRequests = computed(() => totalPendingCount.value > 0)
 const membershipCount = computed(() =>
@@ -376,6 +471,72 @@ onMounted(fetchPending)
         </p>
       </section>
 
+      <!-- Call sign -->
+      <section>
+        <h2 class="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
+          <Radio class="h-4 w-4" />
+          {{ t('admin.callSignRequests') }}
+          <span v-if="callSignRequests.length > 0" class="font-normal text-muted-foreground/80">({{ callSignRequests.length }})</span>
+        </h2>
+        <p class="text-xs text-muted-foreground mb-4">
+          {{ t('admin.callSignRequestsDescription') }}
+        </p>
+
+        <div v-if="callSignRequests.length > 0" class="space-y-2">
+          <div
+            v-for="req in callSignRequests"
+            :key="req.id"
+            class="flex flex-col gap-2 rounded-lg border border-border px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+          >
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-foreground">
+                  {{ getCallSignTypeLabel(req.type) }}
+                </span>
+                <span class="text-sm text-foreground">{{ req.user.fullName }}</span>
+                <span class="text-xs text-muted-foreground font-mono">{{ req.currentCallSign }}</span>
+              </div>
+              <p class="font-medium font-mono text-foreground">{{ getCallSignRequestedLabel(req) }}</p>
+              <p v-if="getCallSignDatesLabel(req)" class="text-xs text-muted-foreground">
+                {{ getCallSignDatesLabel(req) }}
+              </p>
+              <p v-if="req.recordCount > 0" class="text-xs text-muted-foreground">
+                {{ t('admin.callSignRecordCount', { recordCount: req.recordCount }) }}
+              </p>
+              <p v-if="req.incomingDmrId" class="text-xs text-muted-foreground">
+                {{ t('admin.callSignIncomingDmrId', { incomingDmrId: req.incomingDmrId }) }}
+              </p>
+              <p v-if="isCallSignConflict(req)" class="text-xs text-destructive">
+                {{ t('admin.callSignConflict') }}
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="processingCallSignId === req.id || isCallSignConflict(req)"
+                @click="approveCallSignRequest(req)"
+              >
+                <Check class="h-4 w-4 mr-2" />
+                {{ t('admin.approve') }}
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                :disabled="processingCallSignId === req.id"
+                @click="openRejectCallSignDialog(req.id)"
+              >
+                <X class="h-4 w-4 mr-2" />
+                {{ t('admin.reject') }}
+              </Button>
+            </div>
+          </div>
+        </div>
+        <p v-else class="py-6 text-sm text-muted-foreground">
+          {{ t('admin.noCallSignRequests') }}
+        </p>
+      </section>
+
       <!-- Password reset -->
       <section>
         <h2 class="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
@@ -453,6 +614,30 @@ onMounted(fetchPending)
         <DialogFooter>
           <Button variant="outline" @click="showRejectDialog = false">{{ t('common.cancel') }}</Button>
           <Button variant="outline" @click="confirmRejectMembership">
+            {{ t('admin.reject') }}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+
+    <!-- Call sign reject confirm -->
+    <Dialog :open="showRejectCallSignDialog" @update:open="showRejectCallSignDialog = $event">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{{ t('admin.callSignRejectConfirmTitle') }}</DialogTitle>
+          <DialogDescription>{{ t('admin.callSignRejectConfirmDescription') }}</DialogDescription>
+        </DialogHeader>
+        <div class="space-y-2">
+          <Label for="callSignRejectReason">{{ t('memberships.rejectionReason') }}</Label>
+          <Input
+            id="callSignRejectReason"
+            v-model="callSignRejectReason"
+            :placeholder="t('admin.rejectionReasonOptional')"
+          />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" @click="showRejectCallSignDialog = false">{{ t('common.cancel') }}</Button>
+          <Button variant="outline" @click="confirmRejectCallSignRequest">
             {{ t('admin.reject') }}
           </Button>
         </DialogFooter>
