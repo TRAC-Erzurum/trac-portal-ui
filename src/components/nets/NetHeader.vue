@@ -52,6 +52,7 @@ interface Net {
   attendeeCount: number
   totalDurationMinutes?: number
   operator: Operator
+  operatorCallSign?: string | null
   branch?: {
     id: string
     name: string
@@ -232,7 +233,7 @@ const formatDuration = (net: Net) => {
         </span>
         <span class="flex items-center gap-2">
           <Radio class="h-4 w-4 shrink-0" />
-          {{ net.operator.callSign }}
+          {{ net.operatorCallSign ?? net.operator?.callSign }}
         </span>
         <span class="flex items-center gap-2">
           <Users class="h-4 w-4 shrink-0" />
