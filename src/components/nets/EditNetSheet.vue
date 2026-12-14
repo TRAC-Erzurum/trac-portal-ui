@@ -14,6 +14,7 @@ import { translateError } from '@/i18n'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { api, type ApiError } from '@/lib/api'
 import { debounce } from '@/lib/utils'
+import { getTodayIstanbul } from '@/lib/scheduler-name'
 import { useFormValidation } from '@/composables'
 import type { Branch } from '@/stores/branch'
 import type { CommunicationChannel } from '@/types/communication-channel'
@@ -22,6 +23,7 @@ interface Operator {
   id: string
   callSign: string
   fullName?: string
+  matchedFormerCallSign?: string
   user?: {
     fullName?: string
     role?: string
@@ -261,6 +263,12 @@ const loadCertificateTemplates = async (branchId: string) => {
   }
 }
 
+const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
+
+/** The net's scheduled day (Europe/Istanbul), else today; used to resolve former call signs. */
+const operatorSearchDate = () =>
+  props.net.scheduledAt ? ISTANBUL_DAY.format(new Date(props.net.scheduledAt)) : getTodayIstanbul()
+
 const searchOperators = debounce(async (query: string) => {
   if (!query || query.length < 2) {
     operatorSuggestions.value = []
@@ -273,11 +281,14 @@ const searchOperators = debounce(async (query: string) => {
   const token = operatorSearchGuard.beginReplace()
   isSearchingOperators.value = true
   try {
-    const response = await api.get<Operator[]>(`/operator/search?q=${encodeURIComponent(query)}&sortBy=managed&branchId=${branch.value.id}`)
+    const response = await api.get<Operator[]>(`/operator/search?q=${encodeURIComponent(query)}&sortBy=managed&branchId=${branch.value.id}&date=${operatorSearchDate()}`)
     if (!operatorSearchGuard.isCurrent(token)) {
       return
     }
-    operatorSuggestions.value = response || []
+    // "Did you mean" items first.
+    operatorSuggestions.value = [...(response || [])].sort(
+      (a, b) => Number(!!b.matchedFormerCallSign) - Number(!!a.matchedFormerCallSign)
+    )
   } catch {
     if (!operatorSearchGuard.isCurrent(token)) {
       return
@@ -691,7 +702,7 @@ async function handleSubmit() {
                   class="w-full flex items-center gap-2 p-3 text-left hover:bg-muted/50 transition-colors"
                 >
                   <div class="flex-1 min-w-0">
-                    <div class="font-medium">{{ op.callSign }}</div>
+                    <div class="font-medium">{{ op.matchedFormerCallSign ? t('operators.didYouMean', { callSign: op.callSign }) : op.callSign }}</div>
                     <div v-if="op.user?.fullName || op.fullName" class="text-sm text-muted-foreground truncate">
                       {{ op.user?.fullName || op.fullName }}
                     </div>

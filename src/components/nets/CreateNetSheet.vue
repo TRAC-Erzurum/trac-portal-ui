@@ -14,6 +14,7 @@ import { translateError, i18n as i18nInstance } from '@/i18n'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { api, type ApiError } from '@/lib/api'
 import { debounce } from '@/lib/utils'
+import { getTodayIstanbul } from '@/lib/scheduler-name'
 import { useBranchStore, type Branch } from '@/stores/branch'
 import { useAuthStore } from '@/stores/auth'
 import { useFormValidation, useAsyncStaleGuard } from '@/composables'
@@ -23,6 +24,7 @@ interface Operator {
   id: string
   callSign: string
   fullName?: string
+  matchedFormerCallSign?: string
   user?: {
     fullName?: string
     role?: string
@@ -363,11 +365,14 @@ const searchOperators = debounce(async (query: string) => {
   const token = operatorSearchGuard.beginReplace()
   isSearchingOperators.value = true
   try {
-    const response = await api.get<Operator[]>(`/operator/search?q=${encodeURIComponent(query)}&sortBy=managed&branchId=${selectedBranchId.value}`)
+    const response = await api.get<Operator[]>(`/operator/search?q=${encodeURIComponent(query)}&sortBy=managed&branchId=${selectedBranchId.value}&date=${getTodayIstanbul()}`)
     if (!operatorSearchGuard.isCurrent(token)) {
       return
     }
-    operatorSuggestions.value = response || []
+    // "Did you mean" items first.
+    operatorSuggestions.value = [...(response || [])].sort(
+      (a, b) => Number(!!b.matchedFormerCallSign) - Number(!!a.matchedFormerCallSign)
+    )
   } catch {
     if (!operatorSearchGuard.isCurrent(token)) {
       return
@@ -757,7 +762,7 @@ onMounted(() => {
                 <button v-for="op in operatorSuggestions" :key="op.id" type="button" @click="selectOperator(op)"
                   class="w-full flex items-center gap-2 p-3 text-left hover:bg-muted/50 transition-colors">
                   <div class="flex-1 min-w-0">
-                    <div class="font-medium">{{ op.callSign }}</div>
+                    <div class="font-medium">{{ op.matchedFormerCallSign ? t('operators.didYouMean', { callSign: op.callSign }) : op.callSign }}</div>
                     <div v-if="op.user?.fullName || op.fullName" class="text-sm text-muted-foreground truncate">
                       {{ op.user?.fullName || op.fullName }}
                     </div>
