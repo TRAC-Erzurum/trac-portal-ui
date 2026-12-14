@@ -1,4 +1,41 @@
+import rajdhaniLight from '@/assets/fonts/Rajdhani-Light.ttf?url'
+import rajdhaniRegular from '@/assets/fonts/Rajdhani-Regular.ttf?url'
+import rajdhaniMedium from '@/assets/fonts/Rajdhani-Medium.ttf?url'
+import rajdhaniSemiBold from '@/assets/fonts/Rajdhani-SemiBold.ttf?url'
+import rajdhaniBold from '@/assets/fonts/Rajdhani-Bold.ttf?url'
+
 export const REPORT_EXPORT_WIDTH = 960
+
+const RAJDHANI_FACES: ReadonlyArray<[weight: number, url: string]> = [
+  [300, rajdhaniLight],
+  [400, rajdhaniRegular],
+  [500, rajdhaniMedium],
+  [600, rajdhaniSemiBold],
+  [700, rajdhaniBold],
+]
+
+/** Weights the report actually renders; these are loaded before capture/print. */
+const REPORT_FONT_WEIGHTS = [400, 600, 700]
+
+/**
+ * `@font-face` rules for Rajdhani with absolute URLs, so they resolve inside the
+ * html2canvas clone iframe and the `about:blank` print window.
+ */
+export function getReportFontFaceStyles(baseUrl: string = document.baseURI): string {
+  return RAJDHANI_FACES.map(([weight, url]) =>
+    `@font-face { font-family: 'Rajdhani'; src: url('${new URL(url, baseUrl).href}') format('truetype'); font-weight: ${weight}; font-style: normal; font-display: block; }`,
+  ).join('\n')
+}
+
+/** Loads the report's Rajdhani weights in `doc`. Never throws: a font failure must not break the export. */
+export async function loadReportFonts(doc: Document): Promise<void> {
+  try {
+    await Promise.all(REPORT_FONT_WEIGHTS.map(weight => doc.fonts.load(`${weight} 16px Rajdhani`)))
+    await doc.fonts.ready
+  } catch {
+    // Fall back to whatever font is available.
+  }
+}
 
 export function getReportExportStyles(width: number = REPORT_EXPORT_WIDTH): string {
   return `
