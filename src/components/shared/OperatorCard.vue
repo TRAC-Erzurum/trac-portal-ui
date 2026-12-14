@@ -25,6 +25,7 @@ interface Props {
   globalRole?: string
   showChevron?: boolean
   showDelete?: boolean
+  deleteBlockedReasons?: string[]
   isDeleting?: boolean
 }
 
@@ -114,7 +115,10 @@ const mapLocatorUrl = computed(() => {
         </p>
       </div>
     </div>
-    <div v-if="showChevron || $slots.actions || mapLocatorUrl" class="mt-auto flex flex-wrap items-center justify-end gap-1.5 pt-2 pb-0 border-t border-border/30">
+    <div v-if="showChevron || $slots.actions || mapLocatorUrl || deleteBlockedReasons?.length" class="mt-auto flex flex-wrap items-center justify-end gap-1.5 pt-2 pb-0 border-t border-border/30">
+      <div v-if="deleteBlockedReasons?.length" class="basis-full text-xs text-muted-foreground">
+        <p v-for="reason in deleteBlockedReasons" :key="reason">{{ reason }}</p>
+      </div>
       <slot name="actions" />
       <Button
         v-if="mapLocatorUrl"

@@ -27,6 +27,7 @@ interface Operator {
   gridSquare?: string
   attendedCount: number
   managedCount: number
+  deleteBlockers?: ('user' | 'scheduler' | 'managed' | 'attended')[]
   user?: {
     id?: string
     fullName?: string
@@ -105,6 +106,11 @@ const fetchOperators = async (append = false) => {
       isLoadingMore.value = false
     }
   }
+}
+
+const getDeleteBlockedReasons = (op: Operator) => {
+  if (!authStore.canManageRequestQueues) return undefined
+  return op.deleteBlockers?.map(blocker => t(`operators.deleteBlocked.${blocker}`))
 }
 
 const handleDeleteClick = (op: Operator) => {
@@ -221,7 +227,8 @@ onMounted(() => {
           :user-full-name="op.user?.fullName"
           :user-picture="op.user?.picture"
           :global-role="op.user?.role"
-          :show-delete="authStore.canManageRequestQueues && !op.user?.id && op.attendedCount === 0 && op.managedCount === 0"
+          :show-delete="authStore.canManageRequestQueues && (op.deleteBlockers?.length ?? 0) === 0"
+          :delete-blocked-reasons="getDeleteBlockedReasons(op)"
           @delete="handleDeleteClick(op)"
         />
       </div>

@@ -46,6 +46,9 @@
     "userMustHaveOperator": "Bu işlem için hesabınızın bir operatör kaydına bağlı olması gerekir.",
     "operatorAlreadyExists": "Bu çağrı işareti başka bir kullanıcıya kayıtlı.",
     "operatorUsedInScheduler": "Bu operatör bir çevrim planlayıcısında kullanılıyor.",
+    "operatorHasUser": "Bu kayıt bir kullanıcı hesabına bağlı olduğu için silinemez.",
+    "operatorManagedNets": "Bu kayıt en az bir çevrim yönettiği için silinemez.",
+    "operatorAttendedNets": "Bu kayıt en az bir çevrime katıldığı için silinemez.",
     "superAdminRoleCannotBeAssigned": "Süper admin rolü atanamaz.",
     "superAdminRoleCannotBeChanged": "Süper admin rolü değiştirilemez.",
     "userAlreadyHasPassword": "Kullanıcının zaten bir parolası var.",
@@ -764,6 +767,12 @@
     "deleteOperator": "Operatörü Sil",
     "deleteOperatorConfirm": "Bu operatörü silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
     "deleteOperatorSuccess": "Operatör başarıyla silindi",
+    "deleteBlocked": {
+      "user": "Bu kayıt bir kullanıcı hesabına bağlı olduğu için silinemez.",
+      "scheduler": "Bu kayıt bir çevrim planında kullanıldığı için silinemez.",
+      "managed": "Bu kayıt en az bir çevrim yönettiği için silinemez.",
+      "attended": "Bu kayıt en az bir çevrime katıldığı için silinemez."
+    },
     "import": "İçe Aktar",
     "importTitle": "Operatörleri İçe Aktar",
     "importDescription": "Excel dosyasını seçin ve sütunları eşleştirin.",

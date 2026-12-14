@@ -41,6 +41,7 @@ interface Operator {
   district?: string
   gridSquare?: string
   dmrId?: number | null
+  deleteBlockers?: ('user' | 'scheduler' | 'managed' | 'attended')[]
   user?: {
     id: string
     fullName?: string
@@ -511,7 +512,7 @@ onMounted(async () => {
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <Button
-                    v-if="canEdit && !hasUserAccount && (stats?.attendedNets === 0) && (stats?.managedNets === 0)"
+                    v-if="canEdit && (operator.deleteBlockers?.length ?? 0) === 0"
                     variant="outline"
                     size="sm"
                     class="trac-card-action-btn trac-btn-destructive-outlined"
@@ -536,6 +537,9 @@ onMounted(async () => {
                     {{ t('common.edit') }}
                   </Button>
                 </div>
+              </div>
+              <div v-if="canEdit && operator.deleteBlockers?.length" class="text-xs text-muted-foreground">
+                <p v-for="blocker in operator.deleteBlockers" :key="blocker">{{ t(`operators.deleteBlocked.${blocker}`) }}</p>
               </div>
               <div class="flex flex-wrap items-start justify-between gap-3 text-sm text-muted-foreground">
                 <div class="flex min-w-0 flex-1 flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1">

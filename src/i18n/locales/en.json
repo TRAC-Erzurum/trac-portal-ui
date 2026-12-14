@@ -46,6 +46,9 @@
     "userMustHaveOperator": "Your account must be linked to an operator record for this action.",
     "operatorAlreadyExists": "This call sign is already registered to another user.",
     "operatorUsedInScheduler": "This operator is used in a net scheduler.",
+    "operatorHasUser": "This record cannot be deleted because it is linked to a user account.",
+    "operatorManagedNets": "This record cannot be deleted because it has managed at least one net.",
+    "operatorAttendedNets": "This record cannot be deleted because it has attended at least one net.",
     "superAdminRoleCannotBeAssigned": "Super admin role cannot be assigned.",
     "superAdminRoleCannotBeChanged": "Super admin role cannot be changed.",
     "userAlreadyHasPassword": "User already has a password set.",
@@ -764,6 +767,12 @@
     "deleteOperator": "Delete Operator",
     "deleteOperatorConfirm": "Are you sure you want to delete this operator? This action cannot be undone.",
     "deleteOperatorSuccess": "Operator deleted successfully",
+    "deleteBlocked": {
+      "user": "This record cannot be deleted because it is linked to a user account.",
+      "scheduler": "This record cannot be deleted because it is used in a net schedule.",
+      "managed": "This record cannot be deleted because it has managed at least one net.",
+      "attended": "This record cannot be deleted because it has attended at least one net."
+    },
     "import": "Import",
     "importTitle": "Import Operators",
     "importDescription": "Select an Excel file and map the columns.",
