@@ -250,6 +250,7 @@ async function approveCallSignRequest(r: AdminCallSignRequest) {
   try {
     await api.post(`/call-sign-requests/${r.id}/approve`)
     toast.success(t('admin.callSignApproved'))
+    callSignRequests.value = callSignRequests.value.filter((x) => x.id !== r.id)
     await fetchPending({ silent: true })
     await refreshPendingRequestsCount?.()
   } catch (e) {
@@ -281,6 +282,7 @@ async function confirmRejectCallSignRequest() {
   try {
     await api.post(`/call-sign-requests/${requestId}/reject`, { reason })
     toast.success(t('admin.callSignRejected'))
+    callSignRequests.value = callSignRequests.value.filter((x) => x.id !== requestId)
     await fetchPending({ silent: true })
     await refreshPendingRequestsCount?.()
   } catch (e) {
