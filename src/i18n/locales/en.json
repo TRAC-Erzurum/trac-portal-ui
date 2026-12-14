@@ -1189,6 +1189,7 @@
     "callSignIncomingDmrId": "The transferred records have a different DMR ID: {incomingDmrId}",
     "callSignConflict": "This call sign belongs to another user on these dates.",
     "callSignRejectConfirmTitle": "Reject call sign request?",
+    "callSignRejectConfirmDescription": "The request will be rejected.",
     "callSignApproved": "Call sign request approved",
     "callSignRejected": "Call sign request rejected",
     "rejectionReasonOptional": "Rejection reason (optional)",

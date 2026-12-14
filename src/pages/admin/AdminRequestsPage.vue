@@ -94,18 +94,19 @@ const pendingRejectPwId = ref<string | null>(null)
 const approvePwNewPassword = ref('')
 const approvePwConfirmPassword = ref('')
 
-async function fetchPending() {
-  isLoading.value = true
+async function fetchPending(options: { silent?: boolean } = {}) {
+  if (!options.silent) isLoading.value = true
   try {
     const data = await api.get<AdminPendingResponse>('/auth/admin/pending-requests')
     membershipRequests.value = data.membershipRequests || []
     passwordResetRequests.value = data.passwordResetRequests || []
     callSignRequests.value = data.callSignRequests || []
+    callSignConflictIds.value = {}
   } catch (e) {
     const err = e as ApiError
     toast.error(translateError(err.message))
   } finally {
-    isLoading.value = false
+    if (!options.silent) isLoading.value = false
   }
 }
 
@@ -249,14 +250,14 @@ async function approveCallSignRequest(r: AdminCallSignRequest) {
   try {
     await api.post(`/call-sign-requests/${r.id}/approve`)
     toast.success(t('admin.callSignApproved'))
-    callSignRequests.value = callSignRequests.value.filter((x) => x.id !== r.id)
+    await fetchPending({ silent: true })
     await refreshPendingRequestsCount?.()
   } catch (e) {
     const err = e as ApiError
     if (err.statusCode === 409) {
       callSignConflictIds.value = { ...callSignConflictIds.value, [r.id]: true }
     } else {
-      await fetchPending()
+      await fetchPending({ silent: true })
     }
     toast.error(translateError(err.message))
   } finally {
@@ -280,11 +281,11 @@ async function confirmRejectCallSignRequest() {
   try {
     await api.post(`/call-sign-requests/${requestId}/reject`, { reason })
     toast.success(t('admin.callSignRejected'))
-    callSignRequests.value = callSignRequests.value.filter((x) => x.id !== requestId)
+    await fetchPending({ silent: true })
     await refreshPendingRequestsCount?.()
   } catch (e) {
     const err = e as ApiError
-    await fetchPending()
+    await fetchPending({ silent: true })
     toast.error(translateError(err.message))
   } finally {
     processingCallSignId.value = null
@@ -622,7 +623,7 @@ onMounted(fetchPending)
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{{ t('admin.callSignRejectConfirmTitle') }}</DialogTitle>
-          <DialogDescription>{{ t('admin.rejectConfirmDescription') }}</DialogDescription>
+          <DialogDescription>{{ t('admin.callSignRejectConfirmDescription') }}</DialogDescription>
         </DialogHeader>
         <div class="space-y-2">
           <Label for="callSignRejectReason">{{ t('memberships.rejectionReason') }}</Label>

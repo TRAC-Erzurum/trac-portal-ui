@@ -1190,6 +1190,7 @@
     "callSignIncomingDmrId": "Aktarılan kayıtta farklı DMR ID var: {incomingDmrId}",
     "callSignConflict": "Bu çağrı işareti bu tarihlerde başka bir kullanıcıya ait.",
     "callSignRejectConfirmTitle": "Çağrı işareti talebini reddet?",
+    "callSignRejectConfirmDescription": "Talep reddedilecek.",
     "callSignApproved": "Çağrı işareti talebi onaylandı",
     "callSignRejected": "Çağrı işareti talebi reddedildi",
     "rejectionReasonOptional": "Red nedeni (isteğe bağlı)",
