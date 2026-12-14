@@ -24,6 +24,9 @@ export interface Operator {
   city?: string
   district?: string
   gridSquare?: string
+  /** Sent only for the user's own operator. */
+  latitude?: number | null
+  longitude?: number | null
 }
 
 export interface User {
@@ -54,10 +57,11 @@ interface RegisterData {
   password: string
   branchIds?: string[]
   fullName?: string
-  city?: string
-  district?: string
-  country?: string
-  gridSquare?: string
+  city?: string | null
+  district?: string | null
+  country?: string | null
+  latitude?: number | null
+  longitude?: number | null
   captchaToken?: string
   privacyAccepted: boolean
 }

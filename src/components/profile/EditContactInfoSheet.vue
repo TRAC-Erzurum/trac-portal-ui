@@ -9,16 +9,36 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { LocatorMapPicker } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import {
+  DEFAULT_COUNTRY,
+  emptyLocation,
+  isSameLocation,
+  toLocationPayload,
+  type LocationValue,
+} from '@/types/location'
 
 interface Address {
   type: string
   address: string
   qth?: string | null
+  country?: string | null
   city?: string | null
   district?: string | null
+  latitude?: number | null
+  longitude?: number | null
+}
+
+interface AddressForm {
+  key: number
+  type: string
+  address: string
+  /** The stored entry; null for one added in this sheet. */
+  source: Address | null
+  location: LocationValue
+  initialLocation: LocationValue
 }
 
 interface UserProfile {
@@ -38,13 +58,35 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const phoneNumbers = ref<string[]>([])
-const addresses = ref<Address[]>([])
+const addresses = ref<AddressForm[]>([])
 const isLoading = ref(false)
+let nextKey = 0
+let storedCount = 0
+
+function toLocation(addr: Address): LocationValue {
+  return {
+    country: addr.country || DEFAULT_COUNTRY,
+    city: addr.city ?? '',
+    district: addr.district ?? '',
+    lat: addr.latitude ?? null,
+    lng: addr.longitude ?? null,
+    gridSquare: addr.qth || null,
+  }
+}
 
 watch(() => props.open, (isOpen) => {
   if (isOpen && props.initialProfile) {
     phoneNumbers.value = props.initialProfile.phoneNumbers ? [...props.initialProfile.phoneNumbers] : []
-    addresses.value = props.initialProfile.addresses ? JSON.parse(JSON.stringify(props.initialProfile.addresses)) : []
+    const stored = props.initialProfile.addresses ?? []
+    storedCount = stored.length
+    addresses.value = stored.map((source) => ({
+      key: nextKey++,
+      type: source.type,
+      address: source.address,
+      source,
+      location: toLocation(source),
+      initialLocation: toLocation(source),
+    }))
   }
 })
 
@@ -57,37 +99,71 @@ function removePhone(index: number) {
 }
 
 function addAddress() {
-  addresses.value.push({ type: '', address: '', qth: '' })
+  addresses.value.push({
+    key: nextKey++,
+    type: '',
+    address: '',
+    source: null,
+    location: emptyLocation(),
+    initialLocation: emptyLocation(),
+  })
 }
 
 function removeAddress(index: number) {
   addresses.value.splice(index, 1)
 }
 
-function handleQthSelect(index: number, val: { gridSquare: string; city: string; district: string } | null) {
-  if (val) {
-    const addr = addresses.value[index]
-    if (addr) {
-      addr.qth = val.gridSquare || undefined
-      addr.city = val.city || undefined
-      addr.district = val.district || undefined
+function isLocationChanged(entry: AddressForm): boolean {
+  return !isSameLocation(entry.location, entry.initialLocation)
+}
+
+// The API replaces the whole array, so an untouched location is resent exactly as stored.
+function toAddress(entry: AddressForm): Address {
+  const base = { ...entry.source, type: entry.type, address: entry.address }
+  if (!isLocationChanged(entry)) {
+    return {
+      ...base,
+      qth: base.qth || undefined,
+      country: base.country || undefined,
+      city: base.city || undefined,
+      district: base.district || undefined,
+      latitude: base.latitude ?? undefined,
+      longitude: base.longitude ?? undefined,
     }
+  }
+  const next = toLocationPayload(entry.location)
+  return {
+    ...base,
+    // The server derives qth from the coordinates.
+    qth: entry.location.gridSquare || undefined,
+    country: next.country ?? undefined,
+    city: next.city ?? undefined,
+    district: next.district ?? undefined,
+    latitude: next.latitude ?? undefined,
+    longitude: next.longitude ?? undefined,
   }
 }
 
 async function handleSubmit() {
   isLoading.value = true
   try {
+    // Unchanged addresses are not sent, so legacy values do not block editing other fields.
+    const addressesChanged =
+      addresses.value.length !== storedCount ||
+      addresses.value.some(
+        (entry) =>
+          !entry.source ||
+          entry.type !== entry.source.type ||
+          entry.address !== entry.source.address ||
+          isLocationChanged(entry)
+      )
     const payload = {
       phoneNumbers: phoneNumbers.value.filter(p => !!p),
-      addresses: addresses.value
-        .filter(a => !!a.address || !!a.qth || !!a.city || !!a.district)
-        .map(a => ({
-          ...a,
-          qth: a.qth || undefined,
-          city: a.city || undefined,
-          district: a.district || undefined,
-        })),
+      addresses: addressesChanged
+        ? addresses.value
+            .map(toAddress)
+            .filter(a => !!a.address || !!a.qth || !!a.city || !!a.district || a.latitude != null)
+        : undefined,
     }
 
     await api.patch('/user', payload)
@@ -141,7 +217,7 @@ async function handleSubmit() {
           <Label class="text-base font-semibold">{{ t('account.addresses') }}</Label>
           
           <div class="space-y-4">
-            <div v-for="(addr, index) in addresses" :key="index" class="space-y-4 p-4 border rounded-lg relative bg-muted/20">
+            <div v-for="(addr, index) in addresses" :key="addr.key" class="space-y-4 p-4 border rounded-lg relative bg-muted/20">
               <Button type="button" variant="ghost" size="icon-sm" @click="removeAddress(index)" class="absolute top-2 right-2 trac-btn-icon-destructive">
                 <Trash2 class="w-4 h-4" />
               </Button>
@@ -162,11 +238,10 @@ async function handleSubmit() {
 
               <div class="space-y-2">
                 <Label>{{ t('profile.qth') }}</Label>
-                <LocatorMapPicker
-                  :model-value="{ gridSquare: addr.qth ?? '', city: addr.city ?? '', district: addr.district ?? '' }"
+                <LocationField
+                  v-model="addr.location"
+                  :id-prefix="`addressLocation${addr.key}`"
                   :standalone="false"
-                  class="border rounded-md"
-                  @update:model-value="(val) => handleQthSelect(index, val)"
                 />
               </div>
 

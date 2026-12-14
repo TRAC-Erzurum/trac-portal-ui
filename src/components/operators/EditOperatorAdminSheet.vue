@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Check, X } from 'lucide-vue-next'
@@ -7,9 +7,17 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LocatorMapPicker } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import {
+  DEFAULT_COUNTRY,
+  emptyLocation,
+  isSameLocation,
+  toLocationPayload,
+  type LocationValue,
+} from '@/types/location'
+
 interface Operator {
   id: string
   callSign: string
@@ -41,40 +49,24 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const fullName = ref('')
-const city = ref('')
-const district = ref('')
-const gridSquare = ref('')
+const location = ref<LocationValue>(emptyLocation())
+let initialLocation: LocationValue = emptyLocation()
 const dmrId = ref<number | undefined>()
 const isLoading = ref(false)
-
-const locatorSelection = computed({
-  get() {
-    if (!gridSquare.value?.trim() && !city.value?.trim() && !district.value?.trim()) return null
-    return {
-      gridSquare: gridSquare.value?.trim()?.toUpperCase() ?? '',
-      city: city.value?.trim() ?? '',
-      district: district.value?.trim() ?? ''
-    }
-  },
-  set(val: { gridSquare: string; city: string; district: string } | null) {
-    if (!val) {
-      city.value = ''
-      district.value = ''
-      gridSquare.value = ''
-      return
-    }
-    city.value = val.city
-    district.value = val.district
-    gridSquare.value = val.gridSquare
-  }
-})
 
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     fullName.value = props.operator.fullName || props.operator.user?.fullName || ''
-    city.value = props.operator.city?.trim() || ''
-    district.value = props.operator.district?.trim() || ''
-    gridSquare.value = props.operator.gridSquare || ''
+    // Coordinates are never returned for another operator: only the grid square is known.
+    initialLocation = {
+      country: props.operator.country?.trim() || DEFAULT_COUNTRY,
+      city: props.operator.city?.trim() || '',
+      district: props.operator.district?.trim() || '',
+      lat: null,
+      lng: null,
+      gridSquare: props.operator.gridSquare?.trim().toUpperCase() || null,
+    }
+    location.value = { ...initialLocation }
     dmrId.value = props.operator.dmrId ?? undefined
   }
 })
@@ -84,10 +76,7 @@ async function handleSubmit() {
   try {
     await api.patch(`/operator/${props.operator.id}`, {
       fullName: fullName.value?.trim() || null,
-      city: city.value?.trim() || null,
-      district: district.value?.trim() || null,
-      gridSquare: gridSquare.value?.trim() ? gridSquare.value.trim().toUpperCase() : null,
-      country: city.value?.trim() ? 'Türkiye' : null,
+      ...(isSameLocation(location.value, initialLocation) ? {} : toLocationPayload(location.value)),
       dmrId: dmrId.value ?? null,
     })
 
@@ -135,8 +124,9 @@ async function handleSubmit() {
 
         <div class="space-y-2">
           <Label>{{ t('profile.qth') }}</Label>
-          <LocatorMapPicker
-            v-model="locatorSelection"
+          <LocationField
+            v-model="location"
+            id-prefix="adminOperatorLocation"
             :standalone="false"
           />
         </div>

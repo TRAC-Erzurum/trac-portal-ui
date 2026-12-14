@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref, watch, computed } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Check, X } from 'lucide-vue-next'
@@ -7,13 +7,24 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LocatorMapPicker } from '@/components/shared'
+import { LocationField } from '@/components/shared'
+import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import {
+  DEFAULT_COUNTRY,
+  isSameLocation,
+  toLocationPayload,
+  type LocationValue,
+} from '@/types/location'
+
 export interface ProfileOperator {
-  district?: string
-  city?: string
-  gridSquare?: string
+  country?: string | null
+  district?: string | null
+  city?: string | null
+  gridSquare?: string | null
+  latitude?: number | null
+  longitude?: number | null
   dmrId?: number | null
 }
 
@@ -36,66 +47,61 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const city = ref('')
-const district = ref('')
-const gridSquare = ref('')
+const location = ref<LocationValue | null>(null)
+let initialLocation: LocationValue | null = null
 const dmrId = ref<number | undefined>()
 const isLoading = ref(false)
 const isInitializing = ref(false)
+const openGuard = useAsyncStaleGuard()
 
-const locatorSelection = computed({
-  get() {
-    if (!gridSquare.value?.trim() && !city.value?.trim() && !district.value?.trim()) return null
-    return {
-      gridSquare: gridSquare.value?.trim()?.toUpperCase() ?? '',
-      city: city.value?.trim() ?? '',
-      district: district.value?.trim() ?? ''
-    }
-  },
-  set(val: { gridSquare: string; city: string; district: string } | null) {
-    if (!val) {
-      city.value = ''
-      district.value = ''
-      gridSquare.value = ''
-      return
-    }
-    city.value = val.city
-    district.value = val.district
-    gridSquare.value = val.gridSquare
+function toLocation(op?: ProfileOperator): LocationValue {
+  return {
+    country: op?.country?.trim() || DEFAULT_COUNTRY,
+    city: op?.city?.trim() || '',
+    district: op?.district?.trim() || '',
+    lat: op?.latitude ?? null,
+    lng: op?.longitude ?? null,
+    gridSquare: op?.gridSquare?.trim().toUpperCase() || null,
   }
-})
+}
+
+// The profile response has no coordinates; only the own-operator endpoint returns them.
+async function fetchOperator(): Promise<ProfileOperator | undefined> {
+  try {
+    return await api.get<ProfileOperator>('/user/operator')
+  } catch {
+    if (props.initialProfile) return props.initialProfile.operator
+    return (await api.get<Profile>('/user/profile')).operator
+  }
+}
 
 watch(() => props.open, async (isOpen) => {
-  if (isOpen) {
-    isInitializing.value = true
-    try {
-      const profile = props.initialProfile ?? await api.get<Profile>('/user/profile')
-      const op = profile.operator
-      city.value = op?.city || ''
-      district.value = op?.district || ''
-      gridSquare.value = op?.gridSquare || ''
-      dmrId.value = op?.dmrId ?? undefined
-      await nextTick()
-      city.value = op?.city || ''
-      district.value = op?.district || ''
-      gridSquare.value = op?.gridSquare || ''
-      dmrId.value = op?.dmrId ?? undefined
-    } catch {
-      // ignore
-    } finally {
-      isInitializing.value = false
-    }
+  const token = openGuard.beginReplace()
+  if (!isOpen) return
+  location.value = null
+  initialLocation = null
+  dmrId.value = undefined
+  isInitializing.value = true
+  try {
+    const op = await fetchOperator()
+    if (!openGuard.isCurrent(token)) return
+    initialLocation = toLocation(op)
+    location.value = { ...initialLocation }
+    dmrId.value = op?.dmrId ?? undefined
+  } catch {
+    // ignore
+  } finally {
+    if (openGuard.isCurrent(token)) isInitializing.value = false
   }
-})
+}, { immediate: true })
 
 async function handleSubmit() {
   isLoading.value = true
   try {
+    const locationChanged =
+      !!location.value && !!initialLocation && !isSameLocation(location.value, initialLocation)
     await api.patch('/user/operator', {
-      city: city.value?.trim() || null,
-      district: district.value?.trim() || null,
-      gridSquare: gridSquare.value?.trim() ? gridSquare.value.trim().toUpperCase() : null,
-      country: city.value?.trim() ? 'Türkiye' : null,
+      ...(locationChanged ? toLocationPayload(location.value!) : {}),
       dmrId: dmrId.value ?? null,
     })
 
@@ -133,10 +139,15 @@ async function handleSubmit() {
 
         <div class="space-y-2">
           <Label>{{ t('profile.qth') }}</Label>
-          <LocatorMapPicker
-            v-model="locatorSelection"
+          <LocationField
+            v-if="location"
+            v-model="location"
+            id-prefix="editOperatorLocation"
             :standalone="false"
           />
+          <p v-else-if="isInitializing" role="status" class="text-xs text-muted-foreground">
+            {{ t('common.loading') }}
+          </p>
         </div>
 
         <div class="trac-sheet-actions">
@@ -144,7 +155,7 @@ async function handleSubmit() {
             <X class="h-4 w-4 mr-2" />
             {{ t('common.cancel') }}
           </Button>
-          <Button type="submit" class="trac-sheet-btn" :disabled="isLoading">
+          <Button type="submit" class="trac-sheet-btn" :disabled="isLoading || isInitializing">
             <Check class="h-4 w-4 mr-2" />
             {{ isLoading ? t('common.loading') : t('common.save') }}
           </Button>

@@ -40,6 +40,7 @@ import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { api } from '@/lib/api'
+import { usePlaceLookup } from '@/composables/usePlaceLookup'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import {
   getZoomForLocatorLength,
@@ -114,6 +115,7 @@ function createClusterIcon(cluster: any): L.DivIcon {
 let channelClusterGroup: any = null
 
 const { t, locale } = useI18n()
+const { resolvePlace } = usePlaceLookup()
 const route = useRoute()
 const router = useRouter()
 const themeStore = useThemeStore()
@@ -482,38 +484,19 @@ async function fetchAddress(lat: number, lng: number) {
   addressLoading.value = true
   addressPlace.value = null
   try {
-    const data = await api.get<{
-      address?: Record<string, string>
-      display_name?: string
-    } | null>(`/qth/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`)
-    if (!data) {
+    const result = await resolvePlace(lat, lng)
+    if (result.status !== 'ok' || !(result.place.country || result.place.city || result.place.district)) {
       addressPlace.value = null
       return
     }
-    const addr = data.address
-    const displayName = data.display_name ?? ''
-    if (addr) {
-      const country = addr.country ?? ''
-      // İl: Nominatim Türkiye'de province (Erzurum); region = Doğu Anadolu Bölgesi
-      const province =
-        addr.province ??
-        addr.state ??
-        addr.state_district ??
-        addr.region ??
-        ''
-      // İlçe: town (Yakutiye), county, municipality
-      const district =
-        addr.town ??
-        addr.county ??
-        addr.municipality ??
-        addr.village ??
-        ''
-      const place = { country, province, district, displayName: displayName || undefined }
-      addressPlace.value = place
-      addressCache.set(key, place)
+    const place = {
+      country: result.place.country ?? '',
+      province: result.place.city ?? '',
+      district: result.place.district ?? '',
+      displayName: result.place.displayName ?? undefined,
     }
-  } catch {
-    addressPlace.value = null
+    addressPlace.value = place
+    addressCache.set(key, place)
   } finally {
     addressLoading.value = false
   }

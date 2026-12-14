@@ -20,10 +20,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { LocationMapPicker, type LocationSelection } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import type { Disaster, DisasterType } from '@/types/disaster'
+import type { Disaster, DisasterMetadata, DisasterType } from '@/types/disaster'
+import {
+  emptyLocation,
+  isSameLocation,
+  toLocationPayload,
+  type LocationValue,
+} from '@/types/location'
 
 const props = defineProps<{
   open: boolean
@@ -39,7 +45,7 @@ const { t } = useI18n()
 const name = ref('')
 const type = ref<DisasterType>('EARTHQUAKE_DRILL')
 const magnitude = ref('')
-const epicenterLocation = ref<LocationSelection | null>(null)
+const epicenterLocation = ref<LocationValue>(emptyLocation())
 const affectedCitiesInput = ref('')
 const isLoading = ref(false)
 
@@ -47,7 +53,7 @@ function resetForm() {
   name.value = ''
   type.value = 'EARTHQUAKE_DRILL'
   magnitude.value = ''
-  epicenterLocation.value = null
+  epicenterLocation.value = emptyLocation()
   affectedCitiesInput.value = ''
 }
 
@@ -65,8 +71,21 @@ function formatMagnitude() {
   magnitude.value = Number.isNaN(num) ? '' : num.toFixed(1)
 }
 
-function epicenterLabel(location: LocationSelection): string {
+function epicenterLabel(location: LocationValue): string {
   return [location.district, location.city].filter(Boolean).join(', ')
+}
+
+function epicenterMetadata(location: LocationValue): DisasterMetadata {
+  const fields = toLocationPayload(location)
+  const label = epicenterLabel(location)
+  return {
+    epicenterLat: fields.latitude ?? undefined,
+    epicenterLng: fields.longitude ?? undefined,
+    epicenterCountry: fields.country ?? undefined,
+    epicenterCity: fields.city ?? undefined,
+    epicenterDistrict: fields.district ?? undefined,
+    epicenter: label || undefined,
+  }
 }
 
 function parseAffectedCities(): string[] | undefined {
@@ -90,11 +109,8 @@ async function handleSubmit() {
     if (magnitude.value.trim() !== '' && !Number.isNaN(magnitudeValue)) {
       metadata.magnitude = magnitudeValue
     }
-    if (epicenterLocation.value) {
-      metadata.epicenterLat = epicenterLocation.value.lat
-      metadata.epicenterLng = epicenterLocation.value.lng
-      const label = epicenterLabel(epicenterLocation.value)
-      if (label) metadata.epicenter = label
+    if (!isSameLocation(epicenterLocation.value, emptyLocation())) {
+      Object.assign(metadata, epicenterMetadata(epicenterLocation.value))
     }
     const cities = parseAffectedCities()
     if (cities) metadata.affectedCities = cities
@@ -165,7 +181,7 @@ async function handleSubmit() {
 
         <div class="space-y-2">
           <Label>{{ t('disaster.epicenter') }}</Label>
-          <LocationMapPicker v-model="epicenterLocation" :standalone="false" />
+          <LocationField v-model="epicenterLocation" id-prefix="disaster-epicenter" :standalone="false" />
         </div>
 
         <div class="space-y-2">
