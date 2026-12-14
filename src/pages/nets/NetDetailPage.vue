@@ -98,10 +98,13 @@ interface Net {
   id: string
   name: string
   startedAt?: string
+  scheduledAt?: string
+  createdAt?: string
   endedAt?: string
   totalDurationMinutes?: number
   attendeeCount: number
   operator: Operator
+  operatorCallSign?: string | null
   branchId?: string
   branch?: {
     id: string
@@ -183,6 +186,15 @@ const tileLayerAttribution = computed(() => {
     ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
     : undefined
 })
+
+const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
+
+/** The net's reference day (startedAt, else scheduledAt, else createdAt, else today) as YYYY-MM-DD in Europe/Istanbul. */
+const netDate = computed(() =>
+  ISTANBUL_DAY.format(
+    new Date(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || Date.now())
+  )
+)
 
 const netStatus = computed(() => {
   if (net.value?.endedAt && !net.value?.startedAt) return 'cancelled'
@@ -1170,7 +1182,7 @@ const fetchComparePrevious = async () => {
         </div>
 
         <AddAttendeePanel v-if="canManageNet && (netStatus === 'active' || (netStatus === 'completed' && showAddAttendeeForm))" :net-id="(route.params.id as string)"
-          :attendees="attendees" :priority-branch-id="net?.branch?.id" @attendee-added="handleAttendeeAdded" />
+          :attendees="attendees" :priority-branch-id="net?.branch?.id" :net-date="netDate" @attendee-added="handleAttendeeAdded" />
 
         <AttendeeList :attendees="attendees" :is-loading="isLoadingAttendees" :can-manage="canManageNet"
           :show-certificate-download="!!(net?.certificateTemplate && netStatus === 'completed')"
@@ -1299,7 +1311,7 @@ const fetchComparePrevious = async () => {
       @updated="handleNetUpdated" />
 
     <ExportReportTemplate v-if="net" ref="exportTemplateRef" :net-name="net.name"
-      :operator-call-sign="net.operator.callSign" :operator-name="net.operator.fullName"
+      :operator-call-sign="net.operatorCallSign ?? net.operator.callSign" :operator-name="net.operator.fullName"
       :attendees="exportAttendees" :date-info="getNetDateInfo()" :branch-name="net.branch?.name"
       :branch-call-sign="net.branchCallSign?.callSign" :branch-is-headquarters="net.branch?.isHeadquarters"
       :communication-channels="net.communicationChannels" />
