@@ -99,6 +99,7 @@ interface Net {
   name: string
   startedAt?: string
   scheduledAt?: string
+  createdAt?: string
   endedAt?: string
   totalDurationMinutes?: number
   attendeeCount: number
@@ -187,9 +188,11 @@ const tileLayerAttribution = computed(() => {
 
 const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
 
-/** The net's day (startedAt, else scheduledAt, else today) as YYYY-MM-DD in Europe/Istanbul. */
+/** The net's reference day (startedAt, else scheduledAt, else createdAt, else today) as YYYY-MM-DD in Europe/Istanbul. */
 const netDate = computed(() =>
-  ISTANBUL_DAY.format(new Date(net.value?.startedAt || net.value?.scheduledAt || Date.now()))
+  ISTANBUL_DAY.format(
+    new Date(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || Date.now())
+  )
 )
 
 const netStatus = computed(() => {

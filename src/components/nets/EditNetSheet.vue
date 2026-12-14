@@ -69,6 +69,7 @@ interface Net {
   startedAt?: string | null
   endedAt?: string | null
   scheduledAt?: string | null
+  createdAt?: string | null
   estimatedDurationMinutes?: number | null
 }
 
@@ -265,9 +266,11 @@ const loadCertificateTemplates = async (branchId: string) => {
 
 const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
 
-/** The net's scheduled day (Europe/Istanbul), else today; used to resolve former call signs. */
-const operatorSearchDate = () =>
-  props.net.scheduledAt ? ISTANBUL_DAY.format(new Date(props.net.scheduledAt)) : getTodayIstanbul()
+/** The net's reference day (startedAt, else scheduledAt, else createdAt, else today), Europe/Istanbul. */
+const operatorSearchDate = () => {
+  const source = props.net.startedAt || props.net.scheduledAt || props.net.createdAt
+  return source ? ISTANBUL_DAY.format(new Date(source)) : getTodayIstanbul()
+}
 
 const searchOperators = debounce(async (query: string) => {
   if (!query || query.length < 2) {
