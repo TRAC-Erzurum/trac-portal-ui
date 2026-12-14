@@ -28,6 +28,7 @@ interface Operator {
   city?: string
   district?: string
   isBranchMember?: boolean
+  matchedFormerCallSign?: string
   user?: {
     fullName?: string
     picture?: string | null
@@ -51,6 +52,7 @@ interface SelectedEntry {
 }
 
 type SuggestionItem =
+  | { type: 'former'; operator: Operator }
   | { type: 'enabled'; operator: Operator }
   | { type: 'disabled'; operator: Operator }
   | { type: 'create' }
@@ -59,9 +61,11 @@ interface Props {
   netId: string
   attendees: Attendee[]
   priorityBranchId?: string | null
+  /** Net date (YYYY-MM-DD, Europe/Istanbul) used to resolve former call signs. */
+  netDate?: string | null
 }
 
-const props = withDefaults(defineProps<Props>(), { priorityBranchId: null })
+const props = withDefaults(defineProps<Props>(), { priorityBranchId: null, netDate: null })
 
 const emit = defineEmits<{
   attendeeAdded: []
@@ -111,10 +115,12 @@ const canAddNew = computed(() => {
 })
 
 const suggestionItems = computed<SuggestionItem[]>(() => {
-  const items: SuggestionItem[] = enabledSuggestions.value.map((operator) => ({
-    type: 'enabled',
-    operator
-  }))
+  // "Did you mean" items first, then the other enabled operators.
+  const items: SuggestionItem[] = [...enabledSuggestions.value]
+    .sort((a, b) => Number(!!b.matchedFormerCallSign) - Number(!!a.matchedFormerCallSign))
+    .map((operator): SuggestionItem =>
+      operator.matchedFormerCallSign ? { type: 'former', operator } : { type: 'enabled', operator }
+    )
   items.push(
     ...disabledSuggestions.value.map((operator) => ({
       type: 'disabled' as const,
@@ -138,6 +144,7 @@ const searchOperators = debounce(async (query: string) => {
   }
   const params = new URLSearchParams({ q, sortBy: 'attended', limit: '10' })
   if (props.priorityBranchId) params.set('priorityBranchId', props.priorityBranchId)
+  if (props.netDate) params.set('date', props.netDate)
   const token = operatorSearchGuard.beginReplace()
   isSearching.value = true
   try {
@@ -331,7 +338,7 @@ const handleSearchKeyDown = (e: KeyboardEvent) => {
     e.preventDefault()
     const item = suggestionItems.value[selectedIndex.value]
     if (!item) return
-    if (item.type === 'enabled') {
+    if (item.type === 'enabled' || item.type === 'former') {
       selectOperatorFromSuggestion(item.operator)
     } else if (item.type === 'create') {
       createNewEntry()
@@ -460,7 +467,7 @@ onUnmounted(() => {
                 :key="item.type === 'create' ? 'create' : `${item.type}-${item.operator.id}`"
               >
                 <button
-                  v-if="item.type === 'enabled'"
+                  v-if="item.type === 'enabled' || item.type === 'former'"
                   type="button"
                   @click="selectOperatorFromSuggestion(item.operator)"
                   class="w-full flex items-center gap-3 p-3 text-left transition-colors"
@@ -471,7 +478,7 @@ onUnmounted(() => {
                 >
                   <div class="flex-1 min-w-0">
                     <div class="font-semibold flex items-center gap-2">
-                      {{ formatOperatorCallSign(item.operator) }}
+                      {{ item.type === 'former' ? t('operators.didYouMean', { callSign: item.operator.callSign }) : formatOperatorCallSign(item.operator) }}
                       <span
                         v-if="item.operator.isBranchMember"
                         class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-primary/20 text-primary"

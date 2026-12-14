@@ -761,6 +761,7 @@
     "title": "Operatör",
     "searchPlaceholder": "Çağrı işareti, isim veya şehir ara...",
     "noResults": "Sonuç bulunamadı",
+    "didYouMean": "{callSign} çağrı işaretini mi kastettiniz?",
     "profile": "Profil",
     "netStatistics": "Çevrim İstatistikleri",
     "attended": "Katılım",
