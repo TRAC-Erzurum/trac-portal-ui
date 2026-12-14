@@ -1,5 +1,7 @@
 {
   "error": {
+    "geocodeUnavailable": "The address service is unavailable right now. Please try again.",
+    "invalidLocation": "The location is invalid.",
     "forbidden": "Access Denied",
     "forbiddenDescription": "You don't have permission to perform this action.",
     "noPermission": "You don't have permission to perform this action.",
@@ -602,6 +604,18 @@
     "clearMeasurement": "Clear Measurement",
     "openSearch": "Search & Measure",
     "measureFromHere": "Measure from here"
+  },
+  "location": {
+    "country": "Country",
+    "countryPlaceholder": "Select a country",
+    "searchPlaceholder": "Search for a place",
+    "search": "Search",
+    "searchNoResults": "No results found.",
+    "addressUnavailable": "The address could not be resolved.",
+    "retry": "Try again",
+    "clear": "Clear location",
+    "notInList": "The saved value is not in the list: {value}",
+    "mapHint": "Click the map or search for a place to select a location"
   },
   "account": {
     "viewProfile": "View Your Profile",

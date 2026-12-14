@@ -68,6 +68,9 @@ export interface DisasterMetadata {
   epicenter?: string
   epicenterLat?: number
   epicenterLng?: number
+  epicenterCountry?: string
+  epicenterCity?: string
+  epicenterDistrict?: string
   affectedCities?: string[]
 }
 

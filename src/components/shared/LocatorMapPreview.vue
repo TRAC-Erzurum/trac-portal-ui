@@ -7,7 +7,7 @@ import 'leaflet/dist/leaflet.css'
 import MapSelectionSummary from '@/components/shared/MapSelectionSummary.vue'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
-import { api } from '@/lib/api'
+import { usePlaceLookup } from '@/composables/usePlaceLookup'
 import { parseLocatorForMap } from '@/lib/maidenhead'
 
 const TURKEY_CENTER: [number, number] = [39.93, 32.85]
@@ -35,6 +35,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { resolvePlace } = usePlaceLookup()
 const themeStore = useThemeStore()
 
 const userGrid = computed(() =>
@@ -86,24 +87,18 @@ async function fetchAddress(lat: number, lng: number) {
   addressLoading.value = true
   addressPlace.value = null
   try {
-    const data = await api.get<{
-      address?: Record<string, string>
-    } | null>(`/qth/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`)
-    if (!data?.address) {
+    const result = await resolvePlace(lat, lng)
+    if (result.status !== 'ok' || !(result.place.country || result.place.city || result.place.district)) {
       addressPlace.value = null
       return
     }
-    const addr = data.address
-    const country = addr.country ?? ''
-    const province =
-      addr.province ?? addr.state ?? addr.state_district ?? addr.region ?? ''
-    const district =
-      addr.town ?? addr.county ?? addr.municipality ?? addr.village ?? ''
-    const place = { country, province, district }
+    const place = {
+      country: result.place.country ?? '',
+      province: result.place.city ?? '',
+      district: result.place.district ?? '',
+    }
     addressPlace.value = place
     addressCache.set(key, place)
-  } catch {
-    addressPlace.value = null
   } finally {
     addressLoading.value = false
   }
