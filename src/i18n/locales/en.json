@@ -1437,7 +1437,7 @@
     "descriptionPlaceholder": "Brief description (max 500 characters)",
     "locationSection": "Location Information",
     "selectLocationOnMap": "Select location on map",
-    "locationMapPickerOnlyProvince": "Location can only be selected within {province}.",
+    "locationOutsideBranchProvince": "The selected location is in {city}; the channel's branch is in {branchCity}.",
     "location": "Location",
     "locationPlaceholder": "e.g. Mountain Peak",
     "latitude": "Latitude",

@@ -6,11 +6,17 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { AutocompleteCombobox } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { api } from '@/lib/api'
 import { toast } from 'vue-sonner'
-import { useQthData } from '@/composables/useQthData'
 import { useFormValidation } from '@/composables'
+import {
+  DEFAULT_COUNTRY,
+  emptyLocation,
+  isSameLocation,
+  toLocationPayload,
+  type LocationValue,
+} from '@/types/location'
 
 interface Attendee {
   id: string
@@ -35,18 +41,17 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { cities, getDistricts, loadCities } = useQthData()
 
 const isSubmitting = ref(false)
 const isSubmitted = ref(false)
 const form = ref({
   name: '',
-  country: 'Türkiye',
-  city: '',
-  district: '',
+  location: emptyLocation(),
   readability: 5,
   signalStrength: 9
 })
+
+let initialLocation: LocationValue = emptyLocation()
 
 // Form validation setup
 const validators = computed(() => ({
@@ -63,35 +68,24 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
   { name: form }
 )
 
-const isInitializing = ref(true)
-
-const districts = computed(() => getDistricts(form.value.city))
-
-watch(() => [props.open, props.attendee] as const, async ([open, attendee]) => {
+watch(() => [props.open, props.attendee] as const, ([open, attendee]) => {
   if (open && attendee) {
     isSubmitted.value = false
     fieldErrors.value = {}
-    isInitializing.value = true
-    form.value = {
-      name: attendee.name || '',
-      country: attendee.country || 'Türkiye',
+    initialLocation = {
+      ...emptyLocation(),
+      country: attendee.country || DEFAULT_COUNTRY,
       city: attendee.city?.trim() || '',
       district: attendee.district?.trim() || '',
+    }
+    form.value = {
+      name: attendee.name || '',
+      location: initialLocation,
       readability: attendee.readability || 5,
       signalStrength: attendee.signalStrength || 9
     }
-    
-    await loadCities()
-    isInitializing.value = false
   }
 }, { immediate: true, deep: true })
-
-watch(() => form.value.city, (city, oldCity) => {
-  if (isInitializing.value) return
-  if (city !== oldCity) {
-    form.value.district = ''
-  }
-})
 
 const handleSubmit = async () => {
   isSubmitted.value = true
@@ -102,13 +96,14 @@ const handleSubmit = async () => {
     return
   }
 
+  const { country, city, district } = toLocationPayload(form.value.location)
+
   isSubmitting.value = true
   try {
     await api.patch(`/net/${props.netId}/attendee/${props.attendee.id}`, {
       name: (form.value.name || '').trim() || null,
-      country: (form.value.country || '').trim() || null,
-      city: (form.value.city || '').trim() || null,
-      district: (form.value.district || '').trim() || null,
+      // An untouched location is not sent, so legacy values do not block other edits.
+      ...(isSameLocation(form.value.location, initialLocation) ? {} : { country, city, district }),
       readability: form.value.readability,
       signalStrength: form.value.signalStrength
     })
@@ -146,28 +141,7 @@ const handleSubmit = async () => {
           </p>
         </div>
 
-        <div>
-          <label class="text-sm font-medium mb-1.5 block">{{ t('form.city') }}</label>
-          <AutocompleteCombobox
-            id="edit-attendee-city"
-            :model-value="form.city"
-            :options="cities"
-            :placeholder="t('form.cityPlaceholder')"
-            @update:model-value="(v) => (form.city = v)"
-          />
-        </div>
-
-        <div>
-          <label class="text-sm font-medium mb-1.5 block">{{ t('form.district') }}</label>
-          <AutocompleteCombobox
-            id="edit-attendee-district"
-            :model-value="form.district"
-            :options="districts"
-            :placeholder="form.city ? t('form.districtPlaceholder') : '-'"
-            :disabled="!form.city"
-            @update:model-value="(v) => (form.district = v)"
-          />
-        </div>
+        <LocationField v-model="form.location" :show-map="false" id-prefix="edit-attendee" />
 
         <div class="grid grid-cols-2 gap-4">
           <div>

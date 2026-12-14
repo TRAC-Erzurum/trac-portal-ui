@@ -1436,7 +1436,7 @@
     "descriptionPlaceholder": "Kısa açıklama girin (en fazla 500 karakter)",
     "locationSection": "Konum Bilgileri",
     "selectLocationOnMap": "Haritadan konum seçin",
-    "locationMapPickerOnlyProvince": "Konum yalnızca {province} sınırları içinde seçilebilir.",
+    "locationOutsideBranchProvince": "Seçilen konum {city} ilinde, kanalın bağlı olduğu şube {branchCity} ilinde.",
     "location": "Konum",
     "locationPlaceholder": "Örn: Uludağ Tepe",
     "latitude": "Enlem",

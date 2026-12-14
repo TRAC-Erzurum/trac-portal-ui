@@ -9,13 +9,14 @@ import { Input } from '@/components/ui/input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { AutocompleteCombobox } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { api } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
 import { debounce } from '@/lib/utils'
 import { useQthData } from '@/composables/useQthData'
 import { useAsyncStaleGuard } from '@/composables'
+import { DEFAULT_COUNTRY, emptyLocation, toLocationPayload, type LocationValue } from '@/types/location'
 
 interface Operator {
   id: string
@@ -41,8 +42,7 @@ interface Attendee {
 interface SelectedEntry {
   callSign: string
   name: string
-  city: string
-  district: string
+  location: LocationValue
   operatorId: string | null
   isNew: boolean
   readability: string
@@ -68,7 +68,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { cities, citiesData, getDistricts, isLoading: isLoadingCities, loadCities } = useQthData()
+const { countries, citiesData, loadCountries, loadCities } = useQthData()
 const operatorSearchGuard = useAsyncStaleGuard()
 
 const searchQuery = ref('')
@@ -81,28 +81,8 @@ const selectedEntry = ref<SelectedEntry | null>(null)
 
 const searchContainerRef = ref<HTMLDivElement | null>(null)
 const entryPanelRef = ref<HTMLDivElement | null>(null)
-const isSelectingOperator = ref(false)
-const isSelectingDistrict = ref(false)
-
-// Every district in Türkiye, labelled "İlçe (İl)", used when no city is chosen.
-const allDistrictEntries = computed(() => {
-  const entries: { label: string; city: string; district: string }[] = []
-  for (const c of citiesData.value) {
-    for (const d of c.districts) {
-      entries.push({ label: `${d.name} (${c.name})`, city: c.name, district: d.name })
-    }
-  }
-  return entries.sort((a, b) => a.label.localeCompare(b.label, 'tr'))
-})
-
-const allDistrictByLabel = computed(
-  () => new Map(allDistrictEntries.value.map((e) => [e.label, e] as const))
-)
-
-const districts = computed(() => {
-  if (selectedEntry.value?.city) return getDistricts(selectedEntry.value.city)
-  return allDistrictEntries.value.map((e) => e.label)
-})
+// The suggested operator, until the country and city lists can vet its location.
+const unvettedOperator = ref<Operator | null>(null)
 
 const nextAttendeeOrder = computed(() => props.attendees.length + 1)
 
@@ -201,62 +181,68 @@ watch(suggestionItems, (items) => {
   }
 })
 
-watch(() => selectedEntry.value?.city, () => {
-  if (isSelectingOperator.value || isSelectingDistrict.value) return
-  if (selectedEntry.value) {
-    selectedEntry.value.district = ''
-  }
-})
-
-const onDistrictUpdate = async (value: string) => {
-  if (!selectedEntry.value) return
-  const match = selectedEntry.value.city ? undefined : allDistrictByLabel.value.get(value)
-  if (!match) {
-    selectedEntry.value.district = value
-    return
-  }
-  // Picking "İlçe (İl)" also fills the city; keep the city watcher from clearing the district.
-  isSelectingDistrict.value = true
-  selectedEntry.value.city = match.city
-  selectedEntry.value.district = match.district
-  await nextTick()
-  isSelectingDistrict.value = false
+const sameName = (a: string, b: string) => {
+  const key = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr')
+  return key(a) === key(b)
 }
 
-const selectOperatorFromSuggestion = async (op: Operator) => {
-  isSelectingOperator.value = true
+/** The operator's location in canonical spelling, without what the strict fields cannot hold. */
+const toSelectableLocation = (op: Operator): LocationValue => {
+  const countryName = op.country?.trim() || DEFAULT_COUNTRY
+  const country = countries.value.find(c => sameName(c.name, countryName))?.name
+  if (!country) return emptyLocation()
+  const city = op.city?.trim() ?? ''
+  const district = op.district?.trim() ?? ''
+  if (country !== DEFAULT_COUNTRY) return { ...emptyLocation(), country, city, district }
+  const province = citiesData.value.find(c => sameName(c.name, city))
+  if (!province) return emptyLocation()
+  return {
+    ...emptyLocation(),
+    city: province.name,
+    district: province.districts.find(d => sameName(d.name, district))?.name ?? ''
+  }
+}
+
+watch([unvettedOperator, countries, citiesData], () => {
+  const op = unvettedOperator.value
+  if (!op || !selectedEntry.value || !countries.value.length || !citiesData.value.length) return
+  selectedEntry.value.location = toSelectableLocation(op)
+  unvettedOperator.value = null
+})
+
+const onLocationChange = (location: LocationValue) => {
+  if (!selectedEntry.value) return
+  unvettedOperator.value = null
+  selectedEntry.value.location = location
+}
+
+const selectOperatorFromSuggestion = (op: Operator) => {
   selectedEntry.value = {
     callSign: (op.callSign || '').trim(),
     name: (op.fullName || op.user?.fullName || '').trim(),
-    city: op.city || '',
-    district: op.district || '',
+    location: emptyLocation(),
     operatorId: op.id,
     isNew: false,
     readability: '5',
     signalStrength: '9',
     picture: op.user?.picture || null
   }
+  unvettedOperator.value = op
   showSuggestions.value = false
-
-  await nextTick()
-  isSelectingOperator.value = false
-
-  const citySelect = entryPanelRef.value?.querySelector('[data-city-select] button') as HTMLElement
-  citySelect?.focus()
 }
 
 const createNewEntry = () => {
   selectedEntry.value = {
     callSign: searchQuery.value.trim().toUpperCase(),
     name: '',
-    city: '',
-    district: '',
+    location: emptyLocation(),
     operatorId: null,
     isNew: true,
     readability: '5',
     signalStrength: '9',
     picture: null
   }
+  unvettedOperator.value = null
   showSuggestions.value = false
   
   nextTick(() => {
@@ -267,6 +253,7 @@ const createNewEntry = () => {
 
 const clearEntry = () => {
   selectedEntry.value = null
+  unvettedOperator.value = null
   focusSearchInput()
 }
 
@@ -288,19 +275,23 @@ const submitEntry = async () => {
     return
   }
 
+  const { country, city, district } = toLocationPayload(selectedEntry.value.location)
+
   isSubmitting.value = true
   try {
     await api.post(`/net/${props.netId}/attendee`, {
       callSign,
       name: (selectedEntry.value.name || '').trim() || undefined,
-      city: (selectedEntry.value.city || '').trim() || undefined,
-      district: (selectedEntry.value.district || '').trim() || undefined,
+      country: country ?? undefined,
+      city: city ?? undefined,
+      district: district ?? undefined,
       readability: parseInt(selectedEntry.value.readability),
       signalStrength: parseInt(selectedEntry.value.signalStrength),
       operatorId: selectedEntry.value.operatorId || undefined
     })
     
     selectedEntry.value = null
+    unvettedOperator.value = null
     searchQuery.value = ''
     suggestions.value = []
     emit('attendeeAdded')
@@ -311,6 +302,9 @@ const submitEntry = async () => {
     isSubmitting.value = false
   }
 }
+
+// Submit after the click has bubbled, so a combobox has committed its typed text first.
+const submitOnClick = () => setTimeout(submitEntry)
 
 const handleSearchKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') {
@@ -345,6 +339,15 @@ const handleSearchKeyDown = (e: KeyboardEvent) => {
   }
 }
 
+const isComboboxInput = (target: EventTarget | null) =>
+  target instanceof HTMLInputElement && target.getAttribute('role') === 'combobox'
+
+// The location before a key press, to tell whether a combobox's Enter chose anything.
+let locationAtKeydown: LocationValue | undefined
+const rememberLocation = () => {
+  locationAtKeydown = selectedEntry.value?.location
+}
+
 const handleEntryKeyDown = (e: KeyboardEvent) => {
   if (e.key === 'Escape') {
     clearEntry()
@@ -352,6 +355,8 @@ const handleEntryKeyDown = (e: KeyboardEvent) => {
     // When a select or combobox dropdown is open, let it handle Enter (select option)
     const target = e.target as HTMLElement
     if (target.closest('[data-slot="select-content"]') || target.closest('[role="listbox"]')) return
+    // Text that matches no location option is rejected; do not add the attendee without it.
+    if (isComboboxInput(target) && e.defaultPrevented && selectedEntry.value?.location === locationAtKeydown) return
     e.preventDefault()
     submitEntry()
   }
@@ -384,6 +389,8 @@ const handleGlobalEntryHotkeys = (e: KeyboardEvent) => {
   // Skip if any select/combobox dropdown is open
   const dropdownOpen = document.querySelector('[data-slot="select-content"]') || document.querySelector('[role="listbox"]')
   if (dropdownOpen) return
+  // A combobox handles its own Enter first; handleEntryKeyDown then decides.
+  if (e.key === 'Enter' && isComboboxInput(e.target)) return
 
   if (e.key === 'Escape') {
     e.preventDefault()
@@ -395,6 +402,7 @@ const handleGlobalEntryHotkeys = (e: KeyboardEvent) => {
 }
 
 onMounted(() => {
+  loadCountries()
   loadCities()
   document.addEventListener('click', handleClickOutside)
   document.addEventListener('keydown', handleGlobalEntryHotkeys, true)
@@ -533,6 +541,7 @@ onUnmounted(() => {
       v-else
       ref="entryPanelRef"
       class="space-y-4"
+      @keydown.capture="rememberLocation"
       @keydown="handleEntryKeyDown"
     >
       <div class="flex items-center justify-between">
@@ -579,29 +588,14 @@ onUnmounted(() => {
         <Input v-model="selectedEntry.name" :placeholder="t('form.fullNamePlaceholder')" />
       </div>
 
+      <LocationField
+        :model-value="selectedEntry.location"
+        :show-map="false"
+        id-prefix="add-attendee"
+        @update:model-value="onLocationChange"
+      />
+
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div data-city-select>
-          <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('form.city') }}</label>
-          <AutocompleteCombobox
-            id="add-attendee-city"
-            :model-value="selectedEntry?.city ?? ''"
-            :options="cities"
-            :placeholder="isLoadingCities ? t('common.loading') : t('form.cityPlaceholder')"
-            :disabled="isLoadingCities"
-            @update:model-value="(v) => { if (selectedEntry) selectedEntry.city = v }"
-          />
-        </div>
-        <div>
-          <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('form.district') }}</label>
-          <AutocompleteCombobox
-            id="add-attendee-district"
-            :model-value="selectedEntry?.district ?? ''"
-            :options="districts"
-            :placeholder="t('form.districtPlaceholder')"
-            :disabled="isLoadingCities"
-            @update:model-value="onDistrictUpdate"
-          />
-        </div>
         <div>
           <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('operators.readability') }}</label>
           <Select v-model="selectedEntry.readability">
@@ -629,7 +623,7 @@ onUnmounted(() => {
       <div class="flex justify-end pt-2">
         <Button
           variant="outline"
-          @click="submitEntry"
+          @click="submitOnClick"
           :disabled="!selectedEntry.callSign || isSubmitting"
           class="gap-2"
         >
