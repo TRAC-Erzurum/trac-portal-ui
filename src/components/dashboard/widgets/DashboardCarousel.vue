@@ -80,7 +80,7 @@ function startCarousel() {
 function maybeStartCarousel() {
   if (!props.autoplay) return
   if (!hasCarousel.value) return
-  if (isHovering.value) return
+  if (isHovering.value || isDragging.value) return
   startCarousel()
 }
 
@@ -106,7 +106,8 @@ function goToSlide(index: number) {
 }
 
 function handleSwipeEnd(step: CarouselSwipeStep) {
-  if (step !== 0) {
+  // Items may have dropped to 0 or 1 during the drag: never take a modulo by zero.
+  if (step !== 0 && hasCarousel.value) {
     selectedIndex.value = (selectedIndex.value + step + carouselItems.value.length) % carouselItems.value.length
   }
   maybeStartCarousel()
@@ -124,6 +125,8 @@ watch(
   () => {
     if (props.isLoading || carouselItems.value.length <= 1 || !props.autoplay) {
       selectedIndex.value = 0
+      // The wrapper is unmounted in the loading/empty states, so its mouseleave never fires.
+      isHovering.value = false
       stopCarousel()
       return
     }

@@ -54,7 +54,9 @@ export function useCarouselSwipe(viewport: Readonly<Ref<HTMLElement | null>>, op
   }
 
   function begin(source: GestureState['source'], x: number, y: number, pointerId: number | null) {
-    if (gesture || !options.isEnabled()) return
+    // A gesture still pending (e.g. a mouse released outside the viewport before the drag locked)
+    // is stale: replace it. A locked horizontal drag is still in progress and wins.
+    if (gesture?.axis === 'horizontal' || !options.isEnabled()) return
     gesture = {
       source,
       pointerId,
@@ -199,12 +201,19 @@ export function useCarouselSwipe(viewport: Readonly<Ref<HTMLElement | null>>, op
     attachedEl = null
   }
 
-  // The viewport sits behind v-if/v-else, so it may mount after setup.
+  // The viewport sits behind v-if/v-else, so it may mount after setup or be replaced mid-drag.
   watch(
     viewport,
     (el) => {
       if (attachedEl) detach(attachedEl)
+      const wasDragging = gesture?.axis === 'horizontal'
       gesture = null
+      if (wasDragging) {
+        // The drag cannot finish on a removed element: reset it and let the owner resume (snap back).
+        isDragging.value = false
+        dragOffset.value = 0
+        options.onEnd(0)
+      }
       if (el) attach(el)
     },
     { flush: 'post' },
