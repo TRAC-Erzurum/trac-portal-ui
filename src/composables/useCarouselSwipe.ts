@@ -115,7 +115,11 @@ export function useCarouselSwipe(viewport: Readonly<Ref<HTMLElement | null>>, op
   }
 
   function onTouchStart(event: TouchEvent) {
-    if (event.touches.length !== 1) return
+    if (event.touches.length !== 1) {
+      // A second finger cancels the swipe in progress; it must not commit as a release.
+      if (gesture?.source === 'touch') finish(true)
+      return
+    }
     const touch = event.touches[0]
     clearClickSuppression()
     begin('touch', touch.clientX, touch.clientY, null)
@@ -149,6 +153,12 @@ export function useCarouselSwipe(viewport: Readonly<Ref<HTMLElement | null>>, op
 
   function onPointerMove(event: PointerEvent) {
     if (gesture?.source !== 'mouse' || event.pointerId !== gesture.pointerId) return
+    // The button was released outside the viewport, so pointerup never arrived. Drop the gesture
+    // (a locked drag snaps back) instead of letting a button-less hover continue it.
+    if ((event.buttons & 1) === 0) {
+      finish(true)
+      return
+    }
     move(event.clientX, event.clientY, () => event.preventDefault())
   }
 

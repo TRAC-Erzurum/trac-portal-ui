@@ -201,6 +201,7 @@ onUnmounted(() => {
           <div
             ref="viewportEl"
             class="overflow-hidden rounded-xl touch-pan-y"
+            :class="{ 'select-none': isDragging }"
             @click.capture="onClickCapture"
           >
             <div
