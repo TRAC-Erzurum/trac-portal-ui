@@ -1,16 +1,13 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
-import { computed, onMounted, onUnmounted, ref, watch, type Component, type PropType } from 'vue'
+import { computed, onMounted, onUnmounted, ref, useTemplateRef, watch, type Component, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { useCarouselSwipe, type CarouselSwipeStep } from '@/composables/useCarouselSwipe'
 import DashboardWidget from './DashboardWidget.vue'
 import type { RouteLocationRaw } from 'vue-router'
 
 const CAROUSEL_INTERVAL_MS = 4200
-const SWIPE_MAX_THRESHOLD_PX = 40
-const SWIPE_WIDTH_RATIO = 0.2
-const SWIPE_AXIS_LOCK_PX = 8
-const SWIPE_CLICK_SUPPRESS_MS = 400
 
 const props = defineProps({
   icon: {
@@ -108,100 +105,19 @@ function goToSlide(index: number) {
   maybeStartCarousel()
 }
 
-interface SwipeState {
-  pointerId: number
-  startX: number
-  startY: number
-  width: number
-  axis: 'pending' | 'horizontal'
-}
-
-let swipe: SwipeState | null = null
-const dragOffset = ref(0)
-const isDragging = ref(false)
-let suppressClick = false
-let suppressClickTimer: ReturnType<typeof setTimeout> | null = null
-
-function resetDrag() {
-  isDragging.value = false
-  dragOffset.value = 0
-}
-
-function onSwipeStart(event: PointerEvent) {
-  clearClickSuppression()
-  if (event.pointerType !== 'touch' || !event.isPrimary || !hasCarousel.value) return
-  swipe = {
-    pointerId: event.pointerId,
-    startX: event.clientX,
-    startY: event.clientY,
-    width: (event.currentTarget as HTMLElement).clientWidth,
-    axis: 'pending',
+function handleSwipeEnd(step: CarouselSwipeStep) {
+  if (step !== 0) {
+    selectedIndex.value = (selectedIndex.value + step + carouselItems.value.length) % carouselItems.value.length
   }
-}
-
-function onSwipeMove(event: PointerEvent) {
-  if (!swipe || event.pointerId !== swipe.pointerId) return
-  const dx = event.clientX - swipe.startX
-  const dy = event.clientY - swipe.startY
-  if (swipe.axis === 'pending') {
-    if (Math.abs(dx) < SWIPE_AXIS_LOCK_PX && Math.abs(dy) < SWIPE_AXIS_LOCK_PX) return
-    if (Math.abs(dy) > Math.abs(dx)) {
-      // Vertical gesture: leave it to the page scroll.
-      swipe = null
-      return
-    }
-    swipe.axis = 'horizontal'
-    isDragging.value = true
-    stopCarousel()
-  }
-  dragOffset.value = dx
-}
-
-function clearClickSuppression() {
-  suppressClick = false
-  if (suppressClickTimer) clearTimeout(suppressClickTimer)
-  suppressClickTimer = null
-}
-
-function armClickSuppression() {
-  clearClickSuppression()
-  suppressClick = true
-  suppressClickTimer = setTimeout(clearClickSuppression, SWIPE_CLICK_SUPPRESS_MS)
-}
-
-function onSwipeEnd(event: PointerEvent) {
-  if (!swipe || event.pointerId !== swipe.pointerId) return
-  const state = swipe
-  swipe = null
-  if (state.axis !== 'horizontal') return
-
-  const dx = event.clientX - state.startX
-  const threshold = Math.min(SWIPE_MAX_THRESHOLD_PX, state.width * SWIPE_WIDTH_RATIO)
-  resetDrag()
-  armClickSuppression()
-  if (Math.abs(dx) >= threshold) {
-    if (dx < 0) scrollNext()
-    else scrollPrev()
-  } else {
-    maybeStartCarousel()
-  }
-}
-
-function onSwipeCancel(event: PointerEvent) {
-  if (!swipe || event.pointerId !== swipe.pointerId) return
-  const wasHorizontal = swipe.axis === 'horizontal'
-  swipe = null
-  if (!wasHorizontal) return
-  resetDrag()
   maybeStartCarousel()
 }
 
-function onClickCapture(event: MouseEvent) {
-  if (!suppressClick) return
-  clearClickSuppression()
-  event.preventDefault()
-  event.stopPropagation()
-}
+const viewportEl = useTemplateRef<HTMLElement>('viewportEl')
+const { dragOffset, isDragging, onClickCapture } = useCarouselSwipe(viewportEl, {
+  isEnabled: () => hasCarousel.value,
+  onStart: stopCarousel,
+  onEnd: handleSwipeEnd,
+})
 
 watch(
   () => [carouselItems.value.length, props.isLoading, props.autoplay],
@@ -228,7 +144,6 @@ onMounted(() => {
 
 onUnmounted(() => {
   stopCarousel()
-  clearClickSuppression()
 })
 </script>
 
@@ -281,11 +196,8 @@ onUnmounted(() => {
           </div>
 
           <div
+            ref="viewportEl"
             class="overflow-hidden rounded-xl touch-pan-y"
-            @pointerdown="onSwipeStart"
-            @pointermove="onSwipeMove"
-            @pointerup="onSwipeEnd"
-            @pointercancel="onSwipeCancel"
             @click.capture="onClickCapture"
           >
             <div
