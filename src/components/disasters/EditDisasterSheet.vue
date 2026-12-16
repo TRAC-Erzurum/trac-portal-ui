@@ -20,10 +20,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { LocationMapPicker, type LocationSelection } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import type { Disaster, DisasterType } from '@/types/disaster'
+import type { Disaster, DisasterMetadata, DisasterType } from '@/types/disaster'
+import {
+  DEFAULT_COUNTRY,
+  emptyLocation,
+  isSameLocation,
+  toLocationPayload,
+  type LocationValue,
+} from '@/types/location'
 
 const props = defineProps<{
   open: boolean
@@ -40,7 +47,8 @@ const { t } = useI18n()
 const name = ref('')
 const type = ref<DisasterType>('EARTHQUAKE_DRILL')
 const magnitude = ref('')
-const epicenterLocation = ref<LocationSelection | null>(null)
+const epicenterLocation = ref<LocationValue>(emptyLocation())
+let initialEpicenter: LocationValue = emptyLocation()
 const affectedCitiesInput = ref('')
 const isLoading = ref(false)
 
@@ -51,12 +59,18 @@ function loadFromDisaster(disaster: Disaster) {
     disaster.metadata?.magnitude != null
       ? Number(disaster.metadata.magnitude).toFixed(1)
       : ''
-  const lat = disaster.metadata?.epicenterLat
-  const lng = disaster.metadata?.epicenterLng
-  epicenterLocation.value =
-    lat != null && lng != null
-      ? { gridSquare: '', city: '', district: '', lat, lng, altitude: null }
-      : null
+  const metadata = disaster.metadata
+  const lat = metadata?.epicenterLat
+  const lng = metadata?.epicenterLng
+  const hasPoint = lat != null && lng != null
+  initialEpicenter = {
+    country: metadata?.epicenterCountry || DEFAULT_COUNTRY,
+    city: metadata?.epicenterCity ?? '',
+    district: metadata?.epicenterDistrict ?? '',
+    lat: hasPoint ? lat : null,
+    lng: hasPoint ? lng : null,
+  }
+  epicenterLocation.value = { ...initialEpicenter }
   affectedCitiesInput.value = disaster.metadata?.affectedCities?.join(', ') ?? ''
 }
 
@@ -70,8 +84,21 @@ function formatMagnitude() {
   magnitude.value = Number.isNaN(num) ? '' : num.toFixed(1)
 }
 
-function epicenterLabel(location: LocationSelection): string {
+function epicenterLabel(location: LocationValue): string {
   return [location.district, location.city].filter(Boolean).join(', ')
+}
+
+function epicenterMetadata(location: LocationValue): DisasterMetadata {
+  const fields = toLocationPayload(location)
+  const label = epicenterLabel(location)
+  return {
+    epicenterLat: fields.latitude ?? undefined,
+    epicenterLng: fields.longitude ?? undefined,
+    epicenterCountry: fields.country ?? undefined,
+    epicenterCity: fields.city ?? undefined,
+    epicenterDistrict: fields.district ?? undefined,
+    epicenter: label || undefined,
+  }
 }
 
 watch(
@@ -97,16 +124,16 @@ async function handleSubmit() {
 
   isLoading.value = true
   try {
-    const metadata: Record<string, unknown> = {}
+    // The API replaces metadata as a whole: keep what is stored and change only what was edited.
+    const metadata: DisasterMetadata = { ...props.disaster.metadata }
+    delete metadata.magnitude
+    delete metadata.affectedCities
     const magnitudeValue = Number(magnitude.value.trim().replace(',', '.'))
     if (magnitude.value.trim() !== '' && !Number.isNaN(magnitudeValue)) {
       metadata.magnitude = magnitudeValue
     }
-    if (epicenterLocation.value) {
-      metadata.epicenterLat = epicenterLocation.value.lat
-      metadata.epicenterLng = epicenterLocation.value.lng
-      const label = epicenterLabel(epicenterLocation.value)
-      if (label) metadata.epicenter = label
+    if (!isSameLocation(epicenterLocation.value, initialEpicenter)) {
+      Object.assign(metadata, epicenterMetadata(epicenterLocation.value))
     }
     const cities = parseAffectedCities()
     if (cities) metadata.affectedCities = cities
@@ -171,7 +198,7 @@ async function handleSubmit() {
 
         <div class="space-y-2">
           <Label>{{ t('disaster.epicenter') }}</Label>
-          <LocationMapPicker v-model="epicenterLocation" :standalone="false" />
+          <LocationField v-model="epicenterLocation" id-prefix="disaster-epicenter-edit" :standalone="false" />
         </div>
 
         <div class="space-y-2">

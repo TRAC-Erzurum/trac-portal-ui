@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -12,12 +12,13 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
-import { LocatorMapPicker } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { useFormValidation } from '@/composables'
 import { isValidCallSignFormat } from '@/lib/callsign'
+import { emptyLocation, isSameLocation, toLocationPayload } from '@/types/location'
 
 interface Branch {
   id: string
@@ -37,9 +38,7 @@ const callSign = ref('')
 const fullName = ref('')
 const password = ref('')
 const passwordConfirm = ref('')
-const city = ref('')
-const district = ref('')
-const gridSquare = ref('')
+const location = ref(emptyLocation())
 const privacyAccepted = ref<boolean>(false)
 const captchaToken = ref('')
 const captchaRef = ref<InstanceType<typeof Captcha>>()
@@ -48,28 +47,6 @@ const isSubmitted = ref(false)
 const branches = ref<Branch[]>([])
 const branchesLoading = ref(true)
 const selectedBranchIds = ref<string[]>([])
-
-const locatorSelection = computed({
-  get() {
-    if (!gridSquare.value?.trim() && !city.value?.trim() && !district.value?.trim()) return null
-    return {
-      gridSquare: gridSquare.value?.trim()?.toUpperCase() ?? '',
-      city: city.value?.trim() ?? '',
-      district: district.value?.trim() ?? ''
-    }
-  },
-  set(val: { gridSquare: string; city: string; district: string } | null) {
-    if (!val) {
-      city.value = ''
-      district.value = ''
-      gridSquare.value = ''
-      return
-    }
-    city.value = val.city
-    district.value = val.district
-    gridSquare.value = val.gridSquare
-  }
-})
 
 const { validateForm, shouldShowError, getFieldError } = useFormValidation(
   {
@@ -138,7 +115,9 @@ async function handleSubmit() {
   if (captchaRef.value?.isEnabled && !captchaToken.value) return
 
   const trimmedCallSign = callSign.value.trim()
-  const hasLocation = !!(city.value || '').trim() || !!(district.value || '').trim() || !!(gridSquare.value || '').trim()
+  const locationFields = isSameLocation(location.value, emptyLocation())
+    ? {}
+    : toLocationPayload(location.value)
 
   isLoading.value = true
   try {
@@ -148,10 +127,7 @@ async function handleSubmit() {
       password: password.value,
       branchIds: selectedBranchIds.value.length > 0 ? selectedBranchIds.value : undefined,
       fullName: (fullName.value || '').trim() || undefined,
-      city: hasLocation ? (city.value || '').trim() || undefined : undefined,
-      district: hasLocation ? (district.value || '').trim() || undefined : undefined,
-      country: hasLocation && (city.value || '').trim() ? t('form.country') : undefined,
-      gridSquare: hasLocation && (gridSquare.value || '').trim() ? gridSquare.value.trim().toUpperCase() : undefined,
+      ...locationFields,
       captchaToken: captchaToken.value || undefined,
       privacyAccepted: privacyAccepted.value
     })
@@ -304,8 +280,9 @@ function handleGoogleLogin() {
 
         <div class="space-y-2">
           <Label>{{ t('profile.qth') }}</Label>
-          <LocatorMapPicker
-            v-model="locatorSelection"
+          <LocationField
+            v-model="location"
+            id-prefix="registerLocation"
             :standalone="false"
           />
         </div>

@@ -8,11 +8,12 @@ import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { LocatorMapPicker } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
+import { emptyLocation, isSameLocation, toLocationPayload } from '@/types/location'
 
 defineProps<{
   open: boolean
@@ -27,34 +28,10 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 
 const callSign = ref('')
-const city = ref('')
-const district = ref('')
-const gridSquare = ref('')
+const location = ref(emptyLocation())
 const dmrId = ref<number | undefined>()
 const isLoading = ref(false)
 const isSubmitted = ref(false)
-
-const locatorSelection = computed({
-  get() {
-    if (!gridSquare.value?.trim() && !city.value?.trim() && !district.value?.trim()) return null
-    return {
-      gridSquare: gridSquare.value?.trim()?.toUpperCase() ?? '',
-      city: city.value?.trim() ?? '',
-      district: district.value?.trim() ?? '',
-    }
-  },
-  set(val: { gridSquare: string; city: string; district: string } | null) {
-    if (!val) {
-      city.value = ''
-      district.value = ''
-      gridSquare.value = ''
-      return
-    }
-    city.value = val.city
-    district.value = val.district
-    gridSquare.value = val.gridSquare
-  },
-})
 
 const callSignError = computed(() => {
   if (!isSubmitted.value) return ''
@@ -68,9 +45,7 @@ const callSignError = computed(() => {
 
 function resetForm() {
   callSign.value = ''
-  city.value = ''
-  district.value = ''
-  gridSquare.value = ''
+  location.value = emptyLocation()
   dmrId.value = undefined
   isSubmitted.value = false
 }
@@ -88,10 +63,7 @@ async function handleSubmit() {
   try {
     await api.post('/user/operator', {
       callSign: callSign.value.trim(),
-      city: city.value?.trim() || undefined,
-      district: district.value?.trim() || undefined,
-      gridSquare: gridSquare.value?.trim() ? gridSquare.value.trim().toUpperCase() : undefined,
-      country: city.value?.trim() ? t('form.country') : undefined,
+      ...(isSameLocation(location.value, emptyLocation()) ? {} : toLocationPayload(location.value)),
       dmrId: dmrId.value ?? undefined,
     })
 
@@ -141,8 +113,9 @@ async function handleSubmit() {
 
         <div class="space-y-2">
           <Label>{{ t('profile.qth') }}</Label>
-          <LocatorMapPicker
-            v-model="locatorSelection"
+          <LocationField
+            v-model="location"
+            id-prefix="setOperatorLocation"
             :standalone="false"
           />
         </div>

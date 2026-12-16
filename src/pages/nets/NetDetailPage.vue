@@ -30,7 +30,7 @@ import { withCartoApiKey } from '@/lib/carto'
 import { toast } from 'vue-sonner'
 import { useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
-import { getReportExportStyles, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
+import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
 import EditNetSheet from '@/components/nets/EditNetSheet.vue'
 import ShareReportSheet from '@/components/nets/ShareReportSheet.vue'
@@ -98,10 +98,13 @@ interface Net {
   id: string
   name: string
   startedAt?: string
+  scheduledAt?: string
+  createdAt?: string
   endedAt?: string
   totalDurationMinutes?: number
   attendeeCount: number
   operator: Operator
+  operatorCallSign?: string | null
   branchId?: string
   branch?: {
     id: string
@@ -183,6 +186,15 @@ const tileLayerAttribution = computed(() => {
     ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
     : undefined
 })
+
+const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
+
+/** The net's reference day (startedAt, else scheduledAt, else createdAt, else today) as YYYY-MM-DD in Europe/Istanbul. */
+const netDate = computed(() =>
+  ISTANBUL_DAY.format(
+    new Date(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || Date.now())
+  )
+)
 
 const netStatus = computed(() => {
   if (net.value?.endedAt && !net.value?.startedAt) return 'cancelled'
@@ -805,6 +817,7 @@ const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
   try {
     await nextTick()
     await new Promise(r => requestAnimationFrame(r))
+    await document.fonts.ready
     const canvas = await html2canvas(templateHtmlEl, {
       backgroundColor: '#ffffff',
       onclone: (clonedDoc: Document, clonedNode: Element) => {
@@ -812,12 +825,14 @@ const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
         if (head) {
           head.querySelectorAll('link[rel="stylesheet"], style').forEach(el => el.remove())
           const style = clonedDoc.createElement('style')
-          style.textContent = getReportExportStyles(REPORT_EXPORT_WIDTH)
+          style.textContent = getReportFontFaceStyles() + getReportExportStyles(REPORT_EXPORT_WIDTH)
           head.appendChild(style)
         }
         const htmlEl = clonedNode as HTMLElement
         htmlEl.style.width = `${REPORT_EXPORT_WIDTH}px`
         htmlEl.style.minWidth = `${REPORT_EXPORT_WIDTH}px`
+        // html2canvas waits for this promise, so text is measured with Rajdhani loaded.
+        return loadReportFonts(clonedDoc)
       }
     })
     return canvas
@@ -908,8 +923,9 @@ const exportToPdf = async () => {
     const reportClone = templateEl.cloneNode(true) as HTMLElement
     reportClone.className = 'report-container'
     const title = escapeHtml(netName)
-    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportExportStyles(REPORT_EXPORT_WIDTH)}${REPORT_PRINT_STYLES}</style></head><body>${reportClone.outerHTML}</body></html>`)
-    win.addEventListener('load', () => {
+    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportFontFaceStyles()}${getReportExportStyles(REPORT_EXPORT_WIDTH)}${REPORT_PRINT_STYLES}</style></head><body>${reportClone.outerHTML}</body></html>`)
+    win.addEventListener('load', async () => {
+      await loadReportFonts(win.document)
       win.focus()
       win.print()
     }, { once: true })
@@ -1166,7 +1182,7 @@ const fetchComparePrevious = async () => {
         </div>
 
         <AddAttendeePanel v-if="canManageNet && (netStatus === 'active' || (netStatus === 'completed' && showAddAttendeeForm))" :net-id="(route.params.id as string)"
-          :attendees="attendees" :priority-branch-id="net?.branch?.id" @attendee-added="handleAttendeeAdded" />
+          :attendees="attendees" :priority-branch-id="net?.branch?.id" :net-date="netDate" @attendee-added="handleAttendeeAdded" />
 
         <AttendeeList :attendees="attendees" :is-loading="isLoadingAttendees" :can-manage="canManageNet"
           :show-certificate-download="!!(net?.certificateTemplate && netStatus === 'completed')"
@@ -1295,7 +1311,7 @@ const fetchComparePrevious = async () => {
       @updated="handleNetUpdated" />
 
     <ExportReportTemplate v-if="net" ref="exportTemplateRef" :net-name="net.name"
-      :operator-call-sign="net.operator.callSign" :operator-name="net.operator.fullName"
+      :operator-call-sign="net.operatorCallSign ?? net.operator.callSign" :operator-name="net.operator.fullName"
       :attendees="exportAttendees" :date-info="getNetDateInfo()" :branch-name="net.branch?.name"
       :branch-call-sign="net.branchCallSign?.callSign" :branch-is-headquarters="net.branch?.isHeadquarters"
       :communication-channels="net.communicationChannels" />

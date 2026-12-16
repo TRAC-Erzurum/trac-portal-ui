@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Check, X } from 'lucide-vue-next'
 import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.vue'
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
-import { LocationMapPicker, type LocationSelection } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -31,11 +31,12 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
-import { useQthData } from '@/composables'
+import { useAsyncStaleGuard, usePlaceLookup } from '@/composables'
 import { translateError } from '@/i18n'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
 import { api, type ApiError } from '@/lib/api'
 import type { Observation, ObservationSeverity, ObservationType } from '@/types/disaster'
+import { emptyLocation, isSameLocation, type LocationValue } from '@/types/location'
 
 const props = defineProps<{
   open: boolean
@@ -53,25 +54,22 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { cities, getDistricts, loadCities } = useQthData()
+const { resolvePlace } = usePlaceLookup()
 
 const type = ref<ObservationType | ''>('')
 const severity = ref<ObservationSeverity | 'NONE'>('NONE')
 const description = ref('')
 const eventTime = ref('')
 const photoFiles = ref<File[]>([])
-const location = ref<LocationSelection | null>(null)
-const selectedProvince = ref('')
-const selectedDistrict = ref('')
+const location = ref<LocationValue>(emptyLocation())
+const locationField = ref<InstanceType<typeof LocationField>>()
 const isLoading = ref(false)
 const isLocating = ref(false)
-const isSyncingFromMap = ref(false)
+const openGuard = useAsyncStaleGuard()
+let openToken = 0
+let userChoseLocation = false
 const similarObservations = ref<Observation[]>([])
 const showSimilarDialog = ref(false)
-
-const districts = computed(() =>
-  selectedProvince.value ? getDistricts(selectedProvince.value) : [],
-)
 
 const sheetTitle = computed(() =>
   props.initialType && type.value
@@ -84,151 +82,80 @@ function toLocalDatetimeValue(date = new Date()): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-function normalizeForCompare(value: string): string {
-  return value.trim().toLocaleLowerCase('tr')
-}
-
-function findMatch(options: string[], target: string): string | null {
-  const normalized = normalizeForCompare(target)
-  if (!normalized) return null
-  return options.find((option) => normalizeForCompare(option) === normalized) ?? null
-}
-
 function buildLocationLabel(): string | undefined {
-  // While a map selection is active, a geocoded name that did not match the QTH list is kept as text.
-  const district = selectedDistrict.value || (location.value?.district ?? '')
-  const province = selectedProvince.value || (location.value?.city ?? '')
-  const parts = [district, province].filter(Boolean)
+  const parts = [location.value.district, location.value.city].filter(Boolean)
   return parts.length > 0 ? parts.join(', ') : undefined
 }
 
-async function reverseGeocode(
-  lat: number,
-  lng: number,
-): Promise<{ province: string; district: string } | null> {
-  try {
-    const data = await api.get<{ address?: Record<string, string> } | null>(
-      `/qth/reverse?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`,
-    )
-    if (!data?.address) return null
-    const addr = data.address
-    const province = addr.province ?? addr.state ?? addr.state_district ?? addr.region ?? ''
-    const district = addr.town ?? addr.county ?? addr.municipality ?? addr.village ?? ''
-    return { province, district }
-  } catch {
-    return null
+// A point taken from the device or the caller: set it at once, then fill in the address.
+async function fillFromPoint(lat: number, lng: number) {
+  const token = openToken
+  location.value = { ...emptyLocation(), lat, lng }
+  const result = await resolvePlace(lat, lng)
+  await nextTick()
+  // The sheet was reopened, or the user has changed the location in the meantime.
+  if (!openGuard.isCurrent(token)) return
+  if (location.value.lat !== lat || location.value.lng !== lng) return
+  if (result.status === 'unavailable') {
+    locationField.value?.keepPointOnEdit(lat, lng)
+    return
+  }
+  const { country, city, district } = result.place
+  if (!country) locationField.value?.keepPointOnEdit(lat, lng)
+  location.value = {
+    country: country ?? '',
+    city: city ?? '',
+    district: district ?? '',
+    lat,
+    lng,
   }
 }
 
-async function applyReverseGeocode(lat: number, lng: number) {
-  const place = await reverseGeocode(lat, lng)
-  if (!place) return
-  if (!location.value || location.value.lat !== lat || location.value.lng !== lng) return
-  location.value = {
-    ...location.value,
-    city: place.province,
-    district: place.district,
-  }
+function onLocationChange(value: LocationValue) {
+  userChoseLocation = true
+  isLocating.value = false
+  location.value = value
 }
 
 function attemptDeviceLocation() {
   if (!navigator.geolocation) return
+  const token = openToken
   isLocating.value = true
   navigator.geolocation.getCurrentPosition(
     (pos) => {
+      if (!openGuard.isCurrent(token)) return
       isLocating.value = false
-      // The user already chose a province or district: do not add a marker that disagrees with it.
-      if (selectedProvince.value || selectedDistrict.value) return
-      const { latitude: lat, longitude: lng } = pos.coords
-      location.value = {
-        lat,
-        lng,
-        gridSquare: '',
-        city: '',
-        district: '',
-        altitude: null,
-      }
-      applyReverseGeocode(lat, lng)
+      // The user already chose a location: do not overwrite it.
+      if (userChoseLocation || !isSameLocation(location.value, emptyLocation())) return
+      fillFromPoint(pos.coords.latitude, pos.coords.longitude)
     },
     () => {
-      isLocating.value = false
+      if (openGuard.isCurrent(token)) isLocating.value = false
     },
     { enableHighAccuracy: true, timeout: 15000 },
   )
 }
 
-watch(() => props.open, async (isOpen) => {
+watch(() => props.open, (isOpen) => {
   if (isOpen) {
+    openToken = openGuard.beginReplace()
     type.value = props.initialType ?? ROOT_OBSERVATION_TYPES[0] ?? ''
     severity.value = 'NONE'
     description.value = ''
     eventTime.value = toLocalDatetimeValue()
     photoFiles.value = []
-    location.value = null
-    selectedProvince.value = ''
-    selectedDistrict.value = ''
+    location.value = emptyLocation()
+    userChoseLocation = false
+    isLocating.value = false
     similarObservations.value = []
     showSimilarDialog.value = false
-    await loadCities()
     if (props.initialLat != null && props.initialLng != null) {
-      location.value = {
-        lat: props.initialLat,
-        lng: props.initialLng,
-        gridSquare: '',
-        city: '',
-        district: '',
-        altitude: null,
-      }
-      applyReverseGeocode(props.initialLat, props.initialLng)
+      fillFromPoint(props.initialLat, props.initialLng)
     } else {
       attemptDeviceLocation()
     }
   }
 })
-
-// A dropdown choice replaces any map selection: the marker and coordinates are removed.
-// Ignored while the map-driven sync below is writing the dropdowns, so programmatic
-// updates never null out the location.
-function onProvinceChange(value: unknown) {
-  const next = typeof value === 'string' ? value : ''
-  if (isSyncingFromMap.value || next === selectedProvince.value) return
-  selectedProvince.value = next
-  selectedDistrict.value = ''
-  location.value = null
-}
-
-function onDistrictChange(value: unknown) {
-  const next = typeof value === 'string' ? value : ''
-  if (isSyncingFromMap.value || next === selectedDistrict.value) return
-  selectedDistrict.value = next
-  location.value = null
-}
-
-// Map-driven sync: the dropdowns always mirror the current map selection, so a stale
-// province/district can never be submitted with a new map point. A null location
-// (cleared by the user) is left alone here.
-watch(location, async (loc) => {
-  if (!loc) return
-  isSyncingFromMap.value = true
-  try {
-    const provinceMatch = loc.city ? findMatch(cities.value, loc.city) : null
-    if (!provinceMatch) {
-      selectedProvince.value = ''
-      selectedDistrict.value = ''
-      return
-    }
-    if (provinceMatch !== selectedProvince.value) {
-      selectedDistrict.value = ''
-      selectedProvince.value = provinceMatch
-      await nextTick()
-    }
-    const districtMatch = loc.district ? findMatch(getDistricts(provinceMatch), loc.district) : null
-    selectedDistrict.value = districtMatch ?? ''
-  } finally {
-    await nextTick()
-    isSyncingFromMap.value = false
-  }
-}, { deep: true })
 
 async function uploadPhotos(observationId: string) {
   if (photoFiles.value.length === 0) return
@@ -244,10 +171,10 @@ async function uploadPhotos(observationId: string) {
   }
 }
 
-// A map selection or at least a province is required. Without a map selection the
-// observation is saved with the province/district label and no coordinates.
+// A map point or at least a province is required. Without a point the observation is
+// saved with the province/district label and no coordinates.
 function hasLocationChoice(): boolean {
-  return !!location.value || !!selectedProvince.value
+  return location.value.lat != null || !!location.value.city
 }
 
 async function createObservation(manageLoading = true) {
@@ -262,9 +189,14 @@ async function createObservation(manageLoading = true) {
       `/disaster/${props.disasterId}/observations`,
       {
         type: type.value,
-        lat: location.value?.lat,
-        lng: location.value?.lng,
+        lat: location.value.lat ?? undefined,
+        lng: location.value.lng ?? undefined,
         locationLabel: buildLocationLabel(),
+        country: location.value.country || undefined,
+        city: location.value.city || undefined,
+        // The stored observation field is still `province`; it carries the same value as `city`.
+        province: location.value.city || undefined,
+        district: location.value.district || undefined,
         severity: severity.value === 'NONE' ? undefined : severity.value,
         description: description.value.trim() || undefined,
         eventTime: eventTime.value ? new Date(eventTime.value).toISOString() : undefined,
@@ -291,7 +223,7 @@ async function checkSimilarAndSubmit() {
   }
 
   // Similar-observation matching is coordinate based, so it is skipped without a map selection.
-  if (!location.value) {
+  if (location.value.lat == null) {
     await createObservation()
     return
   }
@@ -368,44 +300,16 @@ async function handleCreateAnyway() {
 
         <div class="space-y-2">
           <Label>{{ t('disaster.location') }}</Label>
-          <div class="relative">
-            <LocationMapPicker v-model="location" :standalone="false" />
-            <div
-              v-if="isLocating"
-              class="absolute inset-x-0 bottom-0 z-20 flex items-center justify-center py-2 bg-background/80 backdrop-blur-sm"
-            >
-              <p class="text-xs font-medium text-muted-foreground">{{ t('common.loading') }}</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="space-y-2">
-            <Label for="obs-province">{{ t('disaster.province') }}</Label>
-            <Select :model-value="selectedProvince" @update:model-value="onProvinceChange">
-              <SelectTrigger id="obs-province" class="w-full">
-                <SelectValue :placeholder="t('disaster.selectProvince')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="city in cities" :key="city" :value="city">
-                  {{ city }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div class="space-y-2">
-            <Label for="obs-district">{{ t('disaster.district') }}</Label>
-            <Select :model-value="selectedDistrict" :disabled="!selectedProvince" @update:model-value="onDistrictChange">
-              <SelectTrigger id="obs-district" class="w-full">
-                <SelectValue :placeholder="t('disaster.selectDistrict')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="d in districts" :key="d" :value="d">
-                  {{ d }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <p v-if="isLocating" role="status" class="text-xs text-muted-foreground">
+            {{ t('common.loading') }}
+          </p>
+          <LocationField
+            ref="locationField"
+            :model-value="location"
+            id-prefix="obs-location"
+            :standalone="false"
+            @update:model-value="onLocationChange"
+          />
         </div>
 
         <div class="space-y-2">

@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Award, Building2, Calendar, ChevronDown, ChevronRight, Ear, Edit, Key, Mail, Package, Radio, Signal, Trash2, TrendingUp, UserCircle, Users, X } from 'lucide-vue-next'
+import { Award, Building2, Calendar, ChevronDown, ChevronRight, Ear, Edit, History, Key, Mail, Package, Radio, Signal, Trash2, TrendingUp, UserCircle, Users, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
 import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
@@ -29,6 +29,7 @@ import { formatCallSign } from '@/lib/formatters'
 import { translateError } from '@/i18n'
 import { matchesTurkishSearch } from '@/lib/turkish-search'
 import { useCertificateAssets } from '@/composables/useCertificateAssets'
+import { type CallSignPeriod, formatCallSignPeriod } from '@/types/call-sign'
 
 interface Operator {
   id: string
@@ -41,6 +42,7 @@ interface Operator {
   district?: string
   gridSquare?: string
   dmrId?: number | null
+  deleteBlockers?: ('user' | 'scheduler' | 'managed' | 'attended')[]
   user?: {
     id: string
     fullName?: string
@@ -121,6 +123,7 @@ const hasMoreNets = ref(true)
 const certificates = ref<OperatorCertificateItem[]>([])
 const isLoadingCertificates = ref(false)
 const certificatePreviewDialogCert = ref<OperatorCertificateItem | null>(null)
+const formerCallSigns = ref<CallSignPeriod[]>([])
 
 const {
   certificatePreviews,
@@ -231,6 +234,16 @@ const fetchMemberships = async () => {
     console.error('Failed to fetch memberships:', error)
   } finally {
     isLoadingMemberships.value = false
+  }
+}
+
+const fetchFormerCallSigns = async () => {
+  try {
+    formerCallSigns.value = await api.get<CallSignPeriod[]>(
+      `/operator/${operatorId.value}/call-signs`
+    )
+  } catch {
+    formerCallSigns.value = []
   }
 }
 
@@ -467,6 +480,7 @@ onMounted(async () => {
   await fetchOperator()
   fetchStats()
   fetchCertificates()
+  fetchFormerCallSigns()
   fetchEquipment()
   await fetchMemberships()
   const approved = memberships.value.filter(m => m.status === 'approved' && m.branch)
@@ -511,7 +525,7 @@ onMounted(async () => {
                 </div>
                 <div class="flex flex-wrap items-center gap-2 shrink-0">
                   <Button
-                    v-if="canEdit && !hasUserAccount && (stats?.attendedNets === 0) && (stats?.managedNets === 0)"
+                    v-if="canEdit && (operator.deleteBlockers?.length ?? 0) === 0"
                     variant="outline"
                     size="sm"
                     class="trac-card-action-btn trac-btn-destructive-outlined"
@@ -536,6 +550,9 @@ onMounted(async () => {
                     {{ t('common.edit') }}
                   </Button>
                 </div>
+              </div>
+              <div v-if="canEdit && operator.deleteBlockers?.length" class="text-xs text-muted-foreground">
+                <p v-for="blocker in operator.deleteBlockers" :key="blocker">{{ t(`operators.deleteBlocked.${blocker}`) }}</p>
               </div>
               <div class="flex flex-wrap items-start justify-between gap-3 text-sm text-muted-foreground">
                 <div class="flex min-w-0 flex-1 flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1">
@@ -616,6 +633,19 @@ onMounted(async () => {
         </div>
 
         <Separator class="my-8" />
+
+        <template v-if="formerCallSigns.length">
+          <section>
+            <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
+              <History class="h-4 w-4" />
+              {{ t('account.formerCallSignsPublic') }}
+            </h3>
+            <ul class="space-y-1 text-sm">
+              <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period) }}</li>
+            </ul>
+          </section>
+          <Separator class="my-8" />
+        </template>
 
         <section v-if="canViewSensitive" class="space-y-4">
           <button

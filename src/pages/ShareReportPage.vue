@@ -8,6 +8,8 @@ import { Share2, Download } from "lucide-vue-next";
 import ExportReportTemplate from "@/components/nets/ExportReportTemplate.vue";
 import {
   getReportExportStyles,
+  getReportFontFaceStyles,
+  loadReportFonts,
   REPORT_EXPORT_WIDTH,
 } from "@/lib/reportExportStyles";
 import html2canvas from "html2canvas";
@@ -110,6 +112,7 @@ async function buildPngBlob(): Promise<Blob | null> {
   try {
     await nextTick();
     await new Promise((r) => requestAnimationFrame(r));
+    await document.fonts.ready;
     const canvas = await html2canvas(templateHtmlEl, {
       backgroundColor: "#ffffff",
       onclone: (clonedDoc: Document, clonedNode: Element) => {
@@ -119,12 +122,15 @@ async function buildPngBlob(): Promise<Blob | null> {
             .querySelectorAll('link[rel="stylesheet"], style')
             .forEach((el) => el.remove());
           const style = clonedDoc.createElement("style");
-          style.textContent = getReportExportStyles(REPORT_EXPORT_WIDTH);
+          style.textContent =
+            getReportFontFaceStyles() + getReportExportStyles(REPORT_EXPORT_WIDTH);
           head.appendChild(style);
         }
         const htmlEl = clonedNode as HTMLElement;
         htmlEl.style.width = `${REPORT_EXPORT_WIDTH}px`;
         htmlEl.style.minWidth = `${REPORT_EXPORT_WIDTH}px`;
+        // html2canvas waits for this promise, so text is measured with Rajdhani loaded.
+        return loadReportFonts(clonedDoc);
       },
     });
     return new Promise<Blob | null>((resolve) => {

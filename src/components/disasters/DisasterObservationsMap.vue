@@ -8,6 +8,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
+import { formatTime } from '@/lib/formatters'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
 import type { ObservationType, RankedObservation } from '@/types/disaster'
@@ -43,7 +44,7 @@ const emit = defineEmits<{
   createAt: [payload: { lat: number; lng: number; type: ObservationType }]
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const themeStore = useThemeStore()
 
 const mapRef = ref<{ leafletObject: L.Map } | null>(null)
@@ -59,11 +60,13 @@ function iconSvgHtml(type: ObservationType, color = '#ffffff'): string {
   return html
 }
 
-function buildIcon(type: ObservationType): L.DivIcon {
+function buildIcon(type: ObservationType, dimmed: boolean): L.DivIcon {
   const color = TYPE_COLOR[type] ?? DEFAULT_COLOR
+  // Closed and refuted groups stay visible but recede.
+  const opacity = dimmed ? 0.45 : 1
   return L.divIcon({
     className: '',
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${iconSvgHtml(type)}</div>`,
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);opacity:${opacity};">${iconSvgHtml(type)}</div>`,
     iconSize: [30, 30],
     iconAnchor: [15, 15],
     popupAnchor: [0, -17],
@@ -74,6 +77,15 @@ function locationText(obs: RankedObservation): string {
   if (obs.locationLabel != null) return obs.locationLabel
   if (!hasCoordinates(obs)) return '-'
   return `${obs.lat.toFixed(4)}, ${obs.lng.toFixed(4)}`
+}
+
+function isDimmed(obs: RankedObservation): boolean {
+  return obs.groupStatus === 'CLOSED' || obs.groupStatus === 'REFUTED'
+}
+
+function statusText(obs: RankedObservation): string | null {
+  if (obs.groupStatus == null) return null
+  return t(`disaster.recordStatus.${obs.groupStatus}`)
 }
 
 function buildPopup(obs: RankedObservation): HTMLElement {
@@ -91,8 +103,23 @@ function buildPopup(obs: RankedObservation): HTMLElement {
   title.appendChild(titleText)
 
   const loc = document.createElement('p')
-  loc.className = 'mt-1 mb-3 text-xs text-muted-foreground'
+  loc.className = 'mt-1 mb-2 text-xs text-muted-foreground'
   loc.textContent = locationText(obs)
+
+  const status = document.createElement('p')
+  status.className = 'mb-1 text-xs font-medium text-foreground'
+  const openCount = obs.openCount ?? 0
+  if (openCount > 1) {
+    status.textContent = `${t('disaster.openReports', { n: openCount })} · ${statusText(obs) ?? ''}`.trim()
+  } else if (obs.latestFollowUp) {
+    status.textContent = `${t(`disaster.observationType.${obs.latestFollowUp.type}`)} · ${formatTime(obs.latestFollowUp.eventTime, locale.value)}`
+  } else {
+    status.textContent = statusText(obs) ?? ''
+  }
+
+  const confidence = document.createElement('p')
+  confidence.className = 'mb-3 text-xs text-muted-foreground'
+  confidence.textContent = t(`disaster.confidence.${obs.confidenceLabel}`)
 
   const btn = document.createElement('button')
   btn.type = 'button'
@@ -106,6 +133,8 @@ function buildPopup(obs: RankedObservation): HTMLElement {
 
   el.appendChild(title)
   el.appendChild(loc)
+  el.appendChild(status)
+  el.appendChild(confidence)
   el.appendChild(btn)
   return el
 }
@@ -221,7 +250,7 @@ function renderMarkers() {
       }),
   })
   for (const obs of plotted) {
-    const marker = L.marker([obs.lat, obs.lng], { icon: buildIcon(obs.type) })
+    const marker = L.marker([obs.lat, obs.lng], { icon: buildIcon(obs.type, isDimmed(obs)) })
     marker.bindPopup(buildPopup(obs), { closeButton: true, minWidth: 160, className: 'trac-map-popup' })
     markersById.set(obs.id, marker)
     clusterGroup.addLayer(marker)

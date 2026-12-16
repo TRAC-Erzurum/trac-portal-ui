@@ -12,8 +12,10 @@ const props = withDefaults(
     disabled?: boolean
     id?: string
     class?: string
+    /** Only option values are emitted; other typed text reverts to the current value. */
+    strict?: boolean
   }>(),
-  { placeholder: '', disabled: false, class: '' }
+  { placeholder: '', disabled: false, class: '', strict: false }
 )
 
 const emit = defineEmits<{
@@ -24,8 +26,11 @@ const inputRef = ref<HTMLInputElement | null>(null)
 const isOpen = ref(false)
 const query = ref(props.modelValue)
 const highlightedIndex = ref(-1)
+const hasTyped = ref(false)
 
 const filteredOptions = computed(() => {
+  // In strict mode the input holds the current value until the user types: show every option.
+  if (props.strict && !hasTyped.value) return props.options
   if (!query.value.trim()) return props.options
   return props.options.filter((opt) => matchesTurkishSearch(opt, query.value))
 })
@@ -37,12 +42,28 @@ function open() {
   isOpen.value = true
   query.value = props.modelValue
   highlightedIndex.value = -1
+  hasTyped.value = false
 }
 
 function close() {
   isOpen.value = false
   query.value = props.modelValue
   highlightedIndex.value = -1
+}
+
+function findTypedOption(): string | undefined {
+  const typed = query.value.trim().toLocaleLowerCase('tr')
+  if (!typed) return undefined
+  return props.options.find((opt) => opt.toLocaleLowerCase('tr') === typed)
+}
+
+// Leaving the field: in strict mode, text that spells out an option counts as picking it.
+function commitAndClose() {
+  if (props.strict && isOpen.value && hasTyped.value) {
+    const match = findTypedOption()
+    if (match !== undefined && match !== props.modelValue) emit('update:modelValue', match)
+  }
+  close()
 }
 
 function select(value: string) {
@@ -56,18 +77,29 @@ function onInput(e: Event) {
   query.value = target.value
   isOpen.value = true
   highlightedIndex.value = -1
-  emit('update:modelValue', target.value)
+  hasTyped.value = true
+  if (!props.strict) emit('update:modelValue', target.value)
 }
 
 function onFocus() {
   open()
+  if (props.strict) inputRef.value?.select()
 }
 
 function onBlur() {
-  setTimeout(close, 150)
+  setTimeout(commitAndClose, 150)
 }
 
 function onKeydown(e: KeyboardEvent) {
+  // Without this, Enter would submit the surrounding form before the typed option is picked.
+  if (props.strict && e.key === 'Enter' && highlightedIndex.value < 0 && isOpen.value && hasTyped.value) {
+    e.preventDefault()
+    const only = filteredOptions.value.length === 1 ? filteredOptions.value[0] : undefined
+    const match = findTypedOption() ?? (query.value.trim() ? only : undefined)
+    if (match !== undefined) select(match)
+    else close()
+    return
+  }
   if (!showDropdown.value) return
   if (e.key === 'ArrowDown') {
     e.preventDefault()
@@ -115,7 +147,7 @@ const rootRef = ref<HTMLElement | null>(null)
 
 function handleClickOutside(e: MouseEvent) {
   if (rootRef.value && !rootRef.value.contains(e.target as Node)) {
-    close()
+    commitAndClose()
   }
 }
 

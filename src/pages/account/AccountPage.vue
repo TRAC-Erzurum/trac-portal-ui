@@ -3,8 +3,10 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { Calendar, Camera, ChevronRight, Edit, Key, LogIn, Mail, Radio, Trash2, UserCircle, Phone, MapPin, HeartPulse, Briefcase, GraduationCap } from 'lucide-vue-next'
+import { Calendar, Camera, ChevronRight, Edit, History, Key, LogIn, Mail, Plus, RefreshCw, Radio, Trash2, UserCircle, Phone, MapPin, HeartPulse, Briefcase, GraduationCap } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import AddFormerCallSignSheet from '@/components/profile/AddFormerCallSignSheet.vue'
+import RenewCallSignSheet from '@/components/profile/RenewCallSignSheet.vue'
 import ChangePasswordSheet from '@/components/profile/ChangePasswordSheet.vue'
 import EditOperatorSheet from '@/components/profile/EditOperatorSheet.vue'
 import SetOperatorSheet from '@/components/profile/SetOperatorSheet.vue'
@@ -22,6 +24,11 @@ import { LocatorMapPreview } from '@/components/shared'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
+import {
+  type CallSignsOverview,
+  formatCallSignPeriod,
+  sortRequestsNewestFirst,
+} from '@/types/call-sign'
 
 interface Operator {
   id?: string
@@ -33,7 +40,16 @@ interface Operator {
   district?: string
   gridSquare?: string
   dmrId?: number | null
+  callSignVerified?: boolean
 }
+
+interface CallSignStatusLine {
+  text: string
+  reason: string | null
+  cancellable: boolean
+}
+
+const REJECTION_VISIBLE_MS = 30 * 24 * 60 * 60 * 1000
 
 interface Profile {
   id: string
@@ -77,6 +93,83 @@ const showEditOperator = ref(false)
 const showSetOperator = ref(false)
 const showChangePassword = ref(false)
 const pendingEditOperator = ref(false)
+const showRenewCallSign = ref(false)
+const showAddFormerCallSign = ref(false)
+const callSignOverview = ref<CallSignsOverview | null>(null)
+const isCancellingRequest = ref(false)
+
+const sortedCallSignRequests = computed(() => sortRequestsNewestFirst(callSignOverview.value?.requests ?? []))
+
+const pendingCallSignRequest = computed(() =>
+  sortedCallSignRequests.value.find((r) => r.status === 'pending') ?? null
+)
+
+const endedCallSigns = computed(() =>
+  (callSignOverview.value?.periods ?? []).filter((p) => p.validTo !== null)
+)
+
+const currentCallSignValidFrom = computed(() =>
+  (callSignOverview.value?.periods ?? []).find((p) => p.validTo === null)?.validFrom ?? null
+)
+
+const canChangeCallSign = computed(() =>
+  hasOperator.value &&
+  callSignOverview.value !== null &&
+  profile.value?.operator?.callSignVerified === true &&
+  !pendingCallSignRequest.value
+)
+
+const callSignStatus = computed<CallSignStatusLine | null>(() => {
+  const newest = sortedCallSignRequests.value[0]
+  if (!newest) return null
+  if (newest.status === 'pending') {
+    if (newest.type === 'registration') {
+      return { text: t('account.statusRegistrationPending'), reason: null, cancellable: false }
+    }
+    return {
+      text: t('account.statusRequestPending', { callSign: newest.callSign }),
+      reason: null,
+      cancellable: true,
+    }
+  }
+  if (
+    newest.status === 'rejected' &&
+    newest.processedAt &&
+    Date.now() - Date.parse(newest.processedAt) <= REJECTION_VISIBLE_MS
+  ) {
+    return {
+      text: t('account.statusRequestRejected', { callSign: newest.callSign }),
+      reason: newest.rejectionReason,
+      cancellable: false,
+    }
+  }
+  return null
+})
+
+async function fetchCallSigns() {
+  try {
+    callSignOverview.value = await api.get<CallSignsOverview>('/user/me/call-signs')
+  } catch {
+    callSignOverview.value = null
+  }
+}
+
+async function cancelPendingCallSignRequest() {
+  const pending = pendingCallSignRequest.value
+  if (!pending) return
+
+  isCancellingRequest.value = true
+  try {
+    await api.delete(`/user/me/call-sign-requests/${pending.id}`)
+    toast.success(t('account.requestCancelled'))
+    await fetchCallSigns()
+  } catch (e) {
+    const error = e as ApiError
+    toast.error(translateError(error.message))
+  } finally {
+    isCancellingRequest.value = false
+  }
+}
 
 const formattedCallSign = computed(() => {
   const op = profile.value?.operator
@@ -119,6 +212,7 @@ async function fetchProfile() {
   isLoading.value = true
   try {
     profile.value = await api.get<Profile>('/user/profile')
+    fetchCallSigns()
   } catch (e) {
     const error = e as ApiError
     toast.error(translateError(error.message))
@@ -299,6 +393,27 @@ watch(
 
         <Separator class="my-8" />
 
+        <div
+          v-if="callSignStatus"
+          class="rounded-lg border bg-muted/30 px-4 py-3 text-sm space-y-1"
+        >
+          <p class="font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span>{{ callSignStatus.text }}</span>
+            <button
+              v-if="callSignStatus.cancellable"
+              type="button"
+              class="text-primary underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
+              :disabled="isCancellingRequest"
+              @click="cancelPendingCallSignRequest"
+            >
+              {{ t('account.cancelRequest') }}
+            </button>
+          </p>
+          <p v-if="callSignStatus.reason" class="text-muted-foreground">
+            {{ t('account.rejectionReason', { reason: callSignStatus.reason }) }}
+          </p>
+        </div>
+
         <div v-if="!hasOperator" class="w-full min-w-0">
           <div class="rounded-xl border border-dashed border-border p-4 sm:p-6 space-y-4">
             <div class="flex items-start gap-4">
@@ -356,6 +471,18 @@ watch(
                 {{ t('common.edit') }}
               </Button>
               <Button
+                v-if="canChangeCallSign"
+                variant="outline"
+                size="sm"
+                class="w-full sm:w-auto"
+                @click="showRenewCallSign = true"
+                :title="t('account.renewCallSign')"
+                :aria-label="t('account.renewCallSign')"
+              >
+                <RefreshCw class="h-4 w-4 mr-2" />
+                {{ t('account.renewCallSign') }}
+              </Button>
+              <Button
                 variant="outline"
                 size="sm"
                 class="w-full sm:w-auto"
@@ -370,6 +497,31 @@ watch(
           </div>
           <p class="text-xs text-muted-foreground">{{ t('profile.qth') }}</p>
           <LocatorMapPreview :grid-square="gridSquareForMap" @click="onLocatorMapClick" />
+
+          <section v-if="callSignOverview" class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h3 class="flex items-center gap-2 font-semibold min-w-0 flex-1">
+                <History class="h-4 w-4 text-primary shrink-0" />
+                <span class="truncate">{{ t('account.formerCallSigns') }}</span>
+              </h3>
+              <Button
+                v-if="canChangeCallSign"
+                variant="outline"
+                size="sm"
+                class="shrink-0 w-full sm:w-auto"
+                @click="showAddFormerCallSign = true"
+                :title="t('account.addFormerCallSign')"
+                :aria-label="t('account.addFormerCallSign')"
+              >
+                <Plus class="h-4 w-4 mr-2" />
+                {{ t('account.addFormerCallSign') }}
+              </Button>
+            </div>
+            <ul v-if="endedCallSigns.length" class="space-y-1 text-sm">
+              <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period) }}</li>
+            </ul>
+            <p v-else class="text-sm text-muted-foreground">{{ t('account.noFormerCallSigns') }}</p>
+          </section>
         </div>
 
         <Separator class="my-8" />
@@ -571,6 +723,12 @@ watch(
       @updated="handleProfileUpdated" />
     <EditExpertiseSheet v-model:open="showEditExpertise" :initial-profile="profile" @updated="handleProfileUpdated" />
     <SetOperatorSheet v-model:open="showSetOperator" @updated="handleProfileUpdated" />
+    <RenewCallSignSheet v-model:open="showRenewCallSign" @updated="handleProfileUpdated" />
+    <AddFormerCallSignSheet
+      v-model:open="showAddFormerCallSign"
+      :current-valid-from="currentCallSignValidFrom"
+      @updated="handleProfileUpdated"
+    />
     <EditOperatorSheet v-if="hasOperator" v-model:open="showEditOperator" :initial-profile="profile" @updated="handleProfileUpdated" />
     <ChangePasswordSheet v-model:open="showChangePassword" />
   </AppLayout>

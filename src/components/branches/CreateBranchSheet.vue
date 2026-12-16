@@ -10,11 +10,12 @@ import { Label } from '@/components/ui/label'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { AutocompleteCombobox } from '@/components/shared'
+import { LocationField } from '@/components/shared'
 import { translateError } from '@/i18n'
 import { isValidCallSignFormat } from '@/lib/callsign'
 import { api, type ApiError } from '@/lib/api'
-import { useQthData, useFormValidation } from '@/composables'
+import { useFormValidation } from '@/composables'
+import { emptyLocation, isSameLocation, toLocationPayload, type LocationValue } from '@/types/location'
 
 const props = defineProps<{
   open: boolean
@@ -26,11 +27,10 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { cities, loadCities } = useQthData()
 
 const name = ref('')
 const type = ref<'branch' | 'representative'>('branch')
-const city = ref('')
+const location = ref<LocationValue>(emptyLocation())
 const address = ref('')
 const phone = ref('')
 const email = ref('')
@@ -103,10 +103,9 @@ watch(() => props.open, (isOpen) => {
   if (isOpen) {
     isSubmitted.value = false
     fieldErrors.value = {}
-    loadCities()
     name.value = ''
     type.value = 'branch'
-    city.value = ''
+    location.value = emptyLocation()
     address.value = ''
     phone.value = ''
     email.value = ''
@@ -127,10 +126,11 @@ async function handleSubmit() {
 
   isLoading.value = true
   try {
+    const { country, city } = toLocationPayload(location.value)
     const payload: Record<string, unknown> = {
       name: name.value.trim(),
       type: type.value,
-      city: city.value.trim() || undefined,
+      ...(isSameLocation(location.value, emptyLocation()) ? {} : { country, city }),
       address: address.value.trim() || undefined,
       phone: phone.value.trim() || undefined,
       email: email.value.trim() || undefined
@@ -191,15 +191,12 @@ async function handleSubmit() {
           </Select>
         </div>
 
-        <div class="space-y-2">
-          <Label for="city">{{ t('form.city') }}</Label>
-          <AutocompleteCombobox
-            id="city"
-            v-model="city"
-            :options="cities"
-            :placeholder="t('form.cityPlaceholder')"
-          />
-        </div>
+        <LocationField
+          v-model="location"
+          :show-map="false"
+          :show-district="false"
+          id-prefix="create-branch"
+        />
 
         <Separator />
 

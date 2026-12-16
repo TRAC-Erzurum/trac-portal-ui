@@ -23,14 +23,23 @@ import {
 } from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import { translateError } from '@/i18n'
+import { formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
+import { getFollowUpRelation, isFollowUpType } from '@/lib/observation-lifecycle'
 import { api, type ApiError } from '@/lib/api'
-import type { Observation, ObservationSeverity, ObservationType } from '@/types/disaster'
+import type {
+  Observation,
+  ObservationResourceKind,
+  ObservationSeverity,
+  ObservationType,
+} from '@/types/disaster'
 
 const props = defineProps<{
   open: boolean
   disasterId: string
   parentObservation: Observation | null
+  /** Children of the parent root: candidates for the record a follow-up acts on. */
+  children?: Observation[]
   initialType?: ObservationType
 }>()
 
@@ -39,19 +48,72 @@ const emit = defineEmits<{
   created: []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+
+const RESOURCE_KINDS: ObservationResourceKind[] = [
+  'WATER',
+  'FOOD',
+  'SHELTER',
+  'MEDICAL_SUPPLIES',
+  'ENERGY',
+  'PERSONNEL',
+  'OTHER',
+]
 
 const type = ref<ObservationType | ''>('')
 const severity = ref<ObservationSeverity | 'NONE'>('NONE')
 const description = ref('')
 const eventTime = ref('')
 const photoFiles = ref<File[]>([])
+const targetId = ref('')
+const resourceKind = ref<ObservationResourceKind | ''>('')
 const isLoading = ref(false)
 
 const allowedTypes = computed(() => {
   if (!props.parentObservation) return []
   return getAllowedChildTypes(props.parentObservation.type)
 })
+
+// A follow-up that does not act on the root itself must name the specific record it acts on.
+// When the root is a valid target, the API links it and nothing is sent.
+const requiresTarget = computed(() => {
+  const parent = props.parentObservation
+  const selected = type.value
+  if (!parent || !selected) return false
+  return isFollowUpType(selected) && getFollowUpRelation(selected, parent.type) === null
+})
+
+const targetOptions = computed<Observation[]>(() => {
+  const selected = type.value
+  if (!requiresTarget.value || !selected) return []
+  return (props.children ?? [])
+    .filter((child) => getFollowUpRelation(selected, child.type) !== null)
+    .sort((a, b) => new Date(a.eventTime).getTime() - new Date(b.eventTime).getTime())
+})
+
+const noTargetAvailable = computed(() => requiresTarget.value && targetOptions.value.length === 0)
+
+const showResourceKind = computed(() => type.value === 'RESOURCE_NEED')
+
+const canSubmit = computed(() => {
+  if (noTargetAvailable.value) return false
+  if (requiresTarget.value && !targetId.value) return false
+  if (showResourceKind.value && !resourceKind.value) return false
+  return true
+})
+
+function defaultTargetId(): string {
+  return targetOptions.value.length === 1 ? (targetOptions.value[0]?.id ?? '') : ''
+}
+
+function targetOptionLabel(option: Observation): string {
+  const parts = [
+    t(`disaster.observationType.${option.type}`),
+    formatTime(option.eventTime, locale.value),
+  ]
+  if (option.resourceKind) parts.push(t(`disaster.resourceKind.${option.resourceKind}`))
+  return parts.join(' · ')
+}
 
 function toLocalDatetimeValue(date = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -73,11 +135,20 @@ watch(() => props.open, (isOpen) => {
     description.value = ''
     eventTime.value = toLocalDatetimeValue()
     photoFiles.value = []
+    resourceKind.value = ''
+    targetId.value = defaultTargetId()
+  }
+})
+
+// Keeps the chosen target when it is still valid; otherwise falls back to the default (single option or none).
+watch(targetOptions, (options) => {
+  if (!options.some((option) => option.id === targetId.value)) {
+    targetId.value = defaultTargetId()
   }
 })
 
 async function handleSubmit() {
-  if (!props.parentObservation || !type.value) {
+  if (!props.parentObservation || !type.value || !canSubmit.value) {
     toast.error(t('form.validation.required'))
     return
   }
@@ -89,6 +160,8 @@ async function handleSubmit() {
       {
         parentObservationId: props.parentObservation.id,
         type: type.value,
+        followsObservationId: requiresTarget.value ? targetId.value : undefined,
+        resourceKind: showResourceKind.value ? resourceKind.value || undefined : undefined,
         severity: severity.value === 'NONE' ? undefined : severity.value,
         description: description.value.trim() || undefined,
         eventTime: eventTime.value ? new Date(eventTime.value).toISOString() : undefined,
@@ -136,6 +209,37 @@ async function handleSubmit() {
           </Select>
         </div>
 
+        <div v-if="requiresTarget" class="space-y-2">
+          <Label for="add-info-target">{{ t('disaster.followTarget') }}</Label>
+          <Select v-model="targetId" :disabled="noTargetAvailable">
+            <SelectTrigger id="add-info-target" class="w-full">
+              <SelectValue :placeholder="t('disaster.followTarget')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="opt in targetOptions" :key="opt.id" :value="opt.id">
+                {{ targetOptionLabel(opt) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <p v-if="noTargetAvailable" class="text-xs text-muted-foreground">
+            {{ t('disaster.followTargetNone') }}
+          </p>
+        </div>
+
+        <div v-if="showResourceKind" class="space-y-2">
+          <Label for="add-info-resource-kind">{{ t('disaster.resourceKindLabel') }}</Label>
+          <Select v-model="resourceKind">
+            <SelectTrigger id="add-info-resource-kind" class="w-full">
+              <SelectValue :placeholder="t('disaster.resourceKindLabel')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="kind in RESOURCE_KINDS" :key="kind" :value="kind">
+                {{ t(`disaster.resourceKind.${kind}`) }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         <div class="space-y-2">
           <Label id="add-info-severity-label">{{ t('disaster.severity') }}</Label>
           <SeverityRadioGroup v-model="severity" label-id="add-info-severity-label" />
@@ -152,7 +256,7 @@ async function handleSubmit() {
         </div>
 
         <div class="space-y-2">
-          <Label for="add-info-description">{{ t('disaster.description') }}</Label>
+          <Label for="add-info-description">{{ showResourceKind ? t('disaster.note') : t('disaster.description') }}</Label>
           <Textarea
             id="add-info-description"
             v-model="description"
@@ -168,7 +272,7 @@ async function handleSubmit() {
             <X class="h-4 w-4 mr-2" />
             {{ t('common.cancel') }}
           </Button>
-          <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading">
+          <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading || !canSubmit">
             <Check class="h-4 w-4 mr-2" />
             {{ isLoading ? t('common.loading') : t('common.save') }}
           </Button>

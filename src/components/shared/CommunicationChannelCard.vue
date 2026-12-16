@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { getMapLocatorUrl, WGS84ToMaidenhead } from '@/lib/maidenhead'
 import type { CommunicationChannel } from '@/types/communication-channel'
+import { DEFAULT_COUNTRY } from '@/types/location'
 
 const props = withDefaults(
   defineProps<{
@@ -180,8 +181,15 @@ const aprsStationType = computed(() => {
 const locationParts = computed(() => {
   const parts: string[] = []
   if (c.value.location?.trim()) parts.push(c.value.location.trim())
-  if (c.value.district?.trim()) parts.push(c.value.district.trim())
-  if (branchCity.value?.trim() && c.value.district?.trim()) parts.push(branchCity.value.trim())
+  const district = c.value.district?.trim()
+  const channelCity = c.value.city?.trim()
+  const country = c.value.country?.trim()
+  const isAbroad = !!country && country !== DEFAULT_COUNTRY
+  if (district) parts.push(district)
+  // The branch's province stands in for a missing one, but not abroad.
+  const province = channelCity || (isAbroad ? '' : branchCity.value?.trim())
+  if (province && (district || channelCity)) parts.push(province)
+  if (isAbroad) parts.push(country)
   return parts
 })
 
