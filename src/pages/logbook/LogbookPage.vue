@@ -6,7 +6,6 @@ import { BookOpen, ChevronDown, FileUp, Lock, Pencil, Plus, Trash2, X } from 'lu
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { api, type ApiError } from '@/lib/api'
@@ -102,8 +101,14 @@ function statusBadgeClass(status: LogbookEntryStatus): string {
   return 'bg-emerald-500/20 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300'
 }
 
+/** "59 / 57", "59 / —", or empty when neither report was logged. */
+function rstDisplay(item: LogbookItem): string {
+  if (!item.rstSent && !item.rstRcvd) return ''
+  return `${item.rstSent || '—'} / ${item.rstRcvd || '—'}`
+}
+
 function modeDisplay(item: LogbookItem): string {
-  if (!item.mode) return '-'
+  if (!item.mode) return '—'
   return item.submode ? `${item.mode} (${item.submode})` : item.mode
 }
 
@@ -138,19 +143,27 @@ async function handleDelete() {
   <AppLayout :title="t('nav.logbook')">
     <div class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:w-1/2 lg:min-w-0 flex flex-col gap-2">
+        <div class="w-full lg:flex-1 lg:min-w-0 flex flex-col gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <div class="w-full sm:w-auto flex items-center gap-2">
-              <Label for="logbook-from" class="shrink-0">{{ t('logbook.from') }}</Label>
-              <DateTimePicker id="logbook-from" v-model="fromDate" class="w-full sm:w-40" />
-            </div>
-            <div class="w-full sm:w-auto flex items-center gap-2">
-              <Label for="logbook-to" class="shrink-0">{{ t('logbook.to') }}</Label>
-              <DateTimePicker id="logbook-to" v-model="toDate" :min-date="fromDate || undefined" class="w-full sm:w-40" />
-            </div>
+            <DateTimePicker
+              id="logbook-from"
+              v-model="fromDate"
+              :prefix="t('logbook.from')"
+              class="w-full sm:w-52"
+            />
+            <DateTimePicker
+              id="logbook-to"
+              v-model="toDate"
+              :prefix="t('logbook.to')"
+              :min-date="fromDate || undefined"
+              class="w-full sm:w-52"
+            />
             <Select v-model="statusFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[160px]">
-                <SelectValue />
+              <SelectTrigger class="w-full sm:w-auto sm:min-w-[200px]" :aria-label="t('logbook.statusPrefix')">
+                <span class="flex min-w-0 items-center gap-1.5">
+                  <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
+                  <SelectValue />
+                </span>
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">{{ t('logbook.filterAll') }}</SelectItem>
@@ -161,7 +174,7 @@ async function handleDelete() {
             </Select>
           </div>
         </div>
-        <div class="trac-top-actions">
+        <div class="trac-top-actions lg:w-auto lg:shrink-0">
           <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
             <FileUp class="h-4 w-4" />
             {{ t('logbook.importAdif') }}
@@ -226,9 +239,9 @@ async function handleDelete() {
                   <div v-else class="text-xs text-muted-foreground">{{ item.netName }}</div>
                 </template>
               </td>
-              <td class="px-3 py-2">{{ item.band ?? '-' }}</td>
+              <td class="px-3 py-2">{{ item.band ?? '—' }}</td>
               <td class="px-3 py-2">{{ modeDisplay(item) }}</td>
-              <td class="px-3 py-2 whitespace-nowrap">{{ item.rstSent || '-' }} / {{ item.rstRcvd || '-' }}</td>
+              <td class="px-3 py-2 whitespace-nowrap">{{ rstDisplay(item) || '—' }}</td>
               <td class="px-3 py-2">
                 <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', statusBadgeClass(item.status)]">
                   {{ t(statusLabelKey(item.status)) }}
@@ -268,9 +281,11 @@ async function handleDelete() {
             </router-link>
             <div v-else class="text-xs text-muted-foreground">{{ item.netName }}</div>
           </template>
-          <div class="text-sm">{{ t('logbook.colBand') }}: {{ item.band ?? '-' }} · {{ t('logbook.colMode') }}: {{ modeDisplay(item) }}</div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-muted-foreground">RST {{ item.rstSent || '-' }} / {{ item.rstRcvd || '-' }}</span>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm">
+              {{ [item.band, modeDisplay(item)].filter((v) => v && v !== '—').join(' · ') }}
+              <span v-if="rstDisplay(item)" class="text-xs text-muted-foreground"> · RST {{ rstDisplay(item) }}</span>
+            </span>
             <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
               <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.edit')" @click="openEdit(item)">
                 <Pencil class="h-4 w-4" />
@@ -285,22 +300,16 @@ async function handleDelete() {
       </div>
       </template>
 
-      <div v-if="hasMore && !isLoading" class="flex justify-center pt-4 pb-16 lg:pb-0">
+      <div v-if="hasMore && !isLoading" class="flex justify-center pt-4">
         <Button variant="outline" class="trac-load-more-btn" :disabled="isLoadingMore" @click="loadMore">
           <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
           {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
         </Button>
       </div>
-    </div>
 
-    <Button
-      variant="outline"
-      class="fixed bottom-20 right-4 h-14 w-14 rounded-full shadow-lg z-40 bg-background lg:hidden p-0"
-      :aria-label="t('logbook.addEntry')"
-      @click="openCreate"
-    >
-      <Plus class="h-6 w-6" />
-    </Button>
+      <!-- Room above the mobile bottom navigation -->
+      <div class="pb-16 lg:pb-0" aria-hidden="true" />
+    </div>
 
     <Dialog :open="deletingEntry !== null" @update:open="(v: boolean) => { if (!v) deletingEntry = null }">
       <DialogContent>

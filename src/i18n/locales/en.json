@@ -857,7 +857,8 @@
     "frequencyPlaceholder": "145.500",
     "rstPlaceholder": "59",
     "importDropHint": ".adi or .adif file",
-    "importChangeFile": "Change"
+    "importChangeFile": "Change",
+    "statusPrefix": "Status"
   },
   "contests": {
     "nameEntity": "contest",
@@ -875,7 +876,6 @@
     "recurrenceWeekly": "Weekly",
     "recurrenceMonthly": "Monthly",
     "recurrenceYearly": "Yearly",
-    "currentPeriod": "Period",
     "timeLeft": "{time} left",
     "periodUpcoming": "Upcoming",
     "periodOpen": "In progress",
@@ -977,12 +977,14 @@
     "rankCountRange": "Must be between 1 and 10.",
     "thresholdMin": "Must be at least 1.",
     "createButton": "Create",
-    "rankSummary": "Certificate for the top {count}",
-    "thresholdSummary": "Certificate for {value} points or more",
-    "graceSummary": "Late log window: {value}",
     "durationDaysHours": "{days}d {hours}h",
     "durationHoursMinutes": "{hours}h {minutes}m",
-    "durationMinutes": "{minutes}m"
+    "durationMinutes": "{minutes}m",
+    "rankCertificate": "Top {count}",
+    "thresholdCertificate": "{value} points or more",
+    "noStandings": "No scores in this period yet.",
+    "fromDate": "from {date}",
+    "standings": "Standings"
   },
   "userManagement": {
     "searchPlaceholder": "Search email or name...",

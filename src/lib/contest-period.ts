@@ -26,6 +26,17 @@ export function contestPeriodLabel(key: string, t: Translate, locale: string = '
  * YEARLY "YYYY".
  */
 
+/** Period key the API uses for the period starting at `start` ("2026-W51", "2026-12", "2026"). */
+export function periodKeyFor(recurrence: RecurringRecurrence, start: Date): string {
+  if (recurrence === 'MONTHLY') return `${start.getUTCFullYear()}-${pad(start.getUTCMonth() + 1)}`
+  if (recurrence === 'YEARLY') return String(start.getUTCFullYear())
+  // ISO week: the week belongs to the year of its Thursday.
+  const thursday = new Date(start.getTime() + 3 * DAY_MS)
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1)
+  const week = Math.floor((thursday.getTime() - yearStart) / DAY_MS / 7) + 1
+  return `${thursday.getUTCFullYear()}-W${pad(week)}`
+}
+
 /** Monday 00:00 UTC of the ISO week that contains the calendar day "YYYY-MM-DD". */
 function weekStartOfDay(day: string): Date | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(day)

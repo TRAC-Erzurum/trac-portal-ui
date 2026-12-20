@@ -10,7 +10,7 @@ import ContestSheet from '@/components/contests/ContestSheet.vue'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { contestRecurrenceLabel } from '@/constants/contest'
-import { contestPeriodLabel } from '@/lib/contest-period'
+import { contestPeriodLabel, periodKeyFor, periodStartContaining } from '@/lib/contest-period'
 import type { ContestSummary, ContestOrganizer, ContestPeriodStatus } from '@/types/contest'
 
 const { t, locale } = useI18n()
@@ -97,6 +97,24 @@ const applyFilter = () => {
   loadContests()
 }
 
+/**
+ * The period a card shows. For a running recurring contest the list API returns the next,
+ * not yet started period as the last one; the live period is the one containing now.
+ */
+const cardPeriod = (c: ContestSummary): { key: string | null; status: ContestPeriodStatus | null; end: string | null } => {
+  const now = new Date()
+  if (
+    c.recurrence !== 'ONE_TIME' &&
+    c.currentPeriodStatus === 'UPCOMING' &&
+    !c.cancelledAt &&
+    new Date(c.startsAt).getTime() <= now.getTime()
+  ) {
+    const start = periodStartContaining(c.recurrence, now)
+    return { key: periodKeyFor(c.recurrence, start), status: 'OPEN', end: c.currentPeriodStart }
+  }
+  return { key: c.currentPeriodKey, status: c.currentPeriodStatus, end: c.currentPeriodEnd }
+}
+
 const timeLeft = (end?: string | null): string => {
   if (!end) return ""
   const ms = new Date(end).getTime() - Date.now()
@@ -131,7 +149,7 @@ onMounted(() => {
               {{ tab === 'active' ? t('contests.tabActive') : tab === 'upcoming' ? t('contests.tabUpcoming') : t('contests.tabPast') }}
             </Button>
             <Select v-model="organizerFilter" @update:model-value="applyFilter()">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[160px]">
+              <SelectTrigger class="w-full sm:w-[220px]">
                 <SelectValue :placeholder="t('contests.allOrganizers')" />
               </SelectTrigger>
               <SelectContent>
@@ -183,24 +201,27 @@ onMounted(() => {
             <span>·</span>
             <span>{{ contestRecurrenceLabel(c.recurrence, t) }}</span>
           </div>
-          <div class="flex flex-wrap items-center gap-2 mt-3">
-            <span v-if="c.currentPeriodStatus" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="statusBadgeClass[c.currentPeriodStatus]">
-              {{ statusLabels[c.currentPeriodStatus] }}
+          <div v-for="p in [cardPeriod(c)]" :key="p.key ?? 'none'" class="flex flex-wrap items-center gap-2 mt-3">
+            <span v-if="p.status" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="statusBadgeClass[p.status]">
+              {{ statusLabels[p.status] }}
             </span>
-            <span v-if="c.currentPeriodKey && c.currentPeriodKey !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(c.currentPeriodKey, t, locale) }}</span>
-            <span v-if="c.currentPeriodStatus === 'OPEN' && timeLeft(c.currentPeriodEnd)" class="text-xs text-muted-foreground">
-              {{ t('contests.timeLeft', { time: timeLeft(c.currentPeriodEnd) }) }}
+            <span v-if="p.key && p.key !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(p.key, t, locale) }}</span>
+            <span v-if="p.status === 'OPEN' && timeLeft(p.end)" class="text-xs text-muted-foreground">
+              {{ t('contests.timeLeft', { time: timeLeft(p.end) }) }}
             </span>
           </div>
         </RouterLink>
       </div>
 
-      <div v-if="hasMore && !isLoading" class="pt-4 pb-16 lg:pb-0">
+      <div v-if="hasMore && !isLoading" class="pt-4">
         <Button variant="outline" class="trac-load-more-btn" :disabled="isLoadingMore" @click="loadMore">
           <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
           {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
         </Button>
       </div>
+
+      <!-- Room above the mobile bottom navigation -->
+      <div class="pb-16 lg:pb-0" aria-hidden="true" />
     </div>
 
     <ContestSheet

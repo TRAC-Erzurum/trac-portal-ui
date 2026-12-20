@@ -42,6 +42,8 @@ const props = withDefaults(defineProps<{
   minDate?: string
   /** Latest selectable day, "YYYY-MM-DD". */
   maxDate?: string
+  /** Short muted label inside the field, before the value (filter bars). */
+  prefix?: string
   /** 0 = Sunday, 1 = Monday. Defaults to the UI language convention. */
   weekStartsOn?: 0 | 1
   class?: HTMLAttributes['class']
@@ -53,6 +55,7 @@ const props = withDefaults(defineProps<{
   invalid: false,
   minDate: undefined,
   maxDate: undefined,
+  prefix: undefined,
   weekStartsOn: undefined,
   class: undefined,
 })
@@ -140,6 +143,7 @@ const maxValue = computed(() => dayBound(props.maxDate, true))
     <DatePickerField
       v-slot="{ segments }"
       data-slot="date-time-picker"
+      :aria-label="prefix"
       :aria-invalid="invalid || undefined"
       :class="cn(
         'border-input dark:bg-input/30 flex h-9 w-full min-w-0 items-center rounded-md border bg-transparent pl-3 pr-1 text-base shadow-xs transition-[color,box-shadow] outline-none md:text-sm',
@@ -149,6 +153,7 @@ const maxValue = computed(() => dayBound(props.maxDate, true))
         props.class,
       )"
     >
+      <span v-if="prefix" class="mr-1.5 shrink-0 text-muted-foreground">{{ prefix }}</span>
       <div class="flex flex-1 items-center tabular-nums">
         <template v-for="item in segments" :key="item.part">
           <DatePickerInput v-if="item.part === 'literal'" :part="item.part" class="text-muted-foreground">

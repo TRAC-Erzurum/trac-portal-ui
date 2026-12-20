@@ -857,7 +857,8 @@
     "frequencyPlaceholder": "145.500",
     "rstPlaceholder": "59",
     "importDropHint": ".adi veya .adif dosyası",
-    "importChangeFile": "Değiştir"
+    "importChangeFile": "Değiştir",
+    "statusPrefix": "Durum"
   },
   "contests": {
     "nameEntity": "yarışma",
@@ -875,7 +876,6 @@
     "recurrenceWeekly": "Haftalık",
     "recurrenceMonthly": "Aylık",
     "recurrenceYearly": "Yıllık",
-    "currentPeriod": "Dönem",
     "timeLeft": "{time} kaldı",
     "periodUpcoming": "Yaklaşan",
     "periodOpen": "Devam ediyor",
@@ -977,12 +977,14 @@
     "rankCountRange": "1 ile 10 arasında olmalı.",
     "thresholdMin": "En az 1 olmalı.",
     "createButton": "Oluştur",
-    "rankSummary": "İlk {count} kişiye sertifika",
-    "thresholdSummary": "{value} puan ve üzerine sertifika",
-    "graceSummary": "Geç log süresi: {value}",
     "durationDaysHours": "{days} g {hours} sa",
     "durationHoursMinutes": "{hours} sa {minutes} dk",
-    "durationMinutes": "{minutes} dk"
+    "durationMinutes": "{minutes} dk",
+    "rankCertificate": "İlk {count} kişiye",
+    "thresholdCertificate": "{value} puan ve üzerine",
+    "noStandings": "Bu dönemde henüz puan alan yok.",
+    "fromDate": "{date} itibarıyla",
+    "standings": "Sıralama"
   },
   "userManagement": {
     "searchPlaceholder": "E-posta veya ad ara...",

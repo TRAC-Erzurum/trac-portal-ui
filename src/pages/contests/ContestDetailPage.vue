@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Medal, Pencil, Target, Trash2, Trophy, X, XCircle } from 'lucide-vue-next'
+import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, X, XCircle } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -142,6 +142,17 @@ const deleteContest = async () => {
   }
 }
 
+/** "Tek sefer · 21.12.2026 10:00 – 28.12.2026 18:00" or "Haftalık · 21.12.2026 03:00'dan itibaren". */
+const scheduleSummary = computed(() => {
+  const c = contest.value
+  if (!c) return ''
+  const recurrence = contestRecurrenceLabel(c.recurrence, t)
+  const start = formatDateTime(c.startsAt, locale.value)
+  if (c.recurrence === 'ONE_TIME') return `${recurrence} · ${start} – ${formatDateTime(c.endsAt, locale.value)}`
+  if (c.endsAt) return `${recurrence} · ${start} – ${formatDateTime(c.endsAt, locale.value)}`
+  return `${recurrence} · ${t('contests.fromDate', { date: start })}`
+})
+
 const canDelete = computed(() =>
   !!contest.value && new Date(contest.value.startsAt).getTime() > Date.now(),
 )
@@ -158,36 +169,65 @@ onMounted(() => fetchContest())
       </div>
 
       <template v-else-if="contest">
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
-          <div class="space-y-1">
-            <p class="text-sm text-muted-foreground">{{ contest.organizer.name }}</p>
-            <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span>{{ t(`contests.scoring.${contest.metric}.title`) }}</span>
-              <span>·</span>
-              <span>{{ contestRecurrenceLabel(contest.recurrence, t) }}</span>
+        <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
+          <div class="flex justify-center sm:justify-start shrink-0">
+            <div class="h-24 w-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center">
+              <Trophy class="h-12 w-12 text-amber-500 dark:text-amber-400" aria-hidden="true" />
             </div>
-            <p class="text-xs text-muted-foreground">{{ t(`contests.scoring.${contest.metric}.rule`) }}</p>
-            <p v-if="contest.cancelledAt" class="text-sm font-medium text-red-600 dark:text-red-400">{{ t('contests.periodCancelled') }}</p>
-            <p v-if="contest.description" class="text-sm mt-2">{{ contest.description }}</p>
-            <p class="text-sm mt-1">
-              <span v-if="contest.rankCount" class="mr-3">{{ t('contests.rankSummary', { count: contest.rankCount }) }}</span>
-              <span v-if="contest.thresholdValue">{{ t('contests.thresholdSummary', { value: contest.thresholdValue }) }}</span>
-            </p>
-            <p class="text-xs text-muted-foreground">{{ t('contests.graceSummary', { value: contestGraceLabel(contest.graceHours, t) }) }}</p>
           </div>
-          <div v-if="contest.canManage" class="flex items-center gap-2 flex-shrink-0">
-            <Button variant="outline" size="sm" @click="isEditSheetOpen = true">
-              <Pencil class="h-4 w-4" />
-              {{ t('contests.edit') }}
-            </Button>
-            <Button v-if="!contest.cancelledAt" variant="outline" size="sm" class="text-amber-600 dark:text-amber-400" @click="showCancelDialog = true">
-              <XCircle class="h-4 w-4" />
-              {{ t('contests.cancel') }}
-            </Button>
-            <Button v-if="canDelete" variant="outline" size="sm" class="text-red-600 dark:text-red-400" @click="showDeleteDialog = true">
-              <Trash2 class="h-4 w-4" />
-              {{ t('contests.delete') }}
-            </Button>
+          <div class="flex-1 min-w-0 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                <span class="flex items-center gap-2">
+                  <Building2 class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {{ contest.organizer.isHeadquarters ? t('contests.headquarters') : contest.organizer.name }}
+                </span>
+                <span class="flex items-center gap-2">
+                  <CalendarClock class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {{ scheduleSummary }}
+                </span>
+                <span v-if="contest.cancelledAt" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="periodStatusClass.CANCELLED">
+                  {{ t('contests.periodCancelled') }}
+                </span>
+              </div>
+              <div v-if="contest.canManage" class="flex flex-wrap items-center gap-2 shrink-0">
+                <Button variant="outline" size="sm" @click="isEditSheetOpen = true">
+                  <Pencil class="h-4 w-4" />
+                  {{ t('contests.edit') }}
+                </Button>
+                <Button v-if="!contest.cancelledAt" variant="outline" size="sm" @click="showCancelDialog = true">
+                  <XCircle class="h-4 w-4" />
+                  {{ t('contests.cancel') }}
+                </Button>
+                <Button v-if="canDelete" variant="outline" size="sm" class="trac-btn-destructive-outlined" @click="showDeleteDialog = true">
+                  <Trash2 class="h-4 w-4" />
+                  {{ t('contests.delete') }}
+                </Button>
+              </div>
+            </div>
+            <p v-if="contest.description" class="text-sm whitespace-pre-line">{{ contest.description }}</p>
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8">
+              <div>
+                <dt class="text-xs text-muted-foreground">{{ t('contests.sectionScoring') }}</dt>
+                <dd class="font-medium">{{ t(`contests.scoring.${contest.metric}.title`) }}</dd>
+                <dd class="text-xs text-muted-foreground">{{ t(`contests.scoring.${contest.metric}.rule`) }}</dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted-foreground">{{ t('contests.sectionCertificate') }}</dt>
+                <dd v-if="contest.rankCount" class="font-medium">
+                  {{ t('contests.rankCertificate', { count: contest.rankCount }) }}
+                  <span v-if="contest.rankCertificateTemplateName" class="block text-xs font-normal text-muted-foreground">{{ contest.rankCertificateTemplateName }}</span>
+                </dd>
+                <dd v-if="contest.thresholdValue" class="font-medium" :class="contest.rankCount ? 'mt-1' : ''">
+                  {{ t('contests.thresholdCertificate', { value: contest.thresholdValue }) }}
+                  <span v-if="contest.thresholdCertificateTemplateName" class="block text-xs font-normal text-muted-foreground">{{ contest.thresholdCertificateTemplateName }}</span>
+                </dd>
+              </div>
+              <div>
+                <dt class="text-xs text-muted-foreground">{{ t('contests.grace') }}</dt>
+                <dd class="font-medium">{{ contestGraceLabel(contest.graceHours, t) }}</dd>
+              </div>
+            </dl>
           </div>
         </div>
 
@@ -197,10 +237,10 @@ onMounted(() => fetchContest())
           <div class="flex items-center justify-between gap-2 mb-4">
             <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
               <Trophy class="h-4 w-4" aria-hidden="true" />
-              {{ t('contests.currentPeriod') }}
+              {{ t('contests.standings') }}
             </h3>
-            <Select v-model="selectedPeriodKey" class="w-auto min-w-[160px]">
-              <SelectTrigger><SelectValue /></SelectTrigger>
+            <Select v-if="periods.length > 1" v-model="selectedPeriodKey">
+              <SelectTrigger class="w-auto min-w-[160px]"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
               </SelectContent>
@@ -250,20 +290,23 @@ onMounted(() => fetchContest())
               </tbody>
             </table>
           </div>
-          <p v-else-if="standings && currentPeriod?.status !== 'UPCOMING'" class="py-8 text-center text-sm text-muted-foreground">{{ t('common.noResults') }}</p>
+          <p v-else-if="standings && currentPeriod?.status !== 'UPCOMING'" class="py-8 text-center text-sm text-muted-foreground">{{ t('contests.noStandings') }}</p>
         </section>
       </template>
+
+      <!-- Room above the mobile bottom navigation -->
+      <div class="pb-16 lg:pb-0" aria-hidden="true" />
     </div>
 
     <ContestSheet :open="isEditSheetOpen" :contest="contest" @update:open="isEditSheetOpen = $event" @saved="fetchContest()" />
 
     <Sheet :open="!!breakdownOperator" @update:open="breakdownOperator = null">
-      <SheetContent class="w-full sm:max-w-lg overflow-y-auto">
+      <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
         <SheetHeader>
           <SheetTitle>{{ breakdownOperator?.callSign }}</SheetTitle>
           <SheetDescription>{{ breakdownOperator?.operatorName }}</SheetDescription>
         </SheetHeader>
-        <div class="py-4 space-y-2">
+        <div class="py-4 px-1 space-y-2">
           <p v-if="isLoadingBreakdown" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
           <p v-else-if="breakdownItems.length === 0" class="text-sm text-muted-foreground">{{ t('contests.noBreakdown') }}</p>
           <div v-for="(item, i) in breakdownItems" :key="i" class="rounded border border-border/50 p-3 text-sm">
