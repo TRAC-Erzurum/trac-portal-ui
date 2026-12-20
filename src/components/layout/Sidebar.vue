@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import type { Component } from 'vue'
-import { Award, BarChart3, Building2, ClipboardList, Inbox, KeyRound, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, UserCog, Users } from 'lucide-vue-next'
+import { Award, BarChart3, BookOpen, Building2, ClipboardList, Inbox, KeyRound, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, Trophy, UserCog, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
@@ -65,6 +65,8 @@ const allNavItems = computed(() => {
   const items: NavItem[] = [
     { icon: BarChart3, label: t('nav.insights'), route: '/insights', restricted: true },
     { icon: ClipboardList, label: t('nav.inventory'), route: `/operators/${operatorId}/inventory`, restricted: true },
+    ...(operatorId ? [{ icon: BookOpen, label: t('nav.logbook'), route: '/logbook', restricted: false }] : []),
+    { icon: Trophy, label: t('nav.contests'), route: '/contests', restricted: false },
     { icon: Award, label: t('nav.certificates'), route: '/certificates', restricted: true },
     { icon: Map, label: t('nav.map'), route: '/map', restricted: false },
     { icon: Siren, label: t('nav.disasters'), route: '/disasters', restricted: false },
