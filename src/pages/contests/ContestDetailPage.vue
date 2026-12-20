@@ -13,6 +13,7 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
 import { translateError } from '@/i18n'
 import { formatDateTimeUtc } from '@/lib/formatters'
+import { contestPeriodLabel } from '@/lib/contest-period'
 import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestMetric, ContestRecurrence, ContestPeriodStatus } from '@/types/contest'
@@ -70,7 +71,7 @@ const periodStatusClass: Record<ContestPeriodStatus, string> = {
 }
 
 function periodLabel(p: ContestPeriod): string {
-  return p.key === 'once' ? t('contests.recurrenceOneTime') : p.key
+  return contestPeriodLabel(p.key, t, locale.value)
 }
 
 const periods = computed<ContestPeriod[]>(() =>
@@ -282,10 +283,10 @@ onMounted(() => fetchContest())
               <span v-if="!item.counted" class="text-xs text-amber-600 dark:text-amber-400">{{ t('contests.notCounted') }}</span>
             </div>
             <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
-              {{ item.netName }} — {{ item.stationCallSign }} — {{ item.at ? formatDateTimeUtc(item.at, locale) : "" }}
+              {{ [item.netName, item.stationCallSign, item.at ? formatDateTimeUtc(item.at, locale) : ''].filter(Boolean).join(' — ') }}
             </div>
             <div v-else class="text-xs text-muted-foreground mt-1">
-              {{ item.counterpart }} · {{ item.band }} · {{ item.mode }} · {{ item.at ? formatDateTimeUtc(item.at, locale) : "" }}
+              {{ [item.counterpart, item.band, item.mode, item.at ? formatDateTimeUtc(item.at, locale) : ''].filter(Boolean).join(' · ') }}
             </div>
           </div>
         </div>

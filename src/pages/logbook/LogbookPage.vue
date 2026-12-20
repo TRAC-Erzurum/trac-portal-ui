@@ -213,7 +213,7 @@ async function handleDelete() {
               <td class="px-3 py-2 whitespace-nowrap">{{ formatDateTimeUtc(item.qsoAt) }}</td>
               <td class="px-3 py-2">
                 <div class="font-medium">{{ item.counterpartCallSign }}</div>
-                <template v-if="item.kind === 'net' && item.netName">
+                <template v-if="item.netName">
                   <router-link v-if="canOpenNet && item.netId" :to="`/nets/${item.netId}`" class="text-xs text-muted-foreground hover:underline">
                     {{ item.netName }}
                   </router-link>
@@ -256,7 +256,7 @@ async function handleDelete() {
               {{ t(statusLabelKey(item.status)) }}
             </span>
           </div>
-          <template v-if="item.kind === 'net' && item.netName">
+          <template v-if="item.netName">
             <router-link v-if="canOpenNet && item.netId" :to="`/nets/${item.netId}`" class="text-xs text-muted-foreground hover:underline block">
               {{ item.netName }}
             </router-link>

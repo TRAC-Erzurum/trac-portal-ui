@@ -875,6 +875,7 @@
     "metricUniqueStations": "Farklı istasyon",
     "metricUniqueStationsHelp": "Doğrulanmış QSO'lardaki farklı karşı istasyon sayısı.",
     "recurrence": "Tekrar",
+    "periodWeekLabel": "{year} - {week}. hafta",
     "recurrenceOneTime": "Tek seferlik",
     "recurrenceWeekly": "Haftalık",
     "recurrenceMonthly": "Aylık",

@@ -6,13 +6,14 @@ import { Download } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { translateError } from '@/i18n'
 import { api, API_BASE } from '@/lib/api'
+import { contestPeriodLabel } from '@/lib/contest-period'
 import type { ContestAward } from '@/types/contest'
 
 const props = defineProps<{
   operatorId: string
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const awards = ref<ContestAward[]>([])
 const isLoading = ref(false)
@@ -65,7 +66,7 @@ watch(() => props.operatorId, () => load())
       <div class="min-w-0">
         <p class="text-sm font-medium truncate">{{ award.contestName }}</p>
         <p class="text-xs text-muted-foreground mt-0.5">
-          {{ award.periodKey }} · {{ award.type === 'RANK' ? `${t('contests.awardTypeRank')}: ${award.rank}` : t('contests.awardTypeThreshold') }} · {{ t('contests.score') }}: {{ award.score }}
+          {{ contestPeriodLabel(award.periodKey, t, locale) }} · {{ award.type === 'RANK' ? `${t('contests.awardTypeRank')}: ${award.rank}` : t('contests.awardTypeThreshold') }} · {{ t('contests.score') }}: {{ award.score }} · {{ t('contests.serial') }}: {{ award.serial }}
         </p>
       </div>
       <Button v-if="award.canDownload" variant="outline" size="sm" :disabled="downloadingId === award.id" @click="download(award)">

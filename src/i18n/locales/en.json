@@ -875,6 +875,7 @@
     "metricUniqueStations": "Unique stations",
     "metricUniqueStationsHelp": "Number of distinct counterpart stations among verified QSOs.",
     "recurrence": "Recurrence",
+    "periodWeekLabel": "{year} · Week {week}",
     "recurrenceOneTime": "One-time",
     "recurrenceWeekly": "Weekly",
     "recurrenceMonthly": "Monthly",
