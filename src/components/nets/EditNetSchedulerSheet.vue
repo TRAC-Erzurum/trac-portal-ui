@@ -11,6 +11,7 @@ import NameTemplateInput from '@/components/nets/NameTemplateInput.vue'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import { isValidCallSignFormat } from '@/lib/callsign'
 import { useFormValidation } from '@/composables'
 
 const SCHEDULER_PLACEHOLDER_KEYS = [
@@ -49,6 +50,7 @@ interface Scheduler {
   estimatedDurationMinutes: number
   certificateTemplateId?: string | null
   branchCallSignId?: string | null
+  callSign?: string | null
   branch?: { id?: string; name: string }
   branchCallSign?: { id?: string; callSign?: string } | null
   operator?: { callSign: string; fullName?: string }
@@ -111,11 +113,14 @@ const selectedCertificateTemplateId = ref<string>(NO_TEMPLATE_VALUE)
 const isLoadingCertificateTemplates = ref(false)
 const branchCallSigns = ref<BranchCallSign[]>([])
 const selectedCallSignId = ref('')
-const isLoadingCallSigns = ref(false)
-
-const needsBranchCallSign = computed(
-  () => !isLoadingCallSigns.value && branchCallSigns.value.length > 0,
+const CALL_SIGN_MANUAL = '__manual__'
+const manualCallSign = ref('')
+const callSignField = computed(() =>
+  selectedCallSignId.value === CALL_SIGN_MANUAL
+    ? manualCallSign.value
+    : selectedCallSignId.value
 )
+const isLoadingCallSigns = ref(false)
 
 // Form validation setup
 const validators = computed(() => ({
@@ -123,16 +128,23 @@ const validators = computed(() => ({
     (_value: string) => name.value.trim() ? true : t('form.validation.required')
   ],
   callSign: [
-    (_value: string) =>
-      !needsBranchCallSign.value || selectedCallSignId.value
-        ? true
-        : t('form.validation.required'),
+    (_value: string) => {
+      if (selectedCallSignId.value === CALL_SIGN_MANUAL) {
+        const manual = manualCallSign.value.trim()
+        if (!manual) return t('form.validation.required')
+        if (!isValidCallSignFormat(manual, { allowSlashes: true })) {
+          return t('error.callSignInvalid')
+        }
+        return true
+      }
+      return selectedCallSignId.value ? true : t('form.validation.required')
+    },
   ],
 }))
 
 const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormValidation(
   validators.value,
-  { name: name, callSign: selectedCallSignId }
+  { name: name, callSign: callSignField }
 )
 
 const scheduledTimeDisplay = computed(() => {
@@ -142,6 +154,9 @@ const scheduledTimeDisplay = computed(() => {
 
 const branchDisplayName = computed(() => scheduler.value?.branch?.name ?? '')
 const branchCallSignDisplay = computed(() => {
+  if (selectedCallSignId.value === CALL_SIGN_MANUAL) {
+    return manualCallSign.value.trim().toUpperCase()
+  }
   const selectedCallSign = branchCallSigns.value.find(
     callSign => callSign.id === selectedCallSignId.value,
   )
@@ -160,12 +175,12 @@ const loadBranchCallSigns = async (branchId: string) => {
     const branchData = await api.get<{ callSigns?: BranchCallSign[] }>(`/branches/${branchId}`)
     branchCallSigns.value = branchData.callSigns || []
     if (!selectedCallSignId.value) {
-      selectedCallSignId.value = branchCallSigns.value[0]?.id ?? ''
+      selectedCallSignId.value = branchCallSigns.value[0]?.id ?? CALL_SIGN_MANUAL
     }
   } catch (error) {
     console.error('Failed to load call signs:', error)
     branchCallSigns.value = []
-    selectedCallSignId.value = ''
+    selectedCallSignId.value = CALL_SIGN_MANUAL
   } finally {
     isLoadingCallSigns.value = false
   }
@@ -199,7 +214,15 @@ const loadScheduler = async () => {
     recurrence.value = s.recurrence as typeof recurrence.value
     endDate.value = s.endDate ?? ''
     selectedCertificateTemplateId.value = s.certificateTemplateId ?? NO_TEMPLATE_VALUE
-    selectedCallSignId.value = s.branchCallSignId ?? s.branchCallSign?.id ?? ''
+    manualCallSign.value = ''
+    if (s.branchCallSignId) {
+      selectedCallSignId.value = s.branchCallSignId
+    } else if (s.callSign) {
+      selectedCallSignId.value = CALL_SIGN_MANUAL
+      manualCallSign.value = s.callSign
+    } else {
+      selectedCallSignId.value = ''
+    }
     const branchId = s.branchId ?? (s.branch as { id?: string } | undefined)?.id
     if (branchId) {
       await loadBranchCallSigns(branchId)
@@ -247,9 +270,14 @@ async function handleSubmit() {
         selectedCertificateTemplateId.value === NO_TEMPLATE_VALUE
           ? null
           : selectedCertificateTemplateId.value,
-      branchCallSignId: needsBranchCallSign.value
-        ? selectedCallSignId.value || null
-        : null,
+      branchCallSignId:
+        selectedCallSignId.value === CALL_SIGN_MANUAL
+          ? null
+          : selectedCallSignId.value || null,
+      callSign:
+        selectedCallSignId.value === CALL_SIGN_MANUAL
+          ? manualCallSign.value.trim().toUpperCase()
+          : null,
     })
     toast.success(t('common.save'))
     emit('updated')
@@ -288,7 +316,7 @@ async function handleSubmit() {
             />
           </div>
 
-          <div v-if="needsBranchCallSign || isLoadingCallSigns" class="space-y-2">
+          <div class="space-y-2">
             <Label for="callSign">{{ t('nets.branchCallSign') }}</Label>
             <Select v-model="selectedCallSignId" :disabled="!branchDisplayName || isLoadingCallSigns">
               <SelectTrigger
@@ -302,8 +330,16 @@ async function handleSubmit() {
                 <SelectItem v-for="cs in branchCallSigns" :key="cs.id" :value="cs.id">
                   {{ cs.callSign }} {{ cs.isDefault ? `(${t('branches.defaultCallSign')})` : '' }}
                 </SelectItem>
+                <SelectItem :value="CALL_SIGN_MANUAL">{{ t('nets.callSignManual') }}</SelectItem>
               </SelectContent>
             </Select>
+            <Input
+              v-if="selectedCallSignId === CALL_SIGN_MANUAL"
+              id="callSignManual"
+              :model-value="manualCallSign"
+              @update:model-value="manualCallSign = String($event).toUpperCase()"
+              :placeholder="t('nets.callSignManualPlaceholder')"
+            />
             <p v-if="shouldShowError('callSign', isSubmitted)" class="text-xs text-destructive">
               {{ getFieldError('callSign') }}
             </p>

@@ -42,6 +42,7 @@ interface HomeNet {
   certificateTemplateId: string | null
   branch: { id: string; name: string; isHeadquarters: boolean } | null
   branchCallSign: { id: string; callSign: string } | null
+  callSign: string | null
 }
 
 interface BranchCarouselItem extends Record<string, unknown> {
@@ -93,10 +94,12 @@ const hasMoreActivity = ref(true)
 const resolveBranchLabel = (
   branch?: { name: string; isHeadquarters?: boolean } | null,
   branchCallSign?: { callSign: string } | null,
+  callSign?: string | null,
 ) => {
   if (!branch) return undefined
-  if (!branch.isHeadquarters && branchCallSign?.callSign) {
-    return `${branchCallSign.callSign} · ${branch.name}`
+  const cs = callSign ?? branchCallSign?.callSign
+  if (cs) {
+    return `${cs} · ${branch.name}`
   }
   return branch.name
 }
@@ -113,7 +116,7 @@ const homeNetItems = computed(() =>
     scheduledAt: net.scheduledAt,
     estimatedDurationMinutes: net.estimatedDurationMinutes,
     hasCertificate: !!net.certificateTemplateId,
-    branchLabel: resolveBranchLabel(net.branch, net.branchCallSign),
+    branchLabel: resolveBranchLabel(net.branch, net.branchCallSign, net.callSign),
   })),
 )
 

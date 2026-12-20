@@ -17,6 +17,7 @@ import EditExpertiseSheet from '@/components/profile/EditExpertiseSheet.vue'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { UserAvatar } from '@/components/ui/user-avatar'
+import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useDateFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
@@ -731,5 +732,11 @@ watch(
     />
     <EditOperatorSheet v-if="hasOperator" v-model:open="showEditOperator" :initial-profile="profile" @updated="handleProfileUpdated" />
     <ChangePasswordSheet v-model:open="showChangePassword" />
+
+    <section v-if="profile?.operator?.id" aria-labelledby="account-awards-heading">
+      <Separator class="my-8" />
+      <h3 id="account-awards-heading" class="text-sm font-medium text-muted-foreground mb-4">{{ t('contests.awardsHeading') }}</h3>
+      <ContestAwardList :operator-id="profile.operator.id" />
+    </section>
   </AppLayout>
 </template>

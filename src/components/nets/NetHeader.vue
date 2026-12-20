@@ -53,6 +53,7 @@ interface Net {
   totalDurationMinutes?: number
   operator: Operator
   operatorCallSign?: string | null
+  callSign?: string | null
   branch?: {
     id: string
     name: string
@@ -248,8 +249,8 @@ const formatDuration = (net: Net) => {
         <span v-if="net.branch" class="flex items-center gap-2">
           <Building2 class="h-4 w-4 shrink-0" />
           <span class="font-medium text-foreground">
-            <span v-if="!net.branch.isHeadquarters && net.branchCallSign" class="font-mono text-primary">{{ net.branchCallSign.callSign }}</span>
-            <span v-if="!net.branch.isHeadquarters && net.branchCallSign" class="mx-1.5 text-muted-foreground">·</span>
+            <span v-if="net.callSign || net.branchCallSign" class="font-mono text-primary">{{ net.callSign ?? net.branchCallSign?.callSign }}</span>
+            <span v-if="net.callSign || net.branchCallSign" class="mx-1.5 text-muted-foreground">·</span>
             <span>{{ net.branch.name }}</span>
           </span>
         </span>

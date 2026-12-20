@@ -220,8 +220,9 @@ const endDateLabel = computed(() => {
 })
 
 const branchName = computed(() => props.scheduler.branch?.name ?? '')
-const branchCallSign = computed(() => props.scheduler.branchCallSign?.callSign ?? '')
-const branchIsHeadquarters = computed(() => props.scheduler.branch?.isHeadquarters ?? false)
+const branchCallSign = computed(
+  () => props.scheduler.callSign ?? props.scheduler.branchCallSign?.callSign ?? '',
+)
 </script>
 
 <template>
@@ -254,7 +255,7 @@ const branchIsHeadquarters = computed(() => props.scheduler.branch?.isHeadquarte
             <div v-if="branchName" class="flex items-center gap-2 mt-1 min-w-0">
               <Building2 class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="text-sm font-medium truncate">
-                <template v-if="!branchIsHeadquarters && branchCallSign">
+                <template v-if="branchCallSign">
                   <span class="font-mono">{{ branchCallSign }}</span>
                   <span class="text-muted-foreground"> · </span>
                 </template>

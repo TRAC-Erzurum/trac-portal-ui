@@ -147,6 +147,7 @@ const selectedCertificateTemplate = ref<CertificateTemplate | null>(null)
 const showDeleteCertificateTemplateDialog = ref(false)
 const isDeletingCertificateTemplate = ref(false)
 const netsUsingCertificateTemplate = ref<{ id: string; name: string }[]>([])
+const contestsUsingCertificateTemplate = ref<{ id: string; name: string }[]>([])
 const schedulers = ref<any[]>([])
 const isLoadingSchedulers = ref(false)
 const isLoadingMoreSchedulers = ref(false)
@@ -707,6 +708,13 @@ const openDeleteCertificateTemplateDialog = async (template: CertificateTemplate
   } catch {
     netsUsingCertificateTemplate.value = []
   }
+  try {
+    contestsUsingCertificateTemplate.value = await api.get<{ id: string; name: string }[]>(
+      `/branches/${route.params.id}/certificate-templates/${template.id}/contests-using`
+    )
+  } catch {
+    contestsUsingCertificateTemplate.value = []
+  }
 }
 
 const deleteCertificateTemplate = async () => {
@@ -720,6 +728,7 @@ const deleteCertificateTemplate = async () => {
     showDeleteCertificateTemplateDialog.value = false
     selectedCertificateTemplate.value = null
     netsUsingCertificateTemplate.value = []
+    contestsUsingCertificateTemplate.value = []
     await fetchCertificateTemplates()
   } catch (e) {
     const err = e as ApiError
@@ -1584,6 +1593,12 @@ onMounted(() => {
             <p v-if="netsUsingCertificateTemplate.length > 0" class="mt-2 text-muted-foreground text-sm">
               {{ t('certificates.templateInUseDescription', { count: netsUsingCertificateTemplate.length }) }}
             </p>
+            <p v-if="contestsUsingCertificateTemplate.length > 0" class="mt-2 text-muted-foreground text-sm">
+              {{ t('certificates.templateInUseByContestsDescription', { count: contestsUsingCertificateTemplate.length }) }}
+            </p>
+            <ul v-if="contestsUsingCertificateTemplate.length > 0" class="mt-1 list-disc pl-5 text-muted-foreground text-sm">
+              <li v-for="c in contestsUsingCertificateTemplate" :key="c.id">{{ c.name }}</li>
+            </ul>
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

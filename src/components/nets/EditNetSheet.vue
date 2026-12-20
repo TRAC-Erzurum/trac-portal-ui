@@ -14,6 +14,7 @@ import { translateError } from '@/i18n'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { api, type ApiError } from '@/lib/api'
 import { debounce } from '@/lib/utils'
+import { isValidCallSignFormat } from '@/lib/callsign'
 import { getTodayIstanbul } from '@/lib/scheduler-name'
 import { useFormValidation } from '@/composables'
 import type { Branch } from '@/stores/branch'
@@ -62,6 +63,7 @@ interface Net {
   }
   branchId?: string
   branchCallSignId?: string
+  callSign?: string | null
   branchCallSign?: BranchCallSign
   certificateTemplateId?: string | null
   certificateTemplate?: CertificateTemplate | null
@@ -104,6 +106,13 @@ const operatorSearchGuard = useAsyncStaleGuard()
 
 const branchCallSigns = ref<BranchCallSign[]>([])
 const selectedCallSignId = ref<string>('')
+const CALL_SIGN_MANUAL = '__manual__'
+const manualCallSign = ref('')
+const callSignField = computed(() =>
+  selectedCallSignId.value === CALL_SIGN_MANUAL
+    ? manualCallSign.value
+    : selectedCallSignId.value
+)
 const isLoadingCallSigns = ref(false)
 
 /** Sentinel for "no template"; SelectItem cannot use value="" */
@@ -133,9 +142,9 @@ const isLoadingChannels = ref(false)
 const startedAtFieldValue = computed(() => `${startedAtDate.value}|${startedAtTime.value}`)
 const endedAtFieldValue = computed(() => `${endedAtDate.value}|${endedAtTime.value}`)
 
-/** Şubenin kayıtlı çağrı işareti yoksa (ör. GM) API `branchCallSignId` null kabul eder. */
-const needsBranchCallSign = computed(
-  () => !isLoadingCallSigns.value && branchCallSigns.value.length > 0,
+/** Once a net is started and has a call sign, it can no longer change. */
+const callSignLocked = computed(
+  () => Boolean(props.net.startedAt && props.net.callSign),
 )
 
 interface SimplexRow {
@@ -153,10 +162,17 @@ const validators = computed(() => ({
     (_value: Operator | null) => selectedOperator.value ? true : t('form.validation.required')
   ],
   callSign: [
-    (_value: string) =>
-      !needsBranchCallSign.value || selectedCallSignId.value
-        ? true
-        : t('form.validation.required'),
+    (_value: string) => {
+      if (selectedCallSignId.value === CALL_SIGN_MANUAL) {
+        const manual = manualCallSign.value.trim()
+        if (!manual) return t('form.validation.required')
+        if (!isValidCallSignFormat(manual, { allowSlashes: true })) {
+          return t('error.callSignInvalid')
+        }
+        return true
+      }
+      return selectedCallSignId.value ? true : t('form.validation.required')
+    },
   ],
   startedAt: [
     () => {
@@ -197,7 +213,7 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
   {
     name: name,
     operator: selectedOperator,
-    callSign: selectedCallSignId,
+    callSign: callSignField,
     startedAt: startedAtFieldValue,
     endedAt: endedAtFieldValue,
     channels: selectedChannelIds
@@ -440,7 +456,15 @@ watch(() => props.open, async (isOpen) => {
     operatorSearch.value = getOperatorLabel(props.net.operator)
     branchDisplayName.value = props.net.branch?.name || ''
     
-    selectedCallSignId.value = props.net.branchCallSignId || ''
+    manualCallSign.value = ''
+    if (props.net.branchCallSignId) {
+      selectedCallSignId.value = props.net.branchCallSignId
+    } else if (props.net.callSign) {
+      selectedCallSignId.value = CALL_SIGN_MANUAL
+      manualCallSign.value = props.net.callSign
+    } else {
+      selectedCallSignId.value = ''
+    }
     
     selectedCertificateTemplateId.value = props.net.certificateTemplateId ?? NO_TEMPLATE_VALUE
 
@@ -526,9 +550,18 @@ async function handleSubmit() {
     await api.put(`/net/${props.net.id}`, {
       name: name.value.trim(),
       operatorId: selectedOperator.value.id,
-      branchCallSignId: needsBranchCallSign.value
-        ? selectedCallSignId.value || null
-        : null,
+      ...(callSignLocked.value
+        ? {}
+        : {
+            branchCallSignId:
+              selectedCallSignId.value === CALL_SIGN_MANUAL
+                ? null
+                : selectedCallSignId.value || null,
+            callSign:
+              selectedCallSignId.value === CALL_SIGN_MANUAL
+                ? manualCallSign.value.trim().toUpperCase()
+                : null,
+          }),
       communicationChannels,
       startedAt: combineDateAndTime(startedAtDate.value, startedAtTime.value),
       endedAt: combineDateAndTime(endedAtDate.value, endedAtTime.value),
@@ -574,9 +607,9 @@ async function handleSubmit() {
           <p class="text-xs text-muted-foreground">{{ t('nets.branchCannotBeChanged') }}</p>
         </div>
 
-        <div v-if="needsBranchCallSign || isLoadingCallSigns" class="space-y-2">
+        <div class="space-y-2">
           <Label for="callSign">{{ t('nets.branchCallSign') }}</Label>
-          <Select v-model="selectedCallSignId" :disabled="!branch || isLoadingCallSigns">
+          <Select v-model="selectedCallSignId" :disabled="!branch || isLoadingCallSigns || callSignLocked">
             <SelectTrigger
               id="callSign"
               class="w-full"
@@ -588,8 +621,20 @@ async function handleSubmit() {
               <SelectItem v-for="cs in branchCallSigns" :key="cs.id" :value="cs.id">
                 {{ cs.callSign }} {{ cs.isDefault ? `(${t('branches.defaultCallSign')})` : '' }}
               </SelectItem>
+              <SelectItem :value="CALL_SIGN_MANUAL">{{ t('nets.callSignManual') }}</SelectItem>
             </SelectContent>
           </Select>
+          <Input
+            v-if="selectedCallSignId === CALL_SIGN_MANUAL"
+            id="callSignManual"
+            :model-value="manualCallSign"
+            @update:model-value="manualCallSign = String($event).toUpperCase()"
+            :placeholder="t('nets.callSignManualPlaceholder')"
+            :disabled="callSignLocked"
+          />
+          <p v-if="callSignLocked" class="text-xs text-amber-600 dark:text-amber-500">
+            {{ t('nets.callSignLockedHint') }}
+          </p>
           <p v-if="shouldShowError('callSign', isSubmitted)" class="text-xs text-destructive">
             {{ getFieldError('callSign') }}
           </p>

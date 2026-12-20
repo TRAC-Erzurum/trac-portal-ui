@@ -20,6 +20,7 @@ interface ActiveNet {
     id: string
     callSign: string
   }
+  callSign?: string | null
 }
 
 interface PendingNet {
@@ -37,6 +38,7 @@ interface PendingNet {
     id: string
     callSign: string
   }
+  callSign?: string | null
 }
 
 interface CancelledNet {
@@ -53,6 +55,7 @@ interface CancelledNet {
     id: string
     callSign: string
   }
+  callSign?: string | null
 }
 
 interface DisplayNet {
@@ -88,11 +91,13 @@ const { t } = useI18n()
 
 const resolveBranchLabel = (
   branch?: { name: string; isHeadquarters?: boolean },
-  branchCallSign?: { callSign: string }
+  branchCallSign?: { callSign: string },
+  callSign?: string | null
 ) => {
   if (!branch) return undefined
-  if (!branch.isHeadquarters && branchCallSign?.callSign) {
-    return `${branchCallSign.callSign} · ${branch.name}`
+  const cs = callSign ?? branchCallSign?.callSign
+  if (cs) {
+    return `${cs} · ${branch.name}`
   }
   return branch.name
 }
@@ -111,7 +116,7 @@ const displayNets = computed<DisplayNet[]>(() => {
       attendeeCount: net.attendeeCount,
       durationMinutes: net.durationMinutes,
       certificateTemplateId: net.certificateTemplateId,
-      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign),
+      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign, net.callSign),
     })
   }
   
@@ -124,7 +129,7 @@ const displayNets = computed<DisplayNet[]>(() => {
       estimatedDurationMinutes: net.estimatedDurationMinutes,
       status: 'pending',
       certificateTemplateId: net.certificateTemplateId,
-      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign),
+      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign, net.callSign),
     })
   }
   
@@ -137,7 +142,7 @@ const displayNets = computed<DisplayNet[]>(() => {
       attendeeCount: net.attendeeCount,
       durationMinutes: net.durationMinutes,
       certificateTemplateId: net.certificateTemplateId,
-      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign),
+      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign, net.callSign),
     })
   }
 
@@ -149,7 +154,7 @@ const displayNets = computed<DisplayNet[]>(() => {
       status: 'cancelled',
       endedAt: net.endedAt,
       certificateTemplateId: net.certificateTemplateId,
-      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign),
+      branchLabel: resolveBranchLabel(net.branch, net.branchCallSign, net.callSign),
     })
   }
 

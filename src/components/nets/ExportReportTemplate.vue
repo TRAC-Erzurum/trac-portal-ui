@@ -37,7 +37,7 @@ interface Props {
   dateInfo: string
   branchName?: string
   branchCallSign?: string
-  branchIsHeadquarters?: boolean
+  callSign?: string | null
   communicationChannels?: NetCommunicationChannel[]
 }
 
@@ -49,7 +49,7 @@ const {
   dateInfo,
   branchName,
   branchCallSign,
-  branchIsHeadquarters,
+  callSign,
   communicationChannels,
 } = defineProps<Props>()
 
@@ -68,7 +68,7 @@ const formatQth = (attendee: Attendee) => {
 
 const formatBranchTitle = () => {
   if (!branchName) return ''
-  const prefix = !branchIsHeadquarters && branchCallSign ? `${branchCallSign} · ` : ''
+  const prefix = (callSign ?? branchCallSign) ? `${callSign ?? branchCallSign} · ` : ''
   return `${prefix}${branchName}`
 }
 

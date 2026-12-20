@@ -119,6 +119,24 @@ const router = createRouter({
       meta: { requiresAuth: true, titleKey: 'nav.account' }
     },
     {
+      path: '/logbook',
+      name: 'logbook',
+      component: () => import('@/pages/logbook/LogbookPage.vue'),
+      meta: { requiresAuth: true, titleKey: 'nav.logbook' }
+    },
+    {
+      path: '/contests',
+      name: 'contests',
+      component: () => import('@/pages/contests/ContestsPage.vue'),
+      meta: { requiresAuth: true, titleKey: 'nav.contests' }
+    },
+    {
+      path: '/contests/:id',
+      name: 'contest-detail',
+      component: () => import('@/pages/contests/ContestDetailPage.vue'),
+      meta: { requiresAuth: true, titleKey: 'nav.contests' }
+    },
+    {
       path: '/branches',
       name: 'branches',
       component: () => import('@/pages/branches/BranchesPage.vue'),

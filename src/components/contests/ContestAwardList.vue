@@ -1,0 +1,77 @@
+<script setup lang="ts">
+import { ref, onMounted, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
+import { Download } from 'lucide-vue-next'
+import { Button } from '@/components/ui/button'
+import { translateError } from '@/i18n'
+import { api, API_BASE } from '@/lib/api'
+import type { ContestAward } from '@/types/contest'
+
+const props = defineProps<{
+  operatorId: string
+}>()
+
+const { t } = useI18n()
+
+const awards = ref<ContestAward[]>([])
+const isLoading = ref(false)
+const downloadingId = ref<string>("")
+
+const load = async () => {
+  if (!props.operatorId) return
+  isLoading.value = true
+  try {
+    awards.value = await api.get<ContestAward[]>(`/operator/${props.operatorId}/contest-awards`)
+  } catch {
+    awards.value = []
+  } finally {
+    isLoading.value = false
+  }
+}
+
+const download = async (award: ContestAward) => {
+  if (downloadingId.value) return
+  downloadingId.value = award.id
+  try {
+    const res = await fetch(`${API_BASE}/contest-awards/${award.id}/certificate`, { credentials: 'include' })
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}))
+      throw new Error((err as { message?: string }).message || 'error.serverError')
+    }
+    const blob = await res.blob()
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(blob)
+    link.download = `${award.serial}.pdf`
+    link.click()
+    URL.revokeObjectURL(link.href)
+    toast.success(t('certificates.downloadSuccess'))
+  } catch (e) {
+    toast.error(translateError(e instanceof Error ? e.message : 'error.serverError'))
+  } finally {
+    downloadingId.value = ""
+  }
+}
+
+onMounted(() => load())
+watch(() => props.operatorId, () => load())
+</script>
+
+<template>
+  <div class="space-y-2">
+    <p v-if="isLoading" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
+    <p v-else-if="awards.length === 0" class="text-sm text-muted-foreground">{{ t('contests.noAwards') }}</p>
+    <div v-for="award in awards" :key="award.id" class="flex items-center justify-between gap-2 rounded border border-border/50 p-3">
+      <div class="min-w-0">
+        <p class="text-sm font-medium truncate">{{ award.contestName }}</p>
+        <p class="text-xs text-muted-foreground mt-0.5">
+          {{ award.periodKey }} · {{ award.type === 'RANK' ? `${t('contests.awardTypeRank')}: ${award.rank}` : t('contests.awardTypeThreshold') }} · {{ t('contests.score') }}: {{ award.score }}
+        </p>
+      </div>
+      <Button v-if="award.canDownload" variant="outline" size="sm" :disabled="downloadingId === award.id" @click="download(award)">
+        <Download class="h-4 w-4" />
+        {{ t('contests.download') }}
+      </Button>
+    </div>
+  </div>
+</template>

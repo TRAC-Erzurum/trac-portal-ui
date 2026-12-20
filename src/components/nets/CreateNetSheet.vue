@@ -14,6 +14,7 @@ import { translateError, i18n as i18nInstance } from '@/i18n'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { api, type ApiError } from '@/lib/api'
 import { debounce } from '@/lib/utils'
+import { isValidCallSignFormat } from '@/lib/callsign'
 import { getTodayIstanbul } from '@/lib/scheduler-name'
 import { useBranchStore, type Branch } from '@/stores/branch'
 import { useAuthStore } from '@/stores/auth'
@@ -92,6 +93,13 @@ const selectedBranchId = ref<string>('')
 const availableBranches = ref<Branch[]>([])
 const branchCallSigns = ref<BranchCallSign[]>([])
 const selectedCallSignId = ref<string>('')
+const CALL_SIGN_MANUAL = '__manual__'
+const manualCallSign = ref('')
+const callSignField = computed(() =>
+  selectedCallSignId.value === CALL_SIGN_MANUAL
+    ? manualCallSign.value
+    : selectedCallSignId.value
+)
 const isLoadingCallSigns = ref(false)
 
 const channels = ref<CommunicationChannel[]>([])
@@ -132,7 +140,17 @@ const validators = computed(() => ({
     (_value: string) => selectedBranchId.value ? true : t('form.validation.required')
   ],
   callSign: [
-    (_value: string) => selectedCallSignId.value ? true : t('form.validation.required')
+    (_value: string) => {
+      if (selectedCallSignId.value === CALL_SIGN_MANUAL) {
+        const manual = manualCallSign.value.trim()
+        if (!manual) return t('form.validation.required')
+        if (!isValidCallSignFormat(manual, { allowSlashes: true })) {
+          return t('error.callSignInvalid')
+        }
+        return true
+      }
+      return selectedCallSignId.value ? true : t('form.validation.required')
+    }
   ],
   startDate: [
     (_value: string) => {
@@ -160,7 +178,7 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
     name: namePlain,
     operator: selectedOperator,
     branch: selectedBranchId,
-    callSign: selectedCallSignId,
+    callSign: callSignField,
     startDate: startDate,
     channels: selectedChannelIds
   }
@@ -188,8 +206,10 @@ const formatTemplateString = (source: string, date: Date | null) => {
   const branch = getBranchForTemplate()
   const branchName = branch?.name ?? ''
   const branchCallsign =
-    branchCallSigns.value.find(c => c.id === selectedCallSignId.value)?.callSign ??
-    branchCallSigns.value[0]?.callSign ?? ''
+    selectedCallSignId.value === CALL_SIGN_MANUAL
+      ? manualCallSign.value.trim().toUpperCase()
+      : (branchCallSigns.value.find(c => c.id === selectedCallSignId.value)?.callSign ??
+        branchCallSigns.value[0]?.callSign ?? '')
   const day = date ? String(date.getDate()).padStart(2, '0') : ''
   const localeCode = locale.value ?? 'tr-TR'
   const month = date
@@ -250,11 +270,14 @@ const loadBranchCallSigns = async (branchId: string) => {
     const branch = await api.get<Branch>(`/branches/${branchId}`)
     branchCallSigns.value = branch.callSigns || []
     const defaultCallSign = branch.callSigns?.find(cs => cs.isDefault)
-    selectedCallSignId.value = defaultCallSign?.id || branch.callSigns?.[0]?.id || ''
+    manualCallSign.value = ''
+    selectedCallSignId.value =
+      defaultCallSign?.id || branch.callSigns?.[0]?.id || CALL_SIGN_MANUAL
   } catch (error) {
     console.error('Failed to load call signs:', error)
     branchCallSigns.value = []
-    selectedCallSignId.value = ''
+    manualCallSign.value = ''
+    selectedCallSignId.value = CALL_SIGN_MANUAL
   } finally {
     isLoadingCallSigns.value = false
   }
@@ -298,6 +321,7 @@ const loadCertificateTemplates = async (branchId: string) => {
 
 watch(selectedBranchId, async (branchId) => {
   selectedCallSignId.value = ''
+  manualCallSign.value = ''
   selectedChannelIds.value = []
   selectedCertificateTemplateId.value = NO_TEMPLATE_VALUE
   simplexRows.value = [{ checked: false, value: '' }]
@@ -318,6 +342,12 @@ watch(selectedBranchId, async (branchId) => {
 })
 
 watch(selectedCallSignId, () => {
+  if (createMode.value === 'today') {
+    updateInstantName()
+  }
+})
+
+watch(manualCallSign, () => {
   if (createMode.value === 'today') {
     updateInstantName()
   }
@@ -566,7 +596,14 @@ async function handleSubmit() {
       name: (isToday ? namePlain.value.trim() : nameTemplate.value.trim()),
       operatorId: selectedOperator.value.id,
       branchId: selectedBranchId.value,
-      branchCallSignId: selectedCallSignId.value || null,
+      branchCallSignId:
+        selectedCallSignId.value === CALL_SIGN_MANUAL
+          ? null
+          : selectedCallSignId.value || null,
+      callSign:
+        selectedCallSignId.value === CALL_SIGN_MANUAL
+          ? manualCallSign.value.trim().toUpperCase()
+          : null,
       communicationChannels,
       startDate: startDateValue,
       recurrence: recurrenceValue,
@@ -684,8 +721,16 @@ onMounted(() => {
               <SelectItem v-for="cs in branchCallSigns" :key="cs.id" :value="cs.id">
                 {{ cs.callSign }} {{ cs.isDefault ? `(${t('branches.defaultCallSign')})` : '' }}
               </SelectItem>
+              <SelectItem :value="CALL_SIGN_MANUAL">{{ t('nets.callSignManual') }}</SelectItem>
             </SelectContent>
           </Select>
+          <Input
+            v-if="selectedCallSignId === CALL_SIGN_MANUAL"
+            id="callSignManual"
+            :model-value="manualCallSign"
+            @update:model-value="manualCallSign = String($event).toUpperCase()"
+            :placeholder="t('nets.callSignManualPlaceholder')"
+          />
           <p v-if="shouldShowError('callSign', isSubmitted)" class="text-xs text-destructive">
             {{ getFieldError('callSign') }}
           </p>
