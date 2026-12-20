@@ -64,22 +64,6 @@ export function formatDateTime(dateStr?: string | null, locale: string = 'tr-TR'
   }, '-')
 }
 
-export function formatDateTimeUtc(dateStr?: string | null, locale: string = 'tr-TR'): string {
-  const date = parseDateInput(dateStr)
-  if (!date) return '-'
-  const intlLocale = toIntlLocale(locale)
-  return (
-    new Intl.DateTimeFormat(intlLocale, {
-      day: '2-digit',
-      month: '2-digit',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      timeZone: 'UTC',
-    }).format(date) + ' UTC'
-  )
-}
-
 export function formatDateShort(dateStr?: string | null, locale: string = 'tr-TR'): string {
   return formatWithBrowserTimeZone(dateStr, locale, {
     day: 'numeric',

@@ -2,8 +2,8 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { FileType, Loader2, Upload, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet'
+import { FileText, Upload, X } from 'lucide-vue-next'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
@@ -26,6 +26,7 @@ const selectedFileName = ref('')
 const isImporting = ref(false)
 const result = ref<LogbookImportResponse | null>(null)
 const hasImported = ref(false)
+const isDragging = ref(false)
 
 function resetState() {
   selectedFile.value = null
@@ -47,7 +48,16 @@ watch(
 function handleFileSelect(event: Event) {
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
-  if (!file) return
+  if (file) acceptFile(file)
+}
+
+function handleDrop(event: DragEvent) {
+  isDragging.value = false
+  const file = event.dataTransfer?.files?.[0]
+  if (file && !isImporting.value) acceptFile(file)
+}
+
+function acceptFile(file: File) {
   const lowerName = file.name.toLowerCase()
   if (!lowerName.endsWith('.adi') && !lowerName.endsWith('.adif')) {
     toast.error(t('logbook.importInvalidFileType'))
@@ -81,38 +91,42 @@ function close() {
 
 <template>
   <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-[640px] flex flex-col h-full">
-      <SheetHeader class="px-6 py-4 border-b">
+    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
+      <SheetHeader>
         <SheetTitle>{{ t('logbook.importTitle') }}</SheetTitle>
         <SheetDescription>{{ t('logbook.importDescription') }}</SheetDescription>
       </SheetHeader>
 
-      <div class="flex-1 overflow-y-auto px-6 py-4 space-y-6">
-        <div class="space-y-3">
-          <input
-            ref="fileInput"
-            type="file"
-            class="hidden"
-            accept=".adi,.adif"
-            @change="handleFileSelect"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            class="gap-2"
-            :disabled="isImporting"
-            @click="fileInput?.click()"
-          >
-            <Upload class="h-4 w-4" aria-hidden="true" />
-            {{ t('logbook.importSelectFile') }}
-          </Button>
-          <p v-if="selectedFileName" class="flex items-center gap-2 text-sm font-medium">
-            <FileType class="h-4 w-4" aria-hidden="true" />
-            {{ selectedFileName }}
-          </p>
-        </div>
+      <form novalidate class="space-y-4 py-4 px-1" @submit.prevent="handleImport">
+        <input
+          ref="fileInput"
+          type="file"
+          class="hidden"
+          accept=".adi,.adif"
+          @change="handleFileSelect"
+        />
+        <button
+          type="button"
+          class="flex w-full items-center gap-3 rounded-lg border border-dashed border-input p-4 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+          :class="isDragging ? 'border-primary bg-primary/5' : ''"
+          :disabled="isImporting"
+          @click="fileInput?.click()"
+          @dragover.prevent="isDragging = true"
+          @dragleave="isDragging = false"
+          @drop.prevent="handleDrop"
+        >
+          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
+            <FileText v-if="selectedFileName" class="h-4 w-4" aria-hidden="true" />
+            <Upload v-else class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+          </span>
+          <span class="min-w-0 flex-1">
+            <span class="block truncate text-sm font-medium">{{ selectedFileName || t('logbook.importSelectFile') }}</span>
+            <span class="block text-xs text-muted-foreground">{{ t('logbook.importDropHint') }}</span>
+          </span>
+          <span v-if="selectedFileName" class="text-xs text-muted-foreground">{{ t('logbook.importChangeFile') }}</span>
+        </button>
 
-        <div v-if="result" role="status" class="space-y-3 pt-4 border-t">
+        <div v-if="result" role="status" class="space-y-3">
           <h3 class="text-sm font-medium text-muted-foreground">{{ t('logbook.importResultTitle') }}</h3>
           <p class="text-sm font-medium">
             {{ t('logbook.importSummary', { imported: result.imported, confirmed: result.confirmed, netVerified: result.netVerified }) }}
@@ -139,27 +153,18 @@ function close() {
             </div>
           </div>
         </div>
-      </div>
 
-      <SheetFooter class="px-6 py-4 border-t trac-sheet-actions">
-        <div class="flex w-full justify-end gap-3">
+        <div class="trac-sheet-actions">
           <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isImporting" @click="close">
-            <X class="h-4 w-4 mr-2" aria-hidden="true" />
+            <X class="h-4 w-4 mr-2" />
             {{ t('common.close') }}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            class="trac-sheet-btn"
-            :disabled="!selectedFile || isImporting || !!result"
-            @click="handleImport"
-          >
-            <Loader2 v-if="isImporting" class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-            <Upload v-else class="mr-2 h-4 w-4" aria-hidden="true" />
+          <Button type="submit" class="trac-sheet-btn" :disabled="!selectedFile || isImporting || !!result">
+            <Upload class="h-4 w-4 mr-2" />
             {{ isImporting ? t('logbook.importing') : t('logbook.importButton') }}
           </Button>
         </div>
-      </SheetFooter>
+      </form>
     </SheetContent>
   </Sheet>
 </template>

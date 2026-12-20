@@ -22,6 +22,8 @@ Check existing utilities before creating new ones:
 - `getRoleBadgeClass` (`@/lib/ui-helpers`)
 - `cn` (`@/lib/utils`): class merging with `clsx` + `tailwind-merge`
 - `translateError` (`@/i18n`)
+- `DateTimePicker` (`@/components/ui/date-time-picker`): date or date + time input in the app UI language and the browser time zone. Do not use native `type="date"`/`"time"`/`"datetime-local"` inputs; they follow the browser language. Convert its local value with `localInputToIso` (`@/lib/local-date-time`) at the API boundary.
+- `SegmentedControl` (`@/components/shared/SegmentedControl.vue`): a single choice among a few short options
 - Shared cards from `@/components/shared`
 
 ## Import order (script block)

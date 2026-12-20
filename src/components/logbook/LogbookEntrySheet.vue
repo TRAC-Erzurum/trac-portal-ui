@@ -2,17 +2,19 @@
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Loader2, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetFooter } from '@/components/ui/sheet'
+import { Check, X } from 'lucide-vue-next'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { CallSignInput } from '@/components/ui/call-sign-input'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { isValidCallSignFormat } from '@/lib/callsign'
+import { localInputToIso, parseLocalInput, toLocalDateInput, toLocalDateTimeInput } from '@/lib/local-date-time'
 import { useAuthStore } from '@/stores/auth'
 import { useFormValidation } from '@/composables'
 import {
@@ -40,11 +42,12 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 
 const isEdit = computed(() => !!props.entry)
+const today = computed(() => toLocalDateInput(new Date()))
 const ownCallSign = computed(() => authStore.user?.operator?.callSign ?? '')
 
 const counterpartCallSign = ref('')
-const qsoDate = ref('')
-const qsoTime = ref('')
+/** Local wall-clock time "YYYY-MM-DDTHH:mm"; sent to the API as an ISO instant. */
+const qsoAt = ref('')
 const band = ref('')
 const frequencyMhz = ref('')
 const mode = ref('')
@@ -63,20 +66,11 @@ function modeLabel(option: LogbookModeOption): string {
   return option.label ?? (option.labelKey ? t(option.labelKey) : option.value)
 }
 
-function utcNowParts(): { date: string; time: string } {
-  const iso = new Date().toISOString()
-  return { date: iso.slice(0, 10), time: iso.slice(11, 16) }
-}
-
 function prefillFromEntry(entry: LogbookItem) {
   counterpartCallSign.value = entry.counterpartCallSign ?? ''
   if (entry.qsoAt) {
     const d = new Date(entry.qsoAt)
-    if (!Number.isNaN(d.getTime())) {
-      const iso = d.toISOString()
-      qsoDate.value = iso.slice(0, 10)
-      qsoTime.value = iso.slice(11, 16)
-    }
+    if (!Number.isNaN(d.getTime())) qsoAt.value = toLocalDateTimeInput(d)
   }
   band.value = entry.band ?? ''
   frequencyMhz.value = entry.frequencyMhz != null ? String(entry.frequencyMhz) : ''
@@ -99,8 +93,7 @@ function prefillFromEntry(entry: LogbookItem) {
 
 function reset() {
   counterpartCallSign.value = ''
-  qsoDate.value = ''
-  qsoTime.value = ''
+  qsoAt.value = ''
   band.value = ''
   frequencyMhz.value = ''
   mode.value = ''
@@ -120,9 +113,7 @@ watch(
     if (props.entry) {
       prefillFromEntry(props.entry)
     } else {
-      const now = utcNowParts()
-      qsoDate.value = now.date
-      qsoTime.value = now.time
+      qsoAt.value = toLocalDateTimeInput(new Date())
     }
   },
 )
@@ -152,7 +143,7 @@ function buildPayload(): LogbookEntryPayload {
   return {
     stationCallSign: null,
     counterpartCallSign: counterpartCallSign.value.trim().toUpperCase(),
-    qsoAt: new Date(`${qsoDate.value}T${qsoTime.value}:00Z`).toISOString(),
+    qsoAt: localInputToIso(qsoAt.value) as string,
     band: band.value || null,
     frequencyMhz: freq,
     mode: modeValue,
@@ -171,8 +162,16 @@ const validators = computed(() => ({
       return true
     },
   ],
-  qsoDate: [(value: string) => (value ? true : t('form.validation.required'))],
-  qsoTime: [(value: string) => (value ? true : t('form.validation.required'))],
+  qsoAt: [
+    (value: string) => {
+      if (!value) return t('form.validation.required')
+      const date = parseLocalInput(value)
+      if (!date) return t('form.validation.invalid')
+      // Minutes are the finest unit here: allow the current minute.
+      if (date.getTime() > Date.now() + 60000) return t('error.logbookFutureQso')
+      return true
+    },
+  ],
   mode: [(value: string) => (value ? true : t('form.validation.required'))],
   submode: [
     (value: string) => {
@@ -190,7 +189,7 @@ const validators = computed(() => ({
 
 const { validateForm, getFieldError, shouldShowError } = useFormValidation(
   validators.value,
-  { counterpartCallSign, qsoDate, qsoTime, mode, submode, otherMode },
+  { counterpartCallSign, qsoAt, mode, submode, otherMode },
 )
 
 async function handleSubmit() {
@@ -225,16 +224,16 @@ function close() {
 
 <template>
   <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-[560px] flex flex-col h-full">
-      <SheetHeader class="px-6 py-4 border-b">
+    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
+      <SheetHeader>
         <SheetTitle>{{ isEdit ? t('logbook.editEntryTitle') : t('logbook.addEntryTitle') }}</SheetTitle>
         <SheetDescription>{{ t('logbook.entryDescription') }}</SheetDescription>
       </SheetHeader>
 
-      <div class="flex-1 overflow-y-auto px-6 py-4 space-y-4">
+      <form novalidate class="space-y-4 py-4 px-1" @submit.prevent="handleSubmit">
         <div class="space-y-2">
-          <Label>{{ t('logbook.stationCallSign') }}</Label>
-          <Input :model-value="ownCallSign" readonly disabled />
+          <Label for="logbook-station">{{ t('logbook.stationCallSign') }}</Label>
+          <Input id="logbook-station" :model-value="ownCallSign" readonly disabled />
         </div>
 
         <div class="space-y-2">
@@ -251,50 +250,45 @@ function close() {
         </div>
 
         <div class="space-y-2">
-          <Label>{{ t('logbook.dateTimeUtc') }}</Label>
-          <div class="grid grid-cols-2 gap-3">
-            <Input
-              id="logbook-qso-date"
-              type="date"
-              v-model="qsoDate"
-              :class="shouldShowError('qsoDate', isSubmitted) ? 'border-destructive' : ''"
-            />
-            <Input
-              id="logbook-qso-time"
-              type="time"
-              v-model="qsoTime"
-              :class="shouldShowError('qsoTime', isSubmitted) ? 'border-destructive' : ''"
-            />
-          </div>
-          <p v-if="shouldShowError('qsoDate', isSubmitted) || shouldShowError('qsoTime', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('qsoDate') || getFieldError('qsoTime') }}
+          <Label for="logbook-qso-at">{{ t('logbook.dateTime') }}</Label>
+          <DateTimePicker
+            id="logbook-qso-at"
+            v-model="qsoAt"
+            with-time
+            :max-date="today"
+            :invalid="shouldShowError('qsoAt', isSubmitted)"
+          />
+          <p v-if="shouldShowError('qsoAt', isSubmitted)" class="text-xs text-destructive">
+            {{ getFieldError('qsoAt') }}
           </p>
         </div>
 
-        <div class="space-y-2">
-          <Label for="logbook-frequency">{{ t('logbook.frequencyMhz') }}</Label>
-          <Input
-            id="logbook-frequency"
-            type="number"
-            step="0.001"
-            inputmode="decimal"
-            v-model="frequencyMhz"
-            @input="onFrequencyInput"
-          />
-        </div>
-
-        <div class="space-y-2">
-          <Label for="logbook-band">{{ t('logbook.band') }}</Label>
-          <Select v-model="band">
-            <SelectTrigger id="logbook-band" class="w-full">
-              <SelectValue :placeholder="t('common.select')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="b in ADIF_BANDS" :key="b.value" :value="b.value">
-                {{ b.value }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-2">
+            <Label for="logbook-frequency">{{ t('logbook.frequencyMhz') }}</Label>
+            <Input
+              id="logbook-frequency"
+              v-model="frequencyMhz"
+              type="number"
+              step="0.001"
+              inputmode="decimal"
+              :placeholder="t('logbook.frequencyPlaceholder')"
+              @input="onFrequencyInput"
+            />
+          </div>
+          <div class="space-y-2">
+            <Label for="logbook-band">{{ t('logbook.band') }}</Label>
+            <Select v-model="band">
+              <SelectTrigger id="logbook-band" class="w-full">
+                <SelectValue :placeholder="t('common.select')" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem v-for="b in ADIF_BANDS" :key="b.value" :value="b.value">
+                  {{ b.value }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
 
         <div class="space-y-2">
@@ -334,7 +328,7 @@ function close() {
         </div>
 
         <div v-if="showOtherMode" class="space-y-2">
-          <Label for="logbook-other-mode">{{ t('logbook.mode') }}</Label>
+          <Label for="logbook-other-mode">{{ t('logbook.modeOther') }}</Label>
           <Input
             id="logbook-other-mode"
             v-model="otherMode"
@@ -348,32 +342,33 @@ function close() {
         <div class="grid grid-cols-2 gap-3">
           <div class="space-y-2">
             <Label for="logbook-rst-sent">{{ t('logbook.rstSent') }}</Label>
-            <Input id="logbook-rst-sent" v-model="rstSent" />
+            <Input id="logbook-rst-sent" v-model="rstSent" :placeholder="t('logbook.rstPlaceholder')" />
           </div>
           <div class="space-y-2">
             <Label for="logbook-rst-rcvd">{{ t('logbook.rstRcvd') }}</Label>
-            <Input id="logbook-rst-rcvd" v-model="rstRcvd" />
+            <Input id="logbook-rst-rcvd" v-model="rstRcvd" :placeholder="t('logbook.rstPlaceholder')" />
           </div>
         </div>
 
         <div class="space-y-2">
-          <Label for="logbook-comment">{{ t('logbook.comment') }}</Label>
-          <Textarea id="logbook-comment" v-model="comment" class="min-h-[80px]" />
+          <Label for="logbook-comment">
+            {{ t('logbook.comment') }}
+            <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
+          </Label>
+          <Textarea id="logbook-comment" v-model="comment" rows="2" class="min-h-16" />
         </div>
-      </div>
 
-      <SheetFooter class="px-6 py-4 border-t trac-sheet-actions">
-        <div class="flex w-full justify-end gap-3">
+        <div class="trac-sheet-actions">
           <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isSubmitting" @click="close">
-            <X class="h-4 w-4 mr-2" aria-hidden="true" />
+            <X class="h-4 w-4 mr-2" />
             {{ t('common.cancel') }}
           </Button>
-          <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isSubmitting" @click="handleSubmit">
-            <Loader2 v-if="isSubmitting" class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+          <Button type="submit" class="trac-sheet-btn" :disabled="isSubmitting">
+            <Check class="h-4 w-4 mr-2" />
             {{ isSubmitting ? t('common.saving') : t('common.save') }}
           </Button>
         </div>
-      </SheetFooter>
+      </form>
     </SheetContent>
   </Sheet>
 </template>

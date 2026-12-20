@@ -16,6 +16,7 @@
     "verify": "yarn typecheck && yarn lint:check && vite build"
   },
   "dependencies": {
+    "@internationalized/date": "^3.5.0",
     "@vue-leaflet/vue-leaflet": "^0.10.1",
     "@vue/devtools-api": "^8.2.1",
     "@vueuse/core": "^15.0.0",

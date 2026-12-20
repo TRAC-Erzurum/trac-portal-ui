@@ -65,13 +65,13 @@ const allNavItems = computed(() => {
   const items: NavItem[] = [
     { icon: BarChart3, label: t('nav.insights'), route: '/insights', restricted: true },
     { icon: ClipboardList, label: t('nav.inventory'), route: `/operators/${operatorId}/inventory`, restricted: true },
-    ...(operatorId ? [{ icon: BookOpen, label: t('nav.logbook'), route: '/logbook', restricted: false }] : []),
-    { icon: Trophy, label: t('nav.contests'), route: '/contests', restricted: false },
     { icon: Award, label: t('nav.certificates'), route: '/certificates', restricted: true },
     { icon: Map, label: t('nav.map'), route: '/map', restricted: false },
     { icon: Siren, label: t('nav.disasters'), route: '/disasters', restricted: false },
     { icon: TowerControl, label: t('nav.communicationChannels'), route: '/communication-channels', restricted: false },
     { icon: Radio, label: t('nav.nets'), route: '/nets', restricted: true },
+    { icon: Trophy, label: t('nav.contests'), route: '/contests', restricted: false },
+    ...(operatorId ? [{ icon: BookOpen, label: t('nav.logbook'), route: '/logbook', restricted: false }] : []),
     { icon: Building2, label: t('nav.branches'), route: '/branches', restricted: true },
     { icon: Users, label: t('nav.operators'), route: '/operators', restricted: true },
   ]
