@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Pencil, Trash2, Trophy, XCircle } from 'lucide-vue-next'
+import { Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -15,7 +15,7 @@ import { translateError } from '@/i18n'
 import { formatDateTimeUtc } from '@/lib/formatters'
 import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestMetric, ContestRecurrence } from '@/types/contest'
+import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestMetric, ContestRecurrence, ContestPeriodStatus } from '@/types/contest'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -39,18 +39,38 @@ const isBusy = ref(false)
 
 const canOpenProfiles = computed(() => authStore.isVolunteer)
 
-const metricLabels: Record<ContestMetric, string> = {
+const metricLabels = computed<Record<ContestMetric, string>>(() => ({
   NET_PARTICIPATION: t('contests.metricNetParticipation'),
   NET_CONTROL: t('contests.metricNetControl'),
   CONFIRMED_QSO: t('contests.metricConfirmedQso'),
   UNIQUE_STATIONS: t('contests.metricUniqueStations'),
-}
+}))
 
-const recurrenceLabels: Record<ContestRecurrence, string> = {
+const recurrenceLabels = computed<Record<ContestRecurrence, string>>(() => ({
   ONE_TIME: t('contests.recurrenceOneTime'),
   WEEKLY: t('contests.recurrenceWeekly'),
   MONTHLY: t('contests.recurrenceMonthly'),
   YEARLY: t('contests.recurrenceYearly'),
+}))
+
+const periodStatusLabels = computed<Record<ContestPeriodStatus, string>>(() => ({
+  UPCOMING: t('contests.periodUpcoming'),
+  OPEN: t('contests.periodOpen'),
+  GRACE: t('contests.periodGrace'),
+  FINALIZED: t('contests.periodFinalized'),
+  CANCELLED: t('contests.periodCancelled'),
+}))
+
+const periodStatusClass: Record<ContestPeriodStatus, string> = {
+  UPCOMING: 'bg-muted text-muted-foreground',
+  OPEN: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
+  GRACE: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
+  FINALIZED: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
+  CANCELLED: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
+}
+
+function periodLabel(p: ContestPeriod): string {
+  return p.key === 'once' ? t('contests.recurrenceOneTime') : p.key
 }
 
 const periods = computed<ContestPeriod[]>(() =>
@@ -66,7 +86,7 @@ const fetchContest = async () => {
   try {
     contest.value = await api.get<ContestDetail>(`/contests/${route.params.id}`)
     if (contest.value.periods.length > 0 && !selectedPeriodKey.value) {
-      selectedPeriodKey.value = periods.value[0].key
+      selectedPeriodKey.value = periods.value.find((p) => p.status === 'OPEN' || p.status === 'GRACE')?.key ?? periods.value[0].key
     }
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
@@ -80,8 +100,9 @@ const fetchStandings = async () => {
   isLoadingStandings.value = true
   try {
     standings.value = await api.get<StandingsResponse>(`/contests/${route.params.id}/periods/${selectedPeriodKey.value}/standings`)
-  } catch {
+  } catch (e) {
     standings.value = null
+    toast.error(translateError((e as ApiError).message))
   } finally {
     isLoadingStandings.value = false
   }
@@ -94,8 +115,9 @@ const openBreakdown = async (row: StandingRow) => {
   isLoadingBreakdown.value = true
   try {
     breakdownItems.value = await api.get<BreakdownItem[]>(`/contests/${route.params.id}/periods/${selectedPeriodKey.value}/participants/${row.operatorId}`)
-  } catch {
+  } catch (e) {
     breakdownItems.value = []
+    toast.error(translateError((e as ApiError).message))
   } finally {
     isLoadingBreakdown.value = false
   }
@@ -109,6 +131,7 @@ const cancelContest = async () => {
     toast.success(t("contests.cancelled"))
     showCancelDialog.value = false
     await fetchContest()
+    await fetchStandings()
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
   } finally {
@@ -154,18 +177,20 @@ onMounted(() => fetchContest())
               <span>·</span>
               <span>{{ recurrenceLabels[contest.recurrence] }}</span>
             </div>
+            <p v-if="contest.cancelledAt" class="text-sm font-medium text-red-600 dark:text-red-400">{{ t('contests.periodCancelled') }}</p>
             <p v-if="contest.description" class="text-sm mt-2">{{ contest.description }}</p>
             <p class="text-sm mt-1">
               <span v-if="contest.rankCount" class="mr-3">{{ t('contests.rankRuleDesc', { count: contest.rankCount }) }}</span>
               <span v-if="contest.thresholdValue">{{ t('contests.thresholdRuleDesc', { value: contest.thresholdValue }) }}</span>
             </p>
+            <p class="text-xs text-muted-foreground">{{ t('contests.graceInfo', { hours: contest.graceHours }) }}</p>
           </div>
           <div v-if="contest.canManage" class="flex items-center gap-2 flex-shrink-0">
             <Button variant="outline" size="sm" @click="isEditSheetOpen = true">
               <Pencil class="h-4 w-4" />
               {{ t('contests.edit') }}
             </Button>
-            <Button variant="outline" size="sm" class="text-amber-600 dark:text-amber-400" @click="showCancelDialog = true">
+            <Button v-if="!contest.cancelledAt" variant="outline" size="sm" class="text-amber-600 dark:text-amber-400" @click="showCancelDialog = true">
               <XCircle class="h-4 w-4" />
               {{ t('contests.cancel') }}
             </Button>
@@ -187,14 +212,15 @@ onMounted(() => fetchContest())
             <Select v-model="selectedPeriodKey" class="w-auto min-w-[160px]">
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ p.key }}</SelectItem>
+                <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <div v-if="currentPeriod && (currentPeriod.status === 'GRACE' || currentPeriod.status === 'FINALIZED')" class="text-xs text-muted-foreground mb-3">
+          <div v-if="currentPeriod" class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-3">
+            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="periodStatusClass[currentPeriod.status]">{{ periodStatusLabels[currentPeriod.status] }}</span>
+            <span>{{ formatDateTimeUtc(currentPeriod.start, locale) }} – {{ formatDateTimeUtc(currentPeriod.end, locale) }}</span>
             <span v-if="currentPeriod.status === 'GRACE'">{{ t('contests.finalizesAt', { time: formatDateTimeUtc(currentPeriod.finalizesAt, locale) }) }}</span>
-            <span v-else>{{ t('contests.periodFinalized') }}</span>
           </div>
 
           <p v-if="currentPeriod?.status === 'UPCOMING'" class="py-8 text-center text-sm text-muted-foreground">{{ t('contests.notStarted') }}</p>
@@ -224,7 +250,9 @@ onMounted(() => fetchContest())
                   <td class="py-2 pr-3">{{ row.operatorName }}</td>
                   <td class="py-2 pr-3">{{ row.score }}</td>
                   <td class="py-2">
-                    <span v-for="a in row.awards" :key="a" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground mr-1">
+                    <span v-for="a in row.awards" :key="a" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground mr-1">
+                      <Medal v-if="a === 'RANK'" class="h-3 w-3" aria-hidden="true" />
+                      <Target v-else class="h-3 w-3" aria-hidden="true" />
                       {{ a === 'RANK' ? t('contests.awardTypeRank') : t('contests.awardTypeThreshold') }}
                     </span>
                   </td>
@@ -251,13 +279,13 @@ onMounted(() => fetchContest())
           <div v-for="(item, i) in breakdownItems" :key="i" class="rounded border border-border/50 p-3 text-sm">
             <div class="flex items-center justify-between gap-2">
               <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
-              <span v-if="!item.counted" class="text-xs text-muted-foreground">{{ t('contests.notCounted') }}</span>
+              <span v-if="!item.counted" class="text-xs text-amber-600 dark:text-amber-400">{{ t('contests.notCounted') }}</span>
             </div>
             <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
-              {{ item.netName }} — {{ item.stationCallSign }} — {{ item.date ? formatDateTimeUtc(item.date, locale) : "" }}
+              {{ item.netName }} — {{ item.stationCallSign }} — {{ item.at ? formatDateTimeUtc(item.at, locale) : "" }}
             </div>
             <div v-else class="text-xs text-muted-foreground mt-1">
-              {{ item.counterpart }} · {{ item.band }} · {{ item.mode }} · {{ item.time ? formatDateTimeUtc(item.time, locale) : "" }}
+              {{ item.counterpart }} · {{ item.band }} · {{ item.mode }} · {{ item.at ? formatDateTimeUtc(item.at, locale) : "" }}
             </div>
           </div>
         </div>

@@ -28,6 +28,7 @@
     "propertyNotFound": "Property not found.",
     "propertyNameExists": "A property with this name already exists.",
     "noFileUploaded": "No file uploaded. Please select a file.",
+    "invalidData": "Invalid data.",
     "callSignInvalid": "Call sign must contain only letters and numbers (A–Z, 0–9). Up to 2 slashes allowed for prefix/suffix (e.g. DL/TA9A, TA9A/3).",
     "callSignPlainOnly": "Call sign must be plain (no prefix/suffix with slash).",
     "invalidCredentials": "Invalid call sign/email or password.",
@@ -98,8 +99,7 @@
     "captchaFailed": "Verification failed. Please try again.",
     "atLeastOneBranchRequired": "Please select at least one branch.",
     "privacyAcceptRequired": "You must read and accept the Privacy Policy to register.",
-    "templateInUse": "This template is in use and cannot be deleted.",
-    "templateInUseByContestsDescription": "This template is used by {count} contests.",
+    "templateInUse": "This template is in use and cannot be deleted.",
     "schedulerStartDateNotInPast": "Start date cannot be in the past.",
     "atLeastOneCommunicationChannelRequired": "At least one communication channel is required.",
     "equipmentNotFound": "Equipment not found.",
@@ -939,7 +939,8 @@
     "deleteConfirm": "Are you sure you want to delete this contest?",
     "cancelConfirmTitle": "Cancel contest",
     "deleteConfirmTitle": "Delete contest",
-    "noAwards": "No contest awards yet."
+    "noAwards": "No contest awards yet.",
+    "graceInfo": "Matching window: {hours} hours"
   },
   "userManagement": {
     "searchPlaceholder": "Search email or name...",
@@ -1101,6 +1102,8 @@
     "updateSuccess": "Certificate template updated",
     "deleteSuccess": "Certificate template deleted",
     "deleteConfirmTitle": "Delete certificate template",
+    "templateInUseDescription": "This template is used by {count} nets.",
+    "templateInUseByContestsDescription": "This template is used by {count} contests.",
     "deleteConfirmDescription": "Are you sure you want to delete this certificate template?",
     "noTemplates": "No certificate templates yet",
     "name": "Name",

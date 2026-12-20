@@ -15,6 +15,7 @@ export interface ContestPeriod {
   end: string
   finalizesAt: string
   status: ContestPeriodStatus
+  finalized?: boolean
 }
 
 export interface ContestSummary {
@@ -30,7 +31,9 @@ export interface ContestSummary {
   endsAt?: string | null
   cancelledAt?: string | null
   organizerName: string
-  currentPeriod?: { key: string; status: ContestPeriodStatus; start: string; end: string } | null
+  /** Current or last period (API returns them flat). */
+  currentPeriodKey?: string | null
+  currentPeriodStatus?: ContestPeriodStatus | null
 }
 
 export interface ContestDetail {
@@ -47,8 +50,10 @@ export interface ContestDetail {
   cancelledAt?: string | null
   branchId?: string
   organizer: ContestOrganizer
-  rankCertificateTemplate?: { id: string; name: string } | null
-  thresholdCertificateTemplate?: { id: string; name: string } | null
+  rankCertificateTemplateId?: string | null
+  rankCertificateTemplateName?: string | null
+  thresholdCertificateTemplateId?: string | null
+  thresholdCertificateTemplateName?: string | null
   canManage: boolean
   periods: ContestPeriod[]
 }
@@ -68,36 +73,30 @@ export interface StandingsResponse {
   standings: StandingRow[]
 }
 
-export interface BreakdownNetItem {
-  kind: 'net'
+/** Breakdown item as returned by the API (`at` is the çevrim start or the QSO time). */
+export interface BreakdownItem {
+  kind: 'net' | 'qso'
   counted: boolean
   reason: 'duplicate' | null
-  netId?: string
-  netName?: string
-  date?: string
-  stationCallSign?: string
-}
-
-export interface BreakdownQsoItem {
-  kind: 'qso'
-  counted: boolean
-  reason: 'duplicate' | null
-  counterpart?: string
+  at?: string | null
+  netId?: string | null
+  netName?: string | null
+  stationCallSign?: string | null
+  counterpart?: string | null
   band?: string | null
   mode?: string | null
-  time?: string
 }
-
-export type BreakdownItem = BreakdownNetItem | BreakdownQsoItem
 
 export interface ContestAward {
   id: string
   contestId?: string
-  contestName: string
+  /** Flat in the plan; the API may send the contest relation instead. */
+  contestName?: string
+  contest?: { id: string; name: string } | null
   periodKey: string
   type: ContestAwardType
   rank?: number | null
   score: number
   serial: string
-  canDownload: boolean
+  canDownload?: boolean
 }

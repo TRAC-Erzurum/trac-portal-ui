@@ -17,7 +17,8 @@ const authStore = useAuthStore()
 type StatusTab = 'active' | 'upcoming' | 'past'
 
 const statusTab = ref<StatusTab>('active')
-const organizerFilter = ref<string>('')
+const ALL_ORGANIZERS = 'all'
+const organizerFilter = ref<string>(ALL_ORGANIZERS)
 const contests = ref<ContestSummary[]>([])
 const organizers = ref<ContestOrganizer[]>([])
 const total = ref(0)
@@ -37,27 +38,27 @@ const canCreateContest = computed(() => {
   )
 })
 
-const metricLabels: Record<ContestMetric, string> = {
+const metricLabels = computed<Record<ContestMetric, string>>(() => ({
   NET_PARTICIPATION: t('contests.metricNetParticipation'),
   NET_CONTROL: t('contests.metricNetControl'),
   CONFIRMED_QSO: t('contests.metricConfirmedQso'),
   UNIQUE_STATIONS: t('contests.metricUniqueStations'),
-}
+}))
 
-const recurrenceLabels: Record<ContestRecurrence, string> = {
+const recurrenceLabels = computed<Record<ContestRecurrence, string>>(() => ({
   ONE_TIME: t('contests.recurrenceOneTime'),
   WEEKLY: t('contests.recurrenceWeekly'),
   MONTHLY: t('contests.recurrenceMonthly'),
   YEARLY: t('contests.recurrenceYearly'),
-}
+}))
 
-const statusLabels: Record<ContestPeriodStatus, string> = {
+const statusLabels = computed<Record<ContestPeriodStatus, string>>(() => ({
   UPCOMING: t('contests.periodUpcoming'),
   OPEN: t('contests.periodOpen'),
   GRACE: t('contests.periodGrace'),
   FINALIZED: t('contests.periodFinalized'),
   CANCELLED: t('contests.periodCancelled'),
-}
+}))
 
 const statusBadgeClass: Record<ContestPeriodStatus, string> = {
   UPCOMING: 'bg-muted text-muted-foreground',
@@ -71,7 +72,7 @@ const loadContests = async () => {
   isLoading.value = true
   try {
     const params = new URLSearchParams({ status: statusTab.value, pageNumber: String(pageNumber.value), pageSize: String(pageSize) })
-    if (organizerFilter.value) params.set("branchId", organizerFilter.value)
+    if (organizerFilter.value !== ALL_ORGANIZERS) params.set('branchId', organizerFilter.value)
     const res = await api.get<{ data: ContestSummary[]; total: number; organizers: ContestOrganizer[] }>(`/contests?${params.toString()}`)
     contests.value = res.data
     total.value = res.total
@@ -90,7 +91,7 @@ const loadMore = async () => {
   try {
     pageNumber.value += 1
     const params = new URLSearchParams({ status: statusTab.value, pageNumber: String(pageNumber.value), pageSize: String(pageSize) })
-    if (organizerFilter.value) params.set("branchId", organizerFilter.value)
+    if (organizerFilter.value !== ALL_ORGANIZERS) params.set('branchId', organizerFilter.value)
     const res = await api.get<{ data: ContestSummary[]; total: number; organizers: ContestOrganizer[] }>(`/contests?${params.toString()}`)
     contests.value = [...contests.value, ...res.data]
     total.value = res.total
@@ -105,6 +106,25 @@ const loadMore = async () => {
 const applyFilter = () => {
   pageNumber.value = 1
   loadContests()
+}
+
+/** End of the contest's current period, derived from the period key (the list API only sends key and status). */
+const periodEnd = (c: ContestSummary): string | null => {
+  const key = c.currentPeriodKey
+  if (!key) return null
+  if (c.recurrence === 'ONE_TIME') return c.endsAt ?? null
+  if (c.recurrence === 'YEARLY') return new Date(Date.UTC(Number(key) + 1, 0, 1)).toISOString()
+  if (c.recurrence === 'MONTHLY') {
+    const [y, m] = key.split('-').map(Number)
+    return new Date(Date.UTC(y, m, 1)).toISOString()
+  }
+  const match = /^(\d{4})-W(\d{2})$/.exec(key)
+  if (!match) return null
+  const year = Number(match[1])
+  const week = Number(match[2])
+  const jan4 = new Date(Date.UTC(year, 0, 4))
+  const mondayOfWeek1 = jan4.getTime() - ((jan4.getUTCDay() || 7) - 1) * 86400000
+  return new Date(mondayOfWeek1 + week * 7 * 86400000).toISOString()
 }
 
 const timeLeft = (end?: string | null): string => {
@@ -145,7 +165,7 @@ onMounted(() => {
                 <SelectValue :placeholder="t('contests.allOrganizers')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">
+                <SelectItem :value="ALL_ORGANIZERS">
                   {{ t('contests.allOrganizers') }}
                 </SelectItem>
                 <SelectItem v-for="o in organizers" :key="o.id" :value="o.id">
@@ -194,12 +214,12 @@ onMounted(() => {
             <span>{{ recurrenceLabels[c.recurrence] }}</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-3">
-            <span v-if="c.currentPeriod" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="statusBadgeClass[c.currentPeriod.status]">
-              {{ statusLabels[c.currentPeriod.status] }}
+            <span v-if="c.currentPeriodStatus" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="statusBadgeClass[c.currentPeriodStatus]">
+              {{ statusLabels[c.currentPeriodStatus] }}
             </span>
-            <span v-if="c.currentPeriod" class="text-xs text-muted-foreground">{{ c.currentPeriod.key }}</span>
-            <span v-if="c.currentPeriod?.status === 'OPEN'" class="text-xs text-muted-foreground">
-              {{ t('contests.timeLeft', { time: timeLeft(c.currentPeriod.end) }) }}
+            <span v-if="c.currentPeriodKey && c.currentPeriodKey !== 'once'" class="text-xs text-muted-foreground">{{ c.currentPeriodKey }}</span>
+            <span v-if="c.currentPeriodStatus === 'OPEN' && timeLeft(periodEnd(c))" class="text-xs text-muted-foreground">
+              {{ t('contests.timeLeft', { time: timeLeft(periodEnd(c)) }) }}
             </span>
           </div>
         </RouterLink>

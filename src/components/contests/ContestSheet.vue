@@ -12,7 +12,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import type { Branch } from '@/stores/branch'
+import type { Branch, UserBranchMembership } from '@/stores/branch'
 import type { ContestMetric, ContestRecurrence, ContestDetail } from '@/types/contest'
 
 interface CertificateTemplate {
@@ -74,9 +74,16 @@ const metricHelpKey = (m: ContestMetric): string => {
 
 const loadBranches = async () => {
   try {
-    branches.value = await api.get<Branch[]>("/branches")
-    if (!organizerId.value && branches.value.length === 1) {
-      organizerId.value = branches.value[0].id
+    if (authStore.isSuperAdmin || authStore.isHeadquartersLeader) {
+      // Headquarters leaders and super admins can lead every branch.
+      const res = await api.get<{ data: Branch[] }>('/branches?pageNumber=1&pageSize=100')
+      branches.value = res.data
+    } else {
+      const memberships = await api.get<UserBranchMembership[]>('/users/me/branches')
+      branches.value = memberships.map((m) => m.branch)
+    }
+    if (!organizerId.value && leadableBranches.value.length === 1) {
+      organizerId.value = leadableBranches.value[0].id
     }
   } catch {
     branches.value = []
@@ -96,7 +103,7 @@ const loadTemplates = async (branchId: string) => {
 watch(organizerId, (id) => loadTemplates(id))
 
 const reset = () => {
-  organizerId.value = props.defaultBranchId ?? ""
+  organizerId.value = props.contest?.branchId ?? props.contest?.organizer.id ?? props.defaultBranchId ?? ""
   name.value = props.contest?.name ?? ""
   description.value = props.contest?.description ?? ""
   metric.value = props.contest?.metric ?? "CONFIRMED_QSO"
@@ -104,10 +111,10 @@ const reset = () => {
   graceHours.value = props.contest?.graceHours ?? 72
   rankCount.value = props.contest?.rankCount ?? 3
   rankEnabled.value = (props.contest?.rankCount ?? 0) > 0
-  rankTemplateId.value = props.contest?.rankCertificateTemplate?.id ?? ""
+  rankTemplateId.value = props.contest?.rankCertificateTemplateId ?? ""
   thresholdEnabled.value = (props.contest?.thresholdValue ?? 0) > 0
   thresholdValue.value = props.contest?.thresholdValue ?? 20
-  thresholdTemplateId.value = props.contest?.thresholdCertificateTemplate?.id ?? ""
+  thresholdTemplateId.value = props.contest?.thresholdCertificateTemplateId ?? ""
   startValue.value = props.contest ? toInputValue(props.contest.startsAt, props.contest.recurrence) : ""
   endValue.value = props.contest?.endsAt ? toInputValue(props.contest.endsAt, props.contest.recurrence) : ""
   isSubmitted.value = false
@@ -123,12 +130,10 @@ watch(() => props.open, (open) => {
 const toInputValue = (iso: string, rec: ContestRecurrence): string => {
   const d = new Date(iso)
   if (rec === "WEEKLY") {
-    const monday = new Date(d.getTime())
-    const day = (monday.getUTCDay() + 6) % 7
-    monday.setUTCDate(monday.getUTCDate() - day)
-    const y = monday.getUTCFullYear()
-    const week = getIsoWeek(monday)
-    return `${y}-W${String(week).padStart(2, "0")}`
+    // ISO week-year is the year of the week's Thursday.
+    const thursday = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()))
+    thursday.setUTCDate(thursday.getUTCDate() + 4 - (thursday.getUTCDay() || 7))
+    return `${thursday.getUTCFullYear()}-W${String(getIsoWeek(d)).padStart(2, "0")}`
   }
   if (rec === "MONTHLY") return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`
   if (rec === "YEARLY") return String(d.getUTCFullYear())
@@ -143,19 +148,25 @@ const getIsoWeek = (d: Date): number => {
   return Math.ceil(((date.getTime() - yearStart.getTime()) / 86400000 + 1) / 7)
 }
 
+/** A datetime-local value ("YYYY-MM-DDTHH:mm") is entered as UTC, not local time. */
+const utcInputToIso = (value: string): string | null => {
+  const d = new Date(`${value}:00Z`)
+  return Number.isNaN(d.getTime()) ? null : d.toISOString()
+}
+
 const resolveStartIso = (): string | null => {
   if (recurrence.value === "ONE_TIME") {
-    return startValue.value ? new Date(startValue.value).toISOString() : null
+    return startValue.value ? utcInputToIso(startValue.value) : null
   }
   if (recurrence.value === "WEEKLY") {
     const m = startValue.value.match(/^(\d{4})-W(\d{2})$/)
     if (!m) return null
     const year = Number(m[1])
     const week = Number(m[2])
-    const jan1 = new Date(Date.UTC(year, 0, 1))
-    const dayOffset = (jan1.getUTCDay() + 6) % 7
-    const monday = new Date(Date.UTC(year, 0, 1 + (week - 1) * 7 - dayOffset))
-    return monday.toISOString()
+    // ISO week 1 contains January 4th; its Monday starts the numbering.
+    const jan4 = new Date(Date.UTC(year, 0, 4))
+    const mondayOfWeek1 = Date.UTC(year, 0, 4 - ((jan4.getUTCDay() || 7) - 1))
+    return new Date(mondayOfWeek1 + (week - 1) * 7 * 86400000).toISOString()
   }
   if (recurrence.value === "MONTHLY") {
     return startValue.value ? new Date(`${startValue.value}-01T00:00:00Z`).toISOString() : null
@@ -168,10 +179,10 @@ const resolveStartIso = (): string | null => {
 
 const resolveEndIso = (): string | null => {
   if (recurrence.value === "ONE_TIME") {
-    return endValue.value ? new Date(endValue.value).toISOString() : null
+    return endValue.value ? utcInputToIso(endValue.value) : null
   }
   if (!endValue.value) return null
-  return new Date(endValue.value).toISOString()
+  return utcInputToIso(endValue.value)
 }
 
 const validate = (): string | null => {
@@ -179,7 +190,15 @@ const validate = (): string | null => {
   if (!name.value.trim()) return t("form.validation.required")
   const startIso = resolveStartIso()
   if (!startIso) return t("form.validation.required")
-  if (recurrence.value === "ONE_TIME" && !resolveEndIso()) return t("form.validation.required")
+  if (!locked.value && new Date(startIso).getTime() < Date.now()) return t("error.contestStartInPast")
+  if (recurrence.value === "ONE_TIME") {
+    const endIso = resolveEndIso()
+    if (!endIso) return t("form.validation.required")
+    if (new Date(endIso).getTime() <= new Date(startIso).getTime()) return t("error.invalidData")
+  }
+  if (!Number.isInteger(graceHours.value) || graceHours.value < 0 || graceHours.value > 336) return t("error.invalidData")
+  if (rankEnabled.value && (!Number.isInteger(rankCount.value) || rankCount.value < 1 || rankCount.value > 10)) return t("error.invalidData")
+  if (thresholdEnabled.value && (!Number.isInteger(thresholdValue.value) || thresholdValue.value < 1)) return t("error.invalidData")
   if (!rankEnabled.value && !thresholdEnabled.value) return t("error.contestNoResultRule")
   if (rankEnabled.value && !rankTemplateId.value) return t("contests.selectTemplate")
   if (thresholdEnabled.value && !thresholdTemplateId.value) return t("contests.selectTemplate")
@@ -194,19 +213,25 @@ const submit = async () => {
     return
   }
   isLoading.value = true
-  const payload = {
+  const editable = {
     name: name.value.trim(),
     description: description.value.trim() || null,
-    metric: metric.value,
-    recurrence: recurrence.value,
-    startsAt: resolveStartIso(),
-    endsAt: recurrence.value === "ONE_TIME" ? resolveEndIso() : resolveEndIso() || null,
     graceHours: graceHours.value,
-    rankCount: rankEnabled.value ? rankCount.value : null,
     rankCertificateTemplateId: rankEnabled.value ? rankTemplateId.value : null,
-    thresholdValue: thresholdEnabled.value ? thresholdValue.value : null,
     thresholdCertificateTemplateId: thresholdEnabled.value ? thresholdTemplateId.value : null,
   }
+  // After the start the API refuses changes to metric, recurrence, start and rules: send only what can change.
+  const payload = locked.value
+    ? { ...editable, ...(recurrence.value === "ONE_TIME" ? {} : { endsAt: resolveEndIso() }) }
+    : {
+        ...editable,
+        metric: metric.value,
+        recurrence: recurrence.value,
+        startsAt: resolveStartIso(),
+        endsAt: resolveEndIso(),
+        rankCount: rankEnabled.value ? rankCount.value : null,
+        thresholdValue: thresholdEnabled.value ? thresholdValue.value : null,
+      }
   try {
     if (isEdit.value && props.contest) {
       await api.patch(`/branches/${organizerId.value}/contests/${props.contest.id}`, payload)
@@ -290,12 +315,11 @@ const submit = async () => {
             <Input v-if="recurrence === 'ONE_TIME'" type="datetime-local" v-model="startValue" :disabled="locked" />
             <Input v-else-if="recurrence === 'WEEKLY'" type="week" v-model="startValue" :disabled="locked" />
             <Input v-else-if="recurrence === 'MONTHLY'" type="month" v-model="startValue" :disabled="locked" />
-            <Input v-else type="number" v-model="startValue" :placeholder="2026" :disabled="locked" />
+            <Input v-else type="number" v-model="startValue" placeholder="2026" min="2000" max="2200" :disabled="locked" />
           </div>
           <div class="space-y-2">
             <Label>{{ t('contests.endDateUtc') }}</Label>
-            <Input v-if="recurrence === 'ONE_TIME'" type="datetime-local" v-model="endValue" />
-            <Input v-else type="datetime-local" v-model="endValue" />
+            <Input type="datetime-local" v-model="endValue" :disabled="locked && recurrence === 'ONE_TIME'" />
           </div>
         </div>
 
@@ -307,7 +331,7 @@ const submit = async () => {
 
         <div class="space-y-3 border rounded-lg p-3">
           <div class="flex items-center gap-2">
-            <Checkbox v-model:checked="rankEnabled" :disabled="locked" />
+            <Checkbox v-model="rankEnabled" :disabled="locked" />
             <span class="text-sm font-medium">{{ t('contests.rankRule') }}</span>
           </div>
           <div v-if="rankEnabled" class="space-y-2">
@@ -331,7 +355,7 @@ const submit = async () => {
 
         <div class="space-y-3 border rounded-lg p-3">
           <div class="flex items-center gap-2">
-            <Checkbox v-model:checked="thresholdEnabled" :disabled="locked" />
+            <Checkbox v-model="thresholdEnabled" :disabled="locked" />
             <span class="text-sm font-medium">{{ t('contests.thresholdRule') }}</span>
           </div>
           <div v-if="thresholdEnabled" class="space-y-2">

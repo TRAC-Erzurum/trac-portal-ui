@@ -1596,6 +1596,9 @@ onMounted(() => {
             <p v-if="contestsUsingCertificateTemplate.length > 0" class="mt-2 text-muted-foreground text-sm">
               {{ t('certificates.templateInUseByContestsDescription', { count: contestsUsingCertificateTemplate.length }) }}
             </p>
+            <ul v-if="contestsUsingCertificateTemplate.length > 0" class="mt-1 list-disc pl-5 text-muted-foreground text-sm">
+              <li v-for="c in contestsUsingCertificateTemplate" :key="c.id">{{ c.name }}</li>
+            </ul>
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

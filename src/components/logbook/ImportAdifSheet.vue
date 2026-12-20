@@ -18,7 +18,7 @@ const emit = defineEmits<{
   'imported': []
 }>()
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 
 const fileInput = ref<HTMLInputElement | null>(null)
 const selectedFile = ref<File | null>(null)
@@ -132,7 +132,7 @@ function close() {
                   <tr v-for="item in result.skipped" :key="`${item.record}-${item.callSign}`" class="hover:bg-muted/50 transition-colors">
                     <td class="px-2 py-2 border-b">{{ item.record }}</td>
                     <td class="px-2 py-2 border-b font-medium">{{ item.callSign }}</td>
-                    <td class="px-2 py-2 border-b">{{ t(`logbook.importReasons.${item.reason}`) }}</td>
+                    <td class="px-2 py-2 border-b">{{ te(`logbook.importReasons.${item.reason}`) ? t(`logbook.importReasons.${item.reason}`) : t('logbook.importReasons.failed') }}</td>
                   </tr>
                 </tbody>
               </table>

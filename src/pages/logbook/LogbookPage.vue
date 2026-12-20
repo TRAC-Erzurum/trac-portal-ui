@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { BookOpen, ChevronDown, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -34,6 +35,8 @@ const statusFilter = ref<'all' | 'UNCONFIRMED' | 'CONFIRMED' | 'NET'>('all')
 const showEntrySheet = ref(false)
 const showImportSheet = ref(false)
 const editingEntry = ref<LogbookItem | null>(null)
+const deletingEntry = ref<LogbookItem | null>(null)
+const isDeleting = ref(false)
 
 const hasMore = computed(() => items.value.length < total.value)
 const canOpenNet = computed(() => authStore.hasRole('volunteer'))
@@ -48,8 +51,9 @@ async function fetchLogbook(reset = false) {
   }
   try {
     const params = new URLSearchParams()
-    if (fromDate.value) params.set('from', fromDate.value)
-    if (toDate.value) params.set('to', toDate.value)
+    // Dates are UTC days: from = start of day, to = end of day (inclusive).
+    if (fromDate.value) params.set('from', `${fromDate.value}T00:00:00.000Z`)
+    if (toDate.value) params.set('to', `${toDate.value}T23:59:59.999Z`)
     if (statusFilter.value !== 'all') params.set('status', statusFilter.value)
     params.set('pageNumber', String(pageNumber.value))
     params.set('pageSize', String(PAGE_SIZE))
@@ -107,14 +111,19 @@ function openEdit(item: LogbookItem) {
   showEntrySheet.value = true
 }
 
-async function handleDelete(item: LogbookItem) {
-  if (!confirm(t('logbook.deleteConfirm'))) return
+async function handleDelete() {
+  const item = deletingEntry.value
+  if (!item || isDeleting.value) return
+  isDeleting.value = true
   try {
     await api.delete(`/logbook/${item.id}`)
     toast.success(t('logbook.deleted'))
+    deletingEntry.value = null
     await fetchLogbook(true)
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
+  } finally {
+    isDeleting.value = false
   }
 }
 </script>
@@ -224,11 +233,11 @@ async function handleDelete(item: LogbookItem) {
                   <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.edit')" @click="openEdit(item)">
                     <Pencil class="h-4 w-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="handleDelete(item)">
+                  <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
                     <Trash2 class="h-4 w-4" />
                   </Button>
                 </div>
-                <Lock v-else-if="item.kind === 'entry'" class="h-4 w-4 text-muted-foreground" :title="t('logbook.lockedTooltip')" />
+                <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="h-4 w-4 text-muted-foreground" aria-hidden="true" /></span>
               </td>
             </tr>
           </tbody>
@@ -260,11 +269,11 @@ async function handleDelete(item: LogbookItem) {
               <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.edit')" @click="openEdit(item)">
                 <Pencil class="h-4 w-4" />
               </Button>
-              <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="handleDelete(item)">
+              <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
                 <Trash2 class="h-4 w-4" />
               </Button>
             </div>
-            <Lock v-else-if="item.kind === 'entry'" class="h-4 w-4 text-muted-foreground" :title="t('logbook.lockedTooltip')" />
+            <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="h-4 w-4 text-muted-foreground" aria-hidden="true" /></span>
           </div>
         </div>
       </div>
@@ -286,6 +295,19 @@ async function handleDelete(item: LogbookItem) {
     >
       <Plus class="h-6 w-6" />
     </Button>
+
+    <Dialog :open="deletingEntry !== null" @update:open="(v: boolean) => { if (!v) deletingEntry = null }">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{{ t('common.delete') }}</DialogTitle>
+          <DialogDescription>{{ t('logbook.deleteConfirm') }}</DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button variant="outline" @click="deletingEntry = null">{{ t('common.cancel') }}</Button>
+          <Button variant="destructive" :disabled="isDeleting" @click="handleDelete">{{ t('common.delete') }}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
     <LogbookEntrySheet v-model:open="showEntrySheet" :entry="editingEntry" @saved="fetchLogbook(true)" />
     <ImportAdifSheet v-model:open="showImportSheet" @imported="fetchLogbook(true)" />

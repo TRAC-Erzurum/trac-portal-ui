@@ -84,7 +84,10 @@ function prefillFromEntry(entry: LogbookItem) {
   rstRcvd.value = entry.rstRcvd ?? ''
   comment.value = entry.comment ?? ''
   const rawMode = entry.mode ?? ''
-  const option = LOGBOOK_MODE_OPTIONS.find((o) => o.value === rawMode)
+  // Options with a fixed submode (FT4, PSK31) only match when the stored submode agrees.
+  const option = LOGBOOK_MODE_OPTIONS.find(
+    (o) => o.value === rawMode && (!o.fixedSubmode || o.fixedSubmode === entry.submode),
+  )
   if (option) {
     mode.value = option.value
     if (option.value === 'DIGITALVOICE') submode.value = entry.submode ?? ''
