@@ -63,12 +63,12 @@ watch(() => props.operatorId, () => load())
     <p v-else-if="awards.length === 0" class="text-sm text-muted-foreground">{{ t('contests.noAwards') }}</p>
     <div v-for="award in awards" :key="award.id" class="flex items-center justify-between gap-2 rounded border border-border/50 p-3">
       <div class="min-w-0">
-        <p class="text-sm font-medium truncate">{{ award.contestName ?? award.contest?.name }}</p>
+        <p class="text-sm font-medium truncate">{{ award.contestName }}</p>
         <p class="text-xs text-muted-foreground mt-0.5">
           {{ award.periodKey }} · {{ award.type === 'RANK' ? `${t('contests.awardTypeRank')}: ${award.rank}` : t('contests.awardTypeThreshold') }} · {{ t('contests.score') }}: {{ award.score }}
         </p>
       </div>
-      <Button v-if="award.canDownload !== false" variant="outline" size="sm" :disabled="downloadingId === award.id" @click="download(award)">
+      <Button v-if="award.canDownload" variant="outline" size="sm" :disabled="downloadingId === award.id" @click="download(award)">
         <Download class="h-4 w-4" />
         {{ t('contests.download') }}
       </Button>

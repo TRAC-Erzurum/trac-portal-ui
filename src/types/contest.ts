@@ -31,9 +31,10 @@ export interface ContestSummary {
   endsAt?: string | null
   cancelledAt?: string | null
   organizerName: string
-  /** Current or last period (API returns them flat). */
-  currentPeriodKey?: string | null
-  currentPeriodStatus?: ContestPeriodStatus | null
+  currentPeriodKey: string | null
+  currentPeriodStart: string | null
+  currentPeriodEnd: string | null
+  currentPeriodStatus: ContestPeriodStatus | null
 }
 
 export interface ContestDetail {
@@ -89,14 +90,13 @@ export interface BreakdownItem {
 
 export interface ContestAward {
   id: string
-  contestId?: string
-  /** Flat in the plan; the API may send the contest relation instead. */
-  contestName?: string
-  contest?: { id: string; name: string } | null
+  contestId: string
+  contestName: string
   periodKey: string
   type: ContestAwardType
   rank?: number | null
   score: number
   serial: string
-  canDownload?: boolean
+  issuedAt: string
+  canDownload: boolean
 }

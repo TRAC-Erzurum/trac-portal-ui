@@ -108,25 +108,6 @@ const applyFilter = () => {
   loadContests()
 }
 
-/** End of the contest's current period, derived from the period key (the list API only sends key and status). */
-const periodEnd = (c: ContestSummary): string | null => {
-  const key = c.currentPeriodKey
-  if (!key) return null
-  if (c.recurrence === 'ONE_TIME') return c.endsAt ?? null
-  if (c.recurrence === 'YEARLY') return new Date(Date.UTC(Number(key) + 1, 0, 1)).toISOString()
-  if (c.recurrence === 'MONTHLY') {
-    const [y, m] = key.split('-').map(Number)
-    return new Date(Date.UTC(y, m, 1)).toISOString()
-  }
-  const match = /^(\d{4})-W(\d{2})$/.exec(key)
-  if (!match) return null
-  const year = Number(match[1])
-  const week = Number(match[2])
-  const jan4 = new Date(Date.UTC(year, 0, 4))
-  const mondayOfWeek1 = jan4.getTime() - ((jan4.getUTCDay() || 7) - 1) * 86400000
-  return new Date(mondayOfWeek1 + week * 7 * 86400000).toISOString()
-}
-
 const timeLeft = (end?: string | null): string => {
   if (!end) return ""
   const ms = new Date(end).getTime() - Date.now()
@@ -218,8 +199,8 @@ onMounted(() => {
               {{ statusLabels[c.currentPeriodStatus] }}
             </span>
             <span v-if="c.currentPeriodKey && c.currentPeriodKey !== 'once'" class="text-xs text-muted-foreground">{{ c.currentPeriodKey }}</span>
-            <span v-if="c.currentPeriodStatus === 'OPEN' && timeLeft(periodEnd(c))" class="text-xs text-muted-foreground">
-              {{ t('contests.timeLeft', { time: timeLeft(periodEnd(c)) }) }}
+            <span v-if="c.currentPeriodStatus === 'OPEN' && timeLeft(c.currentPeriodEnd)" class="text-xs text-muted-foreground">
+              {{ t('contests.timeLeft', { time: timeLeft(c.currentPeriodEnd) }) }}
             </span>
           </div>
         </RouterLink>
