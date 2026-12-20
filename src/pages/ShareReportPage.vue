@@ -31,6 +31,7 @@ const reportData = ref<{
     operator: { callSign: string; fullName?: string | null };
     branch?: { name: string; isHeadquarters?: boolean };
     branchCallSign?: { callSign: string } | null;
+    callSign?: string | null;
     communicationChannels?: Array<{
       id: string;
       isSimplexAdHoc?: boolean;
@@ -237,7 +238,7 @@ onMounted(async () => {
       :date-info="dateInfo"
       :branch-name="reportData.net.branch?.name"
       :branch-call-sign="reportData.net.branchCallSign?.callSign"
-      :branch-is-headquarters="reportData.net.branch?.isHeadquarters"
+      :call-sign="reportData.net.callSign"
       :communication-channels="reportData.net.communicationChannels"
     />
   </div>

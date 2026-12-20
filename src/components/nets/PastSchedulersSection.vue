@@ -18,6 +18,7 @@ interface Scheduler {
   status?: NetSchedulerStatus
   branch?: { name?: string; isHeadquarters?: boolean } | null
   branchCallSign?: { callSign?: string } | null
+  callSign?: string | null
   operator?: { callSign?: string; fullName?: string } | null
   certificateTemplateId?: string | null
 }

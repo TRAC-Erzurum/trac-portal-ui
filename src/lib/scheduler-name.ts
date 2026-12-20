@@ -11,6 +11,7 @@ export interface SchedulerForResolve {
   scheduledTime?: string
   branch?: { name?: string } | null
   branchCallSign?: { callSign?: string } | null
+  callSign?: string | null
   operator?: { callSign?: string; fullName?: string } | null
 }
 
@@ -125,7 +126,7 @@ export function resolveSchedulerName(
   const date = new Date(y, m - 1, d)
   const branchName = scheduler.branch?.name ?? ''
   const branchCallsign =
-    scheduler.branchCallSign?.callSign ?? ''
+    scheduler.callSign ?? scheduler.branchCallSign?.callSign ?? ''
   const operatorCallsign = scheduler.operator?.callSign ?? ''
   const operatorName = scheduler.operator?.fullName ?? ''
   const time =

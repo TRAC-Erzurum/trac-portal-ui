@@ -105,6 +105,7 @@ interface Net {
   attendeeCount: number
   operator: Operator
   operatorCallSign?: string | null
+  callSign?: string | null
   branchId?: string
   branch?: {
     id: string
@@ -614,7 +615,8 @@ const startNet = async (withOperator: boolean) => {
     await fetchAttendees()
     toast.success(t('netDetail.netStarted'))
   } catch (error) {
-    toast.error(t('error.serverError'))
+    const msg = (error as { message?: string })?.message
+    toast.error(translateError(msg || 'error.serverError'))
   }
 }
 
@@ -1313,7 +1315,7 @@ const fetchComparePrevious = async () => {
     <ExportReportTemplate v-if="net" ref="exportTemplateRef" :net-name="net.name"
       :operator-call-sign="net.operatorCallSign ?? net.operator.callSign" :operator-name="net.operator.fullName"
       :attendees="exportAttendees" :date-info="getNetDateInfo()" :branch-name="net.branch?.name"
-      :branch-call-sign="net.branchCallSign?.callSign" :branch-is-headquarters="net.branch?.isHeadquarters"
+      :branch-call-sign="net.branchCallSign?.callSign" :call-sign="net.callSign"
       :communication-channels="net.communicationChannels" />
 
     <Dialog v-model:open="showDeleteNetDialog">

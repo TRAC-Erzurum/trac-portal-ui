@@ -30,6 +30,7 @@ interface Net {
   attendeeCount: number
   totalDurationMinutes?: number
   certificateTemplateId?: string | null
+  callSign?: string | null
   branch?: {
     id: string
     name: string
@@ -58,10 +59,11 @@ const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
-const resolveBranchLabel = (net: Pick<Net, 'branch' | 'branchCallSign'>) => {
+const resolveBranchLabel = (net: Pick<Net, 'branch' | 'branchCallSign' | 'callSign'>) => {
   if (!net.branch) return ''
-  if (!net.branch.isHeadquarters && net.branchCallSign?.callSign) {
-    return `${net.branchCallSign.callSign} · ${net.branch.name}`
+  const callSign = net.callSign ?? net.branchCallSign?.callSign
+  if (callSign) {
+    return `${callSign} · ${net.branch.name}`
   }
   return net.branch.name
 }
