@@ -2,23 +2,24 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { BookOpen, ChevronDown, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { BookOpen, ChevronDown, FileUp, Lock, Pencil, Plus, Trash2, X } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
-import { formatDateTimeUtc } from '@/lib/formatters'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
+import { formatDateTime } from '@/lib/formatters'
+import { parseLocalInput as localDayStart } from '@/lib/local-date-time'
 import { useAuthStore } from '@/stores/auth'
 import LogbookEntrySheet from '@/components/logbook/LogbookEntrySheet.vue'
 import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
 import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/types/logbook'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const authStore = useAuthStore()
 
 const PAGE_SIZE = 20
@@ -51,9 +52,14 @@ async function fetchLogbook(reset = false) {
   }
   try {
     const params = new URLSearchParams()
-    // Dates are UTC days: from = start of day, to = end of day (inclusive).
-    if (fromDate.value) params.set('from', `${fromDate.value}T00:00:00.000Z`)
-    if (toDate.value) params.set('to', `${toDate.value}T23:59:59.999Z`)
+    // Local days: from = start of the first day, to = end of the last day (inclusive).
+    const from = fromDate.value ? localDayStart(fromDate.value) : null
+    const toStart = toDate.value ? localDayStart(toDate.value) : null
+    if (from) params.set('from', from.toISOString())
+    if (toStart) {
+      toStart.setDate(toStart.getDate() + 1)
+      params.set('to', new Date(toStart.getTime() - 1).toISOString())
+    }
     if (statusFilter.value !== 'all') params.set('status', statusFilter.value)
     params.set('pageNumber', String(pageNumber.value))
     params.set('pageSize', String(PAGE_SIZE))
@@ -136,11 +142,11 @@ async function handleDelete() {
           <div class="flex flex-wrap items-center gap-2">
             <div class="w-full sm:w-auto flex items-center gap-2">
               <Label for="logbook-from" class="shrink-0">{{ t('logbook.from') }}</Label>
-              <Input id="logbook-from" type="date" v-model="fromDate" class="w-full sm:w-auto" />
+              <DateTimePicker id="logbook-from" v-model="fromDate" class="w-full sm:w-40" />
             </div>
             <div class="w-full sm:w-auto flex items-center gap-2">
               <Label for="logbook-to" class="shrink-0">{{ t('logbook.to') }}</Label>
-              <Input id="logbook-to" type="date" v-model="toDate" class="w-full sm:w-auto" />
+              <DateTimePicker id="logbook-to" v-model="toDate" :min-date="fromDate || undefined" class="w-full sm:w-40" />
             </div>
             <Select v-model="statusFilter">
               <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[160px]">
@@ -210,7 +216,7 @@ async function handleDelete() {
           </thead>
           <tbody>
             <tr v-for="item in items" :key="`${item.kind}-${item.id}`" class="border-t hover:bg-muted/50 transition-colors">
-              <td class="px-3 py-2 whitespace-nowrap">{{ formatDateTimeUtc(item.qsoAt) }}</td>
+              <td class="px-3 py-2 whitespace-nowrap">{{ formatDateTime(item.qsoAt, locale) }}</td>
               <td class="px-3 py-2">
                 <div class="font-medium">{{ item.counterpartCallSign }}</div>
                 <template v-if="item.netName">
@@ -250,7 +256,7 @@ async function handleDelete() {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-medium">{{ item.counterpartCallSign }}</div>
-              <div class="text-xs text-muted-foreground">{{ formatDateTimeUtc(item.qsoAt) }}</div>
+              <div class="text-xs text-muted-foreground">{{ formatDateTime(item.qsoAt, locale) }}</div>
             </div>
             <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium shrink-0', statusBadgeClass(item.status)]">
               {{ t(statusLabelKey(item.status)) }}
@@ -303,8 +309,14 @@ async function handleDelete() {
           <DialogDescription>{{ t('logbook.deleteConfirm') }}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" @click="deletingEntry = null">{{ t('common.cancel') }}</Button>
-          <Button variant="destructive" :disabled="isDeleting" @click="handleDelete">{{ t('common.delete') }}</Button>
+          <Button variant="outline" :disabled="isDeleting" @click="deletingEntry = null">
+            <X class="h-4 w-4" />
+            {{ t('common.cancel') }}
+          </Button>
+          <Button variant="outline" class="trac-btn-destructive-outlined" :disabled="isDeleting" @click="handleDelete">
+            <Trash2 class="h-4 w-4" />
+            {{ isDeleting ? t('common.loading') : t('common.delete') }}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

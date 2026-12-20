@@ -3,7 +3,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
+import { Medal, Pencil, Target, Trash2, Trophy, X, XCircle } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -12,11 +12,12 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
 import { translateError } from '@/i18n'
-import { formatDateTimeUtc } from '@/lib/formatters'
+import { formatDateTime } from '@/lib/formatters'
+import { contestGraceLabel, contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel } from '@/lib/contest-period'
 import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestMetric, ContestRecurrence, ContestPeriodStatus } from '@/types/contest'
+import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestPeriodStatus } from '@/types/contest'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -40,19 +41,6 @@ const isBusy = ref(false)
 
 const canOpenProfiles = computed(() => authStore.isVolunteer)
 
-const metricLabels = computed<Record<ContestMetric, string>>(() => ({
-  NET_PARTICIPATION: t('contests.metricNetParticipation'),
-  NET_CONTROL: t('contests.metricNetControl'),
-  CONFIRMED_QSO: t('contests.metricConfirmedQso'),
-  UNIQUE_STATIONS: t('contests.metricUniqueStations'),
-}))
-
-const recurrenceLabels = computed<Record<ContestRecurrence, string>>(() => ({
-  ONE_TIME: t('contests.recurrenceOneTime'),
-  WEEKLY: t('contests.recurrenceWeekly'),
-  MONTHLY: t('contests.recurrenceMonthly'),
-  YEARLY: t('contests.recurrenceYearly'),
-}))
 
 const periodStatusLabels = computed<Record<ContestPeriodStatus, string>>(() => ({
   UPCOMING: t('contests.periodUpcoming'),
@@ -174,17 +162,18 @@ onMounted(() => fetchContest())
           <div class="space-y-1">
             <p class="text-sm text-muted-foreground">{{ contest.organizer.name }}</p>
             <div class="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span>{{ metricLabels[contest.metric] }}</span>
+              <span>{{ t(`contests.scoring.${contest.metric}.title`) }}</span>
               <span>·</span>
-              <span>{{ recurrenceLabels[contest.recurrence] }}</span>
+              <span>{{ contestRecurrenceLabel(contest.recurrence, t) }}</span>
             </div>
+            <p class="text-xs text-muted-foreground">{{ t(`contests.scoring.${contest.metric}.rule`) }}</p>
             <p v-if="contest.cancelledAt" class="text-sm font-medium text-red-600 dark:text-red-400">{{ t('contests.periodCancelled') }}</p>
             <p v-if="contest.description" class="text-sm mt-2">{{ contest.description }}</p>
             <p class="text-sm mt-1">
-              <span v-if="contest.rankCount" class="mr-3">{{ t('contests.rankRuleDesc', { count: contest.rankCount }) }}</span>
-              <span v-if="contest.thresholdValue">{{ t('contests.thresholdRuleDesc', { value: contest.thresholdValue }) }}</span>
+              <span v-if="contest.rankCount" class="mr-3">{{ t('contests.rankSummary', { count: contest.rankCount }) }}</span>
+              <span v-if="contest.thresholdValue">{{ t('contests.thresholdSummary', { value: contest.thresholdValue }) }}</span>
             </p>
-            <p class="text-xs text-muted-foreground">{{ t('contests.graceInfo', { hours: contest.graceHours }) }}</p>
+            <p class="text-xs text-muted-foreground">{{ t('contests.graceSummary', { value: contestGraceLabel(contest.graceHours, t) }) }}</p>
           </div>
           <div v-if="contest.canManage" class="flex items-center gap-2 flex-shrink-0">
             <Button variant="outline" size="sm" @click="isEditSheetOpen = true">
@@ -220,8 +209,8 @@ onMounted(() => fetchContest())
 
           <div v-if="currentPeriod" class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-3">
             <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="periodStatusClass[currentPeriod.status]">{{ periodStatusLabels[currentPeriod.status] }}</span>
-            <span>{{ formatDateTimeUtc(currentPeriod.start, locale) }} – {{ formatDateTimeUtc(currentPeriod.end, locale) }}</span>
-            <span v-if="currentPeriod.status === 'GRACE'">{{ t('contests.finalizesAt', { time: formatDateTimeUtc(currentPeriod.finalizesAt, locale) }) }}</span>
+            <span>{{ formatDateTime(currentPeriod.start, locale) }} – {{ formatDateTime(currentPeriod.end, locale) }}</span>
+            <span v-if="currentPeriod.status === 'GRACE'">{{ t('contests.finalizesAt', { time: formatDateTime(currentPeriod.finalizesAt, locale) }) }}</span>
           </div>
 
           <p v-if="currentPeriod?.status === 'UPCOMING'" class="py-8 text-center text-sm text-muted-foreground">{{ t('contests.notStarted') }}</p>
@@ -283,10 +272,10 @@ onMounted(() => fetchContest())
               <span v-if="!item.counted" class="text-xs text-amber-600 dark:text-amber-400">{{ t('contests.notCounted') }}</span>
             </div>
             <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
-              {{ [item.netName, item.stationCallSign, item.at ? formatDateTimeUtc(item.at, locale) : ''].filter(Boolean).join(' — ') }}
+              {{ [item.netName, item.stationCallSign, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' — ') }}
             </div>
             <div v-else class="text-xs text-muted-foreground mt-1">
-              {{ [item.counterpart, item.band, item.mode, item.at ? formatDateTimeUtc(item.at, locale) : ''].filter(Boolean).join(' · ') }}
+              {{ [item.counterpart, item.band, item.mode, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' · ') }}
             </div>
           </div>
         </div>
@@ -300,8 +289,14 @@ onMounted(() => fetchContest())
           <DialogDescription>{{ t('contests.cancelConfirm') }}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" @click="showCancelDialog = false">{{ t('common.cancel') }}</Button>
-          <Button variant="outline" class="text-amber-600 dark:text-amber-400" :disabled="isBusy" @click="cancelContest">{{ t('contests.cancel') }}</Button>
+          <Button variant="outline" :disabled="isBusy" @click="showCancelDialog = false">
+            <X class="h-4 w-4" />
+            {{ t('common.cancel') }}
+          </Button>
+          <Button variant="outline" class="trac-btn-destructive-outlined" :disabled="isBusy" @click="cancelContest">
+            <XCircle class="h-4 w-4" />
+            {{ isBusy ? t('common.loading') : t('contests.cancel') }}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -313,8 +308,14 @@ onMounted(() => fetchContest())
           <DialogDescription>{{ t('contests.deleteConfirm') }}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          <Button variant="outline" @click="showDeleteDialog = false">{{ t('common.cancel') }}</Button>
-          <Button variant="outline" class="text-red-600 dark:text-red-400" :disabled="isBusy" @click="deleteContest">{{ t('contests.delete') }}</Button>
+          <Button variant="outline" :disabled="isBusy" @click="showDeleteDialog = false">
+            <X class="h-4 w-4" />
+            {{ t('common.cancel') }}
+          </Button>
+          <Button variant="outline" class="trac-btn-destructive-outlined" :disabled="isBusy" @click="deleteContest">
+            <Trash2 class="h-4 w-4" />
+            {{ isBusy ? t('common.loading') : t('contests.delete') }}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

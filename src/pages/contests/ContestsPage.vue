@@ -9,7 +9,9 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import type { ContestSummary, ContestOrganizer, ContestMetric, ContestRecurrence, ContestPeriodStatus } from '@/types/contest'
+import { contestRecurrenceLabel } from '@/constants/contest'
+import { contestPeriodLabel } from '@/lib/contest-period'
+import type { ContestSummary, ContestOrganizer, ContestPeriodStatus } from '@/types/contest'
 
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
@@ -38,19 +40,6 @@ const canCreateContest = computed(() => {
   )
 })
 
-const metricLabels = computed<Record<ContestMetric, string>>(() => ({
-  NET_PARTICIPATION: t('contests.metricNetParticipation'),
-  NET_CONTROL: t('contests.metricNetControl'),
-  CONFIRMED_QSO: t('contests.metricConfirmedQso'),
-  UNIQUE_STATIONS: t('contests.metricUniqueStations'),
-}))
-
-const recurrenceLabels = computed<Record<ContestRecurrence, string>>(() => ({
-  ONE_TIME: t('contests.recurrenceOneTime'),
-  WEEKLY: t('contests.recurrenceWeekly'),
-  MONTHLY: t('contests.recurrenceMonthly'),
-  YEARLY: t('contests.recurrenceYearly'),
-}))
 
 const statusLabels = computed<Record<ContestPeriodStatus, string>>(() => ({
   UPCOMING: t('contests.periodUpcoming'),
@@ -114,10 +103,10 @@ const timeLeft = (end?: string | null): string => {
   if (ms <= 0) return ""
   const days = Math.floor(ms / 86400000)
   const hours = Math.floor((ms % 86400000) / 3600000)
-  if (days > 0) return `${days}d ${hours}h`
+  if (days > 0) return t('contests.durationDaysHours', { days, hours })
   const minutes = Math.floor((ms % 3600000) / 60000)
-  if (hours > 0) return `${hours}h ${minutes}m`
-  return `${minutes}m`
+  if (hours > 0) return t('contests.durationHoursMinutes', { hours, minutes })
+  return t('contests.durationMinutes', { minutes })
 }
 
 onMounted(() => {
@@ -190,15 +179,15 @@ onMounted(() => {
             <Trophy class="h-5 w-5 text-amber-500 dark:text-amber-400 shrink-0" aria-hidden="true" />
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-muted-foreground">
-            <span>{{ metricLabels[c.metric] }}</span>
+            <span>{{ t(`contests.scoring.${c.metric}.title`) }}</span>
             <span>·</span>
-            <span>{{ recurrenceLabels[c.recurrence] }}</span>
+            <span>{{ contestRecurrenceLabel(c.recurrence, t) }}</span>
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-3">
             <span v-if="c.currentPeriodStatus" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="statusBadgeClass[c.currentPeriodStatus]">
               {{ statusLabels[c.currentPeriodStatus] }}
             </span>
-            <span v-if="c.currentPeriodKey && c.currentPeriodKey !== 'once'" class="text-xs text-muted-foreground">{{ c.currentPeriodKey }}</span>
+            <span v-if="c.currentPeriodKey && c.currentPeriodKey !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(c.currentPeriodKey, t, locale) }}</span>
             <span v-if="c.currentPeriodStatus === 'OPEN' && timeLeft(c.currentPeriodEnd)" class="text-xs text-muted-foreground">
               {{ t('contests.timeLeft', { time: timeLeft(c.currentPeriodEnd) }) }}
             </span>
@@ -214,6 +203,10 @@ onMounted(() => {
       </div>
     </div>
 
-    <ContestSheet :open="showCreateSheet" :contest="null" @update:open="showCreateSheet = $event" @saved="applyFilter()" />
+    <ContestSheet
+      :open="showCreateSheet"
+      :contest="null"
+      :default-branch-id="organizerFilter !== ALL_ORGANIZERS ? organizerFilter : undefined"
+      @update:open="showCreateSheet = $event" @saved="applyFilter()" />
   </AppLayout>
 </template>
