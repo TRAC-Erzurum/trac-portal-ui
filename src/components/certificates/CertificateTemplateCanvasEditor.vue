@@ -36,6 +36,11 @@ const PLACEHOLDER_KEYS = [
   'certificate_serial',
   'participant_number',
   'issue_date',
+  'contest_name',
+  'contest_period',
+  'award_rank',
+  'award_score',
+  'award_type',
 ] as const
 
 const props = withDefaults(

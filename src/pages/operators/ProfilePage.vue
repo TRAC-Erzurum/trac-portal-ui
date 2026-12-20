@@ -18,6 +18,7 @@ import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
 import EditOperatorAdminSheet from '@/components/operators/EditOperatorAdminSheet.vue'
+import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import UserDetailedInfoAdminSheet from '@/components/profile/UserDetailedInfoAdminSheet.vue'
 import { useDateFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
@@ -1075,6 +1076,11 @@ onMounted(async () => {
         @download="certificatePreviewDialogCert && downloadProfileCertificate(certificatePreviewDialogCert)"
       />
 
+      <section v-if="operatorId" aria-labelledby="profile-awards-heading">
+        <Separator class="my-8" />
+        <h3 id="profile-awards-heading" class="text-sm font-medium text-muted-foreground mb-4">{{ t('contests.awardsHeading') }}</h3>
+        <ContestAwardList :operator-id="operatorId" />
+      </section>
     </div>
   </AppLayout>
 </template>

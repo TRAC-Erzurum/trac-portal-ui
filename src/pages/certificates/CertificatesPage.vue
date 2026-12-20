@@ -8,6 +8,7 @@ import { SearchInput } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificatePreviewDialog from '@/components/certificates/CertificatePreviewDialog.vue'
+import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useAuthStore } from '@/stores/auth'
 import { api, API_BASE, type ApiError } from '@/lib/api'
 import { debounce } from '@/lib/utils'
@@ -359,6 +360,12 @@ const downloadAllCertificates = async () => {
             </div>
           </article>
         </div>
+      </section>
+
+      <section v-if="selectedOperator" aria-labelledby="certificates-awards-heading">
+        <Separator class="my-8" />
+        <h3 id="certificates-awards-heading" class="text-sm font-medium text-muted-foreground mb-4">{{ t('contests.awardsHeading') }}</h3>
+        <ContestAwardList :operator-id="selectedOperator.id" />
       </section>
     </div>
 
