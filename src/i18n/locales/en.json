@@ -219,7 +219,7 @@
     "privacyPolicy": "Privacy Policy"
   },
   "feedback": {
-    "openSheet": "Feedback",
+    "openSheet": "Send feedback",
     "sheetTitle": "Send feedback",
     "intro": "Your message creates a public record on GitHub. You can also open an issue directly in the project:",
     "openOnGithub": "Open on GitHub",
@@ -785,7 +785,8 @@
     "inventory": "My Inventory",
     "userManagement": "User Management",
     "oidcClients": "Connected Applications",
-    "feedback": "Feedback"
+    "feedback": "Feedback Inbox",
+    "administration": "Administration"
   },
   "logbook": {
     "from": "From",

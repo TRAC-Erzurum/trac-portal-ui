@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { LogOut, UserCircle } from 'lucide-vue-next'
+import { BookOpen, ClipboardList, Inbox, KeyRound, LogOut, UserCircle, UserCog } from 'lucide-vue-next'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -56,6 +56,32 @@ async function handleLogout() {
         <UserCircle class="mr-2 h-4 w-4" />
         {{ t('nav.account') }}
       </DropdownMenuItem>
+      <DropdownMenuItem v-if="authStore.user?.operator?.id" @click="router.push('/logbook')" class="cursor-pointer">
+        <BookOpen class="mr-2 h-4 w-4" />
+        {{ t('nav.logbook') }}
+      </DropdownMenuItem>
+      <template v-if="authStore.isSuperAdmin">
+        <DropdownMenuSeparator />
+        <DropdownMenuLabel class="text-xs font-medium text-muted-foreground">
+          {{ t('nav.administration') }}
+        </DropdownMenuLabel>
+        <DropdownMenuItem @click="router.push('/admin/inventory')" class="cursor-pointer">
+          <ClipboardList class="mr-2 h-4 w-4" />
+          {{ t('inventory.inventoryManagement') }}
+        </DropdownMenuItem>
+        <DropdownMenuItem @click="router.push('/admin/users')" class="cursor-pointer">
+          <UserCog class="mr-2 h-4 w-4" />
+          {{ t('nav.userManagement') }}
+        </DropdownMenuItem>
+        <DropdownMenuItem @click="router.push('/admin/oidc-clients')" class="cursor-pointer">
+          <KeyRound class="mr-2 h-4 w-4" />
+          {{ t('nav.oidcClients') }}
+        </DropdownMenuItem>
+        <DropdownMenuItem @click="router.push('/admin/feedback')" class="cursor-pointer">
+          <Inbox class="mr-2 h-4 w-4" />
+          {{ t('nav.feedback') }}
+        </DropdownMenuItem>
+      </template>
       <DropdownMenuSeparator />
       <DropdownMenuItem @click="handleLogout" class="cursor-pointer text-destructive focus:text-destructive">
         <LogOut class="mr-2 h-4 w-4" />

@@ -219,7 +219,7 @@
     "privacyPolicy": "Gizlilik Politikası"
   },
   "feedback": {
-    "openSheet": "Geri bildirim",
+    "openSheet": "Geri bildirim gönder",
     "sheetTitle": "Geri bildirim gönder",
     "intro": "Mesajınız GitHub üzerinde herkese açık bir kayıt olarak oluşturulur. İsterseniz doğrudan projede de issue açabilirsiniz:",
     "openOnGithub": "GitHub’da aç",
@@ -785,7 +785,8 @@
     "inventory": "Envanterim",
     "userManagement": "Kullanıcı Yönetimi",
     "oidcClients": "Bağlı Uygulamalar",
-    "feedback": "Geri bildirim"
+    "feedback": "Geri Bildirimler",
+    "administration": "Yönetim"
   },
   "logbook": {
     "from": "Başlangıç",

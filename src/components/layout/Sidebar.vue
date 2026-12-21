@@ -4,7 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import type { Component } from 'vue'
-import { Award, BarChart3, BookOpen, Building2, ClipboardList, Inbox, KeyRound, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, Trophy, UserCog, Users } from 'lucide-vue-next'
+import { Award, BarChart3, Building2, ClipboardList, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, Trophy, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
@@ -71,16 +71,9 @@ const allNavItems = computed(() => {
     { icon: TowerControl, label: t('nav.communicationChannels'), route: '/communication-channels', restricted: false },
     { icon: Radio, label: t('nav.nets'), route: '/nets', restricted: true },
     { icon: Trophy, label: t('nav.contests'), route: '/contests', restricted: false },
-    ...(operatorId ? [{ icon: BookOpen, label: t('nav.logbook'), route: '/logbook', restricted: false }] : []),
     { icon: Building2, label: t('nav.branches'), route: '/branches', restricted: true },
     { icon: Users, label: t('nav.operators'), route: '/operators', restricted: true },
   ]
-  if (authStore.isSuperAdmin) {
-    items.push({ icon: ClipboardList, label: t('inventory.inventoryManagement'), route: '/admin/inventory', restricted: false })
-    items.push({ icon: UserCog, label: t('nav.userManagement'), route: '/admin/users', restricted: false })
-    items.push({ icon: KeyRound, label: t('nav.oidcClients'), route: '/admin/oidc-clients', restricted: false })
-    items.push({ icon: Inbox, label: t('nav.feedback'), route: '/admin/feedback', restricted: false })
-  }
   return items
 })
 
