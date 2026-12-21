@@ -10,19 +10,32 @@ const uiVersion = ref<string>(buildTimeUiVersion)
 const apiVersion = ref<string>('0.0.0')
 const githubRepoUrl = ref<string | null>(null)
 const githubIssuesUrl = ref<string | null>(null)
-let healthFetched = false
+let versionsFetched = false
+/** Version written into the image (`/version.json`); empty when unavailable. */
+let releaseVersion = ''
 
-async function fetchVersions() {
-  if (healthFetched) return
-  healthFetched = true
+async function fetchReleaseVersion() {
+  try {
+    const res = await fetch('/version.json', { cache: 'no-store' })
+    if (!res.ok) return
+    // Where the file is missing, the SPA fallback returns index.html, which fails to parse.
+    const data = await res.json()
+    if (typeof data?.version !== 'string' || !data.version.trim()) return
+    releaseVersion = data.version.trim()
+    uiVersion.value = releaseVersion
+  } catch {
+    // Keep the version from health or the build.
+  }
+}
+
+async function fetchHealth() {
   try {
     const healthUrl = `${API_BASE}/health`
     const res = await fetch(healthUrl, { credentials: 'include' })
     if (res.ok) {
       const data = await res.json()
-      const fromApi = typeof data?.uiVersion === 'string' && data.uiVersion.trim()
-      const fallbackUiVersion = buildTimeUiVersion || '0.0.0'
-      uiVersion.value = fromApi ? data.uiVersion.trim() : fallbackUiVersion
+      const fromApi = typeof data?.uiVersion === 'string' ? data.uiVersion.trim() : ''
+      uiVersion.value = releaseVersion || fromApi || buildTimeUiVersion || '0.0.0'
       if (typeof data?.version === 'string') apiVersion.value = data.version
       if (typeof data?.githubRepoUrl === 'string' && data.githubRepoUrl.trim()) {
         githubRepoUrl.value = data.githubRepoUrl.trim()
@@ -32,9 +45,16 @@ async function fetchVersions() {
       }
     }
   } catch {
-    uiVersion.value = buildTimeUiVersion || '0.0.0'
+    uiVersion.value = releaseVersion || buildTimeUiVersion || '0.0.0'
     apiVersion.value = '0.0.0'
   }
+}
+
+function fetchVersions() {
+  if (versionsFetched) return
+  versionsFetched = true
+  void fetchReleaseVersion()
+  void fetchHealth()
 }
 
 export function useAppVersion() {

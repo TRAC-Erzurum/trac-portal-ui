@@ -23,6 +23,8 @@ WORKDIR /app
 RUN apk add --no-cache nginx gettext
 
 COPY --from=builder /app/dist ./dist
+ARG VERSION=
+RUN printf '{"version":"%s"}' "$VERSION" > /app/dist/version.json
 COPY nginx.conf /etc/nginx/nginx.conf
 COPY server_template.conf /etc/nginx/server_template.conf
 
