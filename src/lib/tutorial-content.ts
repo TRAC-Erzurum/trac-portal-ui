@@ -10,6 +10,8 @@
  * - offset: stored as rx - tx in kHz with a sign (e.g. "-600 kHz"), which is the user's radio shift.
  */
 
+import { formatFrequency } from '@/lib/formatters'
+
 export type InfrastructureType = 'vhf_uhf_repeater' | 'echolink' | 'aprs'
 
 export interface TutorialTalkgroup {
@@ -84,10 +86,9 @@ function trimmed(v: unknown): string | undefined {
   return s === '' ? undefined : s
 }
 
-/** Frequency with 3 decimals, e.g. 145.7 -> "145.700". */
+/** Frequency with at least 3 decimals, e.g. 145.7 -> "145.700", 431.5625 -> "431.5625". */
 function fmtFreq(v: unknown): string | undefined {
-  const n = parseNumber(v)
-  return n === undefined ? undefined : n.toFixed(3)
+  return formatFrequency(parseNumber(v)) ?? undefined
 }
 
 /** CTCSS as "88.5 Hz", or DCS as "D023N" (polarity letter omitted when empty). */
@@ -179,11 +180,11 @@ function repeaterSteps(infra: TutorialInfra, t: TFunction): string[] {
   const steps: string[] = []
 
   if (tx !== undefined) {
-    steps.push(interpolate(t(`${base}.listen`), { tx: tx.toFixed(3) }))
+    steps.push(interpolate(t(`${base}.listen`), { tx: fmtFreq(tx) ?? '' }))
   }
   if (tx !== undefined && rx !== undefined && Math.abs(rx - tx) > 1e-9) {
     const shift = shiftLabel(infra.offset, rx, tx)
-    if (shift) steps.push(interpolate(t(`${base}.transmitShift`), { rx: rx.toFixed(3), shift }))
+    if (shift) steps.push(interpolate(t(`${base}.transmitShift`), { rx: fmtFreq(rx) ?? '', shift }))
   } else if (tx !== undefined || rx !== undefined) {
     steps.push(t(`${base}.simplex`))
   }
