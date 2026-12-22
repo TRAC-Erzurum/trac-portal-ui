@@ -13,6 +13,7 @@ import { LocationField } from '@/components/shared'
 import { Check, Plus, TowerControl, Globe, Navigation, TriangleAlert, X } from 'lucide-vue-next'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import { roundFrequency } from '@/lib/formatters'
 import { emptyLocation, isSameLocation, toLocationPayload, type LocationValue } from '@/types/location'
 
 type InfrastructureType = 'vhf_uhf_repeater' | 'echolink' | 'aprs'
@@ -148,7 +149,7 @@ watch(offset, (newVal, oldVal) => {
   if (!hasTxFrequency.value || newVal === undefined) return
   
   isCalculating.value = true
-  rxFrequency.value = Math.round((txFrequency.value! + (newVal / 1000)) * 10000) / 10000
+  rxFrequency.value = roundFrequency(txFrequency.value! + (newVal / 1000))
   isCalculating.value = false
 })
 

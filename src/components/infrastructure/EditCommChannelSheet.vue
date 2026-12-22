@@ -13,6 +13,7 @@ import { LocationField } from '@/components/shared'
 import { Check, Plus, TowerControl, Globe, Navigation, TriangleAlert, X } from 'lucide-vue-next'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import { formatFrequency, roundFrequency } from '@/lib/formatters'
 import { DEFAULT_COUNTRY, emptyLocation, isSameLocation, toLocationPayload, type LocationValue } from '@/types/location'
 import type { CommunicationChannel } from '@/types/communication-channel'
 
@@ -108,11 +109,7 @@ const rxFrequency = ref('')
 const txFrequency = ref('')
 const offset = ref<number | undefined>()
 
-const formatFreq = (val: number | string | undefined): string => {
-  if (val === undefined || val === null || val === '') return ''
-  const num = typeof val === 'string' ? parseFloat(val) : val
-  return isNaN(num) ? '' : num.toFixed(3)
-}
+const formatFreq = (val: number | string | undefined): string => formatFrequency(val) ?? ''
 
 const parseFreq = (val: string): number | undefined => {
   if (!val || val.trim() === '') return undefined
@@ -164,7 +161,7 @@ watch(offset, (newVal, oldVal) => {
   if (!txFreq || newVal === undefined) return
   
   isCalculating.value = true
-  const rxVal = Math.round((txFreq + (newVal / 1000)) * 1000) / 1000
+  const rxVal = roundFrequency(txFreq + (newVal / 1000))
   rxFrequency.value = formatFreq(rxVal)
   isCalculating.value = false
 })

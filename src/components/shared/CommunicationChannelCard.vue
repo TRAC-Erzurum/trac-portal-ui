@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { BookOpen, Edit, Globe, MapPin, Mountain, Navigation, Power, PowerOff, Tag, TowerControl, Trash2 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { formatFrequency } from '@/lib/formatters'
 import { getMapLocatorUrl, WGS84ToMaidenhead } from '@/lib/maidenhead'
 import type { CommunicationChannel } from '@/types/communication-channel'
 import { DEFAULT_COUNTRY } from '@/types/location'
@@ -97,13 +98,8 @@ const dmrNetworkLabel = computed(() => {
 
 const repeaterConnectionDisplay = computed(() => {
   if (c.value.type !== 'vhf_uhf_repeater') return null
-  const formatFreq = (freq: number | string | undefined) => {
-    if (freq == null || freq === '') return null
-    const num = Number(freq)
-    return Number.isFinite(num) ? num.toFixed(3) : null
-  }
-  const txFreq = formatFreq(c.value.txFrequency)
-  const rxFreq = formatFreq(c.value.rxFrequency)
+  const txFreq = formatFrequency(c.value.txFrequency)
+  const rxFreq = formatFrequency(c.value.rxFrequency)
   if (!txFreq && !rxFreq) return null
 
   const txTone =
