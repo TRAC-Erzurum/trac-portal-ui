@@ -2,10 +2,10 @@
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ChevronRight, MapPin, Radio, Trash2, Users } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useI18n } from 'vue-i18n'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import ActionMenu, { type ActionMenuItem } from './ActionMenu.vue'
 import { getMapLocatorUrl } from '@/lib/maidenhead'
 import { formatCallSign, type CallSignParts } from '@/lib/formatters'
 import { roleTone } from '@/lib/status-tones'
@@ -67,6 +67,17 @@ const qth = computed(() => {
   return parts.join(', ')
 })
 
+const cardActions = computed<ActionMenuItem[]>(() => {
+  const actions: ActionMenuItem[] = []
+  const url = mapLocatorUrl.value
+  if (url) actions.push({ key: 'map', label: t('map.showOnMap'), icon: MapPin, onSelect: () => window.open(url, '_blank', 'noopener,noreferrer') })
+  if (props.showDelete) {
+    actions.push({ key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, loading: props.isDeleting, onSelect: () => emit('delete', props.id) })
+  }
+  if (props.showChevron) actions.push({ key: 'detail', label: t('common.detail'), icon: ChevronRight, onSelect: goToDetail })
+  return actions
+})
+
 const mapLocatorUrl = computed(() => {
   const gs = props.gridSquare?.trim()
   return gs ? getMapLocatorUrl(gs) : null
@@ -108,37 +119,7 @@ const mapLocatorUrl = computed(() => {
         <p v-for="reason in deleteBlockedReasons" :key="reason">{{ reason }}</p>
       </div>
       <slot name="actions" />
-      <Button
-        v-if="mapLocatorUrl"
-        as-child
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-3xs"
-      >
-        <a
-          :href="mapLocatorUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <MapPin class="h-3.5 w-3.5" />
-          {{ t('map.showOnMap') }}
-        </a>
-      </Button>
-      <Button
-        v-if="showDelete"
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-3xs trac-btn-destructive-outlined"
-        :disabled="isDeleting"
-        @click.stop="emit('delete', props.id)"
-      >
-        <Trash2 class="h-3 w-3" />
-        {{ isDeleting ? t('common.loading') : t('common.delete') }}
-      </Button>
-      <Button v-if="showChevron" variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
-        <ChevronRight class="h-3.5 w-3.5" />
-        {{ t('common.detail') }}
-      </Button>
+      <ActionMenu :actions="cardActions" @click.stop />
     </div>
   </div>
 </template>

@@ -3,10 +3,10 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ChevronRight, Trash2 } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import ActionMenu, { type ActionMenuItem } from './ActionMenu.vue'
 import { formatCallSign } from '@/lib/formatters'
 import { roleTone } from '@/lib/status-tones'
 
@@ -70,17 +70,23 @@ const handleRoleChange = (role: any) => {
   }
 }
 
-const handleRemove = (e: Event) => {
-  e.stopPropagation()
-  emit('remove', props.id)
-}
-
 const goToDetail = () => {
   const opId = props.operatorId || props.user?.operator?.id
   if (opId) {
     router.push(`/operators/${opId}`)
   }
 }
+
+const cardActions = computed<ActionMenuItem[]>(() => {
+  const actions: ActionMenuItem[] = []
+  if (props.operatorId || props.user?.operator?.id) {
+    actions.push({ key: 'detail', label: t('common.detail'), icon: ChevronRight, onSelect: goToDetail })
+  }
+  if (props.canManage && props.canRemove) {
+    actions.push({ key: 'remove', label: t('branches.removeMember'), icon: Trash2, destructive: true, onSelect: () => emit('remove', props.id) })
+  }
+  return actions
+})
 </script>
 
 <template>
@@ -113,26 +119,7 @@ const goToDetail = () => {
           <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
         </SelectContent>
       </Select>
-      <Button
-        v-if="canManage && canRemove"
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-xs trac-btn-destructive-outlined"
-        @click="handleRemove"
-      >
-        <Trash2 class="h-3.5 w-3.5" />
-        {{ t('branches.removeMember') }}
-      </Button>
-      <Button
-        v-if="operatorId || user?.operator?.id"
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-xs"
-        @click="goToDetail"
-      >
-        <ChevronRight class="h-3.5 w-3.5" />
-        {{ t('common.detail') }}
-      </Button>
+      <ActionMenu :actions="cardActions" />
     </div>
   </div>
 </template>

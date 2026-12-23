@@ -21,6 +21,8 @@ export interface ActionMenuItem {
   /** Delete, deactivate, reject: `destructive` button, or a red item after a separator in the menu. */
   destructive?: boolean
   disabled?: boolean
+  /** Request in progress: spinner on the button, item disabled in the menu. */
+  loading?: boolean
   onSelect: () => void
 }
 
@@ -59,9 +61,10 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
       :variant="action.destructive ? 'destructive' : 'outline'"
       :size="props.size"
       :disabled="action.disabled"
+      :loading="action.loading"
       @click="action.onSelect()"
     >
-      <component :is="action.icon" v-if="action.icon" class="h-4 w-4" aria-hidden="true" />
+      <component :is="action.icon" v-if="action.icon && !action.loading" class="h-4 w-4" aria-hidden="true" />
       {{ action.label }}
     </Button>
     <DropdownMenu v-if="menuItems.length">
@@ -75,7 +78,7 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
           v-for="action in menuRegular"
           :key="action.key"
           class="cursor-pointer gap-2"
-          :disabled="action.disabled"
+          :disabled="action.disabled || action.loading"
           @select="action.onSelect()"
         >
           <component :is="action.icon" v-if="action.icon" class="h-4 w-4" aria-hidden="true" />
@@ -86,7 +89,7 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
           v-for="action in menuDestructive"
           :key="action.key"
           class="cursor-pointer gap-2 text-destructive-strong"
-          :disabled="action.disabled"
+          :disabled="action.disabled || action.loading"
           @select="action.onSelect()"
         >
           <component :is="action.icon" v-if="action.icon" class="h-4 w-4" aria-hidden="true" />
