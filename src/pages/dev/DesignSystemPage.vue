@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { Clock, Download, Package, Pencil, Plus, Radio, Save, Search, Trash2, X } from 'lucide-vue-next'
+import { Clock, Download, EyeOff, Maximize2, Package, Pencil, Plus, Radio, Save, Search, Trash2, X } from 'lucide-vue-next'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import {
   ActionMenu,
@@ -10,7 +10,12 @@ import {
   ConfirmDialog,
   DetailSheet,
   EmptyState,
-  FilterBar,
+  ListCountLine,
+  ListGroupHeader,
+  ListRow,
+  ListRowSkeleton,
+  ListToolbar,
+  StatusDot,
   FormField,
   FormSheet,
   IconButton,
@@ -44,6 +49,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useConfirm, useTokenColor } from '@/composables'
 import type { ColorToken } from '@/lib/css-color'
+import type { ListFilter } from '@/lib/filters'
 import {
   CONTEST_PERIOD_STATUS_TONE,
   FEEDBACK_GITHUB_STATUS_TONE,
@@ -219,6 +225,60 @@ async function askTwice() {
   const second = confirm({ description: 'İkinci soru, birincinin yerini aldı', confirmLabel: 'Devam et' })
   confirmResult.value = `birinci: ${await first}, ikinci: ${await second}`
 }
+
+const listQuery = reactive<Record<string, string>>({ search: '', status: '', band: '', from: '', to: '', sort: 'newest' })
+
+function setListQuery(values: Record<string, string>) {
+  Object.assign(listQuery, values)
+}
+
+const listFilters = computed<ListFilter[]>(() => [
+  {
+    key: 'status',
+    label: 'Durum',
+    value: listQuery.status!,
+    options: [
+      { value: '', label: 'Tümü' },
+      { value: 'UNCONFIRMED', label: 'Onay bekliyor', count: 2 },
+      { value: 'CONFIRMED', label: 'Onaylı', count: 40 },
+      { value: 'NET', label: 'Çevrim', count: 0 },
+    ],
+  },
+  {
+    key: 'band',
+    label: 'Bant',
+    value: listQuery.band!,
+    collapses: true,
+    options: [
+      { value: '', label: 'Tümü' },
+      ...['160m', '80m', '40m', '30m', '20m', '17m', '15m', '10m', '2m', '70cm'].map((value, i) => ({ value, label: value, count: i })),
+    ],
+  },
+  { key: 'date', label: 'Tarih', type: 'date-range', from: listQuery.from!, to: listQuery.to! },
+])
+
+const SORT_OPTIONS = [
+  { value: 'newest', label: 'En yeni' },
+  { value: 'oldest', label: 'En eski' },
+]
+
+const DEMO_FIELDS = [
+  { label: 'Bant', value: '2m' },
+  { label: 'Mod', value: 'FM' },
+  { label: 'RST', value: '59 / 59', priority: 2 as const },
+  { label: 'Frekans', value: '145.500', priority: 3 as const },
+]
+
+const demoMenu = [
+  { key: 'edit', label: 'Düzenle', onSelect: () => openSheet('md') },
+  { key: 'delete', label: 'Sil', destructive: true, onSelect: () => openSheet('sm') },
+]
+
+const DEMO_WIDTHS = [
+  { label: 'tam genişlik', class: 'w-full' },
+  { label: '640px (öncelik 2 ve 3 gizli)', class: 'max-w-160' },
+  { label: '390px (yığılmış)', class: 'max-w-97.5' },
+]
 </script>
 
 <template>
@@ -617,27 +677,83 @@ async function askTwice() {
 
     <Separator class="my-8" />
 
-    <section>
-      <SectionHeader as="h2" title="FilterBar" />
-      <p class="mb-2 text-xs text-muted-foreground">stacked</p>
-      <FilterBar>
-        <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
-        <Select v-for="n in 2" :key="n" v-model="select">
-          <SelectTrigger aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
-          <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
-        </Select>
-        <template #actions>
-          <Button variant="default" class="hidden lg:inline-flex"><Plus class="size-4" />Oluştur</Button>
-        </template>
-      </FilterBar>
-      <p class="mb-2 text-xs text-muted-foreground">inline</p>
-      <FilterBar>
-        <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
-        <Select v-model="select">
-          <SelectTrigger aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
-          <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
-        </Select>
-      </FilterBar>
+    <section class="space-y-4">
+      <SectionHeader as="h2" title="Liste: ListToolbar, ListCountLine, ListRow" />
+
+      <p class="text-xs text-muted-foreground">
+        Tam genişlik: lg altında filtreler alt Sheet'te; lg ve üzerinde 720px altındaki çubukta "collapses" filtreleri Sheet'e geçer.
+      </p>
+      <div v-for="box in ['max-w-none', 'max-w-150']" :key="box" :class="box">
+        <ListToolbar
+          v-model:search="listQuery.search"
+          search-placeholder="Çağrı işareti ara..."
+          :filters="listFilters"
+          :total="48"
+          entity="kayıt"
+          @change="setListQuery"
+        />
+        <ListCountLine
+          :shown="6"
+          :total="48"
+          entity="kayıt"
+          :shortcut="{ key: 'status', value: 'UNCONFIRMED', current: listQuery.status, count: 2, label: '2 onay bekliyor', tone: 'warning' }"
+          :sort="listQuery.sort"
+          :sort-options="SORT_OPTIONS"
+          @change="setListQuery"
+        />
+      </div>
+
+      <div v-for="box in DEMO_WIDTHS" :key="box.label" :class="box.class">
+        <p class="mb-1 text-xs text-muted-foreground">ListRow · {{ box.label }}</p>
+        <ListRow
+          title="TA9ABC"
+          title-secondary="Mehmet Yılmaz"
+          subtitle="23.12.2026 20:00 · Pazartesi çevrimi"
+          :fields="DEMO_FIELDS"
+          :status="[{ label: 'Onay bekliyor', tone: 'warning' }]"
+          :menu="demoMenu"
+          clickable
+          @select="openSheet('md')"
+        />
+        <ListRow title="TA9XYZ" subtitle="22.12.2026 21:15" :fields="DEMO_FIELDS" :status="[]" :menu="demoMenu" clickable />
+        <ListRow
+          title="Bina hasarı"
+          subtitle="Yakutiye · 14:20 · TA9ABC"
+          description="Giriş katındaki kolonlarda çatlak var, bina boşaltıldı; çevrede elektrik kesintisi sürüyor."
+          :fields="[{ label: 'Güncelleme', value: '—' }, { label: 'Oy', value: '3 / 0' }]"
+          :media="{ src: viewerImages[0]!.src, alt: 'Gözlem fotoğrafı', count: 2 }"
+          clickable
+        />
+        <ListRow
+          title="Pazartesi çevrimi"
+          subtitle="23.12.2026 · Erzurum"
+          :fields="[{ label: 'Yer', value: 'Yakutiye', priority: 2 }]"
+          :media="{ src: viewerImages[0]!.src, alt: 'Sertifika', side: 'left' }"
+          clickable
+        >
+          <template #actions>
+            <IconButton label="Tam ekran önizle" size="icon-sm"><Maximize2 /></IconButton>
+            <IconButton label="İndir" size="icon-sm"><Download /></IconButton>
+          </template>
+        </ListRow>
+      </div>
+
+      <div>
+        <p class="text-xs text-muted-foreground">Gruplu</p>
+        <ListGroupHeader label="Telsiz" :count="4" />
+        <ListRow title="Yaesu FT-60" subtitle="Telsiz › El" :fields="[{ label: 'Adet', value: 2, numeric: true }]" to="/design-system">
+          <template #title-suffix><EyeOff class="size-4 shrink-0 text-muted-foreground" aria-label="Gizli" /></template>
+        </ListRow>
+      </div>
+
+      <div>
+        <p class="text-xs text-muted-foreground">ListRowSkeleton</p>
+        <ListRowSkeleton :count="2" />
+      </div>
+
+      <div class="flex flex-wrap gap-4">
+        <StatusDot v-for="tone in TONES" :key="tone" :tone="tone">{{ tone }}</StatusDot>
+      </div>
     </section>
 
     <Separator class="my-8" />

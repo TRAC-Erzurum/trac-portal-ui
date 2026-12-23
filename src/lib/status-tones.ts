@@ -107,3 +107,38 @@ const SHIELD_ROLES: ReadonlySet<string> = new Set<UserRole>(['super_admin', 'pre
 export function roleShowsShield(role?: string | null): boolean {
   return !!role && SHIELD_ROLES.has(role)
 }
+
+export const DISASTER_STATUS_TONE: Readonly<Record<'active' | 'archived', Tone>> = {
+  active: 'danger',
+  archived: 'neutral',
+}
+
+/** Equipment statuses come from the `equipment_status` table: every non-default one is this. */
+export const EQUIPMENT_EXCEPTION_TONE: Tone = 'warning'
+
+/** Passive channel, deleted branch. */
+export const INACTIVE_TONE: Tone = 'neutral'
+
+/**
+ * Statuses a list row does not show (#182, D56). Disasters and gözlemler show theirs;
+ * admin requests use `membership`.
+ */
+export const LIST_NORMAL_STATUSES = {
+  logbook: ['CONFIRMED', 'NET_VERIFIED', 'NET_RECORD'],
+  net: ['completed'],
+  netScheduler: ['active'],
+  membership: ['approved'],
+  contestPeriod: ['OPEN', 'FINALIZED'],
+  feedbackGithub: ['sent'],
+} as const satisfies {
+  logbook: readonly LogbookEntryStatus[]
+  net: readonly NetStatus[]
+  netScheduler: readonly NetSchedulerStatus[]
+  membership: readonly MembershipStatus[]
+  contestPeriod: readonly ContestPeriodStatus[]
+  feedbackGithub: readonly FeedbackGithubStatus[]
+}
+
+export function isListException(kind: keyof typeof LIST_NORMAL_STATUSES, status: string): boolean {
+  return !(LIST_NORMAL_STATUSES[kind] as readonly string[]).includes(status)
+}
