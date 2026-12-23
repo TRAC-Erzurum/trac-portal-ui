@@ -1,14 +1,12 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import { DetailSheet, EmptyState, ImageViewer, type ImageViewerImage } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EMPTY_VALUE, getUploadedFileUrl, useFormat } from '@/composables'
-import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api } from '@/lib/api'
 
 interface EquipmentPhoto {
   id: string
@@ -210,15 +208,13 @@ watch(
     body-class="space-y-0"
     @update:open="handleClose"
   >
-    <template v-if="isLoading">
-        <div class="space-y-4 py-4">
-          <Skeleton class="h-6 w-1/2" />
-          <Skeleton class="h-40 rounded-lg" />
-          <Skeleton class="h-24 rounded-lg" />
-      </div>
-    </template>
+    <div v-if="isLoading" class="space-y-4">
+      <Skeleton class="h-6 w-1/2" />
+      <Skeleton class="h-40 rounded-lg" />
+      <Skeleton class="h-24 rounded-lg" />
+    </div>
 
-      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchEquipment" />
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchEquipment" />
 
     <template v-else-if="equipment">
       <div class="pb-6 flex flex-col items-center">

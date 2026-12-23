@@ -257,7 +257,7 @@ watch(
 
     <EmptyState v-else-if="loadFailed" compact variant="error" @retry="fetchEquipment" />
 
-    <template v-else-if="equipment">
+    <div v-else-if="equipment" class="space-y-6">
       <EquipmentFormFields
         v-model:category-id="categoryId"
         v-model:status-id="statusId"

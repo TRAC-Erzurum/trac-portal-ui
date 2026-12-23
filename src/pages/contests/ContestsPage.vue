@@ -22,7 +22,7 @@ import { CONTEST_PERIOD_STATUS_TONE } from '@/lib/status-tones'
 import type { ContestSummary, ContestOrganizer, ContestPeriodStatus } from '@/types/contest'
 import { Card } from '@/components/ui/card'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { monthYear } = useFormat()
 const authStore = useAuthStore()
 

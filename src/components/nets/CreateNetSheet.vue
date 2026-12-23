@@ -120,9 +120,6 @@ const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   }
 )
 
-const errorOf = (fieldName: string) =>
-  shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
-
 /** Tomorrow (YYYY-MM-DD) by the API's Europe/Istanbul day boundary. */
 const tomorrowISO = computed(() => shiftDateStr(istanbulDay(), 1))
 const minStartDate = computed(() =>

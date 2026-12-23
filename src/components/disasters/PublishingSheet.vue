@@ -251,7 +251,7 @@ function statusLabel(item: PublicationHistoryItem): string {
       <form id="publishing-settings-form" class="space-y-5" novalidate @submit.prevent="save">
         <SectionHeader size="sm" :title="t('publishing.settings.title')" class="mb-0" />
 
-          <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')" required :error="errorOf('name')" @blur="touchField('name')">
+        <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')" required :error="errorOf('name')" @blur="touchField('name')">
             <Input v-bind="field" v-model="name" maxlength="200" />
         </FormField>
 
@@ -260,9 +260,9 @@ function statusLabel(item: PublicationHistoryItem): string {
           v-slot="{ field }"
           :label="t('publishing.settings.address')"
           :hint="t('publishing.settings.addressHint')"
-            required
-            :error="errorOf('intakeUrl')"
-            @blur="touchField('intakeUrl')"
+          required
+          :error="errorOf('intakeUrl')"
+          @blur="touchField('intakeUrl')"
         >
           <Input
             v-bind="field"
@@ -278,9 +278,9 @@ function statusLabel(item: PublicationHistoryItem): string {
           v-slot="{ field }"
           :label="t('publishing.settings.key')"
           :hint="hasTarget ? t('publishing.settings.keyKeepHint') : t('publishing.settings.keyHint')"
-            :required="!hasTarget"
-            :error="errorOf('sharedSecret')"
-            @blur="touchField('sharedSecret')"
+          :required="!hasTarget"
+          :error="errorOf('sharedSecret')"
+          @blur="touchField('sharedSecret')"
         >
           <Input
             v-bind="field"
@@ -300,7 +300,6 @@ function statusLabel(item: PublicationHistoryItem): string {
           <Checkbox v-bind="field" v-model="enabled" />
         </FormField>
 
-        </div>
       </form>
 
       <section v-if="hasTarget" class="space-y-3">
