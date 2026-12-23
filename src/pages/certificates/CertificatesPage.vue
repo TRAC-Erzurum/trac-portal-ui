@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Download, Loader2, UserRoundSearch } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, SearchInput, SectionHeader } from '@/components/shared'
+import { EmptyState, FilterBar, SearchInput, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificatePreviewDialog from '@/components/certificates/CertificatePreviewDialog.vue'
@@ -222,25 +222,25 @@ const downloadAllCertificates = async () => {
   <AppLayout :title="t('nav.certificates')" :breadcrumb-label="t('nav.certificates')">
     <div class="space-y-6">
       <section class="space-y-4">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div class="w-full min-w-0 lg:max-w-2xl">
+        <FilterBar class="mb-0">
+          <template #search>
             <SearchInput
               v-model="searchQuery"
               :placeholder="t('certificates.searchPlaceholder')"
             />
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            class="self-start whitespace-nowrap lg:self-auto"
-            :loading="isDownloadingAll"
-            :disabled="isLoadingCertificates || !certificates.length"
-            @click="downloadAllCertificates"
-          >
-            <Download class="size-4" />
-            {{ t('certificates.downloadAll') }}
-          </Button>
-        </div>
+          </template>
+          <template #actions>
+            <Button
+              variant="outline"
+              :loading="isDownloadingAll"
+              :disabled="isLoadingCertificates || !certificates.length"
+              @click="downloadAllCertificates"
+            >
+              <Download class="size-4" />
+              {{ t('certificates.downloadAll') }}
+            </Button>
+          </template>
+        </FilterBar>
 
         <div
           v-if="showSearchResults"

@@ -8,7 +8,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { Button } from '@/components/ui/button'
+import { FilterBar } from '@/components/shared'
 import type {
   ObservationConfidenceLabel,
   ObservationFilters,
@@ -42,18 +42,6 @@ const RESOURCE_KINDS: ObservationResourceKind[] = [
   'OTHER',
 ]
 
-const hasActiveFilter = computed(() => {
-  const f = filters.value
-  return (
-    f.severity !== 'all' ||
-    f.confidence !== 'all' ||
-    f.openState !== 'open' ||
-    f.resourceKind !== 'all' ||
-    f.province !== 'all' ||
-    f.district !== 'all'
-  )
-})
-
 function update<K extends keyof ObservationFilters>(key: K, value: unknown) {
   const next = { ...filters.value, [key]: value } as ObservationFilters
   // A district only makes sense inside the selected province.
@@ -71,13 +59,28 @@ function reset() {
     district: 'all',
   }
 }
+
+const activeFilters = computed(() => {
+  const f = filters.value
+  const chips: [keyof ObservationFilters, string, string][] = [
+    ['openState', 'open', t(f.openState === 'closed' ? 'disaster.filters.stateClosed' : 'disaster.filters.stateAll')],
+    ['severity', 'all', t(`disaster.severityLevel.${f.severity}`)],
+    ['confidence', 'all', t(`disaster.confidence.${f.confidence}`)],
+    ['resourceKind', 'all', t(`disaster.resourceKind.${f.resourceKind}`)],
+    ['province', 'all', f.province],
+    ['district', 'all', f.district],
+  ]
+  return chips
+    .filter(([key, defaultValue]) => f[key] !== defaultValue)
+    .map(([key, defaultValue, label]) => ({ key, label, clear: () => update(key, defaultValue) }))
+})
 </script>
 
 <template>
-  <section :aria-label="t('disaster.filters.ariaLabel')" class="space-y-2">
-    <div class="flex flex-wrap items-center gap-2">
+  <section :aria-label="t('disaster.filters.ariaLabel')">
+    <FilterBar :filters="activeFilters" :clear-all="reset" class="mb-0">
       <Select :model-value="filters.openState" @update:model-value="(v) => update('openState', v)">
-        <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30" :aria-label="t('disaster.filters.state')">
+        <SelectTrigger :aria-label="t('disaster.filters.state')">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -88,7 +91,7 @@ function reset() {
       </Select>
 
       <Select :model-value="filters.severity" @update:model-value="(v) => update('severity', v)">
-        <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30" :aria-label="t('disaster.severity')">
+        <SelectTrigger :aria-label="t('disaster.severity')">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -100,7 +103,7 @@ function reset() {
       </Select>
 
       <Select :model-value="filters.confidence" @update:model-value="(v) => update('confidence', v)">
-        <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30" :aria-label="t('disaster.filters.confidence')">
+        <SelectTrigger :aria-label="t('disaster.filters.confidence')">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -112,7 +115,7 @@ function reset() {
       </Select>
 
       <Select :model-value="filters.resourceKind" @update:model-value="(v) => update('resourceKind', v)">
-        <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30" :aria-label="t('disaster.filters.resourceKind')">
+        <SelectTrigger :aria-label="t('disaster.filters.resourceKind')">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -128,7 +131,7 @@ function reset() {
         :model-value="filters.province"
         @update:model-value="(v) => update('province', v)"
       >
-        <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30" :aria-label="t('disaster.province')">
+        <SelectTrigger :aria-label="t('disaster.province')">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -142,7 +145,7 @@ function reset() {
         :model-value="filters.district"
         @update:model-value="(v) => update('district', v)"
       >
-        <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30" :aria-label="t('disaster.district')">
+        <SelectTrigger :aria-label="t('disaster.district')">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -151,9 +154,6 @@ function reset() {
         </SelectContent>
       </Select>
 
-      <Button v-if="hasActiveFilter" variant="outline" size="sm" @click="reset">
-        {{ t('disaster.filters.reset') }}
-      </Button>
-    </div>
+    </FilterBar>
   </section>
 </template>

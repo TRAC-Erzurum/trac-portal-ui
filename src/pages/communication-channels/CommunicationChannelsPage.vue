@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -314,6 +315,14 @@ onMounted(() => {
   fetchUserMemberships()
 })
 fetchChannels()
+
+const optionLabel = (options: { value: string; label: string }[], value: string) =>
+  options.find((o) => o.value === value)?.label ?? value
+const activeFilters = computed(() => [
+  ...filterChip('type', typeFilter, 'all', (v) => optionLabel(typeOptions.value, v)),
+  ...filterChip('city', cityFilter, 'all', (v) => optionLabel(cityOptions.value, v)),
+  ...filterChip('district', districtFilter, 'all', (v) => optionLabel(districtOptions.value, v)),
+])
 </script>
 
 <template>
@@ -322,7 +331,7 @@ fetchChannels()
       <h1 class="text-2xl lg:text-3xl font-bold mb-4">
         {{ t('nav.communicationChannels').toLocaleUpperCase(locale) }}
       </h1>
-      <FilterBar class="lg:w-1/2">
+      <FilterBar :filters="activeFilters">
         <template #search>
           <SearchInput
             v-model="searchQuery"
@@ -330,7 +339,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -344,7 +353,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -354,7 +363,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -415,7 +424,7 @@ fetchChannels()
 
   <AppLayout v-else :title="t('nav.communicationChannels').toLocaleUpperCase(locale)">
     <div class="space-y-4">
-      <FilterBar class="lg:w-1/2">
+      <FilterBar :filters="activeFilters">
         <template #search>
           <SearchInput
             v-model="searchQuery"
@@ -423,7 +432,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -437,7 +446,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -447,7 +456,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

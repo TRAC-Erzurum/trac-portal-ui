@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -123,14 +124,19 @@ watch([categoryFilter, statusFilter], () => {
 onMounted(() => {
   fetchFeedback()
 })
+
+const activeFilters = computed(() => [
+  ...filterChip('category', categoryFilter, 'all', (v) => t(`feedback.categories.${v}.title`)),
+  ...filterChip('status', statusFilter, 'all', (v) => t(`feedback.admin.status.${v}`)),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.feedback')">
     <div class="space-y-4">
-      <FilterBar>
+      <FilterBar :filters="activeFilters">
         <Select v-model="categoryFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-35" :aria-label="t('feedback.admin.categoryFilter')">
+          <SelectTrigger :aria-label="t('feedback.admin.categoryFilter')">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -141,7 +147,7 @@ onMounted(() => {
           </SelectContent>
         </Select>
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-35" :aria-label="t('feedback.admin.statusFilter')">
+          <SelectTrigger :aria-label="t('feedback.admin.statusFilter')">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

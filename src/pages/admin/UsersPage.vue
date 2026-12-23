@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -142,16 +143,20 @@ watch(operatorFilter, handleFilterChange)
 onMounted(() => {
   fetchUsers()
 })
+
+const activeFilters = computed(() => [
+  ...filterChip('operator', operatorFilter, 'all', (v) => t(v === 'with' ? 'userManagement.operatorWith' : 'userManagement.operatorWithout')),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.userManagement')">
-    <FilterBar layout="inline" class="mb-6">
+    <FilterBar :filters="activeFilters" class="mb-6">
       <template #search>
         <SearchInput v-model="search" :placeholder="t('userManagement.searchPlaceholder')" />
       </template>
       <Select v-model="operatorFilter">
-        <SelectTrigger class="flex-1 sm:flex-none sm:w-45">
+        <SelectTrigger>
           <SelectValue :placeholder="t('userManagement.operatorFilter')" />
         </SelectTrigger>
         <SelectContent>

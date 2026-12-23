@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { filterChip } from '@/lib/filters'
+import { ref, onMounted, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Upload } from 'lucide-vue-next'
@@ -171,30 +172,32 @@ watch(membershipFilter, handleFilterChange)
 onMounted(() => {
   fetchOperators()
 })
+
+const activeFilters = computed(() => [
+  ...filterChip('membership', membershipFilter, 'all', (v) => t(v === 'registered' ? 'operators.membershipRegistered' : 'operators.membershipUnregistered')),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.operators').toLocaleUpperCase(locale)">
     <div class="space-y-4">
-      <FilterBar>
+      <FilterBar :filters="activeFilters">
         <template #search>
-          <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
-            <SearchInput
-              v-model="search"
-              :placeholder="t('operators.searchPlaceholder')"
-            />
-            <Select v-model="membershipFilter" class="w-full min-w-0">
-              <SelectTrigger class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('operators.membershipAll') }}</SelectItem>
-                <SelectItem value="registered">{{ t('operators.membershipRegistered') }}</SelectItem>
-                <SelectItem value="unregistered">{{ t('operators.membershipUnregistered') }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <SearchInput
+            v-model="search"
+            :placeholder="t('operators.searchPlaceholder')"
+          />
         </template>
+        <Select v-model="membershipFilter">
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('operators.membershipAll') }}</SelectItem>
+            <SelectItem value="registered">{{ t('operators.membershipRegistered') }}</SelectItem>
+            <SelectItem value="unregistered">{{ t('operators.membershipUnregistered') }}</SelectItem>
+          </SelectContent>
+        </Select>
         <template #actions>
           <Button
             v-if="authStore.canManageRequestQueues"

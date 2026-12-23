@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -278,6 +279,11 @@ onMounted(() => {
     showDetailSheet.value = true
   }
 })
+
+const activeFilters = computed(() => [
+  ...filterChip('category', categoryFilter, 'all', (v) => categoryOptions.value.find((o) => o.category.id === v)?.category.name ?? ''),
+  ...filterChip('status', statusFilter, 'all', (v) => statuses.value.find((o) => o.id === v)?.name ?? ''),
+])
 </script>
 
 <template>
@@ -291,12 +297,12 @@ onMounted(() => {
     :breadcrumb-label="t('inventory.title')"
   >
     <div class="space-y-4">
-      <FilterBar>
+      <FilterBar :filters="activeFilters">
         <template #search>
           <SearchInput v-model="search" :placeholder="t('inventory.searchEquipment')" />
         </template>
         <Select v-model="categoryFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue :placeholder="t('inventory.allCategories')" />
           </SelectTrigger>
           <SelectContent>
@@ -311,7 +317,7 @@ onMounted(() => {
           </SelectContent>
         </Select>
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue :placeholder="t('inventory.allStatuses')" />
           </SelectTrigger>
           <SelectContent>
