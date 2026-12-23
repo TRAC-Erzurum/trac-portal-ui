@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { IconButton } from '@/components/shared'
-import { ref, watch } from 'vue'
+import { IconButton, ImageViewer } from '@/components/shared'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { ImagePlus, X } from 'lucide-vue-next'
@@ -22,6 +22,10 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const previewUrls = ref<string[]>([])
+const photoViewerIndex = ref<number | null>(null)
+const photoImages = computed(() =>
+  previewUrls.value.map((src, index) => ({ src, alt: `${t('disaster.photos')} ${index + 1}` })),
+)
 
 watch(
   () => props.modelValue,
@@ -72,11 +76,14 @@ function removePhoto(index: number) {
 
     <div v-if="modelValue.length > 0" class="flex flex-wrap gap-2">
       <div v-for="(_, idx) in modelValue" :key="idx" class="relative size-20">
-        <img
-          :src="previewUrls[idx]"
-          alt=""
-          class="size-20 rounded-md object-cover border"
-        />
+        <button
+          type="button"
+          class="size-20 overflow-hidden rounded-md border cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          :aria-label="photoImages[idx]?.alt"
+          @click="photoViewerIndex = idx"
+        >
+          <img :src="previewUrls[idx]" alt="" class="size-full object-cover" />
+        </button>
         <IconButton variant="destructive"
           :label="t('common.delete')"
           class="absolute -top-2 -right-2 size-5 rounded-full"
@@ -86,6 +93,12 @@ function removePhoto(index: number) {
         </IconButton>
       </div>
     </div>
+    <ImageViewer
+      :open="photoViewerIndex !== null"
+      :images="photoImages"
+      :index="photoViewerIndex ?? 0"
+      @update:open="(value) => !value && (photoViewerIndex = null)"
+    />
 
     <label
       v-if="modelValue.length < MAX_PHOTOS"

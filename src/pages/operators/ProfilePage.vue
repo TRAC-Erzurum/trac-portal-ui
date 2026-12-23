@@ -33,7 +33,7 @@ import UserDetailedInfoAdminSheet from '@/components/profile/UserDetailedInfoAdm
 import { useAuthStore } from '@/stores/auth'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
-import CertificatePreviewDialog from '@/components/certificates/CertificatePreviewDialog.vue'
+import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
 import { translateError } from '@/i18n'
@@ -998,7 +998,7 @@ onMounted(async () => {
         @confirm="confirmDelete"
       />
 
-      <CertificatePreviewDialog
+      <CertificateViewer
         :open="!!certificatePreviewDialogCert"
         :certificate="certificatePreviewDialogCert"
         :preview="certificatePreviewDialogCert ? certificatePreviews[certificatePreviewDialogCert.attendeeId] ?? null : null"

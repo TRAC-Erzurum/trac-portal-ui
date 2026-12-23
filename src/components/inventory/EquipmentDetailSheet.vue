@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Loader2, X } from 'lucide-vue-next'
+import { Loader2 } from 'lucide-vue-next'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
-import { DetailSheet, IconButton } from '@/components/shared'
+import { DetailSheet, ImageViewer, type ImageViewerImage } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
 import { EMPTY_VALUE, getUploadedFileUrl, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
@@ -78,8 +78,7 @@ const { date } = useFormat()
 const equipment = ref<Equipment | null>(null)
 const isLoading = ref(false)
 const currentEquipmentId = ref<string | null>(null)
-const enlargedPhotoUrl = ref<string | null>(null)
-const photoOverlayRef = ref<HTMLElement | null>(null)
+const photoViewerIndex = ref<number | null>(null)
 
 const categoryPath = computed(() => {
   if (!equipment.value?.category) return ''
@@ -117,6 +116,13 @@ const sortedPhotos = computed(() => {
   if (!equipment.value?.photos?.length) return []
   return [...equipment.value.photos].sort((a, b) => a.sortOrder - b.sortOrder)
 })
+
+const photoImages = computed<ImageViewerImage[]>(() =>
+  sortedPhotos.value.map((photo, index) => ({
+    src: getUploadedFileUrl(photo.filePath),
+    alt: `${sheetTitle.value} — ${t('inventory.photos')} ${index + 1}`,
+  })),
+)
 
 const propertiesInRows = computed(() => {
   const list = sortedProperties.value
@@ -193,18 +199,6 @@ watch(
   },
   { immediate: true },
 )
-
-watch(enlargedPhotoUrl, (url) => {
-  if (url) {
-    // Defer focus to avoid "Autofocus processing was blocked" when Sheet already has focus
-    nextTick(() => {
-      requestAnimationFrame(() => {
-        const el = photoOverlayRef.value as HTMLElement | null
-        if (el && document.activeElement !== (el as Element)) el.focus()
-      })
-    })
-  }
-})
 </script>
 
 <template>
@@ -249,16 +243,16 @@ watch(enlargedPhotoUrl, (url) => {
         <!-- Fotoğraflar: tıklanınca büyüt -->
         <div v-if="sortedPhotos.length" class="flex flex-wrap gap-2">
           <button
-            v-for="photo in sortedPhotos"
+            v-for="(photo, index) in sortedPhotos"
             :key="photo.id"
             type="button"
             class="rounded-md border overflow-hidden hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 size-20 shrink-0"
-            @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
-            :aria-label="t('inventory.photos')"
+            @click="photoViewerIndex = index"
+            :aria-label="photoImages[index]?.alt"
           >
             <img
-              :src="getUploadedFileUrl(photo.filePath)"
-              :alt="t('inventory.photos')"
+              :src="photoImages[index]?.src"
+              alt=""
               class="size-full object-cover"
             />
           </button>
@@ -330,32 +324,10 @@ watch(enlargedPhotoUrl, (url) => {
       </template>
     </template>
   </DetailSheet>
-  <!-- Fotoğraf büyütme: sheet (z-[900]) üstünde görünsün diye z-[950] overlay -->
-  <Teleport to="body">
-    <div
-      v-if="enlargedPhotoUrl"
-      ref="photoOverlayRef"
-      tabindex="-1"
-      class="fixed inset-0 z-[950] flex items-center justify-center bg-black/80 p-4 outline-none"
-      role="dialog"
-      :aria-label="t('inventory.photos')"
-      @click.self="enlargedPhotoUrl = null"
-      @keydown.escape="enlargedPhotoUrl = null"
-    >
-      <IconButton
-        :label="t('common.close')"
-        size="icon"
-        class="absolute right-4 top-4 text-white hover:bg-white/20 hover:text-white"
-        @click="enlargedPhotoUrl = null"
-      >
-        <X class="size-5" />
-      </IconButton>
-      <img
-        :src="enlargedPhotoUrl"
-        :alt="t('inventory.photos')"
-        class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-md"
-        @click.stop
-      />
-    </div>
-  </Teleport>
+  <ImageViewer
+    :open="photoViewerIndex !== null"
+    :images="photoImages"
+    :index="photoViewerIndex ?? 0"
+    @update:open="(value) => !value && (photoViewerIndex = null)"
+  />
 </template>

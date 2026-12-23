@@ -14,6 +14,7 @@ import {
   FormField,
   FormSheet,
   IconButton,
+  ImageViewer,
   LoadMoreButton,
   MobileFab,
   SearchInput,
@@ -192,6 +193,19 @@ function deleteItem() {
 }
 
 const confirmResult = ref('-')
+
+// Inline SVG samples so the ImageViewer demo needs no network.
+const sampleImage = (label: string, from: string, to: string, width: number, height: number) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="50%" fill="#fff" font-family="sans-serif" font-size="${Math.round(height / 8)}" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`,
+  )}`
+const viewerImages = [
+  { src: sampleImage('1 · yatay', '#0f766e', '#1e3a8a', 1200, 800), alt: 'Örnek görsel 1, yatay' },
+  { src: sampleImage('2 · dikey', '#9a3412', '#831843', 600, 900), alt: 'Örnek görsel 2, dikey' },
+  { src: sampleImage('3 · kare', '#4d7c0f', '#155e75', 800, 800), alt: 'Örnek görsel 3, kare' },
+]
+const viewerIndex = ref<number | null>(null)
+const singleViewerOpen = ref(false)
 async function ask(destructive: boolean) {
   const ok = await confirm(
     destructive
@@ -497,6 +511,46 @@ async function askTwice() {
     <Separator class="my-8" />
 
     <section>
+      <SectionHeader as="h2" title="ImageViewer" />
+      <p class="mb-2 text-xs text-muted-foreground">
+        Küçük görsele tıklayın. Oklar, klavye okları ve kaydırma ile gezinilir; Escape kapatır.
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          v-for="(image, index) in viewerImages"
+          :key="image.src"
+          type="button"
+          class="size-20 cursor-zoom-in overflow-hidden rounded-md border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          :aria-label="image.alt"
+          @click="viewerIndex = index"
+        >
+          <img :src="image.src" alt="" class="size-full object-cover" />
+        </button>
+        <Button variant="outline" @click="singleViewerOpen = true">Tek görsel + araç çubuğu</Button>
+      </div>
+      <ImageViewer
+        :open="viewerIndex !== null"
+        :images="viewerImages"
+        :index="viewerIndex ?? 0"
+        @update:open="(value) => !value && (viewerIndex = null)"
+      />
+      <ImageViewer
+        v-model:open="singleViewerOpen"
+        :images="[viewerImages[0]]"
+        title="Sertifika"
+        description="Erzurum şubesi · 23 Aralık 2026"
+      >
+        <template #actions="{ buttonClass }">
+          <IconButton label="İndir" size="icon" :class="buttonClass" @click="toast.success('İndirildi')">
+            <Download class="size-5" />
+          </IconButton>
+        </template>
+      </ImageViewer>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
       <SectionHeader as="h2" title="FormSheet" />
       <div class="flex flex-wrap items-center gap-2">
         <Button v-for="size in SHEET_SIZES" :key="size" variant="outline" @click="openSheet(size)">
@@ -523,6 +577,7 @@ async function askTwice() {
           <Input v-bind="field" />
         </FormField>
         <Button type="button" variant="outline" @click="ask(true)">Sheet üstünde onay</Button>
+        <Button type="button" variant="outline" @click="viewerIndex = 0">Sheet üstünde görsel</Button>
       </FormSheet>
       <FormSheet v-model:open="customFooterOpen" title="Özel alt bilgi">
         <p class="text-sm">Açıklamasız sheet.</p>

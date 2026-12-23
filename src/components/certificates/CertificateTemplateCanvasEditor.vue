@@ -9,7 +9,8 @@ import {
   normalizeCertificateTemplateElement,
   type CertificateTemplateElement,
 } from '@/components/certificates/certificate-template-defaults'
-import { FormField, IconButton, SectionHeader } from '@/components/shared'
+import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
+import { FormField, IconButton, ImageViewer, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -158,6 +159,16 @@ const previewLabel = (el: CertificateTemplateElement) => {
   return t(`certificates.placeholders.${key}`)
 }
 
+const viewerOpen = ref(false)
+const viewerImages = computed(() => (imageUrl.value ? [{ src: imageUrl.value, alt: t('certificates.previewFull') }] : []))
+const viewerPlaceholders = computed(() =>
+  Object.fromEntries(
+    normalizedElements.value
+      .filter((el) => el.type === 'placeholder')
+      .map((el) => [el.placeholderKey || 'operator_callsign', previewLabel(el)]),
+  ),
+)
+
 const getAlignmentClass = (align: CertificateTemplateElement['textAlign']) => {
   if (align === 'left') return 'justify-start text-left'
   if (align === 'right') return 'justify-end text-right'
@@ -178,11 +189,14 @@ const CERTIFICATE_BOX_FRAME_CLASS =
     </div>
 
     <!-- Canvas preview: x,y % ile; font yüksekliğe göre ölçeklenir -->
-    <div
+    <button
       ref="canvasRef"
       v-if="imageUrl"
-      class="relative w-full rounded-md border border-input bg-muted/30 overflow-hidden"
+      type="button"
+      class="relative block w-full cursor-zoom-in rounded-md border border-input bg-muted/30 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       style="aspect-ratio: 4/3; max-height: 240px;"
+      :aria-label="t('certificates.previewFull')"
+      @click="viewerOpen = true"
     >
       <img
         :src="imageUrl"
@@ -213,7 +227,15 @@ const CERTIFICATE_BOX_FRAME_CLASS =
           {{ previewLabel(el) }}
         </div>
       </div>
-    </div>
+    </button>
+    <ImageViewer v-model:open="viewerOpen" :images="viewerImages">
+      <CertificateFilledPreview
+        :image-path="imagePath"
+        :elements="normalizedElements"
+        :placeholders="viewerPlaceholders"
+        class="w-full"
+      />
+    </ImageViewer>
 
     <div class="flex flex-wrap gap-2">
       <Button

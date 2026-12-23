@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Send } from 'lucide-vue-next'
 import FeedbackGithubStatusBadge from '@/components/feedback/FeedbackGithubStatusBadge.vue'
-import { AlertBanner, DetailSheet, SectionHeader } from '@/components/shared'
+import { AlertBanner, DetailSheet, ImageViewer, SectionHeader, type ImageViewerImage } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { getUploadedFileUrl, useAsyncStaleGuard, useFormat } from '@/composables'
@@ -26,6 +26,13 @@ const { t } = useI18n()
 const { dateTime } = useFormat()
 
 const record = ref<FeedbackRecord | null>(null)
+const attachmentViewerIndex = ref<number | null>(null)
+const attachmentImages = computed<ImageViewerImage[]>(() =>
+  (record.value?.attachmentPaths ?? []).map((path, index) => ({
+    src: getUploadedFileUrl(path),
+    alt: t('feedback.admin.attachmentAlt', { n: index + 1 }),
+  })),
+)
 const isLoading = ref(false)
 const isForwarding = ref(false)
 const detailGuard = useAsyncStaleGuard()
@@ -156,24 +163,24 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
           <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.attachments')" />
           <p class="text-xs text-muted-foreground mb-3">{{ t('feedback.admin.openFullSize') }}</p>
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-            <a
-              v-for="(path, index) in record.attachmentPaths"
-              :key="path"
-              :href="getUploadedFileUrl(path)"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="block overflow-hidden rounded-md border bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            <button
+              v-for="(image, index) in attachmentImages"
+              :key="image.src"
+              type="button"
+              class="block cursor-zoom-in overflow-hidden rounded-md border bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              @click="attachmentViewerIndex = index"
             >
-              <img
-                :src="getUploadedFileUrl(path)"
-                :alt="t('feedback.admin.attachmentAlt', { n: index + 1 })"
-                loading="lazy"
-                class="h-32 w-full object-contain"
-              />
-            </a>
+              <img :src="image.src" :alt="image.alt" loading="lazy" class="h-32 w-full object-contain" />
+            </button>
           </div>
         </section>
       </template>
     </div>
   </DetailSheet>
+  <ImageViewer
+    :open="attachmentViewerIndex !== null"
+    :images="attachmentImages"
+    :index="attachmentViewerIndex ?? 0"
+    @update:open="(value) => !value && (attachmentViewerIndex = null)"
+  />
 </template>

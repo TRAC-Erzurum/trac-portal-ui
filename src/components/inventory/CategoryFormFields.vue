@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Edit, ImagePlus, Plus, Settings2, Trash2, X } from 'lucide-vue-next'
 import CategoryPropertyEditor from '@/components/inventory/CategoryPropertyEditor.vue'
 import { NO_PARENT_VALUE, type CategoryPropertyDraft } from '@/components/inventory/useCategoryForm'
-import { EmptyState, FormField, IconButton, SectionHeader, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, IconButton, ImageViewer, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -31,6 +31,7 @@ const sortOrder = defineModel<number>('sortOrder', { required: true })
 const properties = defineModel<CategoryPropertyDraft[]>('properties', { required: true })
 
 const { t } = useI18n()
+const photoViewerOpen = ref(false)
 
 const VALID_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
@@ -188,7 +189,18 @@ function handlePhotoChange(event: Event) {
 
     <FormField :label="t('inventory.categoryPhoto')" group>
       <div v-if="photoUrl" class="relative size-32">
-        <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border" />
+        <button
+          type="button"
+          class="size-32 overflow-hidden rounded-md border cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          :aria-label="t('inventory.categoryPhoto')"
+          @click="photoViewerOpen = true"
+        >
+          <img :src="photoUrl" alt="" class="size-full object-cover" />
+        </button>
+        <ImageViewer
+          v-model:open="photoViewerOpen"
+          :images="[{ src: photoUrl, alt: t('inventory.categoryPhoto') }]"
+        />
         <IconButton variant="destructive"
           :label="t('common.delete')"
           size="icon-xs"
