@@ -62,33 +62,38 @@ const hintId = computed(() => `${controlId.value}-hint`)
 const errorId = computed(() => `${controlId.value}-error`)
 
 const invalid = computed(() => !!props.error)
-const hasLabel = computed(() => !!props.label || !!slots.label)
-const hasHint = computed(() => !!props.hint || !!slots.hint)
 
-const describedBy = computed(() => {
-  const ids = [invalid.value && errorId.value, hasHint.value && hintId.value].filter(Boolean)
+// `slots` is not reactive, so a `computed` would miss a slot that is added or removed later.
+// These run on every render, and Vue re-renders the field when its set of slots changes.
+const hasLabel = () => !!props.label || !!slots.label
+const hasHint = () => !!props.hint || !!slots.hint
+
+function describedBy(): string | undefined {
+  const ids = [invalid.value && errorId.value, hasHint() && hintId.value].filter(Boolean)
   return ids.length ? ids.join(' ') : undefined
-})
+}
 
-const field = computed<FieldAttrs>(() => ({
-  id: controlId.value,
-  class: invalid.value ? 'border-destructive' : undefined,
-  'aria-describedby': describedBy.value,
-  'aria-invalid': invalid.value || undefined,
-  'aria-required': props.required || undefined,
-}))
+function field(): FieldAttrs {
+  return {
+    id: controlId.value,
+    class: invalid.value ? 'border-destructive' : undefined,
+    'aria-describedby': describedBy(),
+    'aria-invalid': invalid.value || undefined,
+    'aria-required': props.required || undefined,
+  }
+}
 </script>
 
 <template>
   <div
     data-slot="form-field"
     :role="props.group ? 'group' : undefined"
-    :aria-labelledby="props.group && hasLabel ? labelId : undefined"
-    :aria-describedby="props.group ? describedBy : undefined"
+    :aria-labelledby="props.group && hasLabel() ? labelId : undefined"
+    :aria-describedby="props.group ? describedBy() : undefined"
     :class="cn('space-y-2', props.class)"
   >
     <Label
-      v-if="hasLabel"
+      v-if="hasLabel()"
       :id="labelId"
       :as="props.group ? 'span' : 'label'"
       :for="props.group ? undefined : controlId"
@@ -99,12 +104,12 @@ const field = computed<FieldAttrs>(() => ({
     </Label>
     <slot
       :id="controlId"
-      :field="field"
+      :field="field()"
       :label-id="labelId"
-      :described-by="describedBy"
+      :described-by="describedBy()"
       :invalid="invalid"
     />
-    <p v-if="hasHint" :id="hintId" class="text-xs text-muted-foreground">
+    <p v-if="hasHint()" :id="hintId" class="text-xs text-muted-foreground">
       <slot name="hint">{{ props.hint }}</slot>
     </p>
     <p v-if="invalid" :id="errorId" class="text-xs text-destructive">{{ props.error }}</p>
