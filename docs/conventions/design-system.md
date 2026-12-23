@@ -2,15 +2,48 @@
 
 Source of truth: the CSS tokens and shared classes in `src/style.css`. Components use tokens, not literal colors.
 
+Run `yarn dev` and open `/design-system` to see every token and shared component in both themes. The page exists only in development builds.
+
 ## Colors
 
 - Use semantic token classes: `bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground`, `text-muted-foreground`, `border`, `bg-muted`, `text-destructive`.
 - Never hardcode hex/oklch values in templates or `<style>`. Tokens are defined on `:root` and `.dark` in `src/style.css`.
-- Brand: TRAC Blue (`#0c0563` in brand material) is the primary token. The base palette is neutral gray.
+- Primary: `oklch(0.28 0.18 265)` in light theme (renders as `#030a7f`) and `oklch(0.55 0.2 265)` in dark theme (`#3665e4`). Brand material names TRAC Blue as `#0c0563`; the tokens are what the app renders. The base palette is neutral gray.
 - `components.json` names the base color `stone`; the actual tokens in `style.css` are authoritative.
-- ECharts and Leaflet take literal color strings. Keep them consistent with the token palette and check both themes.
-- Dark mode: prefer token classes (they switch automatically). Where a literal is needed, add a `dark:` variant (e.g. `text-red-600 dark:text-red-400`).
+- ECharts and Leaflet need literal color strings, and ECharts cannot parse `oklch()`. Resolve tokens with `useTokenColor()` (`@/composables`) inside a `computed`: `tokenColor('chart-1', 0.2)` returns `rgba(...)` and follows the theme.
+- Dark mode: token classes switch automatically. Do not write `dark:` color variants for them.
 - Never rely on color alone to convey state (see `accessibility.md`).
+
+### Status tokens
+
+| Token | Use for | Replaces |
+|---|---|---|
+| `success` / `success-strong` | done, active, confirmed | `green-*`, `emerald-*` |
+| `warning` / `warning-strong` | needs attention, waiting | `amber-*`, `yellow-*` |
+| `info` / `info-strong` | neutral status, scheduled | `blue-*`, `sky-*` |
+| `severity-high` / `severity-high-strong` | the step between warning and danger | `orange-*` |
+| `destructive` / `destructive-strong` | error, critical, delete | `red-*`, `rose-*` |
+
+- The base token (`-500` shades) is for fills: `bg-success` dots, `bg-success/10` or `/15` tints, `border-success/30`.
+- The `-strong` token (`-600` to `-800` shades in light, `-200` to `-400` in dark) is for text and icons: `text-success-strong`. Do not use the base token for text.
+- `-strong` text is at least 4.5:1 on its own tint up to `/20`, on `background` and `card`, in both themes. Do not put it on a stronger tint.
+- Gray palette classes (`zinc-*`, `slate-*`, ...) become `muted`, `muted-foreground`, `accent` or `border`. Hues with no status meaning (purple, teal, ...) become `primary` or `chart-1` to `chart-5`.
+
+### Tones
+
+A tone is the color choice of a status component: `neutral`, `primary`, `info`, `success`, `warning`, `high`, `danger` (`src/lib/tone.ts`). Domain statuses map to tones in one place, `src/lib/status-tones.ts`. Add new statuses there, not in the component. For markup that is not a `StatusBadge` or `AlertBanner`, use `TONE_DOT_CLASS`, `TONE_TEXT_CLASS`, `TONE_BADGE_CLASS` or `TONE_ALERT_CLASS`.
+
+### Lint rule and exceptions
+
+`better-tailwindcss/no-restricted-classes` warns about raw palette classes and `text-[10px]` / `text-[11px]`, and names the replacement. It becomes an error when the migration is complete.
+
+Allowed exceptions:
+- Report and certificate output (`src/lib/reportExportStyles.ts`, certificate templates and previews): the exported file must look the same in every theme.
+- Map and chart internals: marker, cluster and popup styles in `src/style.css`, and layer or series colors that must stay distinct from each other.
+
+For an exception in a `.vue` or `.ts` file, add an `eslint-disable` comment for this rule with the reason.
+
+The rule sees `class` attributes and bindings (strings, arrays, objects, templates), `*-class` props, `cn()`/`cva()`/`clsx()`, strings and objects in variables, and values returned from arrow functions and `computed`. It does **not** see values returned from a `function` declaration, later assignments to a variable, or CSS (`@apply`, `<style>`). Check those by hand, or use an object map instead of a `switch`.
 
 ## Typography
 
@@ -19,6 +52,7 @@ Source of truth: the CSS tokens and shared classes in `src/style.css`. Component
 - Section title: `text-sm font-medium text-muted-foreground flex items-center gap-2` with an `h-4 w-4` icon.
 - Field label: `text-xs text-muted-foreground`.
 - Field value: `font-medium`.
+- Below `text-xs`: `text-2xs` (11px) and `text-3xs` (10px), for dense cards only. A new font-size name must also be added to `extendTailwindMerge` in `src/lib/utils.ts`, or `cn()` drops it next to a text color.
 
 ## Shape and depth
 
@@ -44,8 +78,8 @@ Use these instead of re-declaring the same class strings:
 
 - `trac-page-action-btn`: create/primary action in a page header.
 - `trac-top-actions`: right-hand action group in a list page header.
-- `trac-load-more-btn`: "Load more" button width.
-- `trac-sheet-actions` and `trac-sheet-btn`: sheet footer row and buttons.
+- `trac-load-more-btn`: "Load more" button width (applied by `LoadMoreButton`).
+- `trac-sheet-actions` and `trac-sheet-btn`: sheet footer row and buttons (applied by `FormSheet`).
 - `trac-btn-destructive-outlined`, `trac-btn-icon-destructive`: destructive actions.
 - `trac-mobile-action-row`, `trac-card-action-btn`, `trac-icon-btn-xs`, `trac-chip-remove-btn`: card and chip actions.
 
