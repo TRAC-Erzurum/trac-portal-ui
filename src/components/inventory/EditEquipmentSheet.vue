@@ -2,61 +2,14 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { ImagePlus, Loader2, Save, X } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
-import CategoryTreeSelect from '@/components/inventory/CategoryTreeSelect.vue'
-import DynamicPropertyFields from '@/components/inventory/DynamicPropertyFields.vue'
+import { Loader2 } from 'lucide-vue-next'
+import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useEquipmentForm, type EquipmentPhoto } from '@/components/inventory/useEquipmentForm'
+import { FormSheet } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Textarea } from '@/components/ui/textarea'
-import { MAX_UPLOAD_BYTES } from '@/constants/upload'
-import { getUploadedFileUrl } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { readFileAsDataUrl } from '@/lib/utils'
-
-type PropertyType = 'enum' | 'multi_select' | 'number' | 'number_array' | 'string' | 'boolean' | 'date'
-
-interface PropertyDefinition {
-  id: string
-  categoryId: string
-  name: string
-  type: PropertyType
-  isRequired: boolean
-  sortOrder: number
-  enumValues?: string[] | null
-  numberArrayMaxLength?: number | null
-  minValue?: number | null
-  maxValue?: number | null
-}
-
-interface EquipmentCategory {
-  id: string
-  name: string
-  parentId: string | null
-  children?: EquipmentCategory[]
-}
-
-interface EquipmentStatus {
-  id: string
-  name: string
-  color: string | null
-}
-
-interface PropertyValue {
-  propertyDefinitionId: string
-  value: any
-}
-
-interface EquipmentPhoto {
-  id: string
-  filePath: string
-  sortOrder: number
-}
 
 interface RelatedEquipment {
   id: string
@@ -100,87 +53,41 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const equipment = ref<Equipment | null>(null)
-const categories = ref<EquipmentCategory[]>([])
-const statuses = ref<EquipmentStatus[]>([])
-const effectiveProperties = ref<PropertyDefinition[]>([])
 const isLoading = ref(false)
-
-const categoryId = ref<string>('')
-const statusId = ref<string | undefined>(undefined)
-const label = ref('')
-const note = ref('')
-const quantity = ref(1)
-const isVisible = ref(true)
-const propertyValues = ref<PropertyValue[]>([])
-const existingPhotos = ref<EquipmentPhoto[]>([])
-const photoFiles = ref<File[]>([])
-const photoPreviewUrls = ref<string[]>([])
 const isSaving = ref(false)
+const storedPhotos = ref<EquipmentPhoto[]>([])
+
+const {
+  categories,
+  statuses,
+  effectiveProperties,
+  categoryId,
+  statusId,
+  label,
+  note,
+  quantity,
+  isVisible,
+  propertyValues,
+  photoFiles,
+  photoPreviewUrls,
+  fetchCategories,
+  fetchStatuses,
+  fetchEffectiveProperties,
+  addPhotos,
+  removePhoto,
+  clearPhotos,
+  uploadPhotos,
+  filledPropertyValues,
+} = useEquipmentForm()
 
 const RELATION_NONE = 'none'
 const relationSelection = ref<Record<string, string>>({})
 
-async function fetchCategories() {
-  try {
-    categories.value = await api.get<EquipmentCategory[]>('/equipment-categories')
-  } catch {
-    categories.value = []
-  }
-}
-
-function updatePropertyValues(v: PropertyValue[]) {
-  propertyValues.value = v
-}
-
-async function handlePhotoChange(event: Event) {
-  const input = event.target as HTMLInputElement
-  const files = input.files
-  if (!files) return
-
-  const validTypes = ['image/jpeg', 'image/png', 'image/webp']
-  const newFiles: File[] = []
-
-  for (const file of Array.from(files)) {
-    if (!validTypes.includes(file.type)) {
-      toast.error(t('error.invalidFileType'))
-      continue
-    }
-    if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error(t('error.fileTooLarge'))
-      continue
-    }
-    newFiles.push(file)
-  }
-
-  const total = existingPhotos.value.length + photoFiles.value.length + newFiles.length
-  if (total > 5) {
-    toast.error(t('inventory.maxPhotosReached'))
-    const toAdd = 5 - existingPhotos.value.length - photoFiles.value.length
-    if (toAdd > 0) {
-      photoFiles.value = [...photoFiles.value, ...newFiles].slice(0, photoFiles.value.length + toAdd)
-      await rebuildPreviewUrls()
-    }
-  } else {
-    photoFiles.value = [...photoFiles.value, ...newFiles]
-    await rebuildPreviewUrls()
-  }
-  input.value = ''
-}
-
-async function rebuildPreviewUrls() {
-  photoPreviewUrls.value = await Promise.all(photoFiles.value.map(readFileAsDataUrl))
-}
-
-function removeNewPhoto(index: number) {
-  photoFiles.value = photoFiles.value.filter((_, i) => i !== index)
-  photoPreviewUrls.value = photoPreviewUrls.value.filter((_, i) => i !== index)
-}
-
-async function removeExistingPhoto(photoId: string) {
+async function removeStoredPhoto(photoId: string) {
   if (!props.equipmentId) return
   try {
     await api.delete(`/equipment/${props.equipmentId}/photos/${photoId}`)
-    existingPhotos.value = existingPhotos.value.filter((p) => p.id !== photoId)
+    storedPhotos.value = storedPhotos.value.filter((p) => p.id !== photoId)
     if (equipment.value) {
       equipment.value.photos = equipment.value.photos.filter((p) => p.id !== photoId)
     }
@@ -205,9 +112,8 @@ async function fetchEquipment() {
       propertyDefinitionId: pv.propertyDefinitionId,
       value: pv.value,
     }))
-    existingPhotos.value = [...(equipment.value.photos || [])]
-    photoFiles.value = []
-    photoPreviewUrls.value = []
+    storedPhotos.value = [...(equipment.value.photos || [])]
+    clearPhotos()
 
     relationSelection.value = buildRelationSelection(equipment.value)
 
@@ -218,14 +124,6 @@ async function fetchEquipment() {
     emit('update:open', false)
   } finally {
     isLoading.value = false
-  }
-}
-
-async function fetchStatuses() {
-  try {
-    statuses.value = await api.get<EquipmentStatus[]>('/equipment-statuses')
-  } catch {
-    statuses.value = []
   }
 }
 
@@ -278,17 +176,6 @@ async function applyRelationChanges() {
   }
 }
 
-async function fetchEffectiveProperties(catId: string) {
-  try {
-    const category = await api.get<{ effectiveProperties?: PropertyDefinition[] }>(
-      `/equipment-categories/${catId}`,
-    )
-    effectiveProperties.value = category.effectiveProperties || []
-  } catch {
-    effectiveProperties.value = []
-  }
-}
-
 async function handleSave() {
   if (!props.equipmentId || !statusId.value || isSaving.value) return
 
@@ -300,18 +187,12 @@ async function handleSave() {
       note: note.value.trim() || null,
       quantity: quantity.value,
       isVisible: isVisible.value,
-      propertyValues: propertyValues.value.filter((pv) => pv.value != null),
+      propertyValues: filledPropertyValues(),
     }
 
     await api.patch(`/equipment/${props.equipmentId}`, payload)
 
-    if (photoFiles.value.length > 0) {
-      const formData = new FormData()
-      for (const file of photoFiles.value) {
-        formData.append('photos', file)
-      }
-      await api.post(`/equipment/${props.equipmentId}/photos`, formData)
-    }
+    await uploadPhotos(props.equipmentId)
 
     await applyRelationChanges()
 
@@ -326,13 +207,12 @@ async function handleSave() {
   }
 }
 
-function handleClose(value: boolean) {
+function handleOpenChange(value: boolean) {
   if (!value) {
     equipment.value = null
     effectiveProperties.value = []
     relationSelection.value = {}
-    photoFiles.value = []
-    photoPreviewUrls.value = []
+    clearPhotos()
   }
   emit('update:open', value)
 }
@@ -351,181 +231,56 @@ watch(
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="handleClose">
-    <SheetContent class="sm:max-w-xl overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('inventory.editEquipment') }}</SheetTitle>
-        <SheetDescription>{{ t('inventory.equipment') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('inventory.editEquipment')"
+    :description="t('inventory.equipment')"
+    size="xl"
+    novalidate
+    :submitting="isSaving"
+    :submit-disabled="isLoading || !equipment || !statusId"
+    @update:open="handleOpenChange"
+    @submit="handleSave"
+  >
+    <div v-if="isLoading" class="flex items-center justify-center py-12">
+      <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
+    </div>
 
-      <div v-if="isLoading" class="flex items-center justify-center py-12">
-        <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
-      </div>
+    <template v-else-if="equipment">
+      <EquipmentFormFields
+        v-model:category-id="categoryId"
+        v-model:status-id="statusId"
+        v-model:label="label"
+        v-model:note="note"
+        v-model:quantity="quantity"
+        v-model:is-visible="isVisible"
+        v-model:property-values="propertyValues"
+        category-disabled
+        :categories="categories"
+        :statuses="statuses"
+        :effective-properties="effectiveProperties"
+        :stored-photos="storedPhotos"
+        :new-photo-urls="photoPreviewUrls"
+        :new-photo-count="photoFiles.length"
+        @add-photos="addPhotos($event, storedPhotos.length)"
+        @remove-new-photo="removePhoto"
+        @remove-stored-photo="removeStoredPhoto"
+      />
 
-      <template v-else-if="equipment">
-        <div class="space-y-4 py-4 px-1">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <Label>{{ t('inventory.category') }} *</Label>
-              <CategoryTreeSelect
-                v-model="categoryId"
-                :categories="categories"
-                :disabled="true"
-              />
-            </div>
-            <div class="space-y-2">
-              <Label>{{ t('inventory.status') }} *</Label>
-              <Select v-model="statusId">
-                <SelectTrigger class="w-full">
-                  <SelectValue placeholder="" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
-                    <div class="flex items-center gap-2">
-                      <span
-                        class="h-2 w-2 rounded-full inline-block"
-                        :style="{ backgroundColor: s.color || '#6b7280' }"
-                      />
-                      {{ s.name }}
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-            <label class="flex items-center gap-2 cursor-pointer shrink-0 pb-2 sm:pb-0">
-              <input type="checkbox" v-model="isVisible" class="h-4 w-4 rounded border-input" />
-              <span class="text-sm">{{ t('inventory.showOnMyProfile') }}</span>
-            </label>
-            <div class="space-y-2">
-              <Label>{{ t('inventory.quantity') }}</Label>
-              <Input v-model.number="quantity" type="number" min="1" />
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <Label>{{ t('inventory.equipmentLabel') }}</Label>
-            <Input v-model="label" :maxlength="100" />
-          </div>
-
-          <div class="space-y-2">
-            <Label>{{ t('inventory.equipmentNote') }}</Label>
-            <Textarea v-model="note" rows="3" :maxlength="1000" />
-          </div>
-
-          <template v-if="effectiveProperties.length > 0">
-            <Separator class="my-4" />
-            <div class="space-y-2">
-              <Label class="text-sm font-medium text-muted-foreground">{{ t('inventory.properties') }}</Label>
-              <DynamicPropertyFields
-                :properties="effectiveProperties"
-                :model-value="propertyValues"
-                @update:model-value="updatePropertyValues"
-              />
-            </div>
-          </template>
-
-          <Separator class="my-4" />
-
-          <div class="space-y-2">
-            <Label>{{ t('inventory.photos') }} ({{ t('common.maxUploadSize') }})</Label>
-            <p class="text-xs text-muted-foreground">{{ t('inventory.maxPhotosCount', { count: 5 }) }}</p>
-
-            <div v-if="existingPhotos.length > 0 || photoFiles.length > 0" class="flex flex-wrap gap-2">
-              <template v-for="photo in existingPhotos" :key="photo.id">
-                <div class="relative w-20 h-20">
-                  <img
-                    :src="getUploadedFileUrl(photo.filePath)"
-                    alt=""
-                    class="w-20 h-20 rounded-md object-cover border border-border"
-                  />
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    class="absolute -top-2 -right-2 h-5 w-5 p-0 rounded-full"
-                    type="button"
-                    @click="removeExistingPhoto(photo.id)"
-                    :aria-label="t('common.delete')"
-                  >
-                    <X class="h-3 w-3" />
-                  </Button>
-                </div>
-              </template>
-              <div
-                v-for="(_, idx) in photoFiles"
-                :key="'new-' + idx"
-                class="relative w-20 h-20"
-              >
-                <img
-                  :src="photoPreviewUrls[idx]"
-                  alt=""
-                  class="w-20 h-20 rounded-md object-cover border border-border"
-                />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="absolute -top-2 -right-2 h-5 w-5 p-0 rounded-full"
-                  type="button"
-                  @click="removeNewPhoto(idx)"
-                  :aria-label="t('common.delete')"
-                >
-                  <X class="h-3 w-3" />
-                </Button>
-              </div>
-            </div>
-
-            <label
-              v-if="existingPhotos.length + photoFiles.length < 5"
-              class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
-            >
-              <ImagePlus class="h-4 w-4 text-muted-foreground" />
-              <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                multiple
-                class="hidden"
-                @change="handlePhotoChange"
-              />
-            </label>
-          </div>
-
-          <Separator class="my-4" />
-          <div class="space-y-2">
-            <EquipmentRelationsPanel
-              v-if="equipment.id"
-              :equipment-id="equipment.id"
-              :owner-type="equipment.ownerType"
-              :owner-id="(equipment.ownerType === 'operator' ? equipment.operatorId : equipment.branchId) || ''"
-              :relations-as-source="equipment.relationsAsSource || []"
-              :relations-as-target="equipment.relationsAsTarget || []"
-              :can-edit="true"
-              :defer-save="true"
-              :relation-draft="relationSelection"
-              @update:relation-draft="relationSelection = $event"
-              @updated="fetchEquipment"
-            />
-          </div>
-        </div>
-
-        <div class="trac-sheet-actions">
-          <Button variant="outline" class="trac-sheet-btn" @click="handleClose(false)" :disabled="isSaving">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="outline"
-            class="trac-sheet-btn"
-            @click="handleSave"
-            :disabled="!statusId || isSaving"
-          >
-            <Save class="h-4 w-4 mr-2" />
-            {{ isSaving ? t('common.saving') : t('common.save') }}
-          </Button>
-        </div>
-      </template>
-    </SheetContent>
-  </Sheet>
+      <Separator class="my-4" />
+      <EquipmentRelationsPanel
+        v-if="equipment.id"
+        :equipment-id="equipment.id"
+        :owner-type="equipment.ownerType"
+        :owner-id="(equipment.ownerType === 'operator' ? equipment.operatorId : equipment.branchId) || ''"
+        :relations-as-source="equipment.relationsAsSource || []"
+        :relations-as-target="equipment.relationsAsTarget || []"
+        :can-edit="true"
+        :defer-save="true"
+        :relation-draft="relationSelection"
+        @update:relation-draft="relationSelection = $event"
+        @updated="fetchEquipment"
+      />
+    </template>
+  </FormSheet>
 </template>

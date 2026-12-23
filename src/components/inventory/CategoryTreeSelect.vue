@@ -16,6 +16,9 @@ interface Props {
   disabled?: boolean
 }
 
+// `id` and ARIA attributes from `FormField` belong to the trigger.
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<Props>(), {
   disabled: false,
 })
@@ -105,7 +108,7 @@ const selectedPath = computed(() => {
     :disabled="disabled"
     @update:model-value="(v) => emit('update:modelValue', v === null ? '' : String(v))"
   >
-    <SelectTrigger class="w-full">
+    <SelectTrigger v-bind="$attrs" class="w-full">
       <SelectValue placeholder="">
         <span v-if="selectedPath" class="truncate">{{ selectedPath }}</span>
       </SelectValue>

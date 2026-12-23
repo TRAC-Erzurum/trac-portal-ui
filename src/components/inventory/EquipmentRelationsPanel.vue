@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Link2, Loader2, Search } from 'lucide-vue-next'
+import { EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { translateError } from '@/i18n'
@@ -235,10 +236,7 @@ watch(
 
 <template>
   <div>
-    <h4 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-      <Link2 class="h-4 w-4" />
-      {{ t('inventory.relatedEquipment') }}
-    </h4>
+    <SectionHeader as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
 
     <div class="relative mb-3">
       <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -246,6 +244,8 @@ watch(
         v-model="searchQuery"
         :placeholder="t('inventory.searchEquipment')"
         class="pl-9 w-full sm:flex-1 sm:max-w-xs"
+        :aria-label="t('inventory.searchEquipment')"
+        @keydown.enter.prevent
       />
     </div>
 
@@ -307,18 +307,12 @@ watch(
           </SelectContent>
         </Select>
 
-        <span
-          v-else
-          class="text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground shrink-0"
-        >
+        <StatusBadge v-else class="shrink-0">
           {{ t(`inventory.relationType.${item.type}`) }}
-        </span>
+        </StatusBadge>
       </div>
     </div>
 
-    <div v-else class="text-center py-6">
-      <Link2 class="h-6 w-6 mx-auto text-muted-foreground/50 mb-2" />
-      <p class="text-sm text-muted-foreground">{{ t('inventory.noRelationsYet') }}</p>
-    </div>
+    <EmptyState v-else compact :icon="Link2" :message="t('inventory.noRelationsYet')" />
   </div>
 </template>

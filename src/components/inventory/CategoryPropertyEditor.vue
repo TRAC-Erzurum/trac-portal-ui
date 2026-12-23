@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Save, X } from 'lucide-vue-next'
+import { FormField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -31,6 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const requiredId = useId()
 
 const name = ref('')
 const type = ref<string>('string')
@@ -78,6 +81,11 @@ function removeEnumValue(index: number) {
   enumValues.value.splice(index, 1)
 }
 
+/** The editor sits inside the category form: Enter in one of its inputs must not submit that form. */
+function preventFormSubmit(event: KeyboardEvent) {
+  if (event.target instanceof HTMLInputElement) event.preventDefault()
+}
+
 function handleSave() {
   if (!name.value.trim()) return
 
@@ -106,16 +114,14 @@ function handleSave() {
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="space-y-3" @keydown.enter="preventFormSubmit">
     <div class="grid grid-cols-2 gap-3">
-      <div class="space-y-1.5">
-        <Label class="text-xs">{{ t('inventory.propertyName') }} *</Label>
-        <Input v-model="name" class="h-8 text-sm" />
-      </div>
-      <div class="space-y-1.5">
-        <Label class="text-xs">{{ t('inventory.propertyType') }}</Label>
+      <FormField v-slot="{ field }" :label="t('inventory.propertyName')" required label-class="text-xs" class="space-y-1.5">
+        <Input v-bind="field" v-model="name" class="h-8 text-sm" />
+      </FormField>
+      <FormField v-slot="{ field }" :label="t('inventory.propertyType')" label-class="text-xs" class="space-y-1.5">
         <Select v-model="type">
-          <SelectTrigger class="h-8 text-sm">
+          <SelectTrigger v-bind="field" class="h-8 text-sm">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -128,17 +134,20 @@ function handleSave() {
             </SelectItem>
           </SelectContent>
         </Select>
-      </div>
+      </FormField>
     </div>
 
-    <label class="flex items-center gap-2 cursor-pointer">
-      <input type="checkbox" v-model="isRequired" class="h-4 w-4 rounded border-input" />
-      <span class="text-xs">{{ t('inventory.required') }}</span>
-    </label>
+    <div class="flex items-center gap-2">
+      <Checkbox
+        :id="requiredId"
+        :model-value="isRequired"
+        @update:model-value="(v) => (isRequired = v === true)"
+      />
+      <Label :for="requiredId" class="text-xs font-normal cursor-pointer">{{ t('inventory.required') }}</Label>
+    </div>
 
     <template v-if="type === 'enum' || type === 'multi_select'">
-      <div class="space-y-1.5">
-        <Label class="text-xs">{{ t('inventory.enumValues') }}</Label>
+      <FormField v-slot="{ field }" :label="t('inventory.enumValues')" label-class="text-xs" class="space-y-1.5">
         <div class="flex flex-wrap gap-1 mb-2">
           <span
             v-for="(val, idx) in enumValues"
@@ -147,6 +156,7 @@ function handleSave() {
           >
             {{ val }}
             <button
+              type="button"
               class="hover:text-destructive"
               @click="removeEnumValue(idx)"
               :aria-label="t('common.delete')"
@@ -157,65 +167,69 @@ function handleSave() {
         </div>
         <div class="flex gap-2">
           <Input
+            v-bind="field"
             v-model="newEnumValue"
             class="h-8 text-sm flex-1"
             @keyup.enter="addEnumValue"
           />
           <Button
+            type="button"
             variant="outline"
             size="sm"
             class="h-8"
+            :aria-label="t('common.add')"
             @click="addEnumValue"
             :disabled="!newEnumValue.trim()"
           >
             <Plus class="h-3 w-3" />
           </Button>
         </div>
-      </div>
+      </FormField>
     </template>
 
     <template v-if="type === 'number'">
       <div class="grid grid-cols-2 gap-3">
-        <div class="space-y-1.5">
-          <Label class="text-xs">{{ t('inventory.minValue') }}</Label>
+        <FormField v-slot="{ field }" :label="t('inventory.minValue')" label-class="text-xs" class="space-y-1.5">
           <Input
+            v-bind="field"
             :model-value="minValue ?? ''"
             type="number"
             class="h-8 text-sm"
             @update:model-value="(v) => { minValue = (v === '' || v === undefined) ? null : Number(v) }"
           />
-        </div>
-        <div class="space-y-1.5">
-          <Label class="text-xs">{{ t('inventory.maxValue') }}</Label>
+        </FormField>
+        <FormField v-slot="{ field }" :label="t('inventory.maxValue')" label-class="text-xs" class="space-y-1.5">
           <Input
+            v-bind="field"
             :model-value="maxValue ?? ''"
             type="number"
             class="h-8 text-sm"
             @update:model-value="(v) => { maxValue = (v === '' || v === undefined) ? null : Number(v) }"
           />
-        </div>
+        </FormField>
       </div>
     </template>
 
     <template v-if="type === 'number_array'">
-      <div class="space-y-1.5">
-        <Label class="text-xs">{{ t('inventory.numberArrayMaxLength') }}</Label>
+      <FormField v-slot="{ field }" :label="t('inventory.numberArrayMaxLength')" label-class="text-xs" class="space-y-1.5">
         <Input
+          v-bind="field"
           :model-value="numberArrayMaxLength ?? ''"
           type="number"
           min="1"
           class="h-8 text-sm"
           @update:model-value="(v) => { numberArrayMaxLength = (v === '' || v === undefined) ? null : Number(v) }"
         />
-      </div>
+      </FormField>
     </template>
 
     <div class="flex items-center justify-end gap-2 pt-2">
-      <Button variant="outline" size="sm" class="h-7" @click="emit('cancel')">
+      <Button type="button" variant="outline" size="sm" class="h-7" @click="emit('cancel')">
         <X class="h-3 w-3 mr-1" />
         {{ t('common.cancel') }}
       </Button>
       <Button
+        type="button"
         variant="outline"
         size="sm"
         class="h-7"

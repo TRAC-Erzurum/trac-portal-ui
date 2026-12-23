@@ -1,0 +1,199 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { ImagePlus, X } from 'lucide-vue-next'
+import CategoryTreeSelect from '@/components/inventory/CategoryTreeSelect.vue'
+import DynamicPropertyFields from '@/components/inventory/DynamicPropertyFields.vue'
+import {
+  MAX_EQUIPMENT_PHOTOS,
+  type EquipmentCategoryNode,
+  type EquipmentPhoto,
+  type EquipmentPropertyDefinition,
+  type EquipmentPropertyValue,
+  type EquipmentStatusOption,
+} from '@/components/inventory/useEquipmentForm'
+import { FormField } from '@/components/shared'
+import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
+import { Textarea } from '@/components/ui/textarea'
+import { getUploadedFileUrl } from '@/composables'
+
+/** Form body shared by `CreateEquipmentSheet` and `EditEquipmentSheet`. */
+const props = withDefaults(
+  defineProps<{
+    categories: EquipmentCategoryNode[]
+    statuses: EquipmentStatusOption[]
+    effectiveProperties: EquipmentPropertyDefinition[]
+    /** The category of existing equipment cannot be changed. */
+    categoryDisabled?: boolean
+    /** Photos already saved on the equipment. */
+    storedPhotos?: EquipmentPhoto[]
+    /** Previews of the photos that are uploaded on save. */
+    newPhotoUrls: string[]
+    newPhotoCount: number
+  }>(),
+  { categoryDisabled: false, storedPhotos: () => [] },
+)
+
+const emit = defineEmits<{
+  'add-photos': [files: File[]]
+  'remove-new-photo': [index: number]
+  'remove-stored-photo': [photoId: string]
+}>()
+
+const categoryId = defineModel<string | undefined>('categoryId')
+const statusId = defineModel<string | undefined>('statusId')
+const label = defineModel<string>('label', { required: true })
+const note = defineModel<string>('note', { required: true })
+const quantity = defineModel<number>('quantity', { required: true })
+const isVisible = defineModel<boolean>('isVisible', { required: true })
+const propertyValues = defineModel<EquipmentPropertyValue[]>('propertyValues', { required: true })
+
+defineSlots<{
+  /** Extra section between the note and the category properties */
+  'after-details'?: () => unknown
+}>()
+
+const { t } = useI18n()
+
+const photoCount = computed(() => props.storedPhotos.length + props.newPhotoCount)
+
+function handlePhotoChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  if (!input.files) return
+  emit('add-photos', Array.from(input.files))
+  input.value = ''
+}
+</script>
+
+<template>
+  <div class="space-y-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <FormField v-slot="{ field }" :label="t('inventory.category')" required>
+        <CategoryTreeSelect
+          v-bind="field"
+          v-model="categoryId"
+          :categories="categories"
+          :disabled="categoryDisabled"
+        />
+      </FormField>
+      <FormField v-slot="{ field }" :label="t('inventory.status')" required>
+        <Select v-model="statusId">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue placeholder="" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
+              <div class="flex items-center gap-2">
+                <span
+                  class="h-2 w-2 rounded-full inline-block"
+                  :style="{ backgroundColor: s.color || '#6b7280' }"
+                />
+                {{ s.name }}
+              </div>
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
+      <FormField v-slot="{ field }">
+        <div class="flex items-center gap-2 pb-2 sm:pb-0">
+          <Checkbox
+            v-bind="field"
+            :model-value="isVisible"
+            @update:model-value="(v) => (isVisible = v === true)"
+          />
+          <Label :for="field.id" class="font-normal cursor-pointer">
+            {{ t('inventory.showOnMyProfile') }}
+          </Label>
+        </div>
+      </FormField>
+      <FormField v-slot="{ field }" :label="t('inventory.quantity')">
+        <Input v-bind="field" v-model.number="quantity" type="number" min="1" />
+      </FormField>
+    </div>
+
+    <FormField v-slot="{ field }" :label="t('inventory.equipmentLabel')">
+      <Input v-bind="field" v-model="label" :maxlength="100" />
+    </FormField>
+
+    <FormField v-slot="{ field }" :label="t('inventory.equipmentNote')">
+      <Textarea v-bind="field" v-model="note" rows="3" :maxlength="1000" />
+    </FormField>
+
+    <slot name="after-details" />
+
+    <template v-if="effectiveProperties.length > 0">
+      <Separator class="my-4" />
+      <FormField :label="t('inventory.properties')" group label-class="text-muted-foreground">
+        <DynamicPropertyFields v-model="propertyValues" :properties="effectiveProperties" />
+      </FormField>
+    </template>
+
+    <Separator class="my-4" />
+
+    <FormField
+      :label="`${t('inventory.photos')} (${t('common.maxUploadSize')})`"
+      :hint="t('inventory.maxPhotosCount', { count: MAX_EQUIPMENT_PHOTOS })"
+      group
+    >
+      <div v-if="photoCount > 0" class="flex flex-wrap gap-2">
+        <div v-for="photo in storedPhotos" :key="photo.id" class="relative w-20 h-20">
+          <img
+            :src="getUploadedFileUrl(photo.filePath)"
+            alt=""
+            class="w-20 h-20 rounded-md object-cover border border-border"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="absolute -top-2 -right-2 h-5 w-5 p-0 rounded-full"
+            :aria-label="t('common.delete')"
+            @click="emit('remove-stored-photo', photo.id)"
+          >
+            <X class="h-3 w-3" />
+          </Button>
+        </div>
+        <div v-for="(_, idx) in newPhotoCount" :key="`new-${idx}`" class="relative w-20 h-20">
+          <img
+            :src="newPhotoUrls[idx]"
+            alt=""
+            class="w-20 h-20 rounded-md object-cover border border-border"
+          />
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="absolute -top-2 -right-2 h-5 w-5 p-0 rounded-full"
+            :aria-label="t('common.delete')"
+            @click="emit('remove-new-photo', idx)"
+          >
+            <X class="h-3 w-3" />
+          </Button>
+        </div>
+      </div>
+
+      <label
+        v-if="photoCount < MAX_EQUIPMENT_PHOTOS"
+        class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
+      >
+        <ImagePlus class="h-4 w-4 text-muted-foreground" />
+        <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          multiple
+          class="hidden"
+          @change="handlePhotoChange"
+        />
+      </label>
+    </FormField>
+  </div>
+</template>
