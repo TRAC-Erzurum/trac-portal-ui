@@ -15,7 +15,7 @@ import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { useFormat, useFormValidation } from '@/composables'
-import { localInputToIso, parseLocalInput, toLocalDateTimeInput } from '@/lib/local-date-time'
+import { parseUtcInput, toUtcDateTimeInput, utcInputToIso } from '@/lib/local-date-time'
 import {
   firstUpcomingPeriodStart,
   nextPeriodStart,
@@ -68,7 +68,7 @@ const name = ref('')
 const description = ref('')
 const metric = ref<ContestMetric>('CONFIRMED_QSO')
 const recurrence = ref<ContestRecurrence>('ONE_TIME')
-/** One-time contest: local "YYYY-MM-DDTHH:mm". */
+/** One-time contest: UTC "YYYY-MM-DDTHH:mm". */
 const oneTimeStart = ref('')
 const oneTimeEnd = ref('')
 /** Recurring contest: period values (see `@/lib/contest-period`). */
@@ -173,7 +173,7 @@ function periodBounds(value: string): string {
   return `${dateTime(start, { utc: true })} – ${dateTime(end, { utc: true })}`
 }
 
-const todayLocal = computed(() => toLocalDateTimeInput(new Date()).slice(0, 10))
+const todayUtc = computed(() => toUtcDateTimeInput(new Date()).slice(0, 10))
 
 // --- Loading -------------------------------------------------------------------
 
@@ -240,8 +240,8 @@ watch(organizerId, (id, previous) => {
 
 function nextFullHour(): string {
   const d = new Date()
-  d.setHours(d.getHours() + 1, 0, 0, 0)
-  return toLocalDateTimeInput(d)
+  d.setUTCHours(d.getUTCHours() + 1, 0, 0, 0)
+  return toUtcDateTimeInput(d)
 }
 
 function setRecurrence(value: ContestRecurrence) {
@@ -262,12 +262,12 @@ function onFirstPeriodChange(value: string) {
 }
 
 const startIso = computed<string | null>(() => {
-  if (!isRecurring.value) return oneTimeStart.value ? localInputToIso(oneTimeStart.value) : null
+  if (!isRecurring.value) return oneTimeStart.value ? utcInputToIso(oneTimeStart.value) : null
   return periodValueToStart(recurringKind.value, firstPeriod.value)?.toISOString() ?? null
 })
 
 const endIso = computed<string | null>(() => {
-  if (!isRecurring.value) return oneTimeEnd.value ? localInputToIso(oneTimeEnd.value) : null
+  if (!isRecurring.value) return oneTimeEnd.value ? utcInputToIso(oneTimeEnd.value) : null
   if (openEnded.value) return null
   const last = periodValueToStart(recurringKind.value, lastPeriod.value)
   // The contest ends when its last period ends.
@@ -299,8 +299,8 @@ const reset = () => {
     rankEnabled.value = true
     oneTimeStart.value = nextFullHour()
   } else if (c.recurrence === 'ONE_TIME') {
-    oneTimeStart.value = toLocalDateTimeInput(new Date(c.startsAt))
-    oneTimeEnd.value = c.endsAt ? toLocalDateTimeInput(new Date(c.endsAt)) : ''
+    oneTimeStart.value = toUtcDateTimeInput(new Date(c.startsAt))
+    oneTimeEnd.value = c.endsAt ? toUtcDateTimeInput(new Date(c.endsAt)) : ''
   } else {
     const kind = c.recurrence
     firstPeriod.value = periodStartToValue(kind, new Date(c.startsAt))
@@ -338,7 +338,7 @@ const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
       () => {
         const value = isRecurring.value ? firstPeriod.value : oneTimeStart.value
         if (!value) return t('form.validation.required')
-        if (!startIso.value || (!isRecurring.value && !parseLocalInput(value))) return t('form.validation.invalid')
+        if (!startIso.value || (!isRecurring.value && !parseUtcInput(value))) return t('form.validation.invalid')
         if (!locked.value && new Date(startIso.value).getTime() < Date.now()) return t('error.contestStartInPast')
         return true
       },
@@ -542,13 +542,14 @@ const submit = async () => {
           :label="t('contests.start')"
           required
           :error="fieldError('start')"
+          hint="UTC"
           @blur="touchField('start')"
         >
           <DateTimePicker
             :id="id"
             v-model="oneTimeStart"
             with-time
-            :min-date="locked ? undefined : todayLocal"
+            :min-date="locked ? undefined : todayUtc"
             :disabled="locked"
             :invalid="invalid"
           />
@@ -559,13 +560,14 @@ const submit = async () => {
           :label="t('contests.end')"
           required
           :error="fieldError('end')"
+          hint="UTC"
           @blur="touchField('end')"
         >
           <DateTimePicker
             :id="id"
             v-model="oneTimeEnd"
             with-time
-            :min-date="locked ? undefined : (oneTimeStart.slice(0, 10) || todayLocal)"
+            :min-date="locked ? undefined : (oneTimeStart.slice(0, 10) || todayUtc)"
             :disabled="locked"
             :invalid="invalid"
           />

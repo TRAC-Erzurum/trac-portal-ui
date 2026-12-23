@@ -299,7 +299,7 @@ async function handleSubmit() {
 
     <NetFormFields :form="form" :error="errorOf" :touch="touchField" :has-branch="!!net.branch" :call-sign-locked="callSignLocked">
       <template #name>
-        <FormField id="name" v-slot="{ field }" :label="t('nets.netName')" :error="errorOf('name')">
+        <FormField id="name" v-slot="{ field }" :label="t('nets.netName')" required :error="errorOf('name')" @blur="touchField('name')">
           <Input v-bind="field" v-model="name" type="text" :placeholder="t('nets.netNamePlaceholder')" />
         </FormField>
       </template>

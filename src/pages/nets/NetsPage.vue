@@ -100,6 +100,7 @@ const schedulers = ref<{ id: string; name: string; startDate: string; recurrence
 const schedulersTotal = ref(0)
 const isLoadingSchedulers = ref(false)
 const isLoadingMoreSchedulers = ref(false)
+const loadMoreSchedulersFailed = ref(false)
 const schedulersFailed = ref(false)
 const hasMoreSchedulers = ref(false)
 const schedulerPageSize = 6
@@ -141,6 +142,7 @@ const appliedSchedulerQuery = ref('')
 const fetchSchedulers = async (append = false) => {
   if (!canCreate.value) return
   const token = append ? schedulersListGuard.beginAppend() : schedulersListGuard.beginReplace()
+  loadMoreSchedulersFailed.value = false
   if (append) {
     isLoadingMoreSchedulers.value = true
   } else {
@@ -177,7 +179,7 @@ const fetchSchedulers = async (append = false) => {
       return
     }
     if (append) {
-      toast.error(t('common.error'))
+      loadMoreSchedulersFailed.value = true
       return
     }
     schedulers.value = []
@@ -497,7 +499,7 @@ const activeFilters = computed(() => [
               {{ schedulers.length }}/{{ schedulersTotal }} {{ t('scheduler.name') }}
             </p>
             <div v-if="hasMoreSchedulers && !isLoadingSchedulers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <LoadMoreButton :loading="isLoadingMoreSchedulers" @load-more="loadMoreSchedulers" />
+              <LoadMoreButton :loading="isLoadingMoreSchedulers" :failed="loadMoreSchedulersFailed" @load-more="loadMoreSchedulers" />
             </div>
           </div>
           <PastSchedulersSection

@@ -776,6 +776,7 @@
     "administration": "Administration"
   },
   "logbook": {
+    "importFile": "ADIF file",
     "imported": "Entries imported",
     "from": "From",
     "to": "To",
@@ -1337,6 +1338,7 @@
     }
   },
   "netDetail": {
+    "shareReport": "Share report",
     "attendeeAdded": "Attendee added",
     "cancelledAt": "Cancelled: {date}",
     "start": "Start",

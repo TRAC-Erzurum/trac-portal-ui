@@ -147,6 +147,7 @@ const membersPageSize = 6
 const hasMoreMembers = ref(true)
 const isLoadingMembers = ref(true)
 const isLoadingMoreMembers = ref(false)
+const loadMoreMembersFailed = ref(false)
 const membersSearch = ref('')
 const membersRoleFilter = ref<string>('all')
 const updatingRoleMembershipId = ref<string | null>(null)
@@ -178,6 +179,7 @@ const contestsUsingCertificateTemplate = ref<{ id: string; name: string }[]>([])
 const schedulers = ref<any[]>([])
 const isLoadingSchedulers = ref(false)
 const isLoadingMoreSchedulers = ref(false)
+const loadMoreSchedulersFailed = ref(false)
 const schedulersTotal = ref(0)
 const hasMoreSchedulers = ref(false)
 const schedulerRefreshKey = ref(0)
@@ -253,9 +255,10 @@ const branchCallSignsSorted = computed(() => {
 const renderMarkdown = (content: string) => {
   if (!content) return ''
   return content
-    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="text-lg font-bold mt-4 mb-2">$1</h1>')
+    .replace(/^### (.+)$/gm, '<h4 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h3>')
+    // One level down: the page already has its h1.
+    .replace(/^# (.+)$/gm, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
@@ -303,6 +306,7 @@ const fetchMembers = async (append = false) => {
   if (!route.params.id) return
   if (!userMembership.value || userMembership.value.status !== 'approved') return
   const token = append ? membersListGuard.beginAppend() : membersListGuard.beginReplace()
+  loadMoreMembersFailed.value = false
   if (append) {
     isLoadingMoreMembers.value = true
   } else {
@@ -335,11 +339,13 @@ const fetchMembers = async (append = false) => {
     if (!membersListGuard.isCurrent(token)) {
       return
     }
-    if (append) toast.error(t('common.error'))
-    else {
-    members.value = []
-      membersFailed.value = true
+    if (append) {
+      membersPage.value-- // retry asks for the same page
+      loadMoreMembersFailed.value = true
+      return
     }
+    members.value = []
+    membersFailed.value = true
   } finally {
     if (membersListGuard.isCurrent(token)) {
       isLoadingMembers.value = false
@@ -876,6 +882,7 @@ const schedulerBranchQuery = computed(() => `branchId=${route.params.id}`)
 const fetchSchedulers = async (append = false) => {
   if (!route.params.id || !canCreateNet.value) return
   const token = append ? branchSchedulersListGuard.beginAppend() : branchSchedulersListGuard.beginReplace()
+  loadMoreSchedulersFailed.value = false
   if (append) {
     isLoadingMoreSchedulers.value = true
   } else {
@@ -898,7 +905,7 @@ const fetchSchedulers = async (append = false) => {
       return
     }
     if (append) {
-      toast.error(t('common.error'))
+      loadMoreSchedulersFailed.value = true
       return
     }
     schedulers.value = []
@@ -1300,7 +1307,7 @@ onMounted(loadPage)
               {{ members.length }}/{{ membersTotal }} {{ t('branches.members') }}
             </p>
             <div v-if="hasMoreMembers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <LoadMoreButton :loading="isLoadingMoreMembers" @load-more="loadMoreMembers" />
+              <LoadMoreButton :loading="isLoadingMoreMembers" :failed="loadMoreMembersFailed" @load-more="loadMoreMembers" />
             </div>
           </div>
         </section>
@@ -1366,7 +1373,7 @@ onMounted(loadPage)
               {{ schedulers.length }}/{{ schedulersTotal }} {{ t('scheduler.name') }}
             </p>
             <div v-if="hasMoreSchedulers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <LoadMoreButton :loading="isLoadingMoreSchedulers" @load-more="loadMoreSchedulers" />
+              <LoadMoreButton :loading="isLoadingMoreSchedulers" :failed="loadMoreSchedulersFailed" @load-more="loadMoreSchedulers" />
             </div>
           </div>
           <PastSchedulersSection

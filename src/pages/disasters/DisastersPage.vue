@@ -13,7 +13,6 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useAsyncStaleGuard } from '@/composables'
 import { api } from '@/lib/api'
-import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
 import type { Disaster, DisasterListResponse } from '@/types/disaster'
 
@@ -26,6 +25,7 @@ const disasters = ref<Disaster[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadMoreFailed = ref(false)
 const loadFailed = ref(false)
 const hasMore = ref(true)
 const statusTab = ref<StatusTab>('active')
@@ -38,6 +38,7 @@ const canCreate = computed(() => authStore.canCreateDisaster)
 
 async function fetchDisasters(append = false) {
   const token = append ? listGuard.beginAppend() : listGuard.beginReplace()
+  loadMoreFailed.value = false
   if (append) {
     isLoadingMore.value = true
   } else {
@@ -61,7 +62,7 @@ async function fetchDisasters(append = false) {
   } catch {
     if (!listGuard.isCurrent(token)) return
     if (append) {
-      toast.error(t('common.error'))
+      loadMoreFailed.value = true
       return
     }
     disasters.value = []
@@ -142,7 +143,7 @@ const activeFilters = computed(() => [
             {{ disasters.length }}/{{ total }}
           </p>
           <div v-if="hasMore" class="order-1 lg:order-2 w-full lg:w-auto">
-            <LoadMoreButton class="w-full lg:w-auto lg:px-8" :loading="isLoadingMore" @load-more="loadMore" />
+            <LoadMoreButton class="w-full lg:w-auto lg:px-8" :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
           </div>
         </div>
       </section>

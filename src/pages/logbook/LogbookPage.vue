@@ -14,7 +14,7 @@ import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { useFormat } from '@/composables'
-import { parseLocalInput as localDayStart } from '@/lib/local-date-time'
+import { parseUtcInput } from '@/lib/local-date-time'
 import { LOGBOOK_ENTRY_STATUS_TONE } from '@/lib/status-tones'
 import { useAuthStore } from '@/stores/auth'
 import LogbookEntrySheet from '@/components/logbook/LogbookEntrySheet.vue'
@@ -58,12 +58,12 @@ async function fetchLogbook(reset = false) {
   }
   try {
     const params = new URLSearchParams()
-    // Local days: from = start of the first day, to = end of the last day (inclusive).
-    const from = fromDate.value ? localDayStart(fromDate.value) : null
-    const toStart = toDate.value ? localDayStart(toDate.value) : null
+    // UTC days, as the rows show them: from = start of the first day, to = end of the last day (inclusive).
+    const from = fromDate.value ? parseUtcInput(fromDate.value) : null
+    const toStart = toDate.value ? parseUtcInput(toDate.value) : null
     if (from) params.set('from', from.toISOString())
     if (toStart) {
-      toStart.setDate(toStart.getDate() + 1)
+      toStart.setUTCDate(toStart.getUTCDate() + 1)
       params.set('to', new Date(toStart.getTime() - 1).toISOString())
     }
     if (statusFilter.value !== 'all') params.set('status', statusFilter.value)

@@ -48,6 +48,7 @@ const allChannels = ref<CommunicationChannel[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadMoreFailed = ref(false)
 const loadFailed = ref(false)
 const showTutorialDialog = ref(false)
 const searchTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
@@ -118,6 +119,7 @@ const filteredChannels = computed(() => {
 
 async function fetchChannels(append = false) {
   const token = append ? channelsListGuard.beginAppend() : channelsListGuard.beginReplace()
+  loadMoreFailed.value = false
   if (append) {
     isLoadingMore.value = true
   } else {
@@ -153,7 +155,8 @@ async function fetchChannels(append = false) {
       return
     }
     if (append) {
-      toast.error(t('common.error'))
+      page.value-- // retry asks for the same page
+      loadMoreFailed.value = true
       return
     }
     channels.value = []
@@ -309,9 +312,10 @@ function openTutorial(channel: CommunicationChannel) {
 const renderMarkdown = (content: string) => {
   if (!content) return ''
   return content
-    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="text-lg font-bold mt-4 mb-2">$1</h1>')
+    .replace(/^### (.+)$/gm, '<h4 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h3>')
+    // One level down: the page already has its h1.
+    .replace(/^# (.+)$/gm, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
@@ -408,7 +412,7 @@ const activeFilters = computed(() => [
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
         <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
+          <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
         </div>
       </div>
     </div>
@@ -500,7 +504,7 @@ const activeFilters = computed(() => [
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
         <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
+          <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
         </div>
       </div>
     </div>
