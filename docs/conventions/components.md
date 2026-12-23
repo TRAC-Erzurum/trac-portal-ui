@@ -154,10 +154,18 @@ Root element:
 
 - Confirmation: `useConfirm()`, or `ConfirmDialog` when the dialog must stay open during a request. Never use native `confirm()`.
 - `useConfirm()` resolves to `false` on Cancel, Escape or when another request replaces it. It also works in `onBeforeRouteLeave`, which accepts a promise. It cannot be used in `beforeunload`.
-- Success, info and error feedback: `toast` from `vue-sonner`. Error text goes through `translateError()` (see `i18n.md`).
+- A `toast` (`vue-sonner`) reports the result of an action the user just took. Every successful create, update and delete shows `toast.success` with "<object> <past-tense verb>" ("Net created", "Member deleted"). Server errors that have no field to attach to show `toast.error(translateError(…))` (see `i18n.md`).
+- `AlertBanner` shows a lasting state of the page or sheet (archived, waiting for approval, integration not enabled, similar observation found).
+- Load failures and validation errors are never toasts.
 - Show loading state with a `ref<boolean>` and `try/catch/finally`; pass it to the triggering button's `loading` prop.
 
 ## Forms
 
-- Client-side validation with `useFormValidation` (`src/composables/useFormValidation.ts`). Show field-level messages next to the field.
+- Every field is wrapped in `FormField`; no raw `Label`, no hand-drawn `*`. Every required field sets `required`.
+- The hint sits under the control; an error replaces it in the same place.
+- Validation goes through `useFormValidation` (`src/composables/useFormValidation.ts`): a field's error shows after it loses focus (`@blur="touchField(name)"`); `submitForm()` shows all errors and focuses the first invalid field.
+- Validation errors are never toasts.
+- The submit button is never disabled because the form is invalid or incomplete, only while submitting or when the action is already done.
+- One column by default. `sm:grid-cols-2` only for pairs that form one value: start/end date-time, frequency/offset, latitude/longitude.
+- Form sections: `SectionHeader size="sm" as="h3"`, separated by `space-y-6`; no `Separator`. Inside a section the identifying field comes first, then required, then optional fields.
 - Keep forms short; prefer selects and presets over free text when the domain allows.

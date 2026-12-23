@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useConfirm, useDateFormat } from '@/composables'
+import { useConfirm, useDateFormat, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { Card } from '@/components/ui/card'
@@ -150,24 +150,28 @@ async function rejectMembership(branchId: string, membershipId: string) {
   }
 }
 
+const approvePwValidation = useFormValidation(
+  {
+    newPassword: [(value: string) => value.length >= 6 || t('admin.passwordTooShort')],
+    confirmPassword: [
+      (value: string) => !!value || t('form.validation.required'),
+      (value: string) => value === approvePwNewPassword.value || t('admin.passwordMismatch'),
+    ],
+  },
+  { newPassword: approvePwNewPassword, confirmPassword: approvePwConfirmPassword },
+)
+
 function openApprovePwSheet(requestId: string) {
   pendingApprovePwId.value = requestId
   approvePwNewPassword.value = ''
   approvePwConfirmPassword.value = ''
+  approvePwValidation.resetValidation()
   showApprovePwSheet.value = true
 }
 
 async function confirmApprovePasswordReset() {
   const requestId = pendingApprovePwId.value
-  if (!requestId) return
-  if (approvePwNewPassword.value.length < 6) {
-    toast.error(t('admin.passwordTooShort'))
-    return
-  }
-  if (approvePwNewPassword.value !== approvePwConfirmPassword.value) {
-    toast.error(t('admin.passwordMismatch'))
-    return
-  }
+  if (!requestId || !approvePwValidation.submitForm()) return
   showApprovePwSheet.value = false
   pendingApprovePwId.value = null
   processingPasswordResetId.value = requestId
@@ -588,11 +592,17 @@ onMounted(fetchPending)
       :description="t('admin.approvePasswordResetSheetDescription', { callSign: passwordResetRequests.find(r => r.id === pendingApprovePwId)?.callSign || '' })"
       :submit-label="t('admin.approve')"
       :submitting="processingPasswordResetId !== null"
-      :submit-disabled="!approvePwNewPassword || !approvePwConfirmPassword"
       @submit="confirmApprovePasswordReset"
     >
       <!-- Enter does not submit: setting someone else's password takes an explicit button press. -->
-      <FormField id="approvePwNew" v-slot="{ field }" :label="t('admin.newPassword')">
+      <FormField
+        id="approvePwNew"
+        v-slot="{ field }"
+        :label="t('admin.newPassword')"
+        required
+        :error="approvePwValidation.errorOf('newPassword')"
+        @blur="approvePwValidation.touchField('newPassword')"
+      >
         <Input
           v-bind="field"
           v-model="approvePwNewPassword"
@@ -601,7 +611,14 @@ onMounted(fetchPending)
           @keydown.enter.prevent
         />
       </FormField>
-      <FormField id="approvePwConfirm" v-slot="{ field }" :label="t('admin.confirmPassword')">
+      <FormField
+        id="approvePwConfirm"
+        v-slot="{ field }"
+        :label="t('admin.confirmPassword')"
+        required
+        :error="approvePwValidation.errorOf('confirmPassword')"
+        @blur="approvePwValidation.touchField('confirmPassword')"
+      >
         <Input
           v-bind="field"
           v-model="approvePwConfirmPassword"

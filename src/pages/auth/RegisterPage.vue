@@ -9,7 +9,6 @@ import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CallSignInput } from '@/components/ui/call-sign-input'
@@ -233,9 +232,9 @@ function handleGoogleLogin() {
 
         <p class="text-xs text-muted-foreground">{{ t('auth.operatorOptionalHelper') }}</p>
 
-        <div class="space-y-2">
-          <div class="flex items-center gap-2">
-            <Label class="text-xs text-muted-foreground">{{ t('auth.branchSelection') }} ({{ t('form.optionalLabel') }})</Label>
+        <FormField group label-class="text-xs text-muted-foreground">
+          <template #label>
+            {{ t('auth.branchSelection') }} ({{ t('form.optionalLabel') }})
             <PopoverRoot>
               <PopoverTrigger
                 type="button"
@@ -251,7 +250,7 @@ function handleGoogleLogin() {
                 <p class="text-xs text-muted-foreground">{{ t('auth.whatIsBranch') }}</p>
               </PopoverContent>
             </PopoverRoot>
-          </div>
+          </template>
           <div v-if="branchesLoading" class="text-sm text-muted-foreground py-2">{{ t('common.loading') }}</div>
           <div v-else class="border rounded-md p-3 max-h-48 overflow-y-auto space-y-2">
             <label
@@ -267,7 +266,7 @@ function handleGoogleLogin() {
               <span v-if="b.isHeadquarters" class="text-xs text-muted-foreground ml-1">({{ t('branches.headquarters') }})</span>
             </label>
           </div>
-        </div>
+        </FormField>
 
         <FormField group :label="t('profile.qth')">
           <LocationField

@@ -7,7 +7,7 @@ import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import { useEquipmentForm, type EquipmentPhoto } from '@/components/inventory/useEquipmentForm'
 import { FormSheet } from '@/components/shared'
-import { Separator } from '@/components/ui/separator'
+import { requiredRule, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -73,6 +73,7 @@ const {
   fetchCategories,
   fetchStatuses,
   fetchEffectiveProperties,
+  photoError,
   addPhotos,
   removePhoto,
   clearPhotos,
@@ -176,8 +177,14 @@ async function applyRelationChanges() {
   }
 }
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  { statusId: [(value) => requiredRule(t('form.validation.required'))(value)] },
+  { statusId },
+)
+
 async function handleSave() {
-  if (!props.equipmentId || !statusId.value || isSaving.value) return
+  if (isSaving.value || isLoading.value || !equipment.value || !submitForm()) return
+  if (!props.equipmentId) return
 
   isSaving.value = true
   try {
@@ -221,6 +228,7 @@ watch(
   () => [props.open, props.equipmentId] as const,
   ([open, id]) => {
     if (open && id) {
+      resetValidation()
       fetchCategories()
       fetchStatuses()
       fetchEquipment()
@@ -238,7 +246,6 @@ watch(
     size="xl"
     novalidate
     :submitting="isSaving"
-    :submit-disabled="isLoading || !equipment || !statusId"
     @update:open="handleOpenChange"
     @submit="handleSave"
   >
@@ -246,7 +253,7 @@ watch(
       <Loader2 class="size-6 animate-spin text-muted-foreground" />
     </div>
 
-    <template v-else-if="equipment">
+    <div v-else-if="equipment" class="space-y-6">
       <EquipmentFormFields
         v-model:category-id="categoryId"
         v-model:status-id="statusId"
@@ -260,14 +267,16 @@ watch(
         :statuses="statuses"
         :effective-properties="effectiveProperties"
         :stored-photos="storedPhotos"
+        :photo-error="photoError"
         :new-photo-urls="photoPreviewUrls"
         :new-photo-count="photoFiles.length"
         @add-photos="addPhotos($event, storedPhotos.length)"
         @remove-new-photo="removePhoto"
         @remove-stored-photo="removeStoredPhoto"
+        :errors="{ statusId: errorOf('statusId') }"
+        @field-blur="touchField"
       />
 
-      <Separator class="my-4" />
       <EquipmentRelationsPanel
         v-if="equipment.id"
         :equipment-id="equipment.id"
@@ -281,6 +290,6 @@ watch(
         @update:relation-draft="relationSelection = $event"
         @updated="fetchEquipment"
       />
-    </template>
+    </div>
   </FormSheet>
 </template>

@@ -100,7 +100,6 @@ const recurrence = ref<'one_time' | 'daily' | 'weekly' | 'monthly'>('one_time')
 const endDate = ref('')
 const isLoading = ref(false)
 const isLoadingDetail = ref(false)
-const isSubmitted = ref(false)
 
 /** Sentinel for "no template"; SelectItem cannot use value="" */
 const NO_TEMPLATE_VALUE = '__none__'
@@ -139,13 +138,10 @@ const validators = computed(() => ({
   ],
 }))
 
-const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormValidation(
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   validators.value,
   { name: name, callSign: callSignField }
 )
-
-const errorOf = (fieldName: string) =>
-  shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
 
 const scheduledTimeDisplay = computed(() => {
   const raw = scheduler.value?.scheduledTime ?? '20:00:00'
@@ -240,8 +236,7 @@ const loadScheduler = async () => {
 
 watch([() => props.open, () => props.schedulerId], () => {
   if (props.open && props.schedulerId) {
-    isSubmitted.value = false
-    fieldErrors.value = {}
+    resetValidation()
     loadScheduler()
   } else {
     scheduler.value = null
@@ -249,10 +244,8 @@ watch([() => props.open, () => props.schedulerId], () => {
 })
 
 async function handleSubmit() {
-  isSubmitted.value = true
-
   // Validate form
-  const isFormValid = validateForm()
+  const isFormValid = submitForm()
   if (!isFormValid) {
     return
   }
@@ -310,7 +303,7 @@ async function handleSubmit() {
         <Input v-bind="field" :model-value="branchDisplayName" type="text" disabled class="w-full" />
       </FormField>
 
-      <FormField id="callSign" v-slot="{ field }" :label="t('nets.branchCallSign')" :error="errorOf('callSign')">
+      <FormField id="callSign" v-slot="{ field }" :label="t('nets.branchCallSign')" required :error="errorOf('callSign')" @blur="touchField('callSign')">
         <Select v-model="selectedCallSignId" :disabled="!branchDisplayName || isLoadingCallSigns">
           <SelectTrigger v-bind="field" class="w-full">
             <SelectValue :placeholder="t('nets.selectCallSign')" />
@@ -334,7 +327,9 @@ async function handleSubmit() {
       <FormField
         group
         :label="t('nets.nameTemplate')"
+        required
         :error="errorOf('name')"
+        @blur="touchField('name')"
         :hint="`${t('nets.namePreview')}: ${namePreview}`"
         class="min-w-0 break-words"
       >

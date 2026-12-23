@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.vue'
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
 import { FormField, FormSheet, LocationField } from '@/components/shared'
+import { requiredRule, useFormValidation } from '@/composables'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -141,6 +142,7 @@ watch(() => props.open, (isOpen) => {
     isLocating.value = false
     similarObservations.value = []
     showSimilarDialog.value = false
+    resetValidation()
     if (props.initialLat != null && props.initialLng != null) {
       fillFromPoint(props.initialLat, props.initialLng)
     } else {
@@ -169,11 +171,16 @@ function hasLocationChoice(): boolean {
   return location.value.lat != null || !!location.value.city
 }
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    type: [(value) => requiredRule(t('form.validation.required'))(value)],
+    location: [() => hasLocationChoice() || t('form.validation.required')],
+  },
+  { type, location },
+)
+
 async function createObservation(manageLoading = true) {
-  if (!type.value || !hasLocationChoice()) {
-    toast.error(t('form.validation.required'))
-    return false
-  }
+  if (!submitForm()) return false
 
   if (manageLoading) isLoading.value = true
   try {
@@ -209,10 +216,7 @@ async function createObservation(manageLoading = true) {
 }
 
 async function checkSimilarAndSubmit() {
-  if (!type.value || !hasLocationChoice()) {
-    toast.error(t('form.validation.required'))
-    return
-  }
+  if (!submitForm()) return
 
   // Similar-observation matching is coordinate based, so it is skipped without a map selection.
   if (location.value.lat == null) {
@@ -276,7 +280,15 @@ async function handleCreateAnyway() {
     @update:open="emit('update:open', $event)"
     @submit="checkSimilarAndSubmit"
   >
-    <FormField v-if="!initialType" id="obs-type" v-slot="{ field }" :label="t('disaster.typeLabel')">
+    <FormField
+      v-if="!initialType"
+      id="obs-type"
+      v-slot="{ field }"
+      :label="t('disaster.typeLabel')"
+      required
+      :error="errorOf('type')"
+      @blur="touchField('type')"
+    >
       <Select v-model="type">
         <SelectTrigger v-bind="field" class="w-full">
           <SelectValue :placeholder="t('disaster.selectType')" />
@@ -289,7 +301,13 @@ async function handleCreateAnyway() {
       </Select>
     </FormField>
 
-    <FormField :label="t('disaster.location')" group>
+    <FormField
+      :label="t('disaster.location')"
+      group
+      required
+      :error="errorOf('location')"
+      @blur="touchField('location')"
+    >
       <p v-if="isLocating" role="status" class="text-xs text-muted-foreground">
         {{ t('common.loading') }}
       </p>

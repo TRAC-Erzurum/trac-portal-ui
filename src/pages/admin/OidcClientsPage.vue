@@ -25,7 +25,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useConfirm } from '@/composables'
+import { useConfirm, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
@@ -43,6 +43,14 @@ const showCreate = ref(false)
 const newName = ref('')
 const newRedirectUris = ref('')
 const isCreating = ref(false)
+
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    name: [(value: string) => !!value.trim() || t('form.validation.required')],
+    redirectUris: [(value: string) => !!value.trim() || t('form.validation.required')],
+  },
+  { name: newName, redirectUris: newRedirectUris },
+)
 
 /** Shown once after create or rotate, then discarded. */
 const revealed = ref<OidcClientWithSecret | null>(null)
@@ -70,10 +78,12 @@ async function fetchClients() {
 function openCreate() {
   newName.value = ''
   newRedirectUris.value = ''
+  resetValidation()
   showCreate.value = true
 }
 
 async function createClient() {
+  if (!submitForm()) return
   isCreating.value = true
   try {
     const redirectUris = newRedirectUris.value
@@ -255,10 +265,11 @@ onMounted(fetchClients)
       :description="t('oidc.clients.description')"
       :submit-label="t('oidc.clients.create')"
       :submitting="isCreating"
+      novalidate
       @submit="createClient"
     >
-      <FormField id="oidc-client-name" v-slot="{ field }" :label="t('oidc.clients.name')" required>
-        <Input v-bind="field" v-model="newName" :placeholder="t('oidc.clients.namePlaceholder')" required />
+      <FormField id="oidc-client-name" v-slot="{ field }" :label="t('oidc.clients.name')" required :error="errorOf('name')" @blur="touchField('name')">
+        <Input v-bind="field" v-model="newName" :placeholder="t('oidc.clients.namePlaceholder')" />
       </FormField>
       <FormField
         id="oidc-client-redirects"
@@ -266,6 +277,8 @@ onMounted(fetchClients)
         :label="t('oidc.clients.redirectUris')"
         :hint="t('oidc.clients.redirectUrisHint')"
         required
+        :error="errorOf('redirectUris')"
+        @blur="touchField('redirectUris')"
       >
         <Textarea
           v-bind="field"
@@ -273,7 +286,6 @@ onMounted(fetchClients)
           rows="4"
           class="font-mono text-sm"
           :placeholder="REDIRECT_URI_EXAMPLE"
-          required
         />
       </FormField>
     </FormSheet>

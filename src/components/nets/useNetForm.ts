@@ -1,6 +1,5 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
 import { useAsyncStaleGuard } from '@/composables'
 import { api } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -202,19 +201,11 @@ export function useNetForm(options: UseNetFormOptions) {
     }
   }
 
-  /** Selected channels for the request, or `null` after showing why they cannot be sent. */
-  const buildChannelsPayload = (): NetChannelPayload[] | null => {
+  /** Selected channels for the request; the `channels` validator checks them first. */
+  const buildChannelsPayload = (): NetChannelPayload[] => {
     const simplexFreqs = simplexRows.value
       .filter(row => row.checked && row.value.trim())
       .map(row => row.value.trim())
-    if (selectedChannelIds.value.length === 0 && simplexFreqs.length === 0) {
-      toast.error(t('nets.atLeastOneInfrastructureOrSimplex'))
-      return null
-    }
-    if (simplexFreqs.length !== new Set(simplexFreqs).size) {
-      toast.error(t('nets.duplicateFrequency'))
-      return null
-    }
     return [
       ...selectedChannelIds.value.map(communicationChannelId => ({ communicationChannelId })),
       ...simplexFreqs.map(simplexFrequency => ({ isSimplexAdHoc: true, simplexFrequency })),
@@ -243,9 +234,11 @@ export function useNetForm(options: UseNetFormOptions) {
         const checkedRows = simplexRows.value.filter(row => row.checked)
         const hasChannels = selectedChannelIds.value.length > 0 ||
           checkedRows.some(row => row.value.trim())
-        return hasChannels && checkedRows.every(row => row.value.trim())
-          ? true as const
-          : t('nets.atLeastOneInfrastructureOrSimplexRequired')
+        if (!hasChannels || !checkedRows.every(row => row.value.trim())) {
+          return t('nets.atLeastOneInfrastructureOrSimplexRequired')
+        }
+        const freqs = checkedRows.map(row => row.value.trim())
+        return freqs.length === new Set(freqs).size ? true as const : t('nets.duplicateFrequency')
       }
     ],
   }

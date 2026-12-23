@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { useFormValidation } from '@/composables'
+import { translateError } from '@/i18n'
+import type { ApiError } from '@/lib/api'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -57,6 +60,13 @@ watch(
   },
 )
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation({
+  category: [() => !!feedbackStore.category || t('form.validation.required')],
+  summary: [() => !!feedbackStore.summary.trim() || t('form.validation.required')],
+  body: [() => !!feedbackStore.body.trim() || t('form.validation.required')],
+})
+watch(() => feedbackStore.sheetOpen, resetValidation)
+
 function onFilesChange(e: Event) {
   const input = e.target as HTMLInputElement
   const list = input.files ? Array.from(input.files) : []
@@ -70,7 +80,7 @@ function removeAttachment(i: number) {
 }
 
 async function submit() {
-  if (isSubmitting.value || !feedbackStore.category) return
+  if (isSubmitting.value || !submitForm() || !feedbackStore.category) return
   isSubmitting.value = true
   try {
     const fd = new FormData()
@@ -84,8 +94,8 @@ async function submit() {
     await api.post<FeedbackSubmitResponse>('/feedback', fd)
     toast.success(t('feedback.submitted'))
     feedbackStore.closeSheet()
-  } catch {
-    toast.error(t('error.serverError'))
+  } catch (e) {
+    toast.error(translateError((e as ApiError).message))
   } finally {
     isSubmitting.value = false
   }
@@ -119,15 +129,19 @@ async function submit() {
       </SheetHeader>
 
       <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain py-5 flex flex-col gap-6">
-        <div>
-          <p id="fb-category-label" class="mb-2 text-xs text-muted-foreground">
-            {{ t('feedback.categoryLabel') }}
-            <span class="text-destructive" aria-hidden="true">*</span>
-          </p>
+        <FormField
+          group
+          required
+          :label="t('feedback.categoryLabel')"
+          label-class="text-xs text-muted-foreground font-normal"
+          :hint="feedbackStore.category ? undefined : t('feedback.categoryRequiredHint')"
+          :error="feedbackStore.category ? undefined : errorOf('category')"
+          @blur="touchField('category')"
+        >
           <div
             class="grid grid-cols-1 gap-2 sm:grid-cols-2"
             role="radiogroup"
-            aria-labelledby="fb-category-label"
+            :aria-label="t('feedback.categoryLabel')"
             aria-required="true"
           >
             <button
@@ -148,14 +162,7 @@ async function submit() {
               </span>
             </button>
           </div>
-          <p
-            v-if="!feedbackStore.category"
-            class="mt-2 text-xs text-muted-foreground"
-            role="status"
-          >
-            {{ t('feedback.categoryRequiredHint') }}
-          </p>
-        </div>
+        </FormField>
 
         <AlertBanner
           v-if="feedbackStore.category === 'security'"
@@ -164,7 +171,10 @@ async function submit() {
           :message="t('feedback.securityWarning')"
         />
 
-        <FormField id="fb-summary" v-slot="{ field }" :label="t('feedback.summaryLabel')">
+        <FormField id="fb-summary" v-slot="{ field }" :label="t('feedback.summaryLabel')"
+          required
+          :error="feedbackStore.summary.trim() ? undefined : errorOf('summary')"
+          @blur="touchField('summary')">
           <Input
             v-bind="field"
             v-model="feedbackStore.summary"
@@ -178,6 +188,9 @@ async function submit() {
           input-id="fb-body"
           :label="t('feedback.bodyLabel')"
           :placeholder="t('feedback.bodyPlaceholder')"
+          required
+          :error="feedbackStore.body.trim() ? undefined : errorOf('body')"
+          @blur="touchField('body')"
         >
           <template #footer>
             <div class="px-3 py-2">
@@ -241,7 +254,6 @@ async function submit() {
           variant="default"
           class="trac-sheet-btn"
           :loading="isSubmitting"
-          :disabled="!feedbackStore.category || !feedbackStore.summary.trim() || !feedbackStore.body.trim()"
           @click="submit"
         >
           {{ t('feedback.submit') }}

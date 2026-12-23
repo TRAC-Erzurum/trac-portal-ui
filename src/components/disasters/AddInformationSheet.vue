@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.vue'
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
 import { FormField, FormSheet } from '@/components/shared'
+import { requiredRule, useFormValidation } from '@/composables'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -87,12 +88,22 @@ const noTargetAvailable = computed(() => requiresTarget.value && targetOptions.v
 
 const showResourceKind = computed(() => type.value === 'RESOURCE_NEED')
 
-const canSubmit = computed(() => {
-  if (noTargetAvailable.value) return false
-  if (requiresTarget.value && !targetId.value) return false
-  if (showResourceKind.value && !resourceKind.value) return false
-  return true
-})
+const required = () => requiredRule(t('form.validation.required'))
+
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    type: [(value) => required()(value)],
+    targetId: [
+      (value) => {
+        if (!requiresTarget.value) return true
+        if (noTargetAvailable.value) return t('disaster.followTargetNone')
+        return required()(value)
+      },
+    ],
+    resourceKind: [(value) => (showResourceKind.value ? required()(value) : true)],
+  },
+  { type, targetId, resourceKind },
+)
 
 function defaultTargetId(): string {
   return targetOptions.value.length === 1 ? (targetOptions.value[0]?.id ?? '') : ''
@@ -129,6 +140,7 @@ watch(() => props.open, (isOpen) => {
     photoFiles.value = []
     resourceKind.value = ''
     targetId.value = defaultTargetId()
+    resetValidation()
   }
 })
 
@@ -140,10 +152,7 @@ watch(targetOptions, (options) => {
 })
 
 async function handleSubmit() {
-  if (!props.parentObservation || !type.value || !canSubmit.value) {
-    toast.error(t('form.validation.required'))
-    return
-  }
+  if (!submitForm() || !props.parentObservation || !type.value) return
 
   isLoading.value = true
   try {
@@ -184,11 +193,18 @@ async function handleSubmit() {
     :title="t('disaster.addInformation')"
     :description="t('disaster.addInformationDescription')"
     :submitting="isLoading"
-    :submit-disabled="!canSubmit"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >
-    <FormField v-if="showTypeSelect" id="add-info-type" v-slot="{ field }" :label="t('disaster.typeLabel')">
+    <FormField
+      v-if="showTypeSelect"
+      id="add-info-type"
+      v-slot="{ field }"
+      :label="t('disaster.typeLabel')"
+      required
+      :error="errorOf('type')"
+      @blur="touchField('type')"
+    >
       <Select v-model="type">
         <SelectTrigger v-bind="field" class="w-full">
           <SelectValue :placeholder="t('disaster.selectType')" />
@@ -206,7 +222,10 @@ async function handleSubmit() {
       id="add-info-target"
       v-slot="{ field }"
       :label="t('disaster.followTarget')"
+      required
       :hint="noTargetAvailable ? t('disaster.followTargetNone') : undefined"
+      :error="errorOf('targetId')"
+      @blur="touchField('targetId')"
     >
       <Select v-model="targetId" :disabled="noTargetAvailable">
         <SelectTrigger v-bind="field" class="w-full">
@@ -225,6 +244,9 @@ async function handleSubmit() {
       id="add-info-resource-kind"
       v-slot="{ field }"
       :label="t('disaster.resourceKindLabel')"
+      required
+      :error="errorOf('resourceKind')"
+      @blur="touchField('resourceKind')"
     >
       <Select v-model="resourceKind">
         <SelectTrigger v-bind="field" class="w-full">

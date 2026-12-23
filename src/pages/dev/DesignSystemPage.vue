@@ -33,7 +33,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -288,10 +287,9 @@ async function askTwice() {
             </SelectContent>
           </Select>
           <Textarea v-model="textarea" placeholder="Textarea" aria-label="Textarea" />
-          <div class="flex items-center gap-2">
-            <Checkbox id="ds-check" v-model="checked" />
-            <Label for="ds-check">Checkbox</Label>
-          </div>
+          <FormField id="ds-check" v-slot="{ field }" inline label="Checkbox">
+            <Checkbox v-bind="field" v-model="checked" />
+          </FormField>
           <SearchInput v-model="text" placeholder="SearchInput" />
         </div>
         <div class="space-y-4">

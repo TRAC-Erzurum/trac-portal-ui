@@ -61,7 +61,6 @@ const startDate = ref('')
 const recurrence = ref<'one_time' | 'daily' | 'weekly' | 'monthly'>('one_time')
 const endDate = ref('')
 const isLoading = ref(false)
-const isSubmitted = ref(false)
 
 const selectedBranchId = ref<string>('')
 const availableBranches = ref<Branch[]>([])
@@ -110,7 +109,7 @@ const validators = {
   ...form.validators,
 }
 
-const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormValidation(
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   validators,
   {
     name: namePlain,
@@ -119,9 +118,6 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
     ...form.validatedFields,
   }
 )
-
-const errorOf = (fieldName: string) =>
-  shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
 
 const tomorrowISO = computed(() => {
   const d = new Date()
@@ -272,8 +268,7 @@ watch(createMode, (mode) => {
 
 watch(() => props.open, async (isOpen) => {
   if (isOpen) {
-    isSubmitted.value = false
-    fieldErrors.value = {}
+    resetValidation()
     nameTemplate.value = nameTemplateDefault.value
     namePlain.value = ''
     scheduledTime.value = '20:00'
@@ -308,16 +303,13 @@ watch(() => props.open, async (isOpen) => {
 })
 
 async function handleSubmit() {
-  isSubmitted.value = true
-
   // Validate form
-  const isFormValid = validateForm()
+  const isFormValid = submitForm()
   if (!isFormValid) {
     return
   }
 
   const communicationChannels = form.buildChannelsPayload()
-  if (!communicationChannels) return
 
   if (!selectedOperator.value || !selectedBranchId.value || !selectedCallSignId.value) {
     return
@@ -371,7 +363,7 @@ onMounted(() => {
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >
-    <FormField group :label="t('nets.createType')" label-class="text-sm font-medium text-muted-foreground">
+    <FormField group :label="t('nets.createType')" required label-class="text-sm font-medium text-muted-foreground">
       <div class="flex flex-row flex-wrap gap-4">
         <label class="flex cursor-pointer items-center gap-2">
           <input v-model="createMode" type="radio" value="today" class="rounded-md border-input" />
@@ -385,11 +377,7 @@ onMounted(() => {
     </FormField>
 
     <template v-if="createMode === 'scheduled'">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField id="startDate" v-slot="{ field }" :label="t('scheduler.startDate')" :error="errorOf('startDate')">
-          <Input v-bind="field" v-model="startDate" type="date" :min="minStartDate" class="w-full" />
-        </FormField>
-        <FormField id="recurrence" v-slot="{ field }" :label="t('scheduler.recurrence')">
+      <FormField id="recurrence" v-slot="{ field }" :label="t('scheduler.recurrence')" required>
           <Select v-model="recurrence">
             <SelectTrigger v-bind="field" class="w-full">
               <SelectValue />
@@ -401,14 +389,31 @@ onMounted(() => {
               <SelectItem value="monthly">{{ t('scheduler.monthly') }}</SelectItem>
             </SelectContent>
           </Select>
+      </FormField>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id="startDate"
+          v-slot="{ field }"
+          :label="t('scheduler.startDate')"
+          required
+          :error="errorOf('startDate')"
+          @blur="touchField('startDate')"
+        >
+          <Input v-bind="field" v-model="startDate" type="date" :min="minStartDate" class="w-full" />
+        </FormField>
+        <FormField v-if="recurrence !== 'one_time'" id="endDate" v-slot="{ field }" :label="t('scheduler.endDate')">
+          <Input v-bind="field" v-model="endDate" type="date" class="w-full" />
         </FormField>
       </div>
-      <FormField v-if="recurrence !== 'one_time'" id="endDate" v-slot="{ field }" :label="t('scheduler.endDate')">
-        <Input v-bind="field" v-model="endDate" type="date" class="w-full" />
-      </FormField>
     </template>
 
-    <FormField id="branch" :label="t('nets.branch')" :error="errorOf('branch')">
+    <FormField
+      id="branch"
+      :label="t('nets.branch')"
+      required
+      :error="errorOf('branch')"
+      @blur="touchField('branch')"
+    >
       <template #default="{ field }">
         <Select v-model="selectedBranchId" :disabled="isLoadingCallSigns">
           <SelectTrigger v-bind="field" class="w-full">
@@ -429,19 +434,29 @@ onMounted(() => {
       </template>
     </FormField>
 
-    <NetFormFields :form="form" :error="errorOf" :has-branch="!!selectedBranchId">
+    <NetFormFields :form="form" :error="errorOf" :touch="touchField" :has-branch="!!selectedBranchId">
       <template #name>
         <FormField
           v-if="createMode === 'scheduled'"
           group
-          label="Çevrim adı"
+          :label="t('nets.netName')"
+          required
           :error="errorOf('name')"
           :hint="`${t('nets.namePreview')}: ${namePreview}`"
           class="min-w-0 break-words"
+          @blur="touchField('name')"
         >
           <NameTemplateInput v-model="nameTemplate" :placeholder-keys="SCHEDULER_PLACEHOLDER_KEYS" />
         </FormField>
-        <FormField v-else id="name" v-slot="{ field }" label="Çevrim adı" :error="errorOf('name')">
+        <FormField
+          v-else
+          id="name"
+          v-slot="{ field }"
+          :label="t('nets.netName')"
+          required
+          :error="errorOf('name')"
+          @blur="touchField('name')"
+        >
           <Input v-bind="field" v-model="namePlain" type="text" class="w-full" />
         </FormField>
       </template>

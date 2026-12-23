@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import {
@@ -61,6 +62,20 @@ const isLoading = ref(false)
 let nextKey = 0
 let storedCount = 0
 
+// One rule per required field of each address; the keys follow the rows.
+const rules: Record<string, ((value: unknown) => true | string)[]> = {}
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(rules)
+
+function addRules(entry: () => AddressForm | undefined, key: number) {
+  rules[`type-${key}`] = [() => !!entry()?.type || t('form.validation.required')]
+  rules[`address-${key}`] = [() => !!entry()?.address.trim() || t('form.validation.required')]
+}
+
+function removeRules(key: number) {
+  delete rules[`type-${key}`]
+  delete rules[`address-${key}`]
+}
+
 function toLocation(addr: Address): LocationValue {
   return {
     country: addr.country || DEFAULT_COUNTRY,
@@ -85,6 +100,9 @@ watch(() => props.open, (isOpen) => {
       location: toLocation(source),
       initialLocation: toLocation(source),
     }))
+    Object.keys(rules).forEach((name) => delete rules[name])
+    addresses.value.forEach(({ key }) => addRules(() => addresses.value.find((a) => a.key === key), key))
+    resetValidation()
   }
 })
 
@@ -97,8 +115,10 @@ function removePhone(index: number) {
 }
 
 function addAddress() {
+  const key = nextKey++
+  addRules(() => addresses.value.find((a) => a.key === key), key)
   addresses.value.push({
-    key: nextKey++,
+    key,
     type: '',
     address: '',
     source: null,
@@ -108,6 +128,7 @@ function addAddress() {
 }
 
 function removeAddress(index: number) {
+  removeRules(addresses.value[index]!.key)
   addresses.value.splice(index, 1)
 }
 
@@ -143,6 +164,7 @@ function toAddress(entry: AddressForm): Address {
 }
 
 async function handleSubmit() {
+  if (!submitForm()) return
   isLoading.value = true
   try {
     // Unchanged addresses are not sent, so legacy values do not block editing other fields.
@@ -183,6 +205,7 @@ async function handleSubmit() {
     :title="t('account.contactInfo')"
     :description="t('profile.editContactDesc')"
     size="xl"
+    novalidate
     body-class="space-y-10"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"
@@ -228,8 +251,10 @@ async function handleSubmit() {
             <Trash2 class="size-4" />
           </IconButton>
 
-          <FormField v-slot="{ field }" :label="t('account.addressType')" required class="pr-8">
-            <Select v-model="addr.type" required>
+          <FormField v-slot="{ field }" :label="t('account.addressType')" required class="pr-8"
+            :error="addr.type ? undefined : errorOf(`type-${addr.key}`)"
+            @blur="touchField(`type-${addr.key}`)">
+            <Select v-model="addr.type">
               <SelectTrigger v-bind="field">
                 <SelectValue :placeholder="t('account.addressTypePlaceholder')" />
               </SelectTrigger>
@@ -249,14 +274,15 @@ async function handleSubmit() {
             />
           </FormField>
 
-          <FormField v-slot="{ field }" :label="t('account.addressFull')" required>
+          <FormField v-slot="{ field }" :label="t('account.addressFull')" required
+            :error="addr.address.trim() ? undefined : errorOf(`address-${addr.key}`)"
+            @blur="touchField(`address-${addr.key}`)">
             <Textarea
               v-bind="field"
               v-model="addr.address"
               :placeholder="t('account.addressFull')"
               class="resize-none"
               :rows="3"
-              required
             />
           </FormField>
         </div>

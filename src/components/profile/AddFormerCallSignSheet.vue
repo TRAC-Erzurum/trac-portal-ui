@@ -6,6 +6,7 @@ import { FormField, FormSheet } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -31,20 +32,26 @@ const step = ref<Step>('callSign')
 const callSign = ref('')
 const validFrom = ref('')
 const validTo = ref('')
-const isSubmitted = ref(false)
-const datesSubmitted = ref(false)
 const isLoading = ref(false)
 const preview = ref<CallSignPreview | null>(null)
 
-const callSignError = computed(() => {
-  if (!isSubmitted.value) return ''
-  const value = callSign.value.trim()
-  if (!value) return t('form.validation.required')
-  if (!isValidCallSignFormat(value, { allowSlashes: false })) {
-    return t('error.callSignPlainOnly')
-  }
-  return ''
-})
+const callSignStep = useFormValidation(
+  {
+    callSign: [
+      (value: string) => !!value.trim() || t('form.validation.required'),
+      (value: string) =>
+        isValidCallSignFormat(value.trim(), { allowSlashes: false }) || t('error.callSignPlainOnly'),
+    ],
+  },
+  { callSign },
+)
+const datesStep = useFormValidation(
+  {
+    validFrom: [(value: string) => !!value || t('form.validation.required')],
+    validTo: [(value: string) => !!value || t('form.validation.required')],
+  },
+  { validFrom, validTo },
+)
 
 const validToMax = computed(() => {
   if (props.currentValidFrom && props.currentValidFrom < today) return props.currentValidFrom
@@ -60,15 +67,6 @@ const dateError = computed(() => {
   }
   return ''
 })
-
-const validFromError = computed(() =>
-  datesSubmitted.value && !validFrom.value ? t('form.validation.required') : '',
-)
-const validToError = computed(() =>
-  datesSubmitted.value && !validTo.value ? t('form.validation.required') : dateError.value,
-)
-
-const canSubmit = computed(() => !!validFrom.value && !!validTo.value && !dateError.value)
 
 async function fetchPreview(query: Record<string, string>): Promise<CallSignPreview | null> {
   try {
@@ -90,8 +88,7 @@ function cancelPendingContinue() {
 watch(callSign, cancelPendingContinue)
 
 async function handleContinue() {
-  isSubmitted.value = true
-  if (callSignError.value) return
+  if (!callSignStep.submitForm()) return
 
   const seq = ++continueSeq
   const plain = callSign.value.trim()
@@ -138,8 +135,8 @@ function resetForm() {
   callSign.value = ''
   validFrom.value = ''
   validTo.value = ''
-  isSubmitted.value = false
-  datesSubmitted.value = false
+  callSignStep.resetValidation()
+  datesStep.resetValidation()
   preview.value = null
   previewSeq++
   cancelPendingContinue()
@@ -155,8 +152,7 @@ async function handleSubmit() {
     await handleContinue()
     return
   }
-  datesSubmitted.value = true
-  if (!canSubmit.value || isLoading.value) return
+  if (!datesStep.submitForm() || dateError.value || isLoading.value) return
 
   isLoading.value = true
   try {
@@ -196,7 +192,8 @@ async function handleSubmit() {
       v-slot="{ field }"
       :label="t('account.callSignField')"
       required
-      :error="callSignError"
+      :error="callSignStep.errorOf('callSign')"
+      @blur="callSignStep.touchField('callSign')"
     >
       <CallSignInput v-bind="field" v-model="callSign" />
     </FormField>
@@ -207,7 +204,8 @@ async function handleSubmit() {
         v-slot="{ field }"
         :label="t('account.formerStartDate')"
         required
-        :error="validFromError"
+        :error="datesStep.errorOf('validFrom')"
+        @blur="datesStep.touchField('validFrom')"
       >
         <Input
           v-bind="field"
@@ -224,7 +222,8 @@ async function handleSubmit() {
         v-slot="{ field }"
         :label="t('account.formerEndDate')"
         required
-        :error="validToError"
+        :error="datesStep.errorOf('validTo') || dateError || undefined"
+        @blur="datesStep.touchField('validTo')"
       >
         <Input
           v-bind="field"

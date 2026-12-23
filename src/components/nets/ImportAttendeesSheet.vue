@@ -14,7 +14,6 @@ import {
 } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
@@ -190,6 +189,7 @@ async function handleImport() {
       { rows: rows.value }
     )
     result.value = response
+    toast.success(t('attendeeImport.success'))
     hasImported.value = true
     // The sheet may have been closed while the request was in flight: the close watcher
     // already ran, so refresh the parent and clear the state here instead.
@@ -250,14 +250,13 @@ function close() {
 
         <!-- Column mapping -->
         <div v-if="isSheetLoaded && !result" class="space-y-4 pt-4 border-t">
-          <div class="flex items-center gap-3">
+          <FormField id="attendee-import-header" v-slot="{ field }" inline :label="t('attendeeImport.firstRowHeader')">
             <Checkbox
-              id="attendee-import-header"
+              v-bind="field"
               :model-value="hasHeader"
               @update:model-value="setHasHeader($event === true)"
             />
-            <Label for="attendee-import-header">{{ t('attendeeImport.firstRowHeader') }}</Label>
-          </div>
+          </FormField>
 
           <div class="space-y-3">
             <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.mappingTitle')" />

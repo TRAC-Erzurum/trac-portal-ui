@@ -6,7 +6,6 @@ import { FormField, IconButton } from '@/components/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import {
   CALL_SIGN_MANUAL,
@@ -21,6 +20,8 @@ const props = defineProps<{
   form: NetForm
   /** Error text of a field, once it should be shown. */
   error: (fieldName: string) => string | undefined
+  /** Marks a field as touched when it loses focus, so its error shows. */
+  touch?: (fieldName: string) => void
   /** A branch is chosen, so its call signs, templates and channels apply. */
   hasBranch: boolean
   /** The call sign can no longer change. */
@@ -125,7 +126,16 @@ const clearSimplexRow = (index: number) => {
 </script>
 
 <template>
-  <FormField id="callSign" v-slot="{ field }" :label="t('nets.branchCallSign')" :error="error('callSign')">
+  <div class="space-y-6">
+  <div class="space-y-4">
+  <FormField
+    id="callSign"
+    v-slot="{ field }"
+    :label="t('nets.branchCallSign')"
+    required
+    :error="error('callSign')"
+    @blur="touch?.('callSign')"
+  >
     <Select v-model="selectedCallSignId" :disabled="!hasBranch || isLoadingCallSigns || callSignLocked">
       <SelectTrigger v-bind="field" class="w-full">
         <SelectValue :placeholder="t('nets.selectCallSign')" />
@@ -171,7 +181,6 @@ const clearSimplexRow = (index: number) => {
 
   <slot name="name" />
 
-  <div class="grid grid-cols-2 gap-4">
     <FormField id="scheduledTime" v-slot="{ field }" :label="t('nets.scheduledTime')">
       <Input v-bind="field" v-model="scheduledTime" type="time" class="w-full" />
     </FormField>
@@ -188,7 +197,6 @@ const clearSimplexRow = (index: number) => {
         <span class="shrink-0 text-sm text-muted-foreground">{{ t('nets.minutes') }}</span>
       </div>
     </FormField>
-  </div>
 
   <slot name="after-schedule" />
 
@@ -196,8 +204,10 @@ const clearSimplexRow = (index: number) => {
     id="operator"
     v-slot="{ field }"
     :label="t('nets.operator')"
+    required
     :error="error('operator')"
-    :hint="!error('operator') && operatorSearch && operatorSearch.length < 2 ? t('nets.minSearchChars') : undefined"
+    :hint="operatorSearch && operatorSearch.length < 2 ? t('nets.minSearchChars') : undefined"
+    @blur="touch?.('operator')"
   >
     <div class="relative">
       <Search class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -246,15 +256,16 @@ const clearSimplexRow = (index: number) => {
       </div>
     </div>
   </FormField>
-
-  <Separator />
+  </div>
 
   <FormField
     group
+    required
     class="space-y-3"
     label-class="text-sm font-medium text-muted-foreground"
     :label="t('nets.communicationChannelSection')"
     :error="error('channels')"
+    @blur="touch?.('channels')"
   >
     <div v-if="isLoadingChannels" class="py-2 text-sm text-muted-foreground">
       {{ t('common.loading') }}
@@ -314,4 +325,5 @@ const clearSimplexRow = (index: number) => {
       </div>
     </template>
   </FormField>
+  </div>
 </template>

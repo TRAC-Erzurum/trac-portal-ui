@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { FormField, FormSheet } from '@/components/shared'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -27,19 +28,8 @@ const oldValidTo = ref('')
 const newValidFrom = ref('')
 const oldEdited = ref(false)
 const newEdited = ref(false)
-const isSubmitted = ref(false)
 const isLoading = ref(false)
 const preview = ref<CallSignPreview | null>(null)
-
-const callSignError = computed(() => {
-  if (!isSubmitted.value) return ''
-  const value = callSign.value.trim()
-  if (!value) return t('form.validation.required')
-  if (!isValidCallSignFormat(value, { allowSlashes: false })) {
-    return t('error.callSignPlainOnly')
-  }
-  return ''
-})
 
 const dateError = computed(() => {
   if (!oldValidTo.value || !newValidFrom.value) return ''
@@ -48,18 +38,17 @@ const dateError = computed(() => {
   return ''
 })
 
-const oldValidToError = computed(() =>
-  isSubmitted.value && !oldValidTo.value ? t('form.validation.required') : '',
-)
-const newValidFromError = computed(() =>
-  isSubmitted.value && !newValidFrom.value ? t('form.validation.required') : dateError.value,
-)
-
-const canSubmit = computed(() =>
-  isValidCallSignFormat(callSign.value, { allowSlashes: false }) &&
-  !!oldValidTo.value &&
-  !!newValidFrom.value &&
-  !dateError.value,
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    callSign: [
+      (value: string) => !!value.trim() || t('form.validation.required'),
+      (value: string) =>
+        isValidCallSignFormat(value.trim(), { allowSlashes: false }) || t('error.callSignPlainOnly'),
+    ],
+    oldValidTo: [(value: string) => !!value || t('form.validation.required')],
+    newValidFrom: [(value: string) => !!value || t('form.validation.required')],
+  },
+  { callSign, oldValidTo, newValidFrom },
 )
 
 // Setting one date fills the other until the other one is edited by hand.
@@ -98,7 +87,7 @@ function resetForm() {
   newValidFrom.value = ''
   oldEdited.value = false
   newEdited.value = false
-  isSubmitted.value = false
+  resetValidation()
   preview.value = null
   previewSeq++
 }
@@ -109,8 +98,7 @@ function handleOpenChange(isOpen: boolean) {
 }
 
 async function handleSubmit() {
-  isSubmitted.value = true
-  if (callSignError.value || !canSubmit.value) return
+  if (!submitForm() || dateError.value) return
   if (isLoading.value) return
 
   isLoading.value = true
@@ -151,7 +139,8 @@ async function handleSubmit() {
       v-slot="{ field }"
       :label="t('account.newCallSign')"
       required
-      :error="callSignError"
+      :error="errorOf('callSign')"
+      @blur="touchField('callSign')"
     >
       <CallSignInput v-bind="field" v-model="callSign" />
     </FormField>
@@ -161,7 +150,8 @@ async function handleSubmit() {
       v-slot="{ field }"
       :label="t('account.currentCallSignEndDate')"
       required
-      :error="oldValidToError"
+      :error="errorOf('oldValidTo')"
+      @blur="touchField('oldValidTo')"
     >
       <Input
         v-bind="field"
@@ -178,7 +168,8 @@ async function handleSubmit() {
       v-slot="{ field }"
       :label="t('account.newCallSignStartDate')"
       required
-      :error="newValidFromError"
+      :error="errorOf('newValidFrom') || dateError || undefined"
+      @blur="touchField('newValidFrom')"
     >
       <Input
         v-bind="field"

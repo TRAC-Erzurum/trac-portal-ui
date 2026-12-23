@@ -15,9 +15,7 @@ import {
 import { FormField, IconButton } from '@/components/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { getUploadedFileUrl } from '@/composables'
 
@@ -34,14 +32,19 @@ const props = withDefaults(
     /** Previews of the photos that are uploaded on save. */
     newPhotoUrls: string[]
     newPhotoCount: number
+    photoError?: string
+    /** Errors of the required fields, by field name. */
+    errors?: { categoryId?: string; statusId?: string }
   }>(),
-  { categoryDisabled: false, storedPhotos: () => [] },
+  { categoryDisabled: false, storedPhotos: () => [], errors: () => ({}), photoError: undefined },
 )
 
 const emit = defineEmits<{
   'add-photos': [files: File[]]
   'remove-new-photo': [index: number]
   'remove-stored-photo': [photoId: string]
+  /** A required field lost focus. */
+  'field-blur': [field: 'categoryId' | 'statusId']
 }>()
 
 const categoryId = defineModel<string | undefined>('categoryId')
@@ -70,9 +73,15 @@ function handlePhotoChange(event: Event) {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <FormField v-slot="{ field }" :label="t('inventory.category')" required>
+  <div class="space-y-6">
+    <div class="space-y-4">
+      <FormField
+        v-slot="{ field }"
+        :label="t('inventory.category')"
+        required
+        :error="errors.categoryId"
+        @blur="emit('field-blur', 'categoryId')"
+      >
         <CategoryTreeSelect
           v-bind="field"
           v-model="categoryId"
@@ -80,7 +89,13 @@ function handlePhotoChange(event: Event) {
           :disabled="categoryDisabled"
         />
       </FormField>
-      <FormField v-slot="{ field }" :label="t('inventory.status')" required>
+      <FormField
+        v-slot="{ field }"
+        :label="t('inventory.status')"
+        required
+        :error="errors.statusId"
+        @blur="emit('field-blur', 'statusId')"
+      >
         <Select v-model="statusId">
           <SelectTrigger v-bind="field" class="w-full">
             <SelectValue placeholder="" />
@@ -98,48 +113,43 @@ function handlePhotoChange(event: Event) {
           </SelectContent>
         </Select>
       </FormField>
-    </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-end">
-      <FormField v-slot="{ field }">
-        <div class="flex items-center gap-2 pb-2 sm:pb-0">
-          <Checkbox
-            v-bind="field"
-            :model-value="isVisible"
-            @update:model-value="(v) => (isVisible = v === true)"
-          />
-          <Label :for="field.id" class="font-normal cursor-pointer">
-            {{ t('inventory.showOnMyProfile') }}
-          </Label>
-        </div>
+      <FormField v-slot="{ field }" :label="t('inventory.equipmentLabel')">
+        <Input v-bind="field" v-model="label" :maxlength="100" />
       </FormField>
+
       <FormField v-slot="{ field }" :label="t('inventory.quantity')">
         <Input v-bind="field" v-model.number="quantity" type="number" min="1" />
       </FormField>
+
+      <FormField v-slot="{ field }" :label="t('inventory.equipmentNote')">
+        <Textarea v-bind="field" v-model="note" rows="3" :maxlength="1000" />
+      </FormField>
+
+      <FormField v-slot="{ field }" :label="t('inventory.showOnMyProfile')" inline>
+        <Checkbox
+          v-bind="field"
+          :model-value="isVisible"
+          @update:model-value="(v) => (isVisible = v === true)"
+        />
+      </FormField>
     </div>
-
-    <FormField v-slot="{ field }" :label="t('inventory.equipmentLabel')">
-      <Input v-bind="field" v-model="label" :maxlength="100" />
-    </FormField>
-
-    <FormField v-slot="{ field }" :label="t('inventory.equipmentNote')">
-      <Textarea v-bind="field" v-model="note" rows="3" :maxlength="1000" />
-    </FormField>
 
     <slot name="after-details" />
 
-    <template v-if="effectiveProperties.length > 0">
-      <Separator class="my-4" />
-      <FormField :label="t('inventory.properties')" group label-class="text-muted-foreground">
-        <DynamicPropertyFields v-model="propertyValues" :properties="effectiveProperties" />
-      </FormField>
-    </template>
-
-    <Separator class="my-4" />
+    <FormField
+      v-if="effectiveProperties.length > 0"
+      :label="t('inventory.properties')"
+      group
+      label-class="text-muted-foreground"
+    >
+      <DynamicPropertyFields v-model="propertyValues" :properties="effectiveProperties" />
+    </FormField>
 
     <FormField
       :label="`${t('inventory.photos')} (${t('common.maxUploadSize')})`"
       :hint="t('inventory.maxPhotosCount', { count: MAX_EQUIPMENT_PHOTOS })"
+      :error="photoError || undefined"
       group
     >
       <div v-if="photoCount > 0" class="flex flex-wrap gap-2">

@@ -1,6 +1,29 @@
-import { ref, computed, watch, type Ref } from 'vue'
+import { ref, computed, watch, nextTick, type Ref } from 'vue'
+
+const FOCUSABLE = 'input:not([type="hidden"]), textarea, select, button, [tabindex]:not([tabindex="-1"])'
+
+/** Focus the control of the first invalid `FormField` (marked `data-invalid`) inside `root`. */
+export function focusFirstInvalid(root?: HTMLElement | null) {
+  const scope: ParentNode = root ?? document
+  const fieldEl = scope.querySelector<HTMLElement>('[data-slot="form-field"][data-invalid]')
+  if (!fieldEl) return
+  const control =
+    fieldEl.querySelector<HTMLElement>('[aria-invalid="true"]') ??
+    fieldEl.querySelector<HTMLElement>(FOCUSABLE)
+  ;(control ?? fieldEl).focus()
+  fieldEl.scrollIntoView({ block: 'nearest' })
+}
 
 export type ValidationRule<T = any> = (value: T) => string | true
+
+/** Rule that fails on an empty value: blank string, `null`, `undefined` or an empty array. */
+export function requiredRule(message: string): ValidationRule {
+  return (value) => {
+    if (typeof value === 'string') return value.trim().length > 0 || message
+    if (Array.isArray(value)) return value.length > 0 || message
+    return (value !== null && value !== undefined) || message
+  }
+}
 
 export interface FieldValidator {
   [fieldName: string]: ValidationRule[]
@@ -68,10 +91,14 @@ export function useFormValidation(
   }
 
   /**
-   * Mark a field as touched
+   * Mark a field as touched and validate it. Call it when the field loses focus:
+   * `<FormField @blur="touchField('name')">`.
    */
   const touchField = (fieldName: string) => {
     touched.value.add(fieldName)
+    if (validators[fieldName]) {
+      fieldErrors.value[fieldName] = validateField(fieldName)
+    }
   }
 
   /**
@@ -137,7 +164,36 @@ export function useFormValidation(
   // Setup field watchers immediately
   setupFieldWatchers()
 
+  /** True after the first `submitForm()`: from then on every error shows. */
+  const submitted = ref(false)
+
+  /** The error to show for a field: after it lost focus once, or after a submit. */
+  const errorOf = (fieldName: string): string | undefined =>
+    shouldShowError(fieldName, submitted.value) ? getFieldError(fieldName) : undefined
+
+  /**
+   * Validate every field on submit. When the form is invalid, all errors show and focus
+   * moves to the first invalid `FormField` inside `root` (default: the whole document).
+   */
+  const submitForm = (root?: HTMLElement | null): boolean => {
+    submitted.value = true
+    const valid = validateForm()
+    if (!valid) void nextTick(() => focusFirstInvalid(root))
+    return valid
+  }
+
+  /** Forget errors, touched fields and the submitted state, e.g. when the form reopens. */
+  const resetValidation = () => {
+    clearErrors()
+    resetTouched()
+    submitted.value = false
+  }
+
   return {
+    submitted,
+    errorOf,
+    submitForm,
+    resetValidation,
     fieldErrors,
     touched,
     validateField,

@@ -5,7 +5,6 @@ import { Upload } from 'lucide-vue-next'
 import { FormField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Separator } from '@/components/ui/separator'
 import CertificateTemplateCanvasEditor from '@/components/certificates/CertificateTemplateCanvasEditor.vue'
 import type { CertificateTemplateForm } from '@/components/certificates/useCertificateTemplateForm'
 
@@ -18,16 +17,30 @@ const props = defineProps<{
 
 const { t } = useI18n()
 
-const { name, imagePath, elements, isUploading, uploadImage } = props.form
+const { name, imagePath, elements, isUploading, uploadImage, errorOf, touchField } = props.form
 const fileInputRef = ref<HTMLInputElement>()
 </script>
 
 <template>
-  <FormField id="cert-name" v-slot="{ field }" :label="t('certificates.name')">
-    <Input v-bind="field" v-model="name" type="text" :placeholder="t('certificates.name')" required />
+  <div class="space-y-6">
+  <div class="space-y-4">
+  <FormField
+    id="cert-name"
+    v-slot="{ field }"
+    :label="t('certificates.name')"
+    required
+    :error="errorOf('name')"
+    @blur="touchField('name')"
+  >
+    <Input v-bind="field" v-model="name" type="text" :placeholder="t('certificates.name')" />
   </FormField>
 
-  <FormField group :label="`${t('certificates.image')} (${t('common.maxUploadSize')})`">
+  <FormField
+    group
+    :label="`${t('certificates.image')} (${t('common.maxUploadSize')})`"
+    required
+    :error="errorOf('imagePath')"
+  >
     <input
       ref="fileInputRef"
       type="file"
@@ -49,8 +62,8 @@ const fileInputRef = ref<HTMLInputElement>()
       {{ imagePath }}
     </p>
   </FormField>
-
-  <Separator class="my-8" />
+  </div>
 
   <CertificateTemplateCanvasEditor v-model="elements" :image-path="imagePath" :disabled="disabled" />
+  </div>
 </template>

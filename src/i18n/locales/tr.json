@@ -322,6 +322,7 @@
     "callSignPlaceholder": "Çağrı işareti girin",
     "optionalLabel": "isteğe bağlı",
     "validation": {
+      "invalidUrl": "Geçerli bir adres girin",
       "required": "Bu alan zorunludur",
       "invalid": "Geçersiz değer"
     }
@@ -1287,6 +1288,7 @@
     "memberRemoved": "Üye şubeden çıkarıldı"
   },
   "attendeeImport": {
+    "success": "Katılımcılar içe aktarıldı",
     "title": "Katılımcıları Excel'den içe aktar",
     "description": "Çağrı işaretlerini içeren bir dosya seçin. Mevcut ve geçersiz satırlar atlanır.",
     "selectFile": "Dosya seç (.xlsx, .xls, .csv)",
@@ -1330,6 +1332,7 @@
     }
   },
   "netDetail": {
+    "attendeeAdded": "Katılımcı eklendi",
     "cancelledAt": "İptal edildi: {date}",
     "start": "Başlat",
     "end": "Bitir",
@@ -2043,6 +2046,7 @@
       "enabledHint": "Etkinken eklenen gözlemler fotoğraflarıyla birlikte otomatik gönderilir. Kapalıyken hiçbir şey gönderilmez; daha önce gönderilenler geri alınmaz."
     },
     "history": {
+      "retryStarted": "Gönderim yeniden başlatıldı",
       "title": "Paylaşım geçmişi",
       "syncAll": "Tümünü tekrar aktar",
       "syncHint": "Başarısız olanları ve daha önce hiç gönderilmemiş gözlemleri (arşivlenmiş afetler dahil) bir kez gönderir. Zaten gönderilmiş olanlara dokunulmaz. Her kayıt ayrı bir istekle gider; başarısız olanlar kendiliğinden yeniden denenmez.",

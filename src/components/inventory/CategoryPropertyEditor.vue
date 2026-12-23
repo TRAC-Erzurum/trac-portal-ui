@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { ref, useId, watch } from 'vue'
+import { ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Save, X } from 'lucide-vue-next'
 import { FormField, IconButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { requiredRule, useFormValidation } from '@/composables'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 interface PropertyData {
@@ -33,7 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const requiredId = useId()
+const rootRef = shallowRef<HTMLElement | null>(null)
 
 const name = ref('')
 const type = ref<string>('string')
@@ -44,6 +44,11 @@ const newEnumValue = ref('')
 const minValue = ref<number | null>(null)
 const maxValue = ref<number | null>(null)
 const numberArrayMaxLength = ref<number | null>(null)
+
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  { name: [(value) => requiredRule(t('form.validation.required'))(value)] },
+  { name },
+)
 
 function initForm() {
   if (props.property) {
@@ -65,6 +70,7 @@ function initForm() {
     maxValue.value = null
     numberArrayMaxLength.value = null
   }
+  resetValidation()
 }
 
 watch(() => props.property, initForm, { immediate: true })
@@ -87,7 +93,7 @@ function preventFormSubmit(event: KeyboardEvent) {
 }
 
 function handleSave() {
-  if (!name.value.trim()) return
+  if (!submitForm(rootRef.value)) return
 
   const data: Record<string, unknown> = {
     name: name.value.trim(),
@@ -114,9 +120,17 @@ function handleSave() {
 </script>
 
 <template>
-  <div class="space-y-3" @keydown.enter="preventFormSubmit">
-    <div class="grid grid-cols-2 gap-3">
-      <FormField v-slot="{ field }" :label="t('inventory.propertyName')" required label-class="text-xs" class="space-y-1.5">
+  <div ref="rootRef" class="space-y-3" @keydown.enter="preventFormSubmit">
+    <div class="space-y-3">
+      <FormField
+        v-slot="{ field }"
+        :label="t('inventory.propertyName')"
+        required
+        :error="errorOf('name')"
+        label-class="text-xs"
+        class="space-y-1.5"
+        @blur="touchField('name')"
+      >
         <Input v-bind="field" v-model="name" class="h-8 text-sm" />
       </FormField>
       <FormField v-slot="{ field }" :label="t('inventory.propertyType')" label-class="text-xs" class="space-y-1.5">
@@ -137,14 +151,13 @@ function handleSave() {
       </FormField>
     </div>
 
-    <div class="flex items-center gap-2">
+    <FormField v-slot="{ field }" :label="t('inventory.required')" label-class="text-xs" inline>
       <Checkbox
-        :id="requiredId"
+        v-bind="field"
         :model-value="isRequired"
         @update:model-value="(v) => (isRequired = v === true)"
       />
-      <Label :for="requiredId" class="text-xs font-normal cursor-pointer">{{ t('inventory.required') }}</Label>
-    </div>
+    </FormField>
 
     <template v-if="type === 'enum' || type === 'multi_select'">
       <FormField v-slot="{ field }" :label="t('inventory.enumValues')" label-class="text-xs" class="space-y-1.5">
@@ -179,7 +192,7 @@ function handleSave() {
     </template>
 
     <template v-if="type === 'number'">
-      <div class="grid grid-cols-2 gap-3">
+      <div class="grid gap-4 sm:grid-cols-2">
         <FormField v-slot="{ field }" :label="t('inventory.minValue')" label-class="text-xs" class="space-y-1.5">
           <Input
             v-bind="field"
@@ -225,7 +238,6 @@ function handleSave() {
         size="sm"
         class="h-7"
         @click="handleSave"
-        :disabled="!name.trim()"
       >
         <Save class="size-3.5" />
         {{ t('common.save') }}

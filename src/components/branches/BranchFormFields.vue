@@ -5,9 +5,7 @@ import { FormField, IconButton, LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import type { BranchForm } from './useBranchForm'
 
@@ -75,8 +73,6 @@ const {
         :id-prefix="props.idPrefix"
       />
 
-      <Separator />
-
       <!-- The label row also holds the add button, so the group is labelled by hand. -->
       <FormField
         :id="`${props.idPrefix}-call-signs`"
@@ -87,7 +83,7 @@ const {
         class="space-y-3"
       >
         <div class="flex items-center justify-between">
-          <Label :id="labelId" as="span">{{ t('branches.callSigns') }}</Label>
+          <span :id="labelId" class="text-sm font-medium">{{ t('branches.callSigns') }}</span>
           <Button type="button" variant="outline" size="sm" class="h-8" @click="addCallSign">
             <Plus class="size-3.5" />
             {{ t('branches.addCallSign') }}
@@ -128,8 +124,6 @@ const {
         </div>
       </FormField>
     </template>
-
-    <Separator />
 
     <FormField v-slot="{ field }" :label="t('branches.address')">
       <Textarea

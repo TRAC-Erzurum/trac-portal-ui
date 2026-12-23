@@ -22,7 +22,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const { name, type, magnitude, epicenterLocation, affectedCitiesInput, applyToMetadata } = useDisasterForm()
+const { name, type, magnitude, epicenterLocation, affectedCitiesInput, applyToMetadata, validation } =
+  useDisasterForm()
 let initialEpicenter: LocationValue = emptyLocation()
 const isLoading = ref(false)
 
@@ -46,6 +47,7 @@ function loadFromDisaster(disaster: Disaster) {
   }
   epicenterLocation.value = { ...initialEpicenter }
   affectedCitiesInput.value = disaster.metadata?.affectedCities?.join(', ') ?? ''
+  validation.resetValidation()
 }
 
 watch(
@@ -56,10 +58,7 @@ watch(
 )
 
 async function handleSubmit() {
-  if (!props.disaster || !name.value.trim()) {
-    toast.error(t('form.validation.required'))
-    return
-  }
+  if (!validation.submitForm() || !props.disaster) return
 
   isLoading.value = true
   try {
@@ -104,6 +103,8 @@ async function handleSubmit() {
       v-model:affected-cities="affectedCitiesInput"
       id-prefix="edit-disaster"
       location-id-prefix="disaster-epicenter-edit"
+      :name-error="validation.errorOf('name')"
+      @name-blur="validation.touchField('name')"
     />
   </FormSheet>
 </template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
 import { Edit, ImagePlus, Plus, Settings2, Trash2, X } from 'lucide-vue-next'
 import CategoryPropertyEditor from '@/components/inventory/CategoryPropertyEditor.vue'
 import { NO_PARENT_VALUE, type CategoryPropertyDraft } from '@/components/inventory/useCategoryForm'
@@ -9,7 +8,6 @@ import { EmptyState, FormField, IconButton, SectionHeader, StatusBadge } from '@
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import type { CategoryWithLevel } from '@/lib/category-utils'
 
 /** Form body shared by `CreateCategorySheet` and `EditCategorySheet`. */
@@ -18,11 +16,15 @@ defineProps<{
   /** Photo to show: a new file's preview or the stored photo. */
   photoUrl: string | null
   propertiesHint?: string
+  /** Error shown under the name field. */
+  nameError?: string
 }>()
 
 const emit = defineEmits<{
   'photo-selected': [file: File]
   'photo-removed': []
+  /** The name field lost focus. */
+  'name-blur': []
 }>()
 
 const name = defineModel<string>('name', { required: true })
@@ -35,6 +37,8 @@ const { t } = useI18n()
 const VALID_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
 const showAddProperty = ref(false)
+/** Why the last chosen photo was refused. */
+const photoError = ref<string>()
 const editingPropertyKey = ref<string | null>(null)
 
 const sortedProperties = computed(() =>
@@ -79,16 +83,24 @@ function handlePhotoChange(event: Event) {
   if (!file) return
 
   if (!VALID_PHOTO_TYPES.includes(file.type)) {
-    toast.error(t('error.invalidFileType'))
+    photoError.value = t('error.invalidFileType')
     return
   }
+  photoError.value = undefined
   emit('photo-selected', file)
 }
 </script>
 
 <template>
+  <div class="space-y-6">
   <div class="space-y-4">
-    <FormField v-slot="{ field }" :label="t('inventory.categoryName')" required>
+    <FormField
+      v-slot="{ field }"
+      :label="t('inventory.categoryName')"
+      required
+      :error="nameError"
+      @blur="emit('name-blur')"
+    >
       <Input v-bind="field" v-model="name" autofocus />
     </FormField>
 
@@ -114,8 +126,36 @@ function handlePhotoChange(event: Event) {
       <Input v-bind="field" v-model.number="sortOrder" type="number" min="0" />
     </FormField>
 
-    <div class="pt-2">
-      <SectionHeader size="sm" as="h4" :icon="Settings2" :title="t('inventory.categoryProperties')">
+    <FormField :label="t('inventory.categoryPhoto')" group :error="photoError">
+      <div v-if="photoUrl" class="relative size-32">
+        <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border" />
+        <IconButton variant="destructive"
+          :label="t('common.delete')"
+          size="icon-xs"
+          class="absolute -top-2 -right-2 rounded-full"
+          @click="emit('photo-removed')"
+        >
+          <X class="size-3.5" />
+        </IconButton>
+      </div>
+      <label
+        v-else
+        class="flex items-center gap-2 px-3 py-2 border border-dashed rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
+      >
+        <ImagePlus class="size-4 text-muted-foreground" />
+        <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          class="hidden"
+          @change="handlePhotoChange"
+        />
+      </label>
+    </FormField>
+  </div>
+
+    <section class="space-y-4">
+      <SectionHeader size="sm" as="h3" :icon="Settings2" :title="t('inventory.categoryProperties')">
         <template #actions>
           <Button type="button" variant="outline" size="sm" @click="showAddProperty = true">
             <Plus class="size-4" />
@@ -123,7 +163,7 @@ function handlePhotoChange(event: Event) {
           </Button>
         </template>
       </SectionHeader>
-      <p v-if="propertiesHint" class="text-xs text-muted-foreground mb-4">{{ propertiesHint }}</p>
+      <p v-if="propertiesHint" class="text-xs text-muted-foreground">{{ propertiesHint }}</p>
 
       <EmptyState
         v-if="sortedProperties.length === 0 && !showAddProperty"
@@ -182,35 +222,6 @@ function handlePhotoChange(event: Event) {
           />
         </div>
       </div>
-    </div>
-
-    <Separator class="my-8" />
-
-    <FormField :label="t('inventory.categoryPhoto')" group>
-      <div v-if="photoUrl" class="relative size-32">
-        <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border" />
-        <IconButton variant="destructive"
-          :label="t('common.delete')"
-          size="icon-xs"
-          class="absolute -top-2 -right-2 rounded-full"
-          @click="emit('photo-removed')"
-        >
-          <X class="size-3.5" />
-        </IconButton>
-      </div>
-      <label
-        v-else
-        class="flex items-center gap-2 px-3 py-2 border border-dashed rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
-      >
-        <ImagePlus class="size-4 text-muted-foreground" />
-        <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>
-        <input
-          type="file"
-          accept="image/jpeg,image/png,image/webp"
-          class="hidden"
-          @change="handlePhotoChange"
-        />
-      </label>
-    </FormField>
+    </section>
   </div>
 </template>
