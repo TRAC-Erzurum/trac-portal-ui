@@ -6,8 +6,9 @@ import { ChevronRight, Trash2 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { formatCallSign } from '@/lib/formatters'
-import { getRoleBadgeClass } from '@/lib/ui-helpers'
+import { roleTone } from '@/lib/status-tones'
 
 interface Props {
   id: string
@@ -61,6 +62,8 @@ const userFullName = computed(() => {
   return props.user?.fullName || ''
 })
 
+const badgeRole = computed(() => (props.user?.globalRole === 'super_admin' ? 'super_admin' : props.role))
+
 const handleRoleChange = (role: any) => {
   if (role && typeof role === 'string') {
     emit('role-change', props.id, role)
@@ -87,20 +90,7 @@ const goToDetail = () => {
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="font-semibold">{{ displayName }}</span>
-          <span
-            v-if="user?.globalRole === 'super_admin'"
-            class="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
-            :class="getRoleBadgeClass('super_admin')"
-          >
-            {{ t('roles.super_admin') }}
-          </span>
-          <span
-            v-else
-            class="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
-            :class="getRoleBadgeClass(role)"
-          >
-            {{ t(`roles.${role}`) }}
-          </span>
+          <StatusBadge :tone="roleTone(badgeRole)" size="sm">{{ t(`roles.${badgeRole}`) }}</StatusBadge>
         </div>
         <p v-if="userFullName" class="text-sm text-muted-foreground truncate">
           {{ userFullName }}

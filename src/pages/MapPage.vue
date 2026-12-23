@@ -996,7 +996,7 @@ watch(selectedLatLng, (latlng) => {
                 </Button>
               </div>
               <!-- Adres -->
-              <div class="flex items-center gap-1.5 mt-1 text-[11px] leading-tight">
+              <div class="flex items-center gap-1.5 mt-1 text-2xs leading-tight">
                 <Globe class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span v-if="addressLoading" class="text-muted-foreground">{{ t('common.loading') }}</span>
                 <span v-else-if="popupAddressDisplay" class="font-medium min-w-0 flex-1 truncate" :title="addressPlace?.displayName">{{ popupAddressDisplay }}</span>
@@ -1012,7 +1012,7 @@ watch(selectedLatLng, (latlng) => {
                 </Button>
               </div>
               <!-- Timezone + Yükseklik aynı satır -->
-              <div class="flex items-center gap-3 mt-1 text-[11px] leading-tight">
+              <div class="flex items-center gap-3 mt-1 text-2xs leading-tight">
                 <div v-if="popupUtcOffset" class="flex items-center gap-1">
                   <Clock class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span class="font-medium">{{ popupUtcOffset }}</span>
@@ -1045,21 +1045,21 @@ watch(selectedLatLng, (latlng) => {
               <!-- QTH locator -->
               <div class="flex items-center gap-1.5">
                 <Crosshair class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span class="font-mono text-[11px] font-medium min-w-0 flex-1 truncate">{{ selectedLocator }}</span>
+                <span class="font-mono text-2xs font-medium min-w-0 flex-1 truncate">{{ selectedLocator }}</span>
               </div>
               <!-- Adres -->
               <div v-if="popupAddressDisplay" class="flex items-center gap-1.5 mt-0.5">
                 <Globe class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span class="text-[11px] text-muted-foreground min-w-0 flex-1 truncate">{{ popupAddressDisplay }}</span>
+                <span class="text-2xs text-muted-foreground min-w-0 flex-1 truncate">{{ popupAddressDisplay }}</span>
               </div>
               <!-- Koordinat (tıkla → geçiş) -->
               <div class="flex items-center gap-1.5 mt-0.5 cursor-pointer" @click="toggleCoordMode">
                 <MapPin v-if="!coordModeDMS" class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <Compass v-else class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span class="text-[11px] font-mono tabular-nums min-w-0 flex-1 truncate">{{ coordModeDMS ? popupDMS : popupDecimalDisplay }}</span>
+                <span class="text-2xs font-mono tabular-nums min-w-0 flex-1 truncate">{{ coordModeDMS ? popupDMS : popupDecimalDisplay }}</span>
               </div>
               <!-- Timezone + Yükseklik aynı satır -->
-              <div class="flex items-center gap-2 mt-0.5 text-[10px] leading-tight">
+              <div class="flex items-center gap-2 mt-0.5 text-3xs leading-tight">
                 <div v-if="popupUtcOffset" class="flex items-center gap-0.5">
                   <Clock class="h-2.5 w-2.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span class="font-medium">{{ popupUtcOffset }}</span>

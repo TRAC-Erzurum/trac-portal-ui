@@ -2,12 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
+import { FormField, FormSheet } from '@/components/shared'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -50,6 +47,13 @@ const dateError = computed(() => {
   if (newValidFrom.value < oldValidTo.value) return t('error.callSignDateOrder')
   return ''
 })
+
+const oldValidToError = computed(() =>
+  isSubmitted.value && !oldValidTo.value ? t('form.validation.required') : '',
+)
+const newValidFromError = computed(() =>
+  isSubmitted.value && !newValidFrom.value ? t('form.validation.required') : dateError.value,
+)
 
 const canSubmit = computed(() =>
   isValidCallSignFormat(callSign.value, { allowSlashes: false }) &&
@@ -132,71 +136,68 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="handleOpenChange">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('account.renewCallSign') }}</SheetTitle>
-        <SheetDescription>{{ t('account.renewCallSignDesc') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('account.renewCallSign')"
+    :description="t('account.renewCallSignDesc')"
+    body-class="space-y-6"
+    :submit-label="t('account.sendRequest')"
+    :submitting-label="t('common.loading')"
+    :submitting="isLoading"
+    @update:open="handleOpenChange"
+    @submit="handleSubmit"
+  >
+    <FormField
+      id="renewCallSign"
+      v-slot="{ field }"
+      :label="t('account.newCallSign')"
+      required
+      :error="callSignError"
+    >
+      <CallSignInput v-bind="field" v-model="callSign" />
+    </FormField>
 
-      <form @submit.prevent="handleSubmit" class="space-y-6 pb-6">
-        <div class="space-y-2">
-          <Label for="renewCallSign">{{ t('account.newCallSign') }} {{ t('form.required') }}</Label>
-          <CallSignInput
-            id="renewCallSign"
-            v-model="callSign"
-            :class="callSignError ? 'border-destructive' : ''"
-          />
-          <p v-if="callSignError" class="text-xs text-destructive">{{ callSignError }}</p>
-        </div>
+    <FormField
+      id="renewOldValidTo"
+      v-slot="{ field }"
+      :label="t('account.currentCallSignEndDate')"
+      required
+      :error="oldValidToError"
+    >
+      <Input
+        v-bind="field"
+        type="date"
+        :max="today"
+        :model-value="oldValidTo"
+        class="w-full h-10 block"
+        @update:model-value="onOldValidToChange"
+      />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="renewOldValidTo">{{ t('account.currentCallSignEndDate') }} {{ t('form.required') }}</Label>
-          <Input
-            id="renewOldValidTo"
-            type="date"
-            :max="today"
-            :model-value="oldValidTo"
-            class="w-full h-10 block"
-            @update:model-value="onOldValidToChange"
-          />
-          <p v-if="isSubmitted && !oldValidTo" class="text-xs text-destructive">{{ t('form.validation.required') }}</p>
-        </div>
+    <FormField
+      id="renewNewValidFrom"
+      v-slot="{ field }"
+      :label="t('account.newCallSignStartDate')"
+      required
+      :error="newValidFromError"
+    >
+      <Input
+        v-bind="field"
+        type="date"
+        :max="today"
+        :model-value="newValidFrom"
+        class="w-full h-10 block"
+        @update:model-value="onNewValidFromChange"
+      />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="renewNewValidFrom">{{ t('account.newCallSignStartDate') }} {{ t('form.required') }}</Label>
-          <Input
-            id="renewNewValidFrom"
-            type="date"
-            :max="today"
-            :model-value="newValidFrom"
-            class="w-full h-10 block"
-            @update:model-value="onNewValidFromChange"
-          />
-          <p v-if="isSubmitted && !newValidFrom" class="text-xs text-destructive">{{ t('form.validation.required') }}</p>
-          <p v-else-if="dateError" class="text-xs text-destructive">{{ dateError }}</p>
-        </div>
-
-        <div v-if="preview" class="space-y-1 text-sm">
-          <p v-if="preview.recordCount > 0" class="text-muted-foreground">
-            {{ t('account.recordsFound', { count: preview.recordCount }) }}
-          </p>
-          <p v-if="preview.conflict" class="text-amber-600 dark:text-amber-400">
-            {{ t('error.callSignRequestConflict') }}
-          </p>
-        </div>
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="handleOpenChange(false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isLoading ? t('common.loading') : t('account.sendRequest') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <div v-if="preview" class="space-y-1 text-sm">
+      <p v-if="preview.recordCount > 0" class="text-muted-foreground">
+        {{ t('account.recordsFound', { count: preview.recordCount }) }}
+      </p>
+      <p v-if="preview.conflict" class="text-warning-strong">
+        {{ t('error.callSignRequestConflict') }}
+      </p>
+    </div>
+  </FormSheet>
 </template>

@@ -3,6 +3,7 @@ import { ref, computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FileType, Loader2, Upload, X } from 'lucide-vue-next'
+import { FormField, SectionHeader } from '@/components/shared'
 import {
   Sheet,
   SheetContent,
@@ -259,41 +260,39 @@ function close() {
           </div>
 
           <div class="space-y-3">
-            <h3 class="text-sm font-medium text-muted-foreground">{{ t('attendeeImport.mappingTitle') }}</h3>
+            <SectionHeader class="mb-0" :title="t('attendeeImport.mappingTitle')" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div v-for="field in ATTENDEE_IMPORT_FIELDS" :key="field" class="space-y-2">
-                <Label
-                  :for="`attendee-column-${field}`"
-                  class="text-xs uppercase text-muted-foreground font-bold flex items-center gap-1"
-                >
-                  {{ t(`attendeeImport.fields.${field}`) }}
-                  <template v-if="field === 'callSign'">
-                    <span class="text-destructive" aria-hidden="true">*</span>
-                    <span class="sr-only">({{ t('attendeeImport.required') }})</span>
-                  </template>
-                </Label>
+              <FormField
+                v-for="column in ATTENDEE_IMPORT_FIELDS"
+                :id="`attendee-column-${column}`"
+                :key="column"
+                v-slot="{ field }"
+                :label="t(`attendeeImport.fields.${column}`)"
+                label-class="text-xs uppercase text-muted-foreground font-bold"
+                :required="column === 'callSign'"
+              >
                 <Select
-                  :model-value="mappedValue(field)"
-                  @update:model-value="setMappedColumn(field, $event)"
+                  :model-value="mappedValue(column)"
+                  @update:model-value="setMappedColumn(column, $event)"
                 >
-                  <SelectTrigger :id="`attendee-column-${field}`">
+                  <SelectTrigger v-bind="field">
                     <SelectValue :placeholder="t('common.select')" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem :value="UNMAPPED_VALUE">--</SelectItem>
-                    <SelectItem v-for="column in columnOptions" :key="column" :value="String(column)">
-                      {{ columnOptionLabel(column) }}
+                    <SelectItem v-for="option in columnOptions" :key="option" :value="String(option)">
+                      {{ columnOptionLabel(option) }}
                     </SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
+              </FormField>
             </div>
           </div>
         </div>
 
         <!-- Preview -->
         <div v-if="hasValidRows && !result" class="space-y-3 pt-4 border-t">
-          <h3 class="text-sm font-medium text-muted-foreground">{{ t('attendeeImport.previewTitle') }}</h3>
+          <SectionHeader class="mb-0" :title="t('attendeeImport.previewTitle')" />
           <p class="text-sm">{{ t('attendeeImport.rowCount', { count: rows.length }) }}</p>
           <div class="max-h-72 overflow-auto border rounded-md">
             <table class="w-full text-xs text-left">
@@ -323,12 +322,12 @@ function close() {
 
         <!-- Result -->
         <div v-if="result" role="status" class="space-y-3 pt-4 border-t">
-          <h3 class="text-sm font-medium text-muted-foreground">{{ t('attendeeImport.resultTitle') }}</h3>
+          <SectionHeader class="mb-0" :title="t('attendeeImport.resultTitle')" />
           <p class="text-sm font-medium">
             {{ t('attendeeImport.resultSummary', { added: result.added, skipped: result.skipped.length }) }}
           </p>
           <div v-if="result.skipped.length > 0" class="space-y-2">
-            <h4 class="text-sm font-medium text-muted-foreground">{{ t('attendeeImport.skippedTitle') }}</h4>
+            <SectionHeader as="h4" class="mb-0" :title="t('attendeeImport.skippedTitle')" />
             <div class="max-h-72 overflow-auto border rounded-md">
               <table class="w-full text-xs text-left">
                 <thead class="bg-muted sticky top-0">

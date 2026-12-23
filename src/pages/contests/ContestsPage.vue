@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, Plus, Trophy } from 'lucide-vue-next'
+import { Plus, Trophy } from 'lucide-vue-next'
+import { EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -11,6 +12,7 @@ import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel, periodKeyFor, periodStartContaining } from '@/lib/contest-period'
+import { CONTEST_PERIOD_STATUS_TONE } from '@/lib/status-tones'
 import type { ContestSummary, ContestOrganizer, ContestPeriodStatus } from '@/types/contest'
 
 const { t, locale } = useI18n()
@@ -48,14 +50,6 @@ const statusLabels = computed<Record<ContestPeriodStatus, string>>(() => ({
   FINALIZED: t('contests.periodFinalized'),
   CANCELLED: t('contests.periodCancelled'),
 }))
-
-const statusBadgeClass: Record<ContestPeriodStatus, string> = {
-  UPCOMING: 'bg-muted text-muted-foreground',
-  OPEN: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
-  GRACE: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
-  FINALIZED: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
-  CANCELLED: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
-}
 
 const loadContests = async () => {
   isLoading.value = true
@@ -135,41 +129,37 @@ onMounted(() => {
 <template>
   <AppLayout :title="t('nav.contests').toLocaleUpperCase(locale)">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full flex flex-col gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <Button
-              v-for="tab in (['active', 'upcoming', 'past'] as const)"
-              :key="tab"
-              variant="outline"
-              size="sm"
-              :class="statusTab === tab ? 'border-primary text-primary' : ''"
-              @click="statusTab = tab; applyFilter()"
-            >
-              {{ tab === 'active' ? t('contests.tabActive') : tab === 'upcoming' ? t('contests.tabUpcoming') : t('contests.tabPast') }}
-            </Button>
-            <Select v-model="organizerFilter" @update:model-value="applyFilter()">
-              <SelectTrigger class="w-full sm:w-[220px]">
-                <SelectValue :placeholder="t('contests.allOrganizers')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="ALL_ORGANIZERS">
-                  {{ t('contests.allOrganizers') }}
-                </SelectItem>
-                <SelectItem v-for="o in organizers" :key="o.id" :value="o.id">
-                  {{ o.isHeadquarters ? t('contests.headquarters') : o.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div class="trac-top-actions">
-          <Button v-if="canCreateContest" variant="outline" class="trac-page-action-btn" @click="showCreateSheet = true">
+      <FilterBar layout="inline">
+        <Button
+          v-for="tab in (['active', 'upcoming', 'past'] as const)"
+          :key="tab"
+          variant="outline"
+          size="sm"
+          :class="statusTab === tab ? 'border-primary text-primary' : ''"
+          @click="statusTab = tab; applyFilter()"
+        >
+          {{ tab === 'active' ? t('contests.tabActive') : tab === 'upcoming' ? t('contests.tabUpcoming') : t('contests.tabPast') }}
+        </Button>
+        <Select v-model="organizerFilter" @update:model-value="applyFilter()">
+          <SelectTrigger class="w-full sm:w-[220px]">
+            <SelectValue :placeholder="t('contests.allOrganizers')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem :value="ALL_ORGANIZERS">
+              {{ t('contests.allOrganizers') }}
+            </SelectItem>
+            <SelectItem v-for="o in organizers" :key="o.id" :value="o.id">
+              {{ o.isHeadquarters ? t('contests.headquarters') : o.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <template v-if="canCreateContest" #actions>
+          <Button variant="outline" class="trac-page-action-btn" @click="showCreateSheet = true">
             <Plus class="h-4 w-4" />
             {{ t('contests.create') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <p v-if="!isLoading" class="text-sm text-muted-foreground">
         {{ contests.length }}/{{ total }} {{ t('contests.nameEntity') }}
@@ -179,9 +169,7 @@ onMounted(() => {
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div v-for="i in 6" :key="i" class="h-40 rounded-lg bg-muted animate-pulse" />
       </div>
-      <div v-else-if="contests.length === 0" class="py-8 text-center">
-        <p class="text-sm text-muted-foreground">{{ t('contests.empty') }}</p>
-      </div>
+      <EmptyState v-else-if="contests.length === 0" :message="t('contests.empty')" />
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <RouterLink
           v-for="c in contests"
@@ -194,7 +182,7 @@ onMounted(() => {
               <h3 class="font-medium truncate">{{ c.name }}</h3>
               <p class="text-sm text-muted-foreground mt-1">{{ c.organizerName }}</p>
             </div>
-            <Trophy class="h-5 w-5 text-amber-500 dark:text-amber-400 shrink-0" aria-hidden="true" />
+            <Trophy class="h-5 w-5 text-warning shrink-0" aria-hidden="true" />
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-muted-foreground">
             <span>{{ t(`contests.scoring.${c.metric}.title`) }}</span>
@@ -202,9 +190,7 @@ onMounted(() => {
             <span>{{ contestRecurrenceLabel(c.recurrence, t) }}</span>
           </div>
           <div v-for="p in [cardPeriod(c)]" :key="p.key ?? 'none'" class="flex flex-wrap items-center gap-2 mt-3">
-            <span v-if="p.status" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="statusBadgeClass[p.status]">
-              {{ statusLabels[p.status] }}
-            </span>
+            <StatusBadge v-if="p.status" :tone="CONTEST_PERIOD_STATUS_TONE[p.status]">{{ statusLabels[p.status] }}</StatusBadge>
             <span v-if="p.key && p.key !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(p.key, t, locale) }}</span>
             <span v-if="p.status === 'OPEN' && timeLeft(p.end)" class="text-xs text-muted-foreground">
               {{ t('contests.timeLeft', { time: timeLeft(p.end) }) }}
@@ -214,10 +200,7 @@ onMounted(() => {
       </div>
 
       <div v-if="hasMore && !isLoading" class="pt-4">
-        <Button variant="outline" class="trac-load-more-btn" :disabled="isLoadingMore" @click="loadMore">
-          <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-          {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-        </Button>
+        <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
       </div>
 
       <!-- Room above the mobile bottom navigation -->

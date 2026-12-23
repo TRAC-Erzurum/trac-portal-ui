@@ -1,0 +1,452 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { toast } from 'vue-sonner'
+import { Clock, Package, Plus, Radio, Save, Search, Trash2 } from 'lucide-vue-next'
+import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import {
+  AlertBanner,
+  AutocompleteCombobox,
+  ConfirmDialog,
+  EmptyState,
+  FilterBar,
+  FormField,
+  FormSheet,
+  LoadMoreButton,
+  MobileFab,
+  SearchInput,
+  SectionHeader,
+  StatusBadge,
+} from '@/components/shared'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
+import { Button, type ButtonVariants } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { PasswordInput } from '@/components/ui/password-input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
+import { Textarea } from '@/components/ui/textarea'
+import { useConfirm, useTokenColor } from '@/composables'
+import type { ColorToken } from '@/lib/css-color'
+import {
+  CONTEST_PERIOD_STATUS_TONE,
+  FEEDBACK_GITHUB_STATUS_TONE,
+  LOGBOOK_ENTRY_STATUS_TONE,
+  MEMBERSHIP_STATUS_TONE,
+  NET_SCHEDULER_STATUS_TONE,
+  NET_STATUS_TONE,
+  OBSERVATION_CONFIDENCE_TONE,
+  OBSERVATION_SEVERITY_TONE,
+  OBSERVATION_STATUS_TONE,
+  PUBLICATION_STATUS_TONE,
+  ROLE_TONE,
+} from '@/lib/status-tones'
+import { TONES, TONE_DOT_CLASS, TONE_TEXT_CLASS } from '@/lib/tone'
+
+/**
+ * Development-only catalog of tokens and shared components (route `/design-system`).
+ * Not part of the production bundle, so its sample text is hardcoded in Turkish.
+ */
+const confirm = useConfirm()
+const tokenColor = useTokenColor()
+
+const TOKENS: ColorToken[] = [
+  'background', 'foreground', 'card', 'popover', 'primary', 'primary-foreground', 'secondary',
+  'muted', 'muted-foreground', 'accent', 'border', 'input', 'ring',
+  'destructive', 'destructive-strong', 'success', 'success-strong', 'warning', 'warning-strong',
+  'info', 'info-strong', 'severity-high', 'severity-high-strong',
+  'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
+]
+const swatches = computed(() => TOKENS.map((name) => ({ name, value: tokenColor(name) })))
+
+const TYPE_SCALE = [
+  ['text-3xs', '10px, yoğun kart etiketleri'],
+  ['text-2xs', '11px, ikincil kart bilgisi'],
+  ['text-xs', '12px, alan etiketi ve rozet'],
+  ['text-sm', '14px, gövde ve bölüm başlığı'],
+  ['text-base', '16px, form girdisi'],
+  ['text-lg font-semibold', '18px, diyalog başlığı'],
+  ['text-2xl font-bold', '24px, sayfa başlığı'],
+] as const
+
+const STATUS_MAPPINGS = [
+  { name: 'CONTEST_PERIOD_STATUS_TONE', map: CONTEST_PERIOD_STATUS_TONE },
+  { name: 'LOGBOOK_ENTRY_STATUS_TONE', map: LOGBOOK_ENTRY_STATUS_TONE },
+  { name: 'PUBLICATION_STATUS_TONE', map: PUBLICATION_STATUS_TONE },
+  { name: 'OBSERVATION_SEVERITY_TONE', map: OBSERVATION_SEVERITY_TONE },
+  { name: 'OBSERVATION_CONFIDENCE_TONE', map: OBSERVATION_CONFIDENCE_TONE },
+  { name: 'OBSERVATION_STATUS_TONE', map: OBSERVATION_STATUS_TONE },
+  { name: 'NET_STATUS_TONE', map: NET_STATUS_TONE },
+  { name: 'NET_SCHEDULER_STATUS_TONE', map: NET_SCHEDULER_STATUS_TONE },
+  { name: 'MEMBERSHIP_STATUS_TONE', map: MEMBERSHIP_STATUS_TONE },
+  { name: 'FEEDBACK_GITHUB_STATUS_TONE', map: FEEDBACK_GITHUB_STATUS_TONE },
+  { name: 'ROLE_TONE', map: ROLE_TONE },
+]
+
+const BUTTON_VARIANTS: NonNullable<ButtonVariants['variant']>[] = [
+  'outline', 'default', 'destructive', 'secondary', 'ghost', 'link',
+]
+
+const text = ref('')
+const textarea = ref('')
+const select = ref('')
+const checked = ref(true)
+const password = ref('')
+const date = ref('')
+const city = ref('')
+const segment = ref('a')
+const showErrors = ref(true)
+const error = computed(() => (showErrors.value ? 'Bu alan zorunludur' : undefined))
+
+const isLoadingMore = ref(false)
+function loadMore() {
+  isLoadingMore.value = true
+  window.setTimeout(() => (isLoadingMore.value = false), 1200)
+}
+
+const sheetSize = ref<'md' | 'lg' | 'xl'>('md')
+const sheetOpen = ref(false)
+const customFooterOpen = ref(false)
+const isSubmitting = ref(false)
+function openSheet(size: 'md' | 'lg' | 'xl') {
+  sheetSize.value = size
+  sheetOpen.value = true
+}
+function submitSheet() {
+  isSubmitting.value = true
+  window.setTimeout(() => {
+    isSubmitting.value = false
+    sheetOpen.value = false
+    toast.success('Kaydedildi')
+  }, 1200)
+}
+
+const dialogOpen = ref(false)
+const isDeleting = ref(false)
+const confirmText = ref('')
+function openDialog() {
+  confirmText.value = ''
+  dialogOpen.value = true
+}
+function deleteItem() {
+  isDeleting.value = true
+  window.setTimeout(() => {
+    isDeleting.value = false
+    dialogOpen.value = false
+  }, 1200)
+}
+
+const confirmResult = ref('-')
+async function ask(destructive: boolean) {
+  const ok = await confirm(
+    destructive
+      ? { title: 'Kaydı sil', description: 'Bu işlem geri alınamaz.', confirmLabel: 'Sil', destructive: true }
+      : 'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+  )
+  confirmResult.value = String(ok)
+}
+async function askTwice() {
+  const first = confirm('Birinci soru')
+  await new Promise((resolve) => window.setTimeout(resolve, 600))
+  const second = confirm('İkinci soru, birincinin yerini aldı')
+  confirmResult.value = `birinci: ${await first}, ikinci: ${await second}`
+}
+</script>
+
+<template>
+  <main class="mx-auto max-w-6xl px-4 py-8 pb-32">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold lg:text-3xl">Tasarım sistemi</h1>
+        <p class="text-sm text-muted-foreground">
+          Yalnızca geliştirme ortamında görünür. Kurallar: docs/conventions/design-system.md
+        </p>
+      </div>
+      <ThemeToggle />
+    </div>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="Renk tokenları" />
+      <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        <li v-for="swatch in swatches" :key="swatch.name" class="rounded-lg border p-2">
+          <div class="h-10 rounded-md border" :style="{ backgroundColor: `var(--${swatch.name})` }" />
+          <p class="mt-2 text-xs font-medium">{{ swatch.name }}</p>
+          <p class="text-2xs text-muted-foreground">{{ swatch.value }}</p>
+        </li>
+      </ul>
+      <div class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+        <span
+          v-for="tone in TONES"
+          :key="tone"
+          class="inline-flex items-center gap-2 text-sm"
+          :class="TONE_TEXT_CLASS[tone]"
+        >
+          <span class="size-2.5 rounded-full" :class="TONE_DOT_CLASS[tone]" aria-hidden="true" />
+          {{ tone }}
+        </span>
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="Yazı ölçeği" />
+      <div class="space-y-2">
+        <p v-for="[name, usage] in TYPE_SCALE" :key="name" :class="name">
+          {{ name }} · {{ usage }}
+        </p>
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section class="space-y-4">
+      <SectionHeader as="h2" title="Button" />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button v-for="variant in BUTTON_VARIANTS" :key="variant" :variant="variant">{{ variant }}</Button>
+        <Button variant="outline" disabled>disabled</Button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm"><Save class="mr-2 h-4 w-4" />sm</Button>
+        <Button variant="outline">default</Button>
+        <Button variant="outline" size="lg">lg</Button>
+        <Button variant="outline" size="icon" aria-label="Ekle"><Plus /></Button>
+        <Button variant="outline" class="trac-btn-destructive-outlined">
+          <Trash2 class="mr-2 h-4 w-4" />trac-btn-destructive-outlined
+        </Button>
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="Girdi bileşenleri">
+        <template #actions>
+          <Button variant="outline" size="sm" @click="showErrors = !showErrors">
+            {{ showErrors ? 'Hataları gizle' : 'Hataları göster' }}
+          </Button>
+        </template>
+      </SectionHeader>
+      <div class="grid gap-8 md:grid-cols-2">
+        <div class="space-y-4">
+          <p class="text-xs text-muted-foreground">Yalın</p>
+          <Input v-model="text" placeholder="Input" aria-label="Input" />
+          <Input model-value="Devre dışı" disabled aria-label="Devre dışı" />
+          <Select v-model="select">
+            <SelectTrigger class="w-full" aria-label="Select"><SelectValue placeholder="Select" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="a">Birinci</SelectItem>
+              <SelectItem value="b">İkinci</SelectItem>
+            </SelectContent>
+          </Select>
+          <Textarea v-model="textarea" placeholder="Textarea" aria-label="Textarea" />
+          <div class="flex items-center gap-2">
+            <Checkbox id="ds-check" v-model="checked" />
+            <Label for="ds-check">Checkbox</Label>
+          </div>
+          <SearchInput v-model="text" placeholder="SearchInput" />
+        </div>
+        <div class="space-y-4">
+          <p class="text-xs text-muted-foreground">FormField ile</p>
+          <FormField v-slot="{ field }" label="Ad" required hint="Kayıtta görünen ad" :error="error">
+            <Input v-bind="field" v-model="text" />
+          </FormField>
+          <FormField v-slot="{ field }" label="Tür" :error="error">
+            <Select v-model="select">
+              <SelectTrigger v-bind="field" class="w-full"><SelectValue placeholder="Seçin" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="a">Birinci</SelectItem>
+                <SelectItem value="b">İkinci</SelectItem>
+              </SelectContent>
+            </Select>
+          </FormField>
+          <FormField v-slot="{ field }" label="Açıklama" hint="En fazla 500 karakter" :error="error">
+            <Textarea v-bind="field" v-model="textarea" />
+          </FormField>
+          <FormField v-slot="{ id, invalid }" label="Tarih" :error="error">
+            <DateTimePicker :id="id" v-model="date" :invalid="invalid" />
+          </FormField>
+          <FormField v-slot="{ field }" label="İl" :error="error">
+            <AutocompleteCombobox v-bind="field" v-model="city" :options="['Ankara', 'Erzurum', 'İzmir']" />
+          </FormField>
+          <FormField v-slot="{ field }" label="Parola" :error="error">
+            <PasswordInput v-bind="field" v-model="password" />
+          </FormField>
+          <FormField v-slot="{ labelId }" group label="Seçenek (group)" hint="Tek girdisi olmayan alanlar">
+            <SegmentedControl
+              v-model="segment"
+              :aria-labelledby="labelId"
+              :options="[{ value: 'a', label: 'Birinci' }, { value: 'b', label: 'İkinci' }]"
+            />
+          </FormField>
+        </div>
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section class="space-y-4">
+      <SectionHeader as="h2" title="StatusBadge" />
+      <div class="flex flex-wrap items-center gap-2">
+        <StatusBadge v-for="tone in TONES" :key="tone" :tone="tone">{{ tone }}</StatusBadge>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <StatusBadge v-for="tone in TONES" :key="tone" :tone="tone" size="sm">{{ tone }} sm</StatusBadge>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <StatusBadge v-for="tone in TONES" :key="tone" :tone="tone" dot>{{ tone }}</StatusBadge>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <StatusBadge tone="info"><template #icon><Radio /></template>ikonlu</StatusBadge>
+        <StatusBadge tone="warning" size="sm"><template #icon><Clock /></template>ikonlu sm</StatusBadge>
+        <StatusBadge tone="primary" as="a" href="#">bağlantı</StatusBadge>
+      </div>
+      <dl class="space-y-2">
+        <div v-for="mapping in STATUS_MAPPINGS" :key="mapping.name" class="flex flex-wrap items-center gap-2">
+          <dt class="text-xs text-muted-foreground">{{ mapping.name }}</dt>
+          <dd v-for="(tone, status) in mapping.map" :key="status">
+            <StatusBadge :tone="tone">{{ status }}</StatusBadge>
+          </dd>
+        </div>
+      </dl>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section class="space-y-3">
+      <SectionHeader as="h2" title="AlertBanner" />
+      <AlertBanner
+        v-for="tone in TONES"
+        :key="tone"
+        role="note"
+        :tone="tone"
+        :title="tone"
+        message="Bilgilendirme metni burada yer alır."
+      />
+      <AlertBanner role="note" tone="warning" title="Eylemli" message="Operatör profili eksik.">
+        <template #action><Button variant="outline" size="sm">Tamamla</Button></template>
+      </AlertBanner>
+      <AlertBanner role="note" tone="warning" size="sm" message="Küçük boy, form içinde." />
+      <AlertBanner role="note" tone="neutral" size="sm" :icon="null">İkonsuz, <strong>zengin</strong> içerik.</AlertBanner>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="EmptyState" />
+      <div class="grid gap-3 md:grid-cols-3">
+        <EmptyState class="rounded-lg border" message="Yalnızca mesaj" />
+        <EmptyState class="rounded-lg border" :icon="Package" compact message="compact" />
+        <EmptyState
+          class="rounded-lg border border-dashed"
+          :icon="Search"
+          title="Sonuç bulunamadı"
+          message="Aramayı değiştirin."
+        >
+          <template #action><Button variant="outline" size="sm">Aramayı temizle</Button></template>
+        </EmptyState>
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="ConfirmDialog ve useConfirm" />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="outline" @click="ask(false)">confirm('...')</Button>
+        <Button variant="outline" @click="ask(true)">confirm({ destructive })</Button>
+        <Button variant="outline" @click="askTwice">Yerini alan istek</Button>
+        <Button variant="outline" @click="openDialog">ConfirmDialog + loading + confirmDisabled</Button>
+        <span class="text-sm text-muted-foreground" data-testid="confirm-result">Sonuç: {{ confirmResult }}</span>
+      </div>
+      <ConfirmDialog
+        v-model:open="dialogOpen"
+        title="Ekipmanı sil"
+        description="Ekipman ve fotoğrafları silinecek."
+        confirm-label="Sil"
+        destructive
+        :loading="isDeleting"
+        :confirm-disabled="confirmText.trim() !== 'IC-9700'"
+        @confirm="deleteItem"
+      >
+        <FormField v-slot="{ field }" label="Onaylamak için IC-9700 yazın">
+          <Input v-bind="field" v-model="confirmText" autocomplete="off" />
+        </FormField>
+      </ConfirmDialog>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="FormSheet" />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button v-for="size in (['md', 'lg', 'xl'] as const)" :key="size" variant="outline" @click="openSheet(size)">
+          {{ size }}
+        </Button>
+        <Button variant="outline" @click="customFooterOpen = true">footer slotu</Button>
+      </div>
+      <FormSheet
+        v-model:open="sheetOpen"
+        title="Kayıt düzenle"
+        description="Gövde kayar, alt bilgi sabit kalır."
+        :size="sheetSize"
+        :submitting="isSubmitting"
+        @submit="submitSheet"
+      >
+        <FormField v-for="n in 12" :key="n" v-slot="{ field }" :label="`Alan ${n}`">
+          <Input v-bind="field" />
+        </FormField>
+        <Button type="button" variant="outline" @click="ask(true)">Sheet üstünde onay</Button>
+      </FormSheet>
+      <FormSheet v-model:open="customFooterOpen" title="Özel alt bilgi">
+        <p class="text-sm">Açıklamasız sheet.</p>
+        <template #footer="{ cancel }">
+          <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">Kapat</Button>
+        </template>
+      </FormSheet>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="FilterBar" />
+      <p class="mb-2 text-xs text-muted-foreground">stacked</p>
+      <FilterBar>
+        <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
+        <Select v-for="n in 2" :key="n" v-model="select">
+          <SelectTrigger class="w-full min-w-[120px] flex-1 sm:w-auto" aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
+          <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
+        </Select>
+        <template #actions>
+          <Button variant="outline" class="trac-page-action-btn"><Plus class="h-4 w-4" />Oluştur</Button>
+        </template>
+      </FilterBar>
+      <p class="mb-2 text-xs text-muted-foreground">inline</p>
+      <FilterBar layout="inline">
+        <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
+        <Select v-model="select">
+          <SelectTrigger class="flex-1 sm:w-[180px] sm:flex-none" aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
+          <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
+        </Select>
+      </FilterBar>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader title="SectionHeader, ikon ve eylem" :icon="Package">
+        <template #actions>
+          <Button variant="outline" size="sm">Tümünü gör</Button>
+        </template>
+      </SectionHeader>
+      <SectionHeader as="h2" title="LoadMoreButton" />
+      <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
+      <p class="mt-4 text-sm text-muted-foreground lg:hidden">MobileFab sağ altta görünür.</p>
+      <p class="mt-4 hidden text-sm text-muted-foreground lg:block">MobileFab yalnızca lg altında görünür.</p>
+      <MobileFab label="Yeni kayıt" @click="openSheet('md')" />
+    </section>
+  </main>
+</template>

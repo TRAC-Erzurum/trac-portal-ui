@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, Plus } from 'lucide-vue-next'
+import { Plus } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import CreateBranchSheet from '@/components/branches/CreateBranchSheet.vue'
-import { BranchCard, BranchCardSkeleton, SearchInput } from '@/components/shared'
+import { BranchCard, BranchCardSkeleton, EmptyState, FilterBar, LoadMoreButton, SearchInput } from '@/components/shared'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
@@ -149,33 +149,35 @@ onMounted(() => {
 <template>
   <AppLayout :title="t('nav.branches').toLocaleUpperCase(locale)">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:w-1/2 lg:min-w-0 grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-2 items-center">
-          <SearchInput
-            v-model="search"
-            :placeholder="t('branches.searchPlaceholder')"
-          />
-          <div
-            v-if="canCreate"
-            class="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer select-none w-full lg:w-auto min-w-0"
-            @click="toggleShowDeleted"
-          >
-            <Checkbox
-              :checked="includeInactive"
-              class="pointer-events-none"
+      <FilterBar>
+        <template #search>
+          <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-2 items-center">
+            <SearchInput
+              v-model="search"
+              :placeholder="t('branches.searchPlaceholder')"
             />
-            <span class="text-sm font-medium leading-none">
-              {{ t('branches.showDeleted') }}
-            </span>
+            <div
+              v-if="canCreate"
+              class="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer select-none w-full lg:w-auto min-w-0"
+              @click="toggleShowDeleted"
+            >
+              <Checkbox
+                :checked="includeInactive"
+                class="pointer-events-none"
+              />
+              <span class="text-sm font-medium leading-none">
+                {{ t('branches.showDeleted') }}
+              </span>
+            </div>
           </div>
-        </div>
-        <div class="trac-top-actions">
+        </template>
+        <template #actions>
           <Button v-if="canCreate" variant="outline" @click="showCreateSheet = true" class="trac-page-action-btn">
             <Plus class="h-4 w-4" />
             {{ t('branches.create') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <Separator />
 
@@ -183,9 +185,7 @@ onMounted(() => {
         <BranchCardSkeleton v-for="i in 6" :key="i" />
       </div>
 
-      <div v-else-if="branches.length === 0" class="py-4 text-center">
-        <p class="text-sm text-muted-foreground">{{ t('branches.noResults') }}</p>
-      </div>
+      <EmptyState v-else-if="branches.length === 0" :message="t('branches.noResults')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <BranchCard
@@ -205,15 +205,7 @@ onMounted(() => {
           {{ branches.length }}/{{ total }} {{ t('branches.nameEntity') }}
         </p>
         <div v-if="hasMore && !isLoading" class="order-1 lg:order-2 w-full lg:w-auto">
-          <Button
-            variant="outline"
-            class="trac-load-more-btn"
-            :disabled="isLoadingMore"
-            @click="loadMore"
-          >
-            <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-            {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-          </Button>
+          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
         </div>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster'
+import { EmptyState } from '@/components/shared'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { formatTime } from '@/lib/formatters'
@@ -16,6 +17,7 @@ import type { ObservationType, RankedObservation } from '@/types/disaster'
 const TURKEY_CENTER: [number, number] = [39.93, 32.85]
 const MAP_ZOOM = 6
 
+/** Category colors of the marker layer, with white icons on top: literal, the same in both themes. */
 const TYPE_COLOR: Partial<Record<ObservationType, string>> = {
   COLLAPSED_BUILDING: '#dc2626',
   DAMAGED_BUILDING: '#ea580c',
@@ -310,9 +312,11 @@ const mapOptions = {
 </script>
 
 <template>
-  <div v-if="observations.length === 0 && !allowCreate" class="py-8 text-center rounded-lg border border-border/50">
-    <p class="text-sm text-muted-foreground">{{ t('disaster.mapEmpty') }}</p>
-  </div>
+  <EmptyState
+    v-if="observations.length === 0 && !allowCreate"
+    class="rounded-lg border border-border/50"
+    :message="t('disaster.mapEmpty')"
+  />
   <div v-else class="h-72 lg:h-[34rem] rounded-lg overflow-hidden border border-border/50">
     <LMap
       ref="mapRef"

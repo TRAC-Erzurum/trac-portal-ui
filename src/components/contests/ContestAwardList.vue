@@ -3,6 +3,7 @@ import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Download } from 'lucide-vue-next'
+import { EmptyState } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { translateError } from '@/i18n'
 import { api, API_BASE } from '@/lib/api'
@@ -61,7 +62,7 @@ watch(() => props.operatorId, () => load())
 <template>
   <div class="space-y-2">
     <p v-if="isLoading" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
-    <p v-else-if="awards.length === 0" class="text-sm text-muted-foreground">{{ t('contests.noAwards') }}</p>
+    <EmptyState v-else-if="awards.length === 0" compact :message="t('contests.noAwards')" />
     <div v-for="award in awards" :key="award.id" class="flex items-center justify-between gap-2 rounded border border-border/50 p-3">
       <div class="min-w-0">
         <p class="text-sm font-medium truncate">{{ award.contestName }}</p>

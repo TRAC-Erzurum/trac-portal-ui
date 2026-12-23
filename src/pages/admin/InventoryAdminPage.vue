@@ -2,14 +2,14 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Boxes, Loader2, Plus, Trash2, X } from 'lucide-vue-next'
+import { Boxes, Loader2, Plus } from 'lucide-vue-next'
 import CategoryTree from '@/components/inventory/CategoryTree.vue'
 import CreateCategorySheet from '@/components/inventory/CreateCategorySheet.vue'
 import EditCategorySheet from '@/components/inventory/EditCategorySheet.vue'
 import StatusManagement from '@/components/inventory/StatusManagement.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import { ConfirmDialog, EmptyState, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -133,30 +133,24 @@ onMounted(() => {
   <AppLayout :title="t('inventory.inventoryManagement')">
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <div>
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-            <Boxes class="h-4 w-4" />
-            {{ t('inventory.categories') }}
-          </h3>
-          <Button
-            variant="outline"
-            size="sm"
-            @click="isCreateCategorySheetOpen = true"
-            :aria-label="t('inventory.createCategory')"
-          >
-            <Plus class="h-4 w-4 mr-2" />
-            {{ t('inventory.createCategory') }}
-          </Button>
-        </div>
+        <SectionHeader :icon="Boxes" :title="t('inventory.categories')">
+          <template #actions>
+            <Button variant="outline" size="sm" @click="isCreateCategorySheetOpen = true">
+              <Plus class="h-4 w-4 mr-2" />
+              {{ t('inventory.createCategory') }}
+            </Button>
+          </template>
+        </SectionHeader>
 
         <div v-if="isLoadingCategories" class="flex items-center justify-center py-12">
           <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
 
-        <div v-else-if="categories.length === 0" class="text-center py-8">
-          <Boxes class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-          <p class="text-sm text-muted-foreground">{{ t('inventory.noCategoriesYet') }}</p>
-        </div>
+        <EmptyState
+          v-else-if="categories.length === 0"
+          :icon="Boxes"
+          :message="t('inventory.noCategoriesYet')"
+        />
 
         <CategoryTree
           v-else
@@ -189,30 +183,14 @@ onMounted(() => {
       @updated="handleCategoryUpdated"
     />
 
-    <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('inventory.deleteCategory') }}</DialogTitle>
-          <DialogDescription>
-            {{ deletingCategory?.name }}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="outline"
-            @click="confirmCategoryDelete"
-            :disabled="isDeleting"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4 mr-2" />
-            {{ isDeleting ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteDialog"
+      :title="t('inventory.deleteCategory')"
+      :description="deletingCategory?.name"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeleting"
+      @confirm="confirmCategoryDelete"
+    />
   </AppLayout>
 </template>

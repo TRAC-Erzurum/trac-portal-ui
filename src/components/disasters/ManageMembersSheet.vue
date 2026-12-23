@@ -3,17 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Check, Search, Trash2 } from 'lucide-vue-next'
+import { ConfirmDialog, EmptyState, FormField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import {
   Select,
   SelectContent,
@@ -222,9 +214,7 @@ async function confirmRemove() {
       </SheetHeader>
 
       <div class="space-y-6 py-4 px-1">
-        <div v-if="members.length === 0" class="py-4 text-center text-sm text-muted-foreground">
-          {{ t('disaster.noMembers') }}
-        </div>
+        <EmptyState v-if="members.length === 0" compact :message="t('disaster.noMembers')" />
         <ul v-else class="space-y-3">
           <li
             v-for="member in members"
@@ -267,12 +257,16 @@ async function confirmRemove() {
             {{ t('disaster.userPickerLimitation') }}
           </p>
 
-          <div v-if="canSearchUsers" class="space-y-2">
-            <Label for="member-user-search">{{ t('disaster.userIdOrEmail') }}</Label>
+          <FormField
+            v-if="canSearchUsers"
+            id="member-user-search"
+            v-slot="{ field }"
+            :label="t('disaster.userIdOrEmail')"
+          >
             <div class="relative">
               <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                id="member-user-search"
+                v-bind="field"
                 v-model="userSearch"
                 type="text"
                 :placeholder="t('disaster.userSearchPlaceholder')"
@@ -297,22 +291,20 @@ async function confirmRemove() {
                 </button>
               </div>
             </div>
-          </div>
+          </FormField>
 
-          <div v-else class="space-y-2">
-            <Label for="member-user-id">{{ t('disaster.userIdOrEmail') }}</Label>
+          <FormField v-else id="member-user-id" v-slot="{ field }" :label="t('disaster.userIdOrEmail')">
             <Input
-              id="member-user-id"
+              v-bind="field"
               v-model="userIdInput"
               type="text"
               :placeholder="t('disaster.userIdOrEmailPlaceholder')"
             />
-          </div>
+          </FormField>
 
-          <div class="space-y-2">
-            <Label for="member-role">{{ t('disaster.memberRole') }}</Label>
+          <FormField id="member-role" v-slot="{ field }" :label="t('disaster.memberRole')">
             <Select v-model="selectedRole">
-              <SelectTrigger id="member-role" class="w-full">
+              <SelectTrigger v-bind="field" class="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -320,7 +312,7 @@ async function confirmRemove() {
                 <SelectItem value="FIELD_OFFICER">{{ t('disaster.roleFieldOfficer') }}</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
 
           <Button variant="outline" class="w-full" :disabled="isAdding" @click="handleAddMember">
             <Check class="h-4 w-4 mr-2" />
@@ -331,21 +323,13 @@ async function confirmRemove() {
     </SheetContent>
   </Sheet>
 
-  <Dialog v-model:open="showRemoveDialog">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{{ t('disaster.removeMember') }}</DialogTitle>
-        <DialogDescription>{{ t('disaster.removeMemberConfirm') }}</DialogDescription>
-      </DialogHeader>
-      <DialogFooter class="gap-2 sm:gap-0">
-        <Button variant="outline" :disabled="isRemoving" @click="showRemoveDialog = false">
-          {{ t('common.cancel') }}
-        </Button>
-        <Button variant="destructive" class="trac-btn-destructive-outlined" :disabled="isRemoving" @click="confirmRemove">
-          <Trash2 v-if="!isRemoving" class="h-4 w-4 mr-2" />
-          {{ isRemoving ? t('common.loading') : t('common.delete') }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <ConfirmDialog
+    v-model:open="showRemoveDialog"
+    :title="t('disaster.removeMember')"
+    :description="t('disaster.removeMemberConfirm')"
+    :confirm-label="t('common.delete')"
+    destructive
+    :loading="isRemoving"
+    @confirm="confirmRemove"
+  />
 </template>

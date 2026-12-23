@@ -2,11 +2,8 @@
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
+import { FormField, FormSheet } from '@/components/shared'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import NameTemplateInput from '@/components/nets/NameTemplateInput.vue'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { translateError } from '@/i18n'
@@ -146,6 +143,9 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
   validators.value,
   { name: name, callSign: callSignField }
 )
+
+const errorOf = (fieldName: string) =>
+  shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
 
 const scheduledTimeDisplay = computed(() => {
   const raw = scheduler.value?.scheduledTime ?? '20:00:00'
@@ -292,148 +292,119 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('scheduler.edit') }}</SheetTitle>
-        <SheetDescription>{{ t('scheduler.editDescription') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('scheduler.edit')"
+    :description="t('scheduler.editDescription')"
+    :submitting="isLoading"
+    :submit-disabled="isLoadingDetail || !scheduler"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <div v-if="isLoadingDetail" class="py-2 text-sm text-muted-foreground">
+      {{ t('common.loading') }}
+    </div>
 
-      <div v-if="isLoadingDetail" class="py-6 text-sm text-muted-foreground">
-        {{ t('common.loading') }}
+    <template v-else-if="scheduler">
+      <FormField id="branch" v-slot="{ field }" :label="t('nets.branch')">
+        <Input v-bind="field" :model-value="branchDisplayName" type="text" disabled class="w-full bg-muted" />
+      </FormField>
+
+      <FormField id="callSign" v-slot="{ field }" :label="t('nets.branchCallSign')" :error="errorOf('callSign')">
+        <Select v-model="selectedCallSignId" :disabled="!branchDisplayName || isLoadingCallSigns">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue :placeholder="t('nets.selectCallSign')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="cs in branchCallSigns" :key="cs.id" :value="cs.id">
+              {{ cs.callSign }} {{ cs.isDefault ? `(${t('branches.defaultCallSign')})` : '' }}
+            </SelectItem>
+            <SelectItem :value="CALL_SIGN_MANUAL">{{ t('nets.callSignManual') }}</SelectItem>
+          </SelectContent>
+        </Select>
+        <Input
+          v-if="selectedCallSignId === CALL_SIGN_MANUAL"
+          id="callSignManual"
+          :model-value="manualCallSign"
+          :placeholder="t('nets.callSignManualPlaceholder')"
+          @update:model-value="manualCallSign = String($event).toUpperCase()"
+        />
+      </FormField>
+
+      <FormField
+        group
+        :label="t('nets.nameTemplate')"
+        :error="errorOf('name')"
+        :hint="`${t('nets.namePreview')}: ${namePreview}`"
+        class="min-w-0 break-words"
+      >
+        <NameTemplateInput v-model="name" :placeholder-keys="SCHEDULER_PLACEHOLDER_KEYS" />
+      </FormField>
+
+      <FormField
+        v-if="certificateTemplates.length > 0"
+        id="certificateTemplate"
+        v-slot="{ field }"
+        :label="t('certificates.template')"
+      >
+        <Select v-model="selectedCertificateTemplateId" :disabled="isLoadingCertificateTemplates">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue :placeholder="t('certificates.noTemplate')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem :value="NO_TEMPLATE_VALUE">{{ t('certificates.noTemplate') }}</SelectItem>
+            <SelectItem v-for="tpl in certificateTemplates" :key="tpl.id" :value="tpl.id">
+              {{ tpl.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+
+      <FormField
+        id="startDate"
+        v-slot="{ field }"
+        :label="t('scheduler.startDate')"
+        :hint="t('error.schedulerStartDateImmutable')"
+      >
+        <Input v-bind="field" :model-value="scheduler.startDate" type="date" disabled class="w-full bg-muted" />
+      </FormField>
+
+      <FormField id="recurrence" v-slot="{ field }" :label="t('scheduler.recurrence')">
+        <Select v-model="recurrence">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="one_time">{{ t('scheduler.oneTime') }}</SelectItem>
+            <SelectItem value="daily">{{ t('scheduler.daily') }}</SelectItem>
+            <SelectItem value="weekly">{{ t('scheduler.weekly') }}</SelectItem>
+            <SelectItem value="monthly">{{ t('scheduler.monthly') }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+
+      <FormField v-if="recurrence !== 'one_time'" id="endDate" v-slot="{ field }" :label="t('scheduler.endDate')">
+        <Input v-bind="field" v-model="endDate" type="date" class="w-full" />
+      </FormField>
+
+      <div class="grid grid-cols-2 gap-4">
+        <FormField id="scheduledTime" v-slot="{ field }" :label="t('nets.scheduledTime')">
+          <Input v-bind="field" v-model="scheduledTime" type="time" class="w-full" />
+        </FormField>
+        <FormField id="estimatedDuration" v-slot="{ field }" :label="t('nets.estimatedDuration')">
+          <div class="flex items-center gap-2">
+            <Input
+              v-bind="field"
+              v-model.number="estimatedDurationMinutes"
+              type="number"
+              min="1"
+              max="480"
+              class="w-full"
+            />
+            <span class="shrink-0 text-sm text-muted-foreground">{{ t('nets.minutes') }}</span>
+          </div>
+        </FormField>
       </div>
-
-      <template v-else-if="scheduler">
-        <form @submit.prevent="handleSubmit" class="space-y-6 py-2 px-1">
-          <div class="space-y-2">
-            <Label for="branch">{{ t('nets.branch') }}</Label>
-            <Input
-              id="branch"
-              :model-value="branchDisplayName"
-              type="text"
-              disabled
-              class="w-full bg-muted"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <Label for="callSign">{{ t('nets.branchCallSign') }}</Label>
-            <Select v-model="selectedCallSignId" :disabled="!branchDisplayName || isLoadingCallSigns">
-              <SelectTrigger
-                id="callSign"
-                class="w-full"
-                :class="shouldShowError('callSign', isSubmitted) ? 'border-destructive' : ''"
-              >
-                <SelectValue :placeholder="t('nets.selectCallSign')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="cs in branchCallSigns" :key="cs.id" :value="cs.id">
-                  {{ cs.callSign }} {{ cs.isDefault ? `(${t('branches.defaultCallSign')})` : '' }}
-                </SelectItem>
-                <SelectItem :value="CALL_SIGN_MANUAL">{{ t('nets.callSignManual') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Input
-              v-if="selectedCallSignId === CALL_SIGN_MANUAL"
-              id="callSignManual"
-              :model-value="manualCallSign"
-              @update:model-value="manualCallSign = String($event).toUpperCase()"
-              :placeholder="t('nets.callSignManualPlaceholder')"
-            />
-            <p v-if="shouldShowError('callSign', isSubmitted)" class="text-xs text-destructive">
-              {{ getFieldError('callSign') }}
-            </p>
-          </div>
-
-          <div class="space-y-2">
-            <Label for="name">{{ t('nets.nameTemplate') }}</Label>
-            <NameTemplateInput
-              id="name"
-              v-model="name"
-              :placeholder-keys="SCHEDULER_PLACEHOLDER_KEYS"
-              :class="shouldShowError('name', isSubmitted) ? 'border-destructive' : ''"
-            />
-            <p v-if="shouldShowError('name', isSubmitted)" class="text-xs text-destructive">
-              {{ getFieldError('name') }}
-            </p>
-            <p class="text-xs text-muted-foreground break-words whitespace-normal min-w-0">
-              {{ t('nets.namePreview') }}: {{ namePreview }}
-            </p>
-          </div>
-
-          <div v-if="certificateTemplates.length > 0" class="space-y-2">
-            <Label for="certificateTemplate">{{ t('certificates.template') }}</Label>
-            <Select v-model="selectedCertificateTemplateId" :disabled="isLoadingCertificateTemplates">
-              <SelectTrigger id="certificateTemplate" class="w-full">
-                <SelectValue :placeholder="t('certificates.noTemplate')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="NO_TEMPLATE_VALUE">{{ t('certificates.noTemplate') }}</SelectItem>
-                <SelectItem v-for="tpl in certificateTemplates" :key="tpl.id" :value="tpl.id">
-                  {{ tpl.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div class="space-y-2">
-            <Label for="startDate">{{ t('scheduler.startDate') }}</Label>
-            <Input
-              id="startDate"
-              :model-value="scheduler.startDate"
-              type="date"
-              disabled
-              class="w-full bg-muted"
-            />
-            <p class="text-xs text-muted-foreground">{{ t('error.schedulerStartDateImmutable') }}</p>
-          </div>
-
-          <div class="space-y-2">
-            <Label for="recurrence">{{ t('scheduler.recurrence') }}</Label>
-            <Select v-model="recurrence">
-              <SelectTrigger id="recurrence" class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="one_time">{{ t('scheduler.oneTime') }}</SelectItem>
-                <SelectItem value="daily">{{ t('scheduler.daily') }}</SelectItem>
-                <SelectItem value="weekly">{{ t('scheduler.weekly') }}</SelectItem>
-                <SelectItem value="monthly">{{ t('scheduler.monthly') }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div v-if="recurrence !== 'one_time'" class="space-y-2">
-            <Label for="endDate">{{ t('scheduler.endDate') }}</Label>
-            <Input id="endDate" v-model="endDate" type="date" class="w-full" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-4">
-            <div class="space-y-2">
-              <Label for="scheduledTime">{{ t('nets.scheduledTime') }}</Label>
-              <Input id="scheduledTime" v-model="scheduledTime" type="time" class="w-full" />
-            </div>
-            <div class="space-y-2">
-              <Label for="estimatedDuration">{{ t('nets.estimatedDuration') }}</Label>
-              <div class="flex items-center gap-2">
-                <Input id="estimatedDuration" v-model.number="estimatedDurationMinutes" type="number" min="1" max="480" class="w-full" />
-                <span class="text-sm text-muted-foreground shrink-0">{{ t('nets.minutes') }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="trac-sheet-actions">
-            <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-              <X class="h-4 w-4 mr-2" />
-              {{ t('common.cancel') }}
-            </Button>
-            <Button type="submit" class="trac-sheet-btn" :disabled="isLoading">
-              <Check class="h-4 w-4 mr-2" />
-              {{ t('common.save') }}
-            </Button>
-          </div>
-        </form>
-      </template>
-    </SheetContent>
-  </Sheet>
+    </template>
+  </FormSheet>
 </template>

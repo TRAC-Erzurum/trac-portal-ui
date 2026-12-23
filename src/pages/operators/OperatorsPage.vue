@@ -2,13 +2,20 @@
 import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { ChevronDown, Trash2, Upload } from 'lucide-vue-next'
+import { Upload } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { OperatorCard, OperatorCardSkeleton, SearchInput } from '@/components/shared'
+import {
+  ConfirmDialog,
+  EmptyState,
+  FilterBar,
+  LoadMoreButton,
+  OperatorCard,
+  OperatorCardSkeleton,
+  SearchInput,
+} from '@/components/shared'
 import ImportOperatorsSheet from '@/components/operators/ImportOperatorsSheet.vue'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
 import { api } from '@/lib/api'
@@ -169,24 +176,26 @@ onMounted(() => {
 <template>
   <AppLayout :title="t('nav.operators').toLocaleUpperCase(locale)">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:w-1/2 lg:min-w-0 grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
-          <SearchInput
-            v-model="search"
-            :placeholder="t('operators.searchPlaceholder')"
-          />
-          <Select v-model="membershipFilter" class="w-full min-w-0">
-            <SelectTrigger class="w-full">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('operators.membershipAll') }}</SelectItem>
-              <SelectItem value="registered">{{ t('operators.membershipRegistered') }}</SelectItem>
-              <SelectItem value="unregistered">{{ t('operators.membershipUnregistered') }}</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-        <div class="trac-top-actions">
+      <FilterBar>
+        <template #search>
+          <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
+            <SearchInput
+              v-model="search"
+              :placeholder="t('operators.searchPlaceholder')"
+            />
+            <Select v-model="membershipFilter" class="w-full min-w-0">
+              <SelectTrigger class="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{{ t('operators.membershipAll') }}</SelectItem>
+                <SelectItem value="registered">{{ t('operators.membershipRegistered') }}</SelectItem>
+                <SelectItem value="unregistered">{{ t('operators.membershipUnregistered') }}</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        </template>
+        <template #actions>
           <Button
             v-if="authStore.canManageRequestQueues"
             variant="outline"
@@ -197,8 +206,8 @@ onMounted(() => {
             <Upload class="h-4 w-4 mr-2" />
             {{ t('operators.import') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <Separator />
 
@@ -206,9 +215,7 @@ onMounted(() => {
         <OperatorCardSkeleton v-for="i in 6" :key="i" />
       </div>
 
-      <div v-else-if="operators.length === 0" class="py-4 text-center">
-        <p class="text-sm text-muted-foreground">{{ t('operators.noResults') }}</p>
-      </div>
+      <EmptyState v-else-if="operators.length === 0" :message="t('operators.noResults')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <OperatorCard
@@ -238,38 +245,20 @@ onMounted(() => {
           {{ operators.length }}/{{ total }} {{ t('operators.name') }}
         </p>
         <div v-if="hasMore && !isLoading" class="order-1 lg:order-2 w-full lg:w-auto">
-          <Button
-            variant="outline"
-            class="trac-load-more-btn"
-            :disabled="isLoadingMore"
-            @click="loadMore"
-          >
-            <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-            {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-          </Button>
+          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
         </div>
       </div>
     </div>
 
-    <Dialog v-model:open="showDeleteDialog">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('operators.deleteOperator') }}</DialogTitle>
-          <DialogDescription>
-            {{ t('operators.deleteOperatorConfirm') }}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter class="gap-2 sm:gap-0">
-          <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="destructive" class="trac-btn-destructive-outlined" @click="confirmDelete" :disabled="isDeleting">
-            <Trash2 v-if="!isDeleting" class="h-4 w-4 mr-2" />
-            {{ isDeleting ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteDialog"
+      :title="t('operators.deleteOperator')"
+      :description="t('operators.deleteOperatorConfirm')"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeleting"
+      @confirm="confirmDelete"
+    />
 
     <ImportOperatorsSheet
       v-model:open="isImportSheetOpen"

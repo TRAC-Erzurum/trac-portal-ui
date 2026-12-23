@@ -44,6 +44,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Below text-xs. Registered in src/lib/utils.ts so tailwind-merge reads them as font sizes. */
+  --text-2xs: 0.6875rem;
+  --text-3xs: 0.625rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -63,6 +66,15 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-warning: var(--warning);
+  --color-warning-strong: var(--warning-strong);
+  --color-info: var(--info);
+  --color-info-strong: var(--info-strong);
+  --color-severity-high: var(--severity-high);
+  --color-severity-high-strong: var(--severity-high-strong);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -98,6 +110,17 @@
   --accent: oklch(0.96 0 0);
   --accent-foreground: oklch(0.2 0 0);
   --destructive: oklch(0.577 0.245 27.33);
+  /* Status tokens: the base value is for dots, tints (bg-x/10, /15) and borders (border-x/30);
+     the -strong value is text and icons, at least 4.5:1 on tints up to /20. */
+  --destructive-strong: oklch(0.495 0.213 27.518);
+  --success: oklch(0.723 0.219 149.579);
+  --success-strong: oklch(0.5 0.154 150.069);
+  --warning: oklch(0.769 0.188 70.08);
+  --warning-strong: oklch(0.54 0.163 48.998);
+  --info: oklch(0.623 0.214 259.815);
+  --info-strong: oklch(0.488 0.243 264.376);
+  --severity-high: oklch(0.705 0.213 47.604);
+  --severity-high-strong: oklch(0.53 0.195 38.402);
   --border: oklch(0.9 0 0);
   --input: oklch(0.9 0 0);
   --ring: oklch(0.28 0.18 265);
@@ -132,6 +155,15 @@
   --accent: oklch(0.25 0 0);
   --accent-foreground: oklch(0.98 0 0);
   --destructive: oklch(0.704 0.191 22.22);
+  --destructive-strong: oklch(0.704 0.191 22.22);
+  --success: oklch(0.723 0.219 149.579);
+  --success-strong: oklch(0.792 0.209 151.711);
+  --warning: oklch(0.769 0.188 70.08);
+  --warning-strong: oklch(0.828 0.189 84.429);
+  --info: oklch(0.623 0.214 259.815);
+  --info-strong: oklch(0.707 0.165 254.624);
+  --severity-high: oklch(0.705 0.213 47.604);
+  --severity-high-strong: oklch(0.75 0.183 55.934);
   --border: oklch(0.3 0 0);
   --input: oklch(0.3 0 0);
   --ring: oklch(0.55 0.2 265);
@@ -211,7 +243,7 @@
   }
 
   .trac-avatar-overlay-btn-danger {
-    @apply text-white hover:bg-red-500/50;
+    @apply text-white hover:bg-destructive/50;
   }
 
   .trac-chip-remove-btn {

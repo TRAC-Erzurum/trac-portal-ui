@@ -3,18 +3,19 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, X, XCircle } from 'lucide-vue-next'
+import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
+import { ConfirmDialog, EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
 import { translateError } from '@/i18n'
 import { formatDateTime } from '@/lib/formatters'
 import { contestGraceLabel, contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel } from '@/lib/contest-period'
+import { CONTEST_PERIOD_STATUS_TONE } from '@/lib/status-tones'
 import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestPeriodStatus } from '@/types/contest'
@@ -49,14 +50,6 @@ const periodStatusLabels = computed<Record<ContestPeriodStatus, string>>(() => (
   FINALIZED: t('contests.periodFinalized'),
   CANCELLED: t('contests.periodCancelled'),
 }))
-
-const periodStatusClass: Record<ContestPeriodStatus, string> = {
-  UPCOMING: 'bg-muted text-muted-foreground',
-  OPEN: 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-400',
-  GRACE: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400',
-  FINALIZED: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400',
-  CANCELLED: 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-400',
-}
 
 function periodLabel(p: ContestPeriod): string {
   return contestPeriodLabel(p.key, t, locale.value)
@@ -172,7 +165,7 @@ onMounted(() => fetchContest())
         <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
           <div class="flex justify-center sm:justify-start shrink-0">
             <div class="h-24 w-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center">
-              <Trophy class="h-12 w-12 text-amber-500 dark:text-amber-400" aria-hidden="true" />
+              <Trophy class="h-12 w-12 text-warning" aria-hidden="true" />
             </div>
           </div>
           <div class="flex-1 min-w-0 space-y-4">
@@ -186,9 +179,9 @@ onMounted(() => fetchContest())
                   <CalendarClock class="h-4 w-4 shrink-0" aria-hidden="true" />
                   {{ scheduleSummary }}
                 </span>
-                <span v-if="contest.cancelledAt" class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="periodStatusClass.CANCELLED">
+                <StatusBadge v-if="contest.cancelledAt" :tone="CONTEST_PERIOD_STATUS_TONE.CANCELLED">
                   {{ t('contests.periodCancelled') }}
-                </span>
+                </StatusBadge>
               </div>
               <div v-if="contest.canManage" class="flex flex-wrap items-center gap-2 shrink-0">
                 <Button variant="outline" size="sm" @click="isEditSheetOpen = true">
@@ -234,26 +227,24 @@ onMounted(() => fetchContest())
         <Separator class="my-8" />
 
         <section>
-          <div class="flex items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Trophy class="h-4 w-4" aria-hidden="true" />
-              {{ t('contests.standings') }}
-            </h3>
-            <Select v-if="periods.length > 1" v-model="selectedPeriodKey">
-              <SelectTrigger class="w-auto min-w-[160px]"><SelectValue /></SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <SectionHeader :icon="Trophy" :title="t('contests.standings')">
+            <template v-if="periods.length > 1" #actions>
+              <Select v-model="selectedPeriodKey">
+                <SelectTrigger class="w-auto min-w-[160px]"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </template>
+          </SectionHeader>
 
           <div v-if="currentPeriod" class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-3">
-            <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium" :class="periodStatusClass[currentPeriod.status]">{{ periodStatusLabels[currentPeriod.status] }}</span>
+            <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[currentPeriod.status]">{{ periodStatusLabels[currentPeriod.status] }}</StatusBadge>
             <span>{{ formatDateTime(currentPeriod.start, locale) }} – {{ formatDateTime(currentPeriod.end, locale) }}</span>
             <span v-if="currentPeriod.status === 'GRACE'">{{ t('contests.finalizesAt', { time: formatDateTime(currentPeriod.finalizesAt, locale) }) }}</span>
           </div>
 
-          <p v-if="currentPeriod?.status === 'UPCOMING'" class="py-8 text-center text-sm text-muted-foreground">{{ t('contests.notStarted') }}</p>
+          <EmptyState v-if="currentPeriod?.status === 'UPCOMING'" :message="t('contests.notStarted')" />
           <p v-else-if="currentPeriod && (currentPeriod.status === 'OPEN' || currentPeriod.status === 'GRACE')" class="text-xs text-muted-foreground mb-3">{{ t('contests.liveNote') }}</p>
 
           <div v-if="isLoadingStandings" class="space-y-2">
@@ -280,17 +271,16 @@ onMounted(() => fetchContest())
                   <td class="py-2 pr-3">{{ row.operatorName }}</td>
                   <td class="py-2 pr-3">{{ row.score }}</td>
                   <td class="py-2">
-                    <span v-for="a in row.awards" :key="a" class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground mr-1">
-                      <Medal v-if="a === 'RANK'" class="h-3 w-3" aria-hidden="true" />
-                      <Target v-else class="h-3 w-3" aria-hidden="true" />
+                    <StatusBadge v-for="a in row.awards" :key="a" class="mr-1">
+                      <template #icon><component :is="a === 'RANK' ? Medal : Target" aria-hidden="true" /></template>
                       {{ a === 'RANK' ? t('contests.awardTypeRank') : t('contests.awardTypeThreshold') }}
-                    </span>
+                    </StatusBadge>
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
-          <p v-else-if="standings && currentPeriod?.status !== 'UPCOMING'" class="py-8 text-center text-sm text-muted-foreground">{{ t('contests.noStandings') }}</p>
+          <EmptyState v-else-if="standings && currentPeriod?.status !== 'UPCOMING'" :message="t('contests.noStandings')" />
         </section>
       </template>
 
@@ -308,11 +298,11 @@ onMounted(() => fetchContest())
         </SheetHeader>
         <div class="py-4 px-1 space-y-2">
           <p v-if="isLoadingBreakdown" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
-          <p v-else-if="breakdownItems.length === 0" class="text-sm text-muted-foreground">{{ t('contests.noBreakdown') }}</p>
+          <EmptyState v-else-if="breakdownItems.length === 0" compact :message="t('contests.noBreakdown')" />
           <div v-for="(item, i) in breakdownItems" :key="i" class="rounded border border-border/50 p-3 text-sm">
             <div class="flex items-center justify-between gap-2">
               <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
-              <span v-if="!item.counted" class="text-xs text-amber-600 dark:text-amber-400">{{ t('contests.notCounted') }}</span>
+              <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>
             </div>
             <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
               {{ [item.netName, item.stationCallSign, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' — ') }}
@@ -325,42 +315,24 @@ onMounted(() => fetchContest())
       </SheetContent>
     </Sheet>
 
-    <Dialog :open="showCancelDialog" @update:open="showCancelDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('contests.cancelConfirmTitle') }}</DialogTitle>
-          <DialogDescription>{{ t('contests.cancelConfirm') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" :disabled="isBusy" @click="showCancelDialog = false">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="outline" class="trac-btn-destructive-outlined" :disabled="isBusy" @click="cancelContest">
-            <XCircle class="h-4 w-4" />
-            {{ isBusy ? t('common.loading') : t('contests.cancel') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showCancelDialog"
+      :title="t('contests.cancelConfirmTitle')"
+      :description="t('contests.cancelConfirm')"
+      :confirm-label="t('contests.cancel')"
+      destructive
+      :loading="isBusy"
+      @confirm="cancelContest"
+    />
 
-    <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('contests.deleteConfirmTitle') }}</DialogTitle>
-          <DialogDescription>{{ t('contests.deleteConfirm') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" :disabled="isBusy" @click="showDeleteDialog = false">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="outline" class="trac-btn-destructive-outlined" :disabled="isBusy" @click="deleteContest">
-            <Trash2 class="h-4 w-4" />
-            {{ isBusy ? t('common.loading') : t('contests.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteDialog"
+      :title="t('contests.deleteConfirmTitle')"
+      :description="t('contests.deleteConfirm')"
+      :confirm-label="t('contests.delete')"
+      destructive
+      :loading="isBusy"
+      @confirm="deleteContest"
+    />
   </AppLayout>
 </template>

@@ -2,10 +2,7 @@
 import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
+import { FormField, FormSheet } from '@/components/shared'
 import { PasswordInput } from '@/components/ui/password-input'
 import { translateError } from '@/i18n'
 import type { ApiError } from '@/lib/api'
@@ -33,6 +30,11 @@ function resetForm() {
   currentPassword.value = ''
   newPassword.value = ''
   confirmPassword.value = ''
+}
+
+function handleOpenChange(isOpen: boolean) {
+  if (!isOpen) resetForm()
+  emit('update:open', isOpen)
 }
 
 async function handleSubmit() {
@@ -69,53 +71,32 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="val => { if (!val) resetForm(); emit('update:open', val) }">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('profile.changePassword') }}</SheetTitle>
-        <SheetDescription>{{ t('profile.changePasswordDesc') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('profile.changePassword')"
+    :description="t('profile.changePasswordDesc')"
+    :submit-label="t('profile.changePassword')"
+    :submitting-label="t('common.loading')"
+    :submitting="isLoading"
+    :submit-disabled="!canSubmit"
+    @update:open="handleOpenChange"
+    @submit="handleSubmit"
+  >
+    <FormField
+      id="currentPassword"
+      v-slot="{ field }"
+      :label="t('profile.currentPassword')"
+      :hint="t('profile.currentPasswordHint')"
+    >
+      <PasswordInput v-bind="field" v-model="currentPassword" placeholder="••••••••" />
+    </FormField>
 
-      <form @submit.prevent="handleSubmit" class="space-y-4 pb-6">
-        <div class="space-y-2">
-          <Label for="currentPassword">{{ t('profile.currentPassword') }}</Label>
-          <PasswordInput
-            id="currentPassword"
-            v-model="currentPassword"
-            placeholder="••••••••"
-          />
-          <p class="text-xs text-muted-foreground">{{ t('profile.currentPasswordHint') }}</p>
-        </div>
+    <FormField id="newPassword" v-slot="{ field }" :label="t('profile.newPassword')">
+      <PasswordInput v-bind="field" v-model="newPassword" placeholder="••••••••" />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="newPassword">{{ t('profile.newPassword') }}</Label>
-          <PasswordInput
-            id="newPassword"
-            v-model="newPassword"
-            placeholder="••••••••"
-          />
-        </div>
-
-        <div class="space-y-2">
-          <Label for="confirmPassword">{{ t('form.passwordConfirm') }}</Label>
-          <PasswordInput
-            id="confirmPassword"
-            v-model="confirmPassword"
-            placeholder="••••••••"
-          />
-        </div>
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :disabled="!canSubmit || isLoading">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isLoading ? t('common.loading') : t('profile.changePassword') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <FormField id="confirmPassword" v-slot="{ field }" :label="t('form.passwordConfirm')">
+      <PasswordInput v-bind="field" v-model="confirmPassword" placeholder="••••••••" />
+    </FormField>
+  </FormSheet>
 </template>

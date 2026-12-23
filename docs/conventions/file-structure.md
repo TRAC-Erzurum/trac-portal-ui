@@ -4,12 +4,14 @@
 
 | Need | Location |
 |---|---|
-| Shared UI piece used across features | `src/components/shared/` |
+| Shared UI piece used across features | `src/components/shared/` (export from `index.ts`) |
 | Feature-specific component | `src/components/<feature>/` |
-| shadcn-vue primitive | `src/components/ui/` (generated; do not hand-edit) |
+| shadcn-vue based primitive | `src/components/ui/` (has project changes; do not edit in feature work) |
 | Vue reactive logic (`useX`, `getX`) | `src/composables/` (export from `index.ts`) |
 | Pure function, formatter, API client | `src/lib/` |
 | Route-level page | `src/pages/<feature>/` |
+| Development-only page | `src/pages/dev/`, registered in the router only when `import.meta.env.DEV` |
+| Domain status to color tone | `src/lib/status-tones.ts` |
 | Pinia store | `src/stores/` |
 | Shared TypeScript types | `src/types/` |
 | Static constants | `src/constants/` |
@@ -19,12 +21,14 @@ Check existing utilities before creating new ones:
 
 - `getAvatarUrl`, `useAvatarUrl` (`@/composables`)
 - `formatDateTime`, `formatDateShort`, `formatCallSign` (`@/lib/formatters`)
-- `getRoleBadgeClass` (`@/lib/ui-helpers`)
+- `roleTone` and the `*_TONE` maps (`@/lib/status-tones`): tone of a status, for `StatusBadge`.
+- `useConfirm` (`@/composables`): promise-based confirmation
+- `useTokenColor` (`@/composables`): color tokens as `rgb()` strings for ECharts and Leaflet
 - `cn` (`@/lib/utils`): class merging with `clsx` + `tailwind-merge`
 - `translateError` (`@/i18n`)
 - `DateTimePicker` (`@/components/ui/date-time-picker`): date or date + time input in the app UI language and the browser time zone. Do not use native `type="date"`/`"time"`/`"datetime-local"` inputs; they follow the browser language. Convert its local value with `localInputToIso` (`@/lib/local-date-time`) at the API boundary.
 - `SegmentedControl` (`@/components/shared/SegmentedControl.vue`): a single choice among a few short options
-- Shared cards from `@/components/shared`
+- Shared cards and design system components from `@/components/shared` (see the table in `components.md`)
 
 ## Import order (script block)
 

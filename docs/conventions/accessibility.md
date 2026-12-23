@@ -7,5 +7,5 @@
 - Announce dynamic changes that a user cannot see (async results, counts) through a live region or a toast.
 - Contrast: 4.5:1 for normal text, 3:1 for large text, in both light and dark themes.
 - Never rely on color alone. Pair status colors with text or an icon.
-- Headings follow a logical order: one `h1` comes from `AppLayout`; sections use `h3` with the section-title classes.
+- Headings follow a logical order: one `h1` comes from `AppLayout`; sections use `SectionHeader` (`h3` by default).
 - Respect `prefers-reduced-motion` for any new animation.

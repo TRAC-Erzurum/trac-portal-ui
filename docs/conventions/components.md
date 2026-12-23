@@ -11,18 +11,65 @@
 ## Primitives
 
 - Use the existing shadcn-vue primitives from `@/components/ui/` (Button, Input, Select, Sheet, Dialog, DropdownMenu, Checkbox, Skeleton, Separator, Avatar, ...).
-- Do not hand-edit files under `src/components/ui/`. They are generated and kept close to upstream.
+- `src/components/ui/` started from shadcn-vue but contains project changes: every `Button` variant is outlined, `Sheet` uses `z-[900]`, menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input` and `user-avatar` are our own. Do not regenerate these files from upstream, and do not edit them as part of feature work.
 - Do not add a new UI library. Do not use `Card` for page sections.
+
+## Which component to use when
+
+These come from `@/components/shared` unless noted. See them live at `/design-system` (development only).
+
+| Need | Use | Not |
+|---|---|---|
+| Status, role or short label pill | `StatusBadge` with a tone from `@/lib/status-tones` | a `rounded-full` span with color classes |
+| Message that stays on the page or in a form | `AlertBanner` | a tinted `div` |
+| Short feedback after an action | `toast` (`vue-sonner`) | `AlertBanner` |
+| Nothing to show in a list or section | `EmptyState` (`compact` in panels and sheets) | a centered `div` |
+| Yes/no question before an action | `useConfirm()` (`@/composables`) | native `confirm()` |
+| Confirmation that shows request progress, extra content or a required input | `ConfirmDialog` | a hand-built `Dialog` |
+| Label, hint and error around a control | `FormField` | separate `Label` and error `p` |
+| Create or edit form | `FormSheet` | `Sheet` with a hand-built footer |
+| Details, or several independent forms in one panel | `Sheet` | `FormSheet` |
+| Title row of a section | `SectionHeader` | an `h3` with repeated classes |
+| Next page of a list | `LoadMoreButton` | a hand-built button |
+| Create action on mobile | `MobileFab` | a fixed `Button` |
+| Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |
+| One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
+
+```vue
+<StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[period.status]">{{ label }}</StatusBadge>
+
+<FormSheet v-model:open="open" :title="t('...')" size="lg" :submitting="isSaving" @submit="save">
+  <FormField v-slot="{ field }" :label="t('...')" required :error="nameError">
+    <Input v-bind="field" v-model="name" />
+  </FormField>
+</FormSheet>
+```
+
+```ts
+const confirm = useConfirm()
+if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destructive: true }))) return
+```
+
+`FormField` notes:
+- Bind `field` to the focusable control: `Input`, `Textarea`, `SelectTrigger`, `Checkbox`, `PasswordInput`, `CallSignInput`, `AutocompleteCombobox`.
+- `DateTimePicker` has its own props: use `v-slot="{ id, invalid }"` with `:id` and `:invalid`.
+- For radio cards, toggles and other sets of controls add `group` and pass `labelId` as `aria-labelledby` where the control accepts it.
+- `label` and `hint` also exist as slots for rich content. They may be added or removed while the field is mounted.
+- With a `#label` or `#hint` slot, put the control in `<template #default="{ field }">`.
+
+`ConfirmDialog` notes:
+- `loading` disables both buttons and blocks Escape. `confirmDisabled` blocks only the confirm button, for example until the user types a name.
+- Put extra content (a warning, a field) in the default slot. It does not close on an outside click, and focus starts on Cancel.
 
 ## Buttons
 
 - Every button uses `variant="outline"`. Solid (`default`) buttons are not used in pages or feature components.
 - Edit and secondary actions: `variant="outline" size="sm"` with an icon and text.
-- Destructive actions: `trac-btn-destructive-outlined` (or `text-red-600 hover:text-red-700 dark:text-red-400`).
+- Destructive actions: `trac-btn-destructive-outlined`.
 
 ## Editing: Sheet, not inline or separate pages
 
-- Clicking an item opens a `Sheet` sliding from the right (the `SheetContent` default). The form lives in the sheet body; Save and Cancel are in the sheet footer (`trac-sheet-actions`).
+- Clicking an item opens a `Sheet` sliding from the right (the `SheetContent` default). Use `FormSheet`: the form lives in the scrollable body; Save and Cancel are in the footer that stays visible.
 - Do not implement inline editing or a separate edit route for a single record.
 - Escape closes the sheet (reka-ui default; do not block it without reason).
 
@@ -36,12 +83,13 @@
 
 - Separate major sections with `<Separator class="my-8" />`.
 - Do not wrap page sections in `Card`. `Card` is for repeated list items only.
-- Avoid `text-center` for content blocks; the empty state is the one exception (`py-8 text-center`).
+- Avoid `text-center` for content blocks; `EmptyState` is the one exception.
 - Full-width page content. No `max-w-*` on feature pages; auth pages are the exception.
 
 ## Confirmations and feedback
 
-- Destructive confirmation: a `Dialog` with explicit confirm and cancel buttons (the codebase has no `AlertDialog` primitive). Several pages still use native `confirm()` (e.g. `OidcClientsPage`, `NetDetailPage`); do not add new ones.
+- Confirmation: `useConfirm()`, or `ConfirmDialog` when the dialog must stay open during a request. Never use native `confirm()`.
+- `useConfirm()` resolves to `false` on Cancel, Escape or when another request replaces it. It also works in `onBeforeRouteLeave`, which accepts a promise. It cannot be used in `beforeunload`.
 - Success, info and error feedback: `toast` from `vue-sonner`. Error text goes through `translateError()` (see `i18n.md`).
 - Show loading state with a `ref<boolean>` and `try/catch/finally`; disable the triggering control while busy.
 

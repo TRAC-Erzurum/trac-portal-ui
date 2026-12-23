@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { Radio, Users } from 'lucide-vue-next'
 import StatCard from '../StatCard.vue'
+import { EmptyState } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
@@ -117,9 +118,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
           </div>
         </button>
       </div>
-      <p v-else class="text-sm text-muted-foreground py-1">
-        {{ t('dashboard.noStats') }}
-      </p>
+      <EmptyState v-else compact :message="t('dashboard.noStats')" />
     </template>
   </StatCard>
 </template>

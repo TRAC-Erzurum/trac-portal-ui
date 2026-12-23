@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, Radio, UserPlus, Activity as ActivityIcon } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
+import { Radio, UserPlus, Activity as ActivityIcon } from 'lucide-vue-next'
+import { EmptyState, LoadMoreButton, SectionHeader } from '@/components/shared'
 
 interface Activity {
   id: string
@@ -96,10 +96,7 @@ const getActivityText = (activity: Activity) => {
 
 <template>
   <section class="flex h-[310px] max-h-[310px] flex-col min-h-0 shrink-0">
-    <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4 shrink-0">
-      <ActivityIcon class="h-4 w-4" />
-      {{ t('dashboard.recentActivity') }}
-    </h3>
+    <SectionHeader class="shrink-0" :icon="ActivityIcon" :title="t('dashboard.recentActivity')" />
     
     <div v-if="isLoading" class="space-y-3 shrink-0">
       <div v-for="i in 3" :key="i" class="flex items-center gap-3">
@@ -109,9 +106,7 @@ const getActivityText = (activity: Activity) => {
       </div>
     </div>
     
-    <div v-else-if="activities.length === 0" class="text-sm text-muted-foreground py-4 shrink-0">
-      {{ t('dashboard.noActivity') }}
-    </div>
+    <EmptyState v-else-if="activities.length === 0" compact class="shrink-0" :message="t('dashboard.noActivity')" />
     
     <template v-else>
       <div
@@ -137,17 +132,13 @@ const getActivityText = (activity: Activity) => {
           <div class="h-4 flex-1 bg-muted animate-pulse rounded" />
         </div>
 
-        <Button
+        <LoadMoreButton
           v-if="hasMore"
-          variant="outline"
           size="sm"
-          class="trac-load-more-btn mt-3 w-full lg:w-auto"
-          :disabled="isLoadingMore"
-          @click="emit('loadMore')"
-        >
-          <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-          {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-        </Button>
+          class="mt-3 w-full lg:w-auto"
+          :loading="isLoadingMore"
+          @load-more="emit('loadMore')"
+        />
       </div>
     </template>
   </section>

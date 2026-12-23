@@ -3,11 +3,18 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
+import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { getUploadedFileUrl } from '@/composables'
 import { formatDateTime, formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { isFollowUpType } from '@/lib/observation-lifecycle'
+import {
+  OBSERVATION_CONFIDENCE_TONE,
+  OBSERVATION_SEVERITY_TONE,
+  OBSERVATION_STATUS_TONE,
+} from '@/lib/status-tones'
+import { TONE_DOT_CLASS } from '@/lib/tone'
 import type {
   ObservationConfidenceLabel,
   ObservationFeedbackType,
@@ -67,20 +74,6 @@ const showActionRow = computed(
   () => !props.readOnly && allowedChildTypes.value.length > 0,
 )
 
-const SEVERITY_BADGE_CLASS: Record<ObservationSeverity, string> = {
-  LOW: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-  MEDIUM: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  HIGH: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
-  CRITICAL: 'bg-red-500/15 text-red-700 dark:text-red-300',
-}
-
-const CONFIDENCE_BADGE_CLASS: Record<ObservationConfidenceLabel, string> = {
-  LIKELY_TRUE: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
-  NEEDS_CONFIRMATION: 'bg-muted text-muted-foreground',
-  CONFLICTING: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-  MISLEADING: 'bg-red-500/15 text-red-700 dark:text-red-300',
-}
-
 function recordStatusKey(o: RankedObservation): RecordStatusKey | null {
   if (o.status == null) return null
   if (o.closureRefuted) return 'CLOSURE_REFUTED'
@@ -105,12 +98,6 @@ const groupBadgeKey = computed((): 'CLOSED' | 'REFUTED' | null => {
   const g = props.observation.groupStatus
   return g === 'CLOSED' || g === 'REFUTED' ? g : null
 })
-
-const groupBadgeClass = computed(() =>
-  groupBadgeKey.value === 'REFUTED'
-    ? 'bg-red-500/15 text-red-700 dark:text-red-300'
-    : 'bg-muted text-muted-foreground',
-)
 
 // A card with one non-follow-up record shows that record's latest state;
 // a card with several records shows the open count instead.
@@ -157,14 +144,7 @@ const locationSummary = computed(() => {
 })
 
 function severityDotClass(severity: ObservationSeverity | null): string {
-  if (!severity) return 'bg-muted-foreground'
-  const map: Record<ObservationSeverity, string> = {
-    LOW: 'bg-blue-500',
-    MEDIUM: 'bg-amber-500',
-    HIGH: 'bg-orange-500',
-    CRITICAL: 'bg-red-500',
-  }
-  return map[severity]
+  return TONE_DOT_CLASS[severity ? OBSERVATION_SEVERITY_TONE[severity] : 'neutral']
 }
 
 const timeline = computed((): TimelineEntry[] => {
@@ -232,26 +212,15 @@ watch(enlargedPhotoUrl, (url) => {
             <component :is="getObservationTypeIcon(observation.type)" class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ typeLabel }}
           </h3>
-          <span
-            v-if="observation.severity"
-            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
-            :class="SEVERITY_BADGE_CLASS[observation.severity]"
-          >
+          <StatusBadge v-if="observation.severity" :tone="OBSERVATION_SEVERITY_TONE[observation.severity]" size="sm">
             {{ t(`disaster.severityLevel.${observation.severity}`) }}
-          </span>
-          <span
-            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
-            :class="CONFIDENCE_BADGE_CLASS[observation.confidenceLabel]"
-          >
+          </StatusBadge>
+          <StatusBadge :tone="OBSERVATION_CONFIDENCE_TONE[observation.confidenceLabel]" size="sm">
             {{ t(`disaster.confidence.${observation.confidenceLabel}`) }}
-          </span>
-          <span
-            v-if="groupBadgeKey"
-            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full"
-            :class="groupBadgeClass"
-          >
+          </StatusBadge>
+          <StatusBadge v-if="groupBadgeKey" :tone="OBSERVATION_STATUS_TONE[groupBadgeKey]" size="sm">
             {{ t(`disaster.recordStatus.${groupBadgeKey}`) }}
-          </span>
+          </StatusBadge>
         </div>
         <p class="mt-1 text-sm font-medium text-muted-foreground">{{ statusLine }}</p>
         <button
@@ -306,9 +275,9 @@ watch(enlargedPhotoUrl, (url) => {
           </p>
           <p v-if="entry.description" class="mt-1 text-sm">{{ entry.description }}</p>
           <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span class="text-[10px] font-medium px-1.5 py-0.5 rounded-full" :class="CONFIDENCE_BADGE_CLASS[entry.confidenceLabel]">
+            <StatusBadge :tone="OBSERVATION_CONFIDENCE_TONE[entry.confidenceLabel]" size="sm">
               {{ t(`disaster.confidence.${entry.confidenceLabel}`) }}
-            </span>
+            </StatusBadge>
             <span v-if="entry.statusKey" class="text-xs font-medium text-muted-foreground">
               {{ t(`disaster.recordStatus.${entry.statusKey}`) }}
             </span>

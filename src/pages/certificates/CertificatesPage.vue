@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Download, Loader2, UserRoundSearch } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { SearchInput } from '@/components/shared'
+import { EmptyState, SearchInput, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificatePreviewDialog from '@/components/certificates/CertificatePreviewDialog.vue'
@@ -298,15 +298,12 @@ const downloadAllCertificates = async () => {
           </div>
         </div>
 
-        <div
+        <EmptyState
           v-else-if="certificates.length === 0"
-          class="rounded-2xl border border-dashed border-border/70 bg-card/60 px-6 py-10 text-center"
-        >
-          <Award class="mx-auto h-10 w-10 text-muted-foreground/60" />
-          <p class="mt-4 text-base font-medium">
-            {{ t('certificates.noCertificates') }}
-          </p>
-        </div>
+          :icon="Award"
+          :title="t('certificates.noCertificates')"
+          class="rounded-2xl border border-dashed border-border/70 bg-card/60 px-6 py-10"
+        />
 
         <div v-else class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <article
@@ -364,7 +361,7 @@ const downloadAllCertificates = async () => {
 
       <section v-if="selectedOperator" aria-labelledby="certificates-awards-heading">
         <Separator class="my-8" />
-        <h3 id="certificates-awards-heading" class="text-sm font-medium text-muted-foreground mb-4">{{ t('contests.awardsHeading') }}</h3>
+        <SectionHeader heading-id="certificates-awards-heading" :title="t('contests.awardsHeading')" />
         <ContestAwardList :operator-id="selectedOperator.id" />
       </section>
     </div>

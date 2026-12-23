@@ -1,0 +1,226 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
+import { Edit, ImagePlus, Plus, Settings2, Trash2, X } from 'lucide-vue-next'
+import CategoryPropertyEditor from '@/components/inventory/CategoryPropertyEditor.vue'
+import { NO_PARENT_VALUE, type CategoryPropertyDraft } from '@/components/inventory/useCategoryForm'
+import { EmptyState, FormField, SectionHeader, StatusBadge } from '@/components/shared'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Separator } from '@/components/ui/separator'
+import type { CategoryWithLevel } from '@/lib/category-utils'
+
+/** Form body shared by `CreateCategorySheet` and `EditCategorySheet`. */
+defineProps<{
+  parentOptions: CategoryWithLevel<{ id: string; name: string }>[]
+  /** Photo to show: a new file's preview or the stored photo. */
+  photoUrl: string | null
+  propertiesHint?: string
+}>()
+
+const emit = defineEmits<{
+  'photo-selected': [file: File]
+  'photo-removed': []
+}>()
+
+const name = defineModel<string>('name', { required: true })
+const parentId = defineModel<string>('parentId', { required: true })
+const sortOrder = defineModel<number>('sortOrder', { required: true })
+const properties = defineModel<CategoryPropertyDraft[]>('properties', { required: true })
+
+const { t } = useI18n()
+
+const VALID_PHOTO_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+
+const showAddProperty = ref(false)
+const editingPropertyKey = ref<string | null>(null)
+
+const sortedProperties = computed(() =>
+  [...properties.value].sort((a, b) => a.sortOrder - b.sortOrder),
+)
+
+function getPropertyKey(prop: CategoryPropertyDraft): string {
+  return prop.tempId ?? prop.id ?? ''
+}
+
+function handlePropertySaved(data: Record<string, unknown>, key?: string) {
+  const fields = {
+    name: String(data.name),
+    type: String(data.type),
+    isRequired: Boolean(data.isRequired),
+    sortOrder: Number(data.sortOrder ?? 0),
+    enumValues: Array.isArray(data.enumValues) ? data.enumValues : null,
+    numberArrayMaxLength: data.numberArrayMaxLength != null ? Number(data.numberArrayMaxLength) : null,
+    minValue: data.minValue != null ? Number(data.minValue) : null,
+    maxValue: data.maxValue != null ? Number(data.maxValue) : null,
+  }
+  if (key) {
+    properties.value = properties.value.map((p) => {
+      if (getPropertyKey(p) !== key) return p
+      return p.id ? { id: p.id, ...fields } : { tempId: p.tempId, ...fields }
+    })
+  } else {
+    const tempId = `temp-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    properties.value = [...properties.value, { tempId, ...fields }]
+  }
+  showAddProperty.value = false
+  editingPropertyKey.value = null
+}
+
+function handlePropertyDelete(key: string) {
+  properties.value = properties.value.filter((p) => getPropertyKey(p) !== key)
+  editingPropertyKey.value = null
+}
+
+function handlePhotoChange(event: Event) {
+  const file = (event.target as HTMLInputElement).files?.[0]
+  if (!file) return
+
+  if (!VALID_PHOTO_TYPES.includes(file.type)) {
+    toast.error(t('error.invalidFileType'))
+    return
+  }
+  emit('photo-selected', file)
+}
+</script>
+
+<template>
+  <div class="space-y-4">
+    <FormField v-slot="{ field }" :label="t('inventory.categoryName')" required>
+      <Input v-bind="field" v-model="name" autofocus />
+    </FormField>
+
+    <FormField v-slot="{ field }" :label="t('inventory.parentCategory')">
+      <Select v-model="parentId">
+        <SelectTrigger v-bind="field" class="w-full">
+          <SelectValue :placeholder="t('inventory.noParentCategory')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem :value="NO_PARENT_VALUE">{{ t('inventory.noParentCategory') }}</SelectItem>
+          <SelectItem
+            v-for="item in parentOptions"
+            :key="item.category.id"
+            :value="item.category.id"
+          >
+            <span :style="{ paddingLeft: `${item.level * 12}px` }">{{ item.category.name }}</span>
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
+
+    <FormField v-slot="{ field }" :label="t('inventory.sortOrder')">
+      <Input v-bind="field" v-model.number="sortOrder" type="number" min="0" />
+    </FormField>
+
+    <div class="pt-2">
+      <SectionHeader as="h4" :icon="Settings2" :title="t('inventory.categoryProperties')">
+        <template #actions>
+          <Button type="button" variant="outline" size="sm" @click="showAddProperty = true">
+            <Plus class="h-4 w-4 mr-2" />
+            {{ t('inventory.addProperty') }}
+          </Button>
+        </template>
+      </SectionHeader>
+      <p v-if="propertiesHint" class="text-xs text-muted-foreground mb-4">{{ propertiesHint }}</p>
+
+      <EmptyState
+        v-if="sortedProperties.length === 0 && !showAddProperty"
+        compact
+        :message="t('common.noData')"
+      />
+
+      <div class="space-y-3">
+        <div
+          v-for="prop in sortedProperties"
+          :key="getPropertyKey(prop)"
+          class="border border-border rounded-md p-3"
+        >
+          <CategoryPropertyEditor
+            v-if="editingPropertyKey === getPropertyKey(prop)"
+            :property="prop"
+            @save="(data) => handlePropertySaved(data, getPropertyKey(prop))"
+            @cancel="editingPropertyKey = null"
+          />
+          <div v-else class="flex items-center justify-between">
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-medium text-sm">{{ prop.name }}</span>
+                <StatusBadge>{{ t(`inventory.propertyTypes.${prop.type}`) }}</StatusBadge>
+                <span v-if="prop.isRequired" class="text-xs text-warning-strong">
+                  {{ t('inventory.required') }}
+                </span>
+              </div>
+              <div v-if="prop.enumValues?.length" class="mt-1 flex flex-wrap gap-1">
+                <StatusBadge v-for="val in prop.enumValues" :key="val" class="font-normal text-foreground">
+                  {{ val }}
+                </StatusBadge>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 ml-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                class="h-7 w-7 p-0"
+                :aria-label="t('inventory.editProperty')"
+                @click="editingPropertyKey = getPropertyKey(prop)"
+              >
+                <Edit class="h-3 w-3" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                class="h-7 w-7 p-0"
+                :aria-label="t('inventory.deleteProperty')"
+                @click="handlePropertyDelete(getPropertyKey(prop))"
+              >
+                <Trash2 class="h-3 w-3" />
+              </Button>
+            </div>
+          </div>
+        </div>
+
+        <div v-if="showAddProperty" class="border border-border rounded-md p-3">
+          <CategoryPropertyEditor
+            @save="(data) => handlePropertySaved(data)"
+            @cancel="showAddProperty = false"
+          />
+        </div>
+      </div>
+    </div>
+
+    <Separator class="my-8" />
+
+    <FormField :label="t('inventory.categoryPhoto')" group>
+      <div v-if="photoUrl" class="relative w-32 h-32">
+        <img :src="photoUrl" alt="" class="w-32 h-32 rounded-md object-cover border border-border" />
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          class="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
+          :aria-label="t('common.delete')"
+          @click="emit('photo-removed')"
+        >
+          <X class="h-3 w-3" />
+        </Button>
+      </div>
+      <label
+        v-else
+        class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
+      >
+        <ImagePlus class="h-4 w-4 text-muted-foreground" />
+        <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>
+        <input
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          class="hidden"
+          @change="handlePhotoChange"
+        />
+      </label>
+    </FormField>
+  </div>
+</template>

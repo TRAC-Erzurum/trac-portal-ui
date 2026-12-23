@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { TrendingUp } from 'lucide-vue-next'
 import VChart from 'vue-echarts'
 import StatCard from '../StatCard.vue'
-import { useThemeStore } from '@/stores/theme'
+import { EmptyState } from '@/components/shared'
+import { useTokenColor } from '@/composables'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
 
@@ -23,12 +24,10 @@ const props = withDefaults(defineProps<{
 })
 
 const { t } = useI18n()
-const themeStore = useThemeStore()
+const tokenColor = useTokenColor()
 const data = ref<Entry[]>([])
 const loading = ref(true)
 const error = ref(false)
-
-const isDark = computed(() => themeStore.effectiveTheme === 'dark')
 
 const fetchData = async () => {
   try {
@@ -58,9 +57,9 @@ const chartOption = computed(() => {
   const counts = rows.map((e) => e.attendeeCount)
   const names = rows.map((e) => e.netName)
 
-  const fg = isDark.value ? '#e4e4e7' : '#18181b'
-  const muted = isDark.value ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'
-  const line = isDark.value ? '#a5b4fc' : '#0c0563'
+  const fg = tokenColor('foreground')
+  const muted = tokenColor('foreground', 0.08)
+  const line = tokenColor('primary')
 
   return {
     animationDuration: 400,
@@ -113,8 +112,6 @@ const chartOption = computed(() => {
     <div v-if="data.length" class="w-full min-h-[200px] h-[220px] sm:h-[240px]">
       <VChart class="h-full w-full" :option="chartOption" autoresize />
     </div>
-    <p v-else-if="!loading && !error" class="text-sm text-muted-foreground py-4">
-      {{ t('dashboard.noStats') }}
-    </p>
+    <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, ChevronRight } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
+import { ChevronRight } from 'lucide-vue-next'
+import { EmptyState, LoadMoreButton } from '@/components/shared'
 import SchedulerCard from '@/components/nets/SchedulerCard.vue'
 import { useAsyncStaleGuard } from '@/composables'
 import { api } from '@/lib/api'
@@ -144,9 +144,7 @@ watch(
       <div v-if="isLoading" class="py-4 text-sm text-muted-foreground">
         {{ t('common.loading') }}
       </div>
-      <div v-else-if="items.length === 0" class="py-4 text-sm text-muted-foreground">
-        {{ t('common.noResults') }}
-      </div>
+      <EmptyState v-else-if="items.length === 0" compact :message="t('common.noResults')" />
       <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
         <SchedulerCard
           v-for="s in items"
@@ -162,15 +160,7 @@ watch(
           {{ items.length }}/{{ total }} {{ t('scheduler.name') }}
         </p>
         <div v-if="hasMore" class="order-1 lg:order-2 w-full lg:w-auto">
-          <Button
-            variant="outline"
-            class="trac-load-more-btn"
-            :disabled="isLoadingMore"
-            @click="fetchList(true)"
-          >
-            <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-            {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-          </Button>
+          <LoadMoreButton :loading="isLoadingMore" @load-more="fetchList(true)" />
         </div>
       </div>
     </div>

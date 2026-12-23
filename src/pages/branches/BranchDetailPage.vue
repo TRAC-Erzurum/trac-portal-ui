@@ -3,7 +3,7 @@ import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Award, CalendarRange, Check, ChevronDown, ChevronRight, Edit, Mail, MapPin, Package, Phone, Plus, Radio, Search, TowerControl, Trash2, Users, X } from 'lucide-vue-next'
+import { Award, CalendarRange, ChevronRight, Edit, Mail, MapPin, Package, Phone, Plus, Radio, TowerControl, Trash2, Users } from 'lucide-vue-next'
 import EditBranchSheet from '@/components/branches/EditBranchSheet.vue'
 import AddMemberSheet from '@/components/branches/AddMemberSheet.vue'
 import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
@@ -21,9 +21,24 @@ import PastSchedulersSection from '@/components/nets/PastSchedulersSection.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import CommunityModule from '@/components/dashboard/CommunityModule.vue'
 import NetsAttendeesTrendWidget from '@/components/dashboard/widgets/NetsAttendeesTrendWidget.vue'
-import { CommunicationChannelCard, CommunicationChannelCardSkeleton, MemberCard, NetCard, NetCardSkeleton, SearchInput } from '@/components/shared'
+import {
+  AlertBanner,
+  CommunicationChannelCard,
+  CommunicationChannelCardSkeleton,
+  ConfirmDialog,
+  EmptyState,
+  FilterBar,
+  FormField,
+  LoadMoreButton,
+  MemberCard,
+  NetCard,
+  NetCardSkeleton,
+  SearchInput,
+  SectionHeader,
+  StatusBadge,
+} from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -32,6 +47,7 @@ import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign, formatCommunicationChannelLabel } from '@/lib/formatters'
+import { MEMBERSHIP_STATUS_TONE } from '@/lib/status-tones'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import type { CommunicationChannel } from '@/types/communication-channel'
 
@@ -399,6 +415,11 @@ const memberCallSign = (m: BranchMember) => {
   })
 }
 
+const removeMemberDescription = computed(() => {
+  const question = t('branches.removeMemberConfirmDescription')
+  return memberToRemove.value ? `${question}\n\n${memberCallSign(memberToRemove.value)}` : question
+})
+
 function branchMemberCardUser(m: BranchMember): MemberCardUserPayload {
   const op = m.operator
   if (!op) {
@@ -717,6 +738,17 @@ const openDeleteCertificateTemplateDialog = async (template: CertificateTemplate
   }
 }
 
+const deleteCertificateTemplateDescription = computed(() => {
+  const lines = [t('certificates.deleteConfirmDescription')]
+  if (netsUsingCertificateTemplate.value.length > 0) {
+    lines.push(t('certificates.templateInUseDescription', { count: netsUsingCertificateTemplate.value.length }))
+  }
+  if (contestsUsingCertificateTemplate.value.length > 0) {
+    lines.push(t('certificates.templateInUseByContestsDescription', { count: contestsUsingCertificateTemplate.value.length }))
+  }
+  return lines.join('\n\n')
+})
+
 const deleteCertificateTemplate = async () => {
   if (!selectedCertificateTemplate.value || isDeletingCertificateTemplate.value || !route.params.id) return
   isDeletingCertificateTemplate.value = true
@@ -978,9 +1010,7 @@ onMounted(() => {
                 <Users class="h-4 w-4 mr-2" />
                 {{ t('branches.joinBranch') }}
               </Button>
-              <span v-if="hasPendingRequest" class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 whitespace-nowrap">
-                {{ t('memberships.pending') }}
-              </span>
+              <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
               <template v-if="canManage && branch.isActive">
                 <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
                   <Edit class="h-4 w-4 mr-2" />
@@ -1016,14 +1046,12 @@ onMounted(() => {
             </span>
           </div>
           <div v-if="hasRejectedMembership" class="flex flex-col gap-1">
-            <span class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 w-fit">
-              {{ t('memberships.rejected') }}
-            </span>
+            <StatusBadge :tone="MEMBERSHIP_STATUS_TONE.rejected">{{ t('memberships.rejected') }}</StatusBadge>
             <p v-if="userMembership?.rejectionReason" class="text-xs text-muted-foreground max-w-md">
               {{ t('memberships.rejectedReasonDescription') }} {{ userMembership.rejectionReason }}
             </p>
           </div>
-          <span v-if="!branch.isActive" class="text-xs font-medium text-red-600 dark:text-red-400">
+          <span v-if="!branch.isActive" class="text-xs font-medium text-destructive-strong">
             {{ t('branches.deleted') }}
           </span>
           <!-- Mobile action buttons -->
@@ -1032,9 +1060,7 @@ onMounted(() => {
               <Users class="h-4 w-4 mr-2" />
               {{ t('branches.joinBranch') }}
             </Button>
-            <span v-if="hasPendingRequest" class="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300">
-              {{ t('memberships.pending') }}
-            </span>
+            <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending">{{ t('memberships.pending') }}</StatusBadge>
             <template v-if="canManage && branch.isActive">
               <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
                 <Edit class="h-4 w-4 mr-2" />
@@ -1078,27 +1104,22 @@ onMounted(() => {
 
       <template v-if="!branch?.isHeadquarters">
         <section>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <Package class="h-4 w-4" />
-              {{ t('inventory.title') }}
-            </h3>
-            <router-link :to="`/branches/${route.params.id}/inventory`">
+          <SectionHeader :icon="Package" :title="t('inventory.title')">
+            <template #actions>
+              <router-link :to="`/branches/${route.params.id}/inventory`">
               <Button variant="outline" size="sm" class="trac-page-action-btn">
                 {{ t('inventory.viewInventory') }}
                 <ChevronRight class="h-4 w-4 ml-1" />
               </Button>
             </router-link>
-          </div>
+            </template>
+          </SectionHeader>
 
           <div v-if="branchEquipmentLoading" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <EquipmentCardSkeleton v-for="i in 3" :key="i" />
           </div>
 
-          <div v-else-if="branchEquipmentTotal === 0" class="py-8 text-center">
-            <Package class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-            <p class="text-sm text-muted-foreground">{{ t('inventory.noEquipmentYet') }}</p>
-          </div>
+          <EmptyState v-else-if="branchEquipmentTotal === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
 
           <template v-else>
             <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -1130,29 +1151,28 @@ onMounted(() => {
       </template>
 
       <section>
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-          <TowerControl class="h-4 w-4" />
-          {{ t('communicationChannels.title') }}
-        </h3>
-        <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-          <div class="w-full lg:w-1/2 lg:min-w-0 grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
-            <SearchInput
-              v-model="channelSearch"
-              :placeholder="t('communicationChannels.searchPlaceholder')"
-            />
-            <Select v-model="channelTypeFilter" class="w-full min-w-0">
-              <SelectTrigger class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('communicationChannels.typeAll') }}</SelectItem>
-                <SelectItem value="vhf_uhf_repeater">{{ t('communicationChannels.vhf_uhf_repeater') }}</SelectItem>
-                <SelectItem value="echolink">{{ t('communicationChannels.echolink') }}</SelectItem>
-                <SelectItem value="aprs">{{ t('communicationChannels.aprs') }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div class="trac-top-actions">
+        <SectionHeader :icon="TowerControl" :title="t('communicationChannels.title')" />
+        <FilterBar>
+          <template #search>
+            <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
+              <SearchInput
+                v-model="channelSearch"
+                :placeholder="t('communicationChannels.searchPlaceholder')"
+              />
+              <Select v-model="channelTypeFilter" class="w-full min-w-0">
+                <SelectTrigger class="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{{ t('communicationChannels.typeAll') }}</SelectItem>
+                  <SelectItem value="vhf_uhf_repeater">{{ t('communicationChannels.vhf_uhf_repeater') }}</SelectItem>
+                  <SelectItem value="echolink">{{ t('communicationChannels.echolink') }}</SelectItem>
+                  <SelectItem value="aprs">{{ t('communicationChannels.aprs') }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </template>
+          <template #actions>
             <Button
               v-if="canManage && branch.isActive"
               variant="outline"
@@ -1165,15 +1185,12 @@ onMounted(() => {
               <Plus class="h-4 w-4" />
               {{ t('communicationChannels.create') }}
             </Button>
-          </div>
-        </div>
+          </template>
+        </FilterBar>
         <div v-if="isLoadingChannels" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" class="h-full" />
         </div>
-        <div v-else-if="channels.length === 0" class="text-center py-4">
-          <TowerControl class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-          <p class="text-sm text-muted-foreground">{{ t('communicationChannels.noInfrastructure') }}</p>
-        </div>
+        <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-stretch">
           <div v-for="ch in channels" :key="ch.id" class="flex">
             <CommunicationChannelCard
@@ -1193,10 +1210,7 @@ onMounted(() => {
             {{ channels.length }}/{{ channelsTotal }} {{ t('communicationChannels.nameEntity') }}
           </p>
           <div v-if="hasMoreChannels" class="order-1 lg:order-2 w-full lg:w-auto">
-            <Button variant="outline" class="trac-load-more-btn" :disabled="isLoadingMoreChannels" @click="loadMoreChannels">
-              <ChevronDown v-if="!isLoadingMoreChannels" class="h-4 w-4 mr-2" />
-              {{ isLoadingMoreChannels ? t('common.loading') : t('common.loadMore') }}
-            </Button>
+            <LoadMoreButton :loading="isLoadingMoreChannels" @load-more="loadMoreChannels" />
           </div>
         </div>
       </section>
@@ -1205,34 +1219,29 @@ onMounted(() => {
 
       <template v-if="isBranchMember">
         <section>
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-            <Users class="h-4 w-4" />
-            {{ t('branches.members') }}
-          </h3>
-          <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-            <div class="w-full lg:w-1/2 lg:min-w-0 grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
-              <div class="relative min-w-0">
-                <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
+          <SectionHeader :icon="Users" :title="t('branches.members')" />
+          <FilterBar>
+            <template #search>
+              <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
+                <SearchInput
                   v-model="membersSearch"
                   :placeholder="t('operators.searchPlaceholder')"
-                  class="pl-9 w-full"
                 />
+                <Select v-model="membersRoleFilter" class="w-full min-w-0">
+                  <SelectTrigger class="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{{ t('operators.roleAll') }}</SelectItem>
+                    <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
+                    <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
+                    <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
+                    <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
-              <Select v-model="membersRoleFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('operators.roleAll') }}</SelectItem>
-                  <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
-                  <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
-                  <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
-                  <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div class="trac-top-actions">
+            </template>
+            <template #actions>
               <Button
                 v-if="canManageMembers && !branch.isHeadquarters"
                 variant="outline"
@@ -1245,16 +1254,13 @@ onMounted(() => {
                 <Plus class="h-4 w-4" />
                 {{ t('branches.addMember') }}
               </Button>
-            </div>
-          </div>
+            </template>
+          </FilterBar>
 
           <div v-if="isLoadingMembers" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <div v-for="i in 6" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
           </div>
-          <div v-else-if="members.length === 0" class="text-center py-4">
-            <Users class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-            <p class="text-sm text-muted-foreground">{{ t('branches.noMembers') }}</p>
-          </div>
+          <EmptyState v-else-if="members.length === 0" :icon="Users" :message="t('branches.noMembers')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <MemberCard
               v-for="m in members"
@@ -1277,15 +1283,7 @@ onMounted(() => {
               {{ members.length }}/{{ membersTotal }} {{ t('branches.members') }}
             </p>
             <div v-if="hasMoreMembers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <Button
-                variant="outline"
-                class="trac-load-more-btn"
-                :disabled="isLoadingMoreMembers"
-                @click="loadMoreMembers"
-              >
-                <ChevronDown v-if="!isLoadingMoreMembers" class="h-4 w-4 mr-2" />
-                {{ isLoadingMoreMembers ? t('common.loading') : t('common.loadMore') }}
-              </Button>
+              <LoadMoreButton :loading="isLoadingMoreMembers" @load-more="loadMoreMembers" />
             </div>
           </div>
         </section>
@@ -1294,10 +1292,7 @@ onMounted(() => {
       <Separator class="my-8" />
 
       <section>
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-          <Award class="h-4 w-4" />
-          {{ t('certificates.title') }}
-        </h3>
+        <SectionHeader :icon="Award" :title="t('certificates.title')" />
         <div class="flex flex-wrap items-center justify-end gap-2 mb-4">
           <Button
             v-if="canManage && branch.isActive"
@@ -1315,10 +1310,7 @@ onMounted(() => {
         <div v-if="isLoadingCertificateTemplates" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <div v-for="i in 6" :key="i" class="h-48 bg-muted rounded-lg animate-pulse" />
         </div>
-        <div v-else-if="certificateTemplates.length === 0" class="text-center py-8">
-          <Award class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-          <p class="text-sm text-muted-foreground">{{ t('certificates.noTemplates') }}</p>
-        </div>
+        <EmptyState v-else-if="certificateTemplates.length === 0" :icon="Award" :message="t('certificates.noTemplates')" />
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <CertificateTemplateCard
             v-for="tpl in certificateTemplates"
@@ -1336,18 +1328,13 @@ onMounted(() => {
 
         <section aria-labelledby="branch-schedulers-heading">
           <div class="mb-4">
-            <h3 id="branch-schedulers-heading" class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <CalendarRange class="h-4 w-4" aria-hidden="true" />
-              {{ t('scheduler.title') }}
-            </h3>
-            <p class="text-xs text-muted-foreground mt-1">{{ t('scheduler.sectionSubtitle') }}</p>
+            <SectionHeader heading-id="branch-schedulers-heading" :icon="CalendarRange" :title="t('scheduler.title')" class="mb-1" />
+            <p class="text-xs text-muted-foreground">{{ t('scheduler.sectionSubtitle') }}</p>
           </div>
           <div v-if="isLoadingSchedulers" class="py-4 text-sm text-muted-foreground">
             {{ t('common.loading') }}
           </div>
-          <div v-else-if="schedulers.length === 0" class="py-4 text-sm text-muted-foreground">
-            {{ t('common.noResults') }}
-          </div>
+          <EmptyState v-else-if="schedulers.length === 0" :message="t('common.noResults')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <SchedulerCard
               v-for="s in schedulers"
@@ -1363,15 +1350,7 @@ onMounted(() => {
               {{ schedulers.length }}/{{ schedulersTotal }} {{ t('scheduler.name') }}
             </p>
             <div v-if="hasMoreSchedulers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <Button
-                variant="outline"
-                class="trac-load-more-btn"
-                :disabled="isLoadingMoreSchedulers"
-                @click="loadMoreSchedulers"
-              >
-                <ChevronDown v-if="!isLoadingMoreSchedulers" class="h-4 w-4 mr-2" />
-                {{ isLoadingMoreSchedulers ? t('common.loading') : t('common.loadMore') }}
-              </Button>
+              <LoadMoreButton :loading="isLoadingMoreSchedulers" @load-more="loadMoreSchedulers" />
             </div>
           </div>
           <PastSchedulersSection
@@ -1388,32 +1367,31 @@ onMounted(() => {
 
       <section aria-labelledby="branch-nets-heading">
         <div class="mb-4">
-          <h3 id="branch-nets-heading" class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-            <Radio class="h-4 w-4" aria-hidden="true" />
-            {{ t('nets.nets') }}
-          </h3>
-          <p class="text-xs text-muted-foreground mt-1">{{ t('nets.sessionsSectionSubtitle') }}</p>
+          <SectionHeader heading-id="branch-nets-heading" :icon="Radio" :title="t('nets.nets')" class="mb-1" />
+          <p class="text-xs text-muted-foreground">{{ t('nets.sessionsSectionSubtitle') }}</p>
         </div>
-        <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-          <div class="w-full lg:w-1/2 lg:min-w-0 grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
-            <SearchInput
-              v-model="netsSearch"
-              :placeholder="t('nets.searchPlaceholder')"
-            />
-            <Select v-model="netsStatusFilter" class="w-full min-w-0">
-              <SelectTrigger class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('nets.filterAll') }}</SelectItem>
-                <SelectItem value="active">{{ t('nets.filterActive') }}</SelectItem>
-                <SelectItem value="pending">{{ t('nets.filterPending') }}</SelectItem>
-                <SelectItem value="completed">{{ t('nets.filterCompleted') }}</SelectItem>
-                <SelectItem value="cancelled">{{ t('nets.filterCancelled') }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div class="trac-top-actions">
+        <FilterBar>
+          <template #search>
+            <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
+              <SearchInput
+                v-model="netsSearch"
+                :placeholder="t('nets.searchPlaceholder')"
+              />
+              <Select v-model="netsStatusFilter" class="w-full min-w-0">
+                <SelectTrigger class="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">{{ t('nets.filterAll') }}</SelectItem>
+                  <SelectItem value="active">{{ t('nets.filterActive') }}</SelectItem>
+                  <SelectItem value="pending">{{ t('nets.filterPending') }}</SelectItem>
+                  <SelectItem value="completed">{{ t('nets.filterCompleted') }}</SelectItem>
+                  <SelectItem value="cancelled">{{ t('nets.filterCancelled') }}</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </template>
+          <template #actions>
             <Button
               v-if="canCreateNet && branch.isActive"
               variant="outline"
@@ -1426,19 +1404,14 @@ onMounted(() => {
               <Plus class="h-4 w-4" />
               {{ t('nets.createNet') }}
             </Button>
-          </div>
-        </div>
+          </template>
+        </FilterBar>
 
         <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <NetCardSkeleton v-for="i in 6" :key="i" />
         </div>
 
-        <div v-else-if="nets.length === 0" class="text-center py-4">
-          <Radio class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-          <p class="text-sm text-muted-foreground">
-            {{ netsTotal === 0 ? t('nets.noNetsInBranch') : t('nets.noResults') }}
-          </p>
-        </div>
+        <EmptyState v-else-if="nets.length === 0" :icon="Radio" :message="netsTotal === 0 ? t('nets.noNetsInBranch') : t('nets.noResults')" />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <NetCard
@@ -1464,15 +1437,7 @@ onMounted(() => {
             {{ nets.length }}/{{ netsTotal }} {{ t('nets.name') }}
           </p>
           <div v-if="hasMoreNets && !isLoadingNets" class="order-1 lg:order-2 w-full lg:w-auto">
-            <Button
-              variant="outline"
-              class="trac-load-more-btn"
-              :disabled="isLoadingMoreNets"
-              @click="loadMoreNets"
-            >
-              <ChevronDown v-if="!isLoadingMoreNets" class="h-4 w-4 mr-2" />
-              {{ isLoadingMoreNets ? t('common.loading') : t('common.loadMore') }}
-            </Button>
+            <LoadMoreButton :loading="isLoadingMoreNets" @load-more="loadMoreNets" />
           </div>
         </div>
       </section>
@@ -1494,43 +1459,31 @@ onMounted(() => {
       @added="fetchMembers"
     />
 
-    <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {{ t('branches.deleteConfirmTitle') }}
-          </DialogTitle>
-          <DialogDescription>
-            {{ t('branches.deleteConfirmDescription') }}
-          </DialogDescription>
-        </DialogHeader>
-        <div class="py-2">
-          <label class="text-xs text-muted-foreground">{{ t('branches.deleteConfirmTypeName') }}</label>
-          <Input
-            v-model="deleteBranchNameConfirm"
-            type="text"
-            class="mt-1"
-            :placeholder="branch?.name"
-            autocomplete="off"
-          />
-        </div>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button 
-            variant="outline" 
-            @click="deleteBranch"
-            :disabled="isDeleting || (deleteBranchNameConfirm.trim() !== branch?.name?.trim())"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ isDeleting ? t('common.loading') : t('branches.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteDialog"
+      :title="t('branches.deleteConfirmTitle')"
+      :description="t('branches.deleteConfirmDescription')"
+      :confirm-label="t('branches.delete')"
+      destructive
+      :loading="isDeleting"
+      :confirm-disabled="deleteBranchNameConfirm.trim() !== branch?.name?.trim()"
+      @confirm="deleteBranch"
+    >
+      <FormField
+        v-slot="{ field }"
+        :label="t('branches.deleteConfirmTypeName')"
+        label-class="text-xs font-normal text-muted-foreground"
+        class="space-y-1 py-2"
+      >
+        <Input
+          v-bind="field"
+          v-model="deleteBranchNameConfirm"
+          type="text"
+          :placeholder="branch?.name"
+          autocomplete="off"
+        />
+      </FormField>
+    </ConfirmDialog>
 
     <CreateCommChannelSheet
       v-if="branch"
@@ -1582,114 +1535,53 @@ onMounted(() => {
       @updated="handleChannelUpdated"
     />
 
-    <Dialog :open="showDeleteCertificateTemplateDialog" @update:open="showDeleteCertificateTemplateDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {{ t('certificates.deleteConfirmTitle') }}
-          </DialogTitle>
-          <DialogDescription>
-            <p>{{ t('certificates.deleteConfirmDescription') }}</p>
-            <p v-if="netsUsingCertificateTemplate.length > 0" class="mt-2 text-muted-foreground text-sm">
-              {{ t('certificates.templateInUseDescription', { count: netsUsingCertificateTemplate.length }) }}
-            </p>
-            <p v-if="contestsUsingCertificateTemplate.length > 0" class="mt-2 text-muted-foreground text-sm">
-              {{ t('certificates.templateInUseByContestsDescription', { count: contestsUsingCertificateTemplate.length }) }}
-            </p>
-            <ul v-if="contestsUsingCertificateTemplate.length > 0" class="mt-1 list-disc pl-5 text-muted-foreground text-sm">
-              <li v-for="c in contestsUsingCertificateTemplate" :key="c.id">{{ c.name }}</li>
-            </ul>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteCertificateTemplateDialog = false" :disabled="isDeletingCertificateTemplate">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="outline"
-            @click="deleteCertificateTemplate"
-            :disabled="isDeletingCertificateTemplate"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ isDeletingCertificateTemplate ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteCertificateTemplateDialog"
+      :title="t('certificates.deleteConfirmTitle')"
+      :description="deleteCertificateTemplateDescription"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeletingCertificateTemplate"
+      @confirm="deleteCertificateTemplate"
+    >
+      <ul v-if="contestsUsingCertificateTemplate.length > 0" class="list-disc pl-5 text-muted-foreground text-sm">
+        <li v-for="c in contestsUsingCertificateTemplate" :key="c.id">{{ c.name }}</li>
+      </ul>
+    </ConfirmDialog>
 
-    <Dialog :open="showDeleteChannelDialog" @update:open="showDeleteChannelDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {{ t('communicationChannels.deleteConfirmTitle') }}
-          </DialogTitle>
-          <DialogDescription>
-            <div v-if="isLoadingActiveNets" class="py-2">
-              {{ t('common.loading') }}
-            </div>
-            <div v-else>
-              <p>{{ t('communicationChannels.deleteConfirmDescription') }}</p>
-              <p v-if="activeNetsCount > 0" class="mt-2 text-amber-600 dark:text-amber-500 font-medium">
-                {{ t('communicationChannels.cannotDeleteWithActiveNets', { count: activeNetsCount }) }}
-              </p>
-            </div>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteChannelDialog = false" :disabled="isDeletingChannel">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button 
-            variant="outline" 
-            @click="deleteChannel"
-            :disabled="isDeletingChannel || activeNetsCount > 0"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ isDeletingChannel ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteChannelDialog"
+      :title="t('communicationChannels.deleteConfirmTitle')"
+      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeletingChannel"
+      :confirm-disabled="activeNetsCount > 0"
+      @confirm="deleteChannel"
+    >
+      <AlertBanner
+        v-if="!isLoadingActiveNets && activeNetsCount > 0"
+        tone="warning"
+        size="sm"
+        :message="t('communicationChannels.cannotDeleteWithActiveNets', { count: activeNetsCount })"
+      />
+    </ConfirmDialog>
 
-    <Dialog :open="showDeactivateChannelDialog" @update:open="showDeactivateChannelDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {{ t('communicationChannels.deactivateConfirmTitle') }}
-          </DialogTitle>
-          <DialogDescription>
-            <div v-if="isLoadingActiveNets" class="py-2">
-              {{ t('common.loading') }}
-            </div>
-            <div v-else>
-              <p>{{ t('communicationChannels.deactivateConfirmDescription') }}</p>
-              <p v-if="activeNetsCount > 0" class="mt-2 text-amber-600 dark:text-amber-500 font-medium">
-                {{ t('communicationChannels.activeNetsWarning', { count: activeNetsCount }) }}
-              </p>
-            </div>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeactivateChannelDialog = false" :disabled="isDeactivatingChannel">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button 
-            variant="outline" 
-            @click="confirmDeactivateChannel"
-            :disabled="isDeactivatingChannel"
-            class="text-amber-600 hover:text-amber-700"
-          >
-            <Check class="h-4 w-4" />
-            {{ isDeactivatingChannel ? t('common.loading') : t('communicationChannels.deactivate') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeactivateChannelDialog"
+      :title="t('communicationChannels.deactivateConfirmTitle')"
+      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deactivateConfirmDescription')"
+      :confirm-label="t('communicationChannels.deactivate')"
+      :loading="isDeactivatingChannel"
+      @confirm="confirmDeactivateChannel"
+    >
+      <AlertBanner
+        v-if="!isLoadingActiveNets && activeNetsCount > 0"
+        tone="warning"
+        size="sm"
+        :message="t('communicationChannels.activeNetsWarning', { count: activeNetsCount })"
+      />
+    </ConfirmDialog>
 
     <Dialog :open="showTutorialDialog" @update:open="showTutorialDialog = $event">
       <DialogContent class="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -1707,33 +1599,14 @@ onMounted(() => {
       </DialogContent>
     </Dialog>
 
-    <Dialog :open="showRemoveMemberDialog" @update:open="showRemoveMemberDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('branches.removeMemberConfirmTitle') }}</DialogTitle>
-          <DialogDescription>
-            {{ t('branches.removeMemberConfirmDescription') }}
-            <span v-if="memberToRemove" class="block mt-2 font-medium">
-              {{ memberCallSign(memberToRemove) }}
-            </span>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showRemoveMemberDialog = false" :disabled="isRemovingMember">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="outline"
-            @click="confirmRemoveMember"
-            :disabled="isRemovingMember"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ isRemovingMember ? t('common.loading') : t('branches.removeMember') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showRemoveMemberDialog"
+      :title="t('branches.removeMemberConfirmTitle')"
+      :description="removeMemberDescription"
+      :confirm-label="t('branches.removeMember')"
+      destructive
+      :loading="isRemovingMember"
+      @confirm="confirmRemoveMember"
+    />
   </AppLayout>
 </template>

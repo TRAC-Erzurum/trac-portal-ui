@@ -14,12 +14,12 @@ Frontend of the TRAC Portal, the web app used by TRAC amateur-radio branches (Er
 
 Versions are the ranges declared in `package.json`; `yarn.lock` pins the exact versions.
 
-- Vue `^3.5.29` (Composition API, `<script setup lang="ts">`), TypeScript `~5.9.3`, `vue-tsc ^3.2.5`
-- Vite `^7.2.4` with `@vitejs/plugin-vue`
-- Vue Router `^5.0.3` (lazy-loaded routes), Pinia `^3.0.4`, vue-i18n `^11.3.0`
-- Tailwind CSS `^4.2.1` via `@tailwindcss/vite`; shadcn-vue style primitives on `reka-ui ^2.9.0`; `lucide-vue-next` icons; `vue-sonner` toasts; `@vueuse/core`
+- Vue `^3.5.46` (Composition API, `<script setup lang="ts">`), TypeScript `^6.0.3`, `vue-tsc ^3.3.14`
+- Vite `^8.3.8` with `@vitejs/plugin-vue`
+- Vue Router `^5.5.1` (lazy-loaded routes), Pinia `^4.1.0`, vue-i18n `^11.4.23`
+- Tailwind CSS `^4.3.5` via `@tailwindcss/vite`; shadcn-vue style primitives on `reka-ui ^2.11.0`; `lucide-vue-next` icons; `vue-sonner` toasts; `@vueuse/core`
 - Maps: Leaflet `^1.9.4` + `@vue-leaflet/vue-leaflet`; charts: ECharts `^6` + `vue-echarts`
-- Lint: ESLint 10 flat config with `typescript-eslint` 8 and `eslint-plugin-vue`
+- Lint: ESLint 10 flat config with `typescript-eslint` 8, `eslint-plugin-vue` and `eslint-plugin-better-tailwindcss` (raw palette classes)
 - Package manager: **yarn 1** (`yarn.lock`). Never use npm or pnpm.
 - Runtime for Docker/CI: Node 24 LTS (`node:24-alpine`; `package.json` `engines` is `>=24`). `@types/node` is kept on the 24.x line. ESLint 10 needs Node `^20.19 || ^22.13 || >=24`.
 
@@ -58,8 +58,8 @@ src/
   App.vue, main.ts         app shell and bootstrap
   assets/fonts/            bundled Rajdhani and Orbitron fonts
   components/
-    ui/                    shadcn-vue primitives (generated; do not hand-edit)
-    shared/                cross-feature components (NetCard, OperatorCard, MemberCard, ...)
+    ui/                    shadcn-vue based primitives with project changes (do not edit in feature work)
+    shared/                design system components (StatusBadge, FormSheet, ...) and cross-feature cards
     layout/                AppLayout, Sidebar, BottomNav, Breadcrumb, UserMenu, ...
     <feature>/             feature components: admin, branches, certificates, dashboard,
                            disasters, feedback, infrastructure, inventory, nets, operators, profile
@@ -121,5 +121,5 @@ Deployment is performed manually by product owners. Agents never deploy.
 - Never read, print, or commit `.env*` files or secrets. `.env.example` is the only env template; do not add other env files to git.
 - Never run migrations, seeds, or destructive commands against any database. This repo has no database; those belong to the API repo.
 - Do not upgrade existing dependencies or change tooling beyond the task.
-- Do not edit `src/components/ui/**` (generated) unless the task is explicitly about those primitives.
+- Do not edit `src/components/ui/**` (shadcn-vue based, with project changes) unless the task is explicitly about those primitives.
 - If the requested scope cannot be completed safely, or must grow beyond the task, stop and report instead of expanding it.

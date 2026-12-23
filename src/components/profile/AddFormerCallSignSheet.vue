@@ -3,11 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { ArrowLeft, ArrowRight, Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { FormField, FormSheet } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -62,6 +61,13 @@ const dateError = computed(() => {
   }
   return ''
 })
+
+const validFromError = computed(() =>
+  datesSubmitted.value && !validFrom.value ? t('form.validation.required') : '',
+)
+const validToError = computed(() =>
+  datesSubmitted.value && !validTo.value ? t('form.validation.required') : dateError.value,
+)
 
 const canSubmit = computed(() => !!validFrom.value && !!validTo.value && !dateError.value)
 
@@ -176,91 +182,97 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="handleOpenChange">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('account.addFormerCallSign') }}</SheetTitle>
-        <SheetDescription>{{ t('account.addFormerCallSignDesc') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('account.addFormerCallSign')"
+    :description="t('account.addFormerCallSignDesc')"
+    body-class="space-y-6"
+    :submitting="isLoading"
+    @update:open="handleOpenChange"
+    @submit="handleSubmit"
+  >
+    <FormField
+      v-if="step === 'callSign'"
+      id="formerCallSign"
+      v-slot="{ field }"
+      :label="t('account.callSignField')"
+      required
+      :error="callSignError"
+    >
+      <CallSignInput v-bind="field" v-model="callSign" />
+    </FormField>
 
-      <form @submit.prevent="handleSubmit" class="space-y-6 pb-6">
+    <template v-else>
+      <FormField
+        id="formerValidFrom"
+        v-slot="{ field }"
+        :label="t('account.formerStartDate')"
+        required
+        :error="validFromError"
+      >
+        <Input
+          v-bind="field"
+          type="date"
+          :max="today"
+          :model-value="validFrom"
+          class="w-full h-10 block"
+          @update:model-value="onValidFromChange"
+        />
+      </FormField>
+
+      <FormField
+        id="formerValidTo"
+        v-slot="{ field }"
+        :label="t('account.formerEndDate')"
+        required
+        :error="validToError"
+      >
+        <Input
+          v-bind="field"
+          type="date"
+          :max="validToMax"
+          :model-value="validTo"
+          class="w-full h-10 block"
+          @update:model-value="onValidToChange"
+        />
+      </FormField>
+
+      <div v-if="preview" class="space-y-1 text-sm">
+        <p v-if="preview.recordCount > 0" class="text-muted-foreground">
+          {{ t('account.recordsFound', { count: preview.recordCount }) }}
+        </p>
+        <p v-if="preview.conflict" class="text-warning-strong">
+          {{ t('error.callSignRequestConflict') }}
+        </p>
+      </div>
+    </template>
+
+    <!-- Own footer: it has a Back button, and Cancel stays usable while the preview loads. -->
+    <template #footer="{ cancel }">
+      <Button
+        v-if="step === 'dates'"
+        type="button"
+        variant="outline"
+        class="trac-sheet-btn"
+        @click="step = 'callSign'"
+      >
+        <ArrowLeft class="h-4 w-4 mr-2" />
+        {{ t('common.back') }}
+      </Button>
+      <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">
+        <X class="h-4 w-4 mr-2" />
+        {{ t('common.cancel') }}
+      </Button>
+      <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading">
         <template v-if="step === 'callSign'">
-          <div class="space-y-2">
-            <Label for="formerCallSign">{{ t('account.callSignField') }} {{ t('form.required') }}</Label>
-            <CallSignInput
-              id="formerCallSign"
-              v-model="callSign"
-              :class="callSignError ? 'border-destructive' : ''"
-            />
-            <p v-if="callSignError" class="text-xs text-destructive">{{ callSignError }}</p>
-          </div>
+          <ArrowRight class="h-4 w-4 mr-2" />
+          {{ isLoading ? t('common.loading') : t('account.continue') }}
         </template>
-
         <template v-else>
-          <div class="space-y-2">
-            <Label for="formerValidFrom">{{ t('account.formerStartDate') }} {{ t('form.required') }}</Label>
-            <Input
-              id="formerValidFrom"
-              type="date"
-              :max="today"
-              :model-value="validFrom"
-              class="w-full h-10 block"
-              @update:model-value="onValidFromChange"
-            />
-            <p v-if="datesSubmitted && !validFrom" class="text-xs text-destructive">{{ t('form.validation.required') }}</p>
-          </div>
-
-          <div class="space-y-2">
-            <Label for="formerValidTo">{{ t('account.formerEndDate') }} {{ t('form.required') }}</Label>
-            <Input
-              id="formerValidTo"
-              type="date"
-              :max="validToMax"
-              :model-value="validTo"
-              class="w-full h-10 block"
-              @update:model-value="onValidToChange"
-            />
-            <p v-if="datesSubmitted && !validTo" class="text-xs text-destructive">{{ t('form.validation.required') }}</p>
-            <p v-else-if="dateError" class="text-xs text-destructive">{{ dateError }}</p>
-          </div>
-
-          <div v-if="preview" class="space-y-1 text-sm">
-            <p v-if="preview.recordCount > 0" class="text-muted-foreground">
-              {{ t('account.recordsFound', { count: preview.recordCount }) }}
-            </p>
-            <p v-if="preview.conflict" class="text-amber-600 dark:text-amber-400">
-              {{ t('error.callSignRequestConflict') }}
-            </p>
-          </div>
+          <Check class="h-4 w-4 mr-2" />
+          {{ isLoading ? t('common.loading') : t('account.sendRequest') }}
         </template>
-
-        <div class="trac-sheet-actions">
-          <Button
-            v-if="step === 'dates'"
-            type="button"
-            variant="outline"
-            class="trac-sheet-btn"
-            @click="step = 'callSign'"
-          >
-            <ArrowLeft class="h-4 w-4 mr-2" />
-            {{ t('common.back') }}
-          </Button>
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="handleOpenChange(false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading">
-            <template v-if="step === 'callSign'">
-              <ArrowRight class="h-4 w-4 mr-2" />
-              {{ isLoading ? t('common.loading') : t('account.continue') }}
-            </template>
-            <template v-else>
-              <Check class="h-4 w-4 mr-2" />
-              {{ isLoading ? t('common.loading') : t('account.sendRequest') }}
-            </template>
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+      </Button>
+    </template>
+  </FormSheet>
 </template>

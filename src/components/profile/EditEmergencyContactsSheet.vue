@@ -2,11 +2,10 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, Plus, Trash2, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { Plus, Trash2 } from 'lucide-vue-next'
+import { FormField, FormSheet } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -69,63 +68,54 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-xl overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('account.emergencyContacts') }}</SheetTitle>
-        <SheetDescription>{{ t('profile.editEmergencyDesc') }}</SheetDescription>
-      </SheetHeader>
-
-      <form @submit.prevent="handleSubmit" class="mt-6 space-y-10 pb-10">
-        <div class="space-y-4">
-          <Label class="text-base font-semibold">{{ t('account.emergencyContacts') }}</Label>
-          
-          <div class="space-y-4">
-            <div v-for="(contact, index) in emergencyContacts" :key="index" class="space-y-3 p-4 border rounded-lg relative bg-muted/20">
-              <Button type="button" variant="ghost" size="icon-sm" @click="removeEmergencyContact(index)" class="absolute top-2 right-2 trac-btn-icon-destructive">
-                <Trash2 class="w-4 h-4" />
-              </Button>
-              <div class="space-y-4 pr-8">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div class="space-y-2">
-                    <Label>{{ t('form.fullName') }}</Label>
-                    <Input v-model="contact.name" />
-                  </div>
-                  <div class="space-y-2">
-                    <Label>{{ t('form.callSign') }}</Label>
-                    <Input v-model="contact.callSign" class="uppercase" />
-                  </div>
-                </div>
-                <div class="space-y-2">
-                  <Label>{{ t('account.phone') }}</Label>
-                  <Input 
-                    v-model="contact.phone" 
-                    type="tel"
-                    placeholder="+90 (5xx) xxx xx xx"
-                    @input="contact.phone = ($event.target as HTMLInputElement).value.replace(/[^\d+()\s-]/g, '')"
-                  />
-                </div>
-              </div>
+  <FormSheet
+    :open="open"
+    :title="t('account.emergencyContacts')"
+    :description="t('profile.editEmergencyDesc')"
+    size="xl"
+    :submitting="isLoading"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <FormField :label="t('account.emergencyContacts')" group label-class="text-base font-semibold" class="space-y-4">
+      <div class="space-y-4">
+        <div v-for="(contact, index) in emergencyContacts" :key="index" class="space-y-3 p-4 border rounded-lg relative bg-muted/20">
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            class="absolute top-2 right-2 trac-btn-icon-destructive"
+            :aria-label="t('common.delete')"
+            @click="removeEmergencyContact(index)"
+          >
+            <Trash2 class="w-4 h-4" />
+          </Button>
+          <div class="space-y-4 pr-8">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <FormField v-slot="{ field }" :label="t('form.fullName')">
+                <Input v-bind="field" v-model="contact.name" />
+              </FormField>
+              <FormField v-slot="{ field }" :label="t('form.callSign')">
+                <Input v-bind="field" v-model="contact.callSign" class="uppercase" />
+              </FormField>
             </div>
-
-            <Button type="button" variant="outline" class="w-full border-dashed py-8 hover:text-primary hover:border-primary/50 transition-all" @click="addEmergencyContact">
-              <Plus class="w-4 h-4 mr-2" />
-              {{ t('account.addEmergencyContact') }}
-            </Button>
+            <FormField v-slot="{ field }" :label="t('account.phone')">
+              <Input
+                v-bind="field"
+                v-model="contact.phone"
+                type="tel"
+                placeholder="+90 (5xx) xxx xx xx"
+                @input="contact.phone = ($event.target as HTMLInputElement).value.replace(/[^\d+()\s-]/g, '')"
+              />
+            </FormField>
           </div>
         </div>
 
-        <div class="trac-sheet-actions border-t bg-background sticky bottom-0 z-10 -mx-4 px-4 pb-2 mt-auto pt-6">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :loading="isLoading">
-            <Check class="h-4 w-4 mr-2" />
-            {{ t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+        <Button type="button" variant="outline" class="w-full border-dashed py-8 hover:text-primary hover:border-primary/50 transition-all" @click="addEmergencyContact">
+          <Plus class="w-4 h-4 mr-2" />
+          {{ t('account.addEmergencyContact') }}
+        </Button>
+      </div>
+    </FormField>
+  </FormSheet>
 </template>

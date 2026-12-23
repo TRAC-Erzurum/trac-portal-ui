@@ -3,7 +3,8 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import VChart from 'vue-echarts'
 import StatCard from '../StatCard.vue'
-import { useThemeStore } from '@/stores/theme'
+import { EmptyState } from '@/components/shared'
+import { useTokenColor } from '@/composables'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
 
@@ -27,7 +28,7 @@ const props = withDefaults(defineProps<{ scope?: StatsScope; branchId?: string |
   branchId: null,
 })
 const { t, locale } = useI18n()
-const themeStore = useThemeStore()
+const tokenColor = useTokenColor()
 const data = ref<Data | null>(null)
 const loading = ref(true)
 const error = ref(false)
@@ -49,8 +50,6 @@ const fetchData = async () => {
 onMounted(fetchData)
 watch([() => props.scope, () => props.branchId], fetchData)
 
-const isDark = computed(() => themeStore.effectiveTheme === 'dark')
-
 const chartOption = computed(() => {
   const series = data.value?.monthlySeries ?? []
   const labels = series.map((p) => {
@@ -63,10 +62,10 @@ const chartOption = computed(() => {
   const participated = series.map((p) => p.participated)
   const managed = series.map((p) => p.managed)
 
-  const primary = isDark.value ? '#a5b4fc' : '#0c0563'
-  const secondary = isDark.value ? '#94a3b8' : '#64748b'
-  const muted = isDark.value ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'
-  const fg = isDark.value ? '#e4e4e7' : '#18181b'
+  const primary = tokenColor('primary')
+  const secondary = tokenColor('muted-foreground')
+  const muted = tokenColor('foreground', 0.08)
+  const fg = tokenColor('foreground')
 
   return {
     animationDuration: 400,
@@ -141,8 +140,6 @@ const hasSeries = computed(() => (data.value?.monthlySeries?.length ?? 0) > 0)
         />
       </div>
     </template>
-    <p v-else-if="data && !hasSeries" class="text-sm text-muted-foreground py-6 text-center">
-      {{ t('dashboard.noStats') }}
-    </p>
+    <EmptyState v-else-if="data && !hasSeries" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

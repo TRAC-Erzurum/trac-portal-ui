@@ -1,6 +1,12 @@
 import type { ClassValue } from "clsx"
 import { clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+// Custom font sizes from src/style.css. Without this, tailwind-merge reads `text-2xs` as a text
+// color and drops it when a real text color follows.
+const twMerge = extendTailwindMerge({
+  extend: { theme: { text: ["2xs", "3xs"] } },
+})
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
