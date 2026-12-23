@@ -56,7 +56,7 @@ function handleSelect(type: ObservationType) {
           class="h-5 w-5 text-muted-foreground shrink-0"
           aria-hidden="true"
         />
-        <span class="text-[10px] font-medium leading-tight">
+        <span class="text-3xs font-medium leading-tight">
           {{ t(`disaster.observationType.${obsType}`) }}
         </span>
       </button>

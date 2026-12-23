@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Send } from 'lucide-vue-next'
 import FeedbackGithubStatusBadge from '@/components/feedback/FeedbackGithubStatusBadge.vue'
+import { AlertBanner, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -125,25 +126,24 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         </div>
 
         <section>
-          <h3 class="text-sm font-medium text-muted-foreground mb-2">{{ t('feedback.summaryLabel') }}</h3>
+          <SectionHeader class="mb-2" :title="t('feedback.summaryLabel')" />
           <p class="font-medium break-words">{{ record.summary }}</p>
         </section>
 
         <section>
-          <h3 class="text-sm font-medium text-muted-foreground mb-2">{{ t('feedback.bodyLabel') }}</h3>
+          <SectionHeader class="mb-2" :title="t('feedback.bodyLabel')" />
           <p class="whitespace-pre-wrap break-words text-sm">{{ record.body }}</p>
         </section>
 
-        <p
+        <AlertBanner
           v-if="record.category === 'security'"
-          class="text-xs text-amber-700 dark:text-amber-400 border border-amber-500/40 rounded-md p-3 bg-amber-500/5"
-          role="status"
-        >
-          {{ t('feedback.admin.securityNotForwardable') }}
-        </p>
+          tone="warning"
+          size="sm"
+          :message="t('feedback.admin.securityNotForwardable')"
+        />
 
         <section v-if="record.githubError">
-          <h3 class="text-sm font-medium text-muted-foreground mb-2">{{ t('feedback.admin.lastError') }}</h3>
+          <SectionHeader class="mb-2" :title="t('feedback.admin.lastError')" />
           <p class="text-sm break-words text-destructive">{{ record.githubError }}</p>
         </section>
 
@@ -162,7 +162,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         <template v-if="record.attachmentPaths.length">
           <Separator />
           <section>
-            <h3 class="text-sm font-medium text-muted-foreground mb-2">{{ t('feedback.admin.attachments') }}</h3>
+            <SectionHeader class="mb-2" :title="t('feedback.admin.attachments')" />
             <p class="text-xs text-muted-foreground mb-3">{{ t('feedback.admin.openFullSize') }}</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <a

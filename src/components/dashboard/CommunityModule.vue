@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BarChart3, ChevronRight, Mic2, Radio, Star, TrendingUp, Users } from 'lucide-vue-next'
 import { useRouter } from 'vue-router'
+import { SectionHeader } from '@/components/shared'
 import { UserAvatar } from '@/components/ui/user-avatar'
 
 interface LeaderboardEntry {
@@ -133,6 +134,7 @@ const effectiveBlock = computed(() => {
   return null
 })
 
+/* eslint-disable better-tailwindcss/no-restricted-classes -- gold, silver and bronze: medal colors, no token keeps all three apart */
 const getRankClass = (rank: number) => {
   switch (rank) {
     case 1:
@@ -145,6 +147,7 @@ const getRankClass = (rank: number) => {
       return 'text-muted-foreground'
   }
 }
+/* eslint-enable better-tailwindcss/no-restricted-classes */
 
 const goToOperator = (operatorId?: string) => {
   if (operatorId) {
@@ -197,24 +200,22 @@ const setPeriod = (p: Period) => {
     </div>
 
     <template v-else-if="effectiveBlock">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <TrendingUp class="h-4 w-4" />
-          {{ effectiveBlock.title }}
-        </h3>
-        <div v-if="showPeriodFilter" class="flex gap-1">
-          <button
-            v-for="p in periods"
-            :key="p"
-            type="button"
-            class="px-2 py-1 text-xs rounded-md border transition-colors"
-            :class="period === p ? 'border-primary text-primary' : 'border-border hover:bg-muted/30'"
-            @click="setPeriod(p)"
-          >
-            {{ periodLabel(p) }}
-          </button>
-        </div>
-      </div>
+      <SectionHeader :icon="TrendingUp" :title="effectiveBlock.title">
+        <template v-if="showPeriodFilter" #actions>
+          <div class="flex gap-1">
+            <button
+              v-for="p in periods"
+              :key="p"
+              type="button"
+              class="px-2 py-1 text-xs rounded-md border transition-colors"
+              :class="period === p ? 'border-primary text-primary' : 'border-border hover:bg-muted/30'"
+              @click="setPeriod(p)"
+            >
+              {{ periodLabel(p) }}
+            </button>
+          </div>
+        </template>
+      </SectionHeader>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <button
@@ -274,8 +275,8 @@ const setPeriod = (p: Period) => {
             </button>
           </div>
         </div>
-        <div class="hidden lg:block w-px bg-zinc-200 dark:bg-zinc-800" />
-        <div class="lg:hidden h-px bg-zinc-200 dark:bg-zinc-800" />
+        <div class="hidden lg:block w-px bg-border" />
+        <div class="lg:hidden h-px bg-border" />
         <div class="flex-1">
           <p class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-3">
             <Mic2 class="h-4 w-4" />
@@ -296,8 +297,8 @@ const setPeriod = (p: Period) => {
             </button>
           </div>
         </div>
-        <div class="hidden lg:block w-px bg-zinc-200 dark:bg-zinc-800" />
-        <div class="lg:hidden h-px bg-zinc-200 dark:bg-zinc-800" />
+        <div class="hidden lg:block w-px bg-border" />
+        <div class="lg:hidden h-px bg-border" />
         <div class="flex-1">
           <p class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-3">
             <Star class="h-4 w-4" />

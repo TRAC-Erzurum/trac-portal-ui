@@ -7,6 +7,9 @@ import ObservationTypeButtons from '@/components/disasters/ObservationTypeButton
 import { Button } from '@/components/ui/button'
 import { formatDateTime } from '@/lib/formatters'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
+import { OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
+import { TONE_TEXT_CLASS } from '@/lib/tone'
+import { cn } from '@/lib/utils'
 import type { DisasterWithStats, ObservationType } from '@/types/disaster'
 
 const props = defineProps<{
@@ -65,16 +68,16 @@ function handleTypeSelect(type: ObservationType) {
         <span class="text-xs text-muted-foreground">{{ t('disaster.statReports') }}</span>
       </div>
       <div v-if="stats.severityCounts.CRITICAL > 0" class="flex items-baseline gap-1.5">
-        <span class="text-lg font-semibold leading-none tabular-nums text-red-600 dark:text-red-400">{{ stats.severityCounts.CRITICAL }}</span>
+        <span :class="cn('text-lg font-semibold leading-none tabular-nums', TONE_TEXT_CLASS[OBSERVATION_SEVERITY_TONE.CRITICAL])">{{ stats.severityCounts.CRITICAL }}</span>
         <span class="text-xs text-muted-foreground">{{ t('disaster.severityLevel.CRITICAL') }}</span>
       </div>
       <div v-if="stats.severityCounts.HIGH > 0" class="flex items-baseline gap-1.5">
-        <span class="text-lg font-semibold leading-none tabular-nums text-orange-600 dark:text-orange-400">{{ stats.severityCounts.HIGH }}</span>
+        <span :class="cn('text-lg font-semibold leading-none tabular-nums', TONE_TEXT_CLASS[OBSERVATION_SEVERITY_TONE.HIGH])">{{ stats.severityCounts.HIGH }}</span>
         <span class="text-xs text-muted-foreground">{{ t('disaster.severityLevel.HIGH') }}</span>
       </div>
       <div
         v-if="stats.conflictingCount > 0"
-        class="flex items-center gap-1.5 text-amber-700 dark:text-amber-300"
+        class="flex items-center gap-1.5 text-warning-strong"
         :title="t('disaster.conflictingInfo')"
       >
         <AlertTriangle class="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -93,7 +96,7 @@ function handleTypeSelect(type: ObservationType) {
     </div>
 
     <div class="mt-4 flex items-center justify-end gap-2 pt-2 border-t border-border/30">
-      <Button as-child variant="ghost" size="sm" class="h-7 px-2 text-[10px]">
+      <Button as-child variant="ghost" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
           <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
           {{ t('common.detail') }}

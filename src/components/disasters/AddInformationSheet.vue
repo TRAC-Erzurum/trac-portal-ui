@@ -2,11 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
 import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.vue'
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
+import { FormField, FormSheet } from '@/components/shared'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -14,13 +13,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import { translateError } from '@/i18n'
 import { formatTime } from '@/lib/formatters'
@@ -187,97 +179,83 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('disaster.addInformation') }}</SheetTitle>
-        <SheetDescription>{{ t('disaster.addInformationDescription') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('disaster.addInformation')"
+    :description="t('disaster.addInformationDescription')"
+    :submitting="isLoading"
+    :submitting-label="t('common.loading')"
+    :submit-disabled="!canSubmit"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <FormField v-if="showTypeSelect" id="add-info-type" v-slot="{ field }" :label="t('disaster.typeLabel')">
+      <Select v-model="type">
+        <SelectTrigger v-bind="field" class="w-full">
+          <SelectValue :placeholder="t('disaster.selectType')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="opt in allowedTypes" :key="opt" :value="opt">
+            {{ t(`disaster.observationType.${opt}`) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
 
-      <form class="space-y-4 py-4 px-1" @submit.prevent="handleSubmit">
-        <div v-if="showTypeSelect" class="space-y-2">
-          <Label for="add-info-type">{{ t('disaster.typeLabel') }}</Label>
-          <Select v-model="type">
-            <SelectTrigger id="add-info-type" class="w-full">
-              <SelectValue :placeholder="t('disaster.selectType')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in allowedTypes" :key="opt" :value="opt">
-                {{ t(`disaster.observationType.${opt}`) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+    <FormField
+      v-if="requiresTarget"
+      id="add-info-target"
+      v-slot="{ field }"
+      :label="t('disaster.followTarget')"
+      :hint="noTargetAvailable ? t('disaster.followTargetNone') : undefined"
+    >
+      <Select v-model="targetId" :disabled="noTargetAvailable">
+        <SelectTrigger v-bind="field" class="w-full">
+          <SelectValue :placeholder="t('disaster.followTarget')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="opt in targetOptions" :key="opt.id" :value="opt.id">
+            {{ targetOptionLabel(opt) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
 
-        <div v-if="requiresTarget" class="space-y-2">
-          <Label for="add-info-target">{{ t('disaster.followTarget') }}</Label>
-          <Select v-model="targetId" :disabled="noTargetAvailable">
-            <SelectTrigger id="add-info-target" class="w-full">
-              <SelectValue :placeholder="t('disaster.followTarget')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in targetOptions" :key="opt.id" :value="opt.id">
-                {{ targetOptionLabel(opt) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <p v-if="noTargetAvailable" class="text-xs text-muted-foreground">
-            {{ t('disaster.followTargetNone') }}
-          </p>
-        </div>
+    <FormField
+      v-if="showResourceKind"
+      id="add-info-resource-kind"
+      v-slot="{ field }"
+      :label="t('disaster.resourceKindLabel')"
+    >
+      <Select v-model="resourceKind">
+        <SelectTrigger v-bind="field" class="w-full">
+          <SelectValue :placeholder="t('disaster.resourceKindLabel')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="kind in RESOURCE_KINDS" :key="kind" :value="kind">
+            {{ t(`disaster.resourceKind.${kind}`) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
 
-        <div v-if="showResourceKind" class="space-y-2">
-          <Label for="add-info-resource-kind">{{ t('disaster.resourceKindLabel') }}</Label>
-          <Select v-model="resourceKind">
-            <SelectTrigger id="add-info-resource-kind" class="w-full">
-              <SelectValue :placeholder="t('disaster.resourceKindLabel')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="kind in RESOURCE_KINDS" :key="kind" :value="kind">
-                {{ t(`disaster.resourceKind.${kind}`) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+    <FormField id="add-info-severity" v-slot="{ labelId }" :label="t('disaster.severity')" group>
+      <SeverityRadioGroup v-model="severity" :label-id="labelId" />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label id="add-info-severity-label">{{ t('disaster.severity') }}</Label>
-          <SeverityRadioGroup v-model="severity" label-id="add-info-severity-label" />
-        </div>
+    <FormField id="add-info-event-time" v-slot="{ field }" :label="t('disaster.eventTime')">
+      <Input v-bind="field" v-model="eventTime" type="datetime-local" />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="add-info-event-time">{{ t('disaster.eventTime') }}</Label>
-          <input
-            id="add-info-event-time"
-            v-model="eventTime"
-            type="datetime-local"
-            class="border-input flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-          />
-        </div>
+    <FormField id="add-info-description" v-slot="{ field }" :label="showResourceKind ? t('disaster.note') : t('disaster.description')">
+      <Textarea
+        v-bind="field"
+        v-model="description"
+        :placeholder="t('disaster.descriptionPlaceholder')"
+        rows="3"
+      />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="add-info-description">{{ showResourceKind ? t('disaster.note') : t('disaster.description') }}</Label>
-          <Textarea
-            id="add-info-description"
-            v-model="description"
-            :placeholder="t('disaster.descriptionPlaceholder')"
-            rows="3"
-          />
-        </div>
-
-        <ObservationPhotoInput v-model="photoFiles" />
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading || !canSubmit">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isLoading ? t('common.loading') : t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <ObservationPhotoInput v-model="photoFiles" />
+  </FormSheet>
 </template>

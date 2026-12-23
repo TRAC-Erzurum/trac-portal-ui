@@ -14,6 +14,7 @@ import DashboardStatsWidget from '@/components/dashboard/widgets/DashboardStatsW
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
 import { getUploadedFileUrl } from '@/composables'
+import { EmptyState } from '@/components/shared'
 import NetCard from '@/components/shared/NetCard.vue'
 import NetCardSkeleton from '@/components/shared/NetCardSkeleton.vue'
 import type { CommunicationChannel } from '@/types/communication-channel'
@@ -303,13 +304,8 @@ onMounted(async () => {
           <div v-if="isLoadingNets" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             <NetCardSkeleton v-for="i in 3" :key="i" />
           </div>
-          <div v-else-if="homeNetItems.length === 0"
-            class="flex flex-col items-center justify-center py-8 gap-3 rounded-lg border border-border/50">
-            <Radio class="h-16 w-16 text-muted-foreground/50 shrink-0" aria-hidden="true" />
-            <p class="text-sm text-muted-foreground text-center">
-              {{ t('dashboard.noNets') }}
-            </p>
-          </div>
+          <EmptyState v-else-if="homeNetItems.length === 0" :icon="Radio" class="rounded-lg border border-border/50"
+            :message="t('dashboard.noNets')" />
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             <NetCard v-for="net in homeNetItems" :key="net.id" v-bind="net" compact />
           </div>
@@ -317,13 +313,8 @@ onMounted(async () => {
 
         <DashboardSection :icon="Building2" :title="t('dashboard.branchesImIn')"
           :button-text="t('dashboard.allBranches')" to="/branches">
-          <div v-if="visibleBranchItems.length === 0"
-            class="flex flex-col items-center justify-center py-8 gap-3 rounded-lg border border-border/50">
-            <Building2 class="h-16 w-16 text-muted-foreground/50 shrink-0" aria-hidden="true" />
-            <p class="text-sm text-muted-foreground text-center">
-              {{ t('dashboard.noBranchesYet') }}
-            </p>
-          </div>
+          <EmptyState v-if="visibleBranchItems.length === 0" :icon="Building2" class="rounded-lg border border-border/50"
+            :message="t('dashboard.noBranchesYet')" />
           <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <BranchCard v-for="branch in visibleBranchItems" :key="branch.id" v-bind="branch" />
           </div>
@@ -333,20 +324,15 @@ onMounted(async () => {
           <DashboardCarousel :icon="Award" :title="t('dashboard.myCertificatesTitle')" :button-text="t('nav.certificates')"
             to="/certificates" :items="myCertificates" :is-loading="isLoadingCertificates" item-key="attendeeId">
             <template #empty>
-              <div class="flex flex-col items-center justify-center py-8 gap-3">
-                <Award class="h-16 w-16 text-muted-foreground/50 shrink-0" aria-hidden="true" />
-                <p class="text-sm text-muted-foreground text-center">
-                  {{ isCertificateEndpointUnavailable ? t('dashboard.certificateEndpointUnavailable') :
-                    t('certificates.noCertificates') }}
-                </p>
-              </div>
+              <EmptyState :icon="Award"
+                :message="isCertificateEndpointUnavailable ? t('dashboard.certificateEndpointUnavailable') : t('certificates.noCertificates')" />
             </template>
             <template #default="{ item }">
               <button type="button" @click="openCertificatePreview(item)"
                 class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-xl border border-border/50 bg-muted/20 shadow-sm p-0 text-left transition-colors hover:border-border focus:outline-none focus:ring-2 focus:ring-primary/60">
                 <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.netName" class="w-full h-full object-cover" />
                 <div v-else
-                  class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-gradient-to-br from-primary/10 to-purple-500/10">
+                  class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-gradient-to-br from-primary/10 to-primary/5">
                   <Award class="h-6 w-6 text-primary/60 shrink-0" aria-hidden="true" />
                   <p class="text-xs px-2 text-center font-semibold">{{ item.netName }}</p>
                 </div>
@@ -357,12 +343,8 @@ onMounted(async () => {
             :button-text="t('inventory.viewInventory')" :to="inventoryLink" :is-loading="isLoadingInventory"
             :items="inventoryItems" item-key="equipmentId">
             <template #empty>
-              <div class="flex flex-col items-center justify-center py-8 gap-3">
-                <Package class="h-16 w-16 text-muted-foreground/50 shrink-0" aria-hidden="true" />
-                <p class="text-sm text-muted-foreground text-center">
-                  {{ t('inventory.noEquipmentYet') }}
-                </p>
-              </div>
+              <EmptyState :icon="Package"
+                :message="t('inventory.noEquipmentYet')" />
             </template>
             <template #default="{ item }">
               <div
@@ -384,12 +366,8 @@ onMounted(async () => {
             :button-text="t('inventory.viewAll')" to="/communication-channels" :items="channelsForMyBranches"
             :is-loading="isLoadingChannels" item-key="id">
             <template #empty>
-              <div class="flex flex-col items-center justify-center py-8 gap-3">
-                <TowerControl class="h-16 w-16 text-muted-foreground/50 shrink-0" aria-hidden="true" />
-                <p class="text-sm text-muted-foreground text-center">
-                  {{ t('communicationChannels.noInfrastructure') }}
-                </p>
-              </div>
+              <EmptyState :icon="TowerControl"
+                :message="t('communicationChannels.noInfrastructure')" />
             </template>
             <template #default="{ item }">
               <div class="w-[min(100%,280px)]">

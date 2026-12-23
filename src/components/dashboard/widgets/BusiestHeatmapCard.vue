@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { Clock } from 'lucide-vue-next'
 import VChart from 'vue-echarts'
 import StatCard from '../StatCard.vue'
-import { useThemeStore } from '@/stores/theme'
+import { EmptyState } from '@/components/shared'
+import { useTokenColor } from '@/composables'
 import { api } from '@/lib/api'
 import { utcCellToBrowserLocal, type UtcBusiestCell } from '@/lib/busiest-time'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
@@ -23,12 +24,10 @@ interface BusiestData {
 }
 
 const { t } = useI18n()
-const themeStore = useThemeStore()
+const tokenColor = useTokenColor()
 const busiestData = ref<BusiestData | null>(null)
 const loading = ref(true)
 const error = ref(false)
-
-const isDark = computed(() => themeStore.effectiveTheme === 'dark')
 
 const fetchData = async () => {
   try {
@@ -73,23 +72,15 @@ const maxVal = computed(() => {
   return m || 1
 })
 
-function bubbleColor(value: number, dark: boolean): string {
+/** One hue, stronger for higher counts. */
+function bubbleColor(value: number): string {
   const ratio = Math.min(1, Math.max(0, value / maxVal.value))
-  if (dark) {
-    const r = Math.round(70 + ratio * 140)
-    const g = Math.round(90 + ratio * 90)
-    const b = Math.round(170 + ratio * 70)
-    return `rgba(${r}, ${g}, ${b}, ${0.35 + ratio * 0.6})`
-  }
-  const r = Math.round(180 - ratio * 150)
-  const g = Math.round(200 - ratio * 180)
-  const b = Math.round(255 - ratio * 170)
-  return `rgba(${r}, ${g}, ${b}, ${0.35 + ratio * 0.55})`
+  return tokenColor('primary', 0.35 + ratio * 0.6)
 }
 
 const chartOption = computed(() => {
-  const fg = isDark.value ? '#e4e4e7' : '#18181b'
-  const muted = isDark.value ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)'
+  const fg = tokenColor('foreground')
+  const muted = tokenColor('foreground', 0.08)
   // Monday-first display order for readability.
   const displayDayOrder = [1, 2, 3, 4, 5, 6, 0]
   const dayLabels = displayDayOrder.map((d) =>
@@ -101,6 +92,7 @@ const chartOption = computed(() => {
     dayIndexMap.get(day) ?? 0,
     value,
   ] as [number, number, number])
+  const seriesColors = seriesData.map(([, , value]) => bubbleColor(value))
   const hourLabels = Array.from({ length: 24 }, (_, h) => `${h}:00`)
 
   return {
@@ -139,8 +131,7 @@ const chartOption = computed(() => {
         },
         itemStyle: {
           opacity: 0.9,
-          color: (params: { data: [number, number, number] }) =>
-            bubbleColor(params.data[2] ?? 0, isDark.value),
+          color: (params: { dataIndex: number }) => seriesColors[params.dataIndex],
         },
         emphasis: { scale: 1.15 },
       },
@@ -161,8 +152,6 @@ const hasData = computed(() => bubbleData.value.total > 0)
     <div v-if="hasData" class="w-full min-h-[280px] h-[300px] sm:h-[320px]">
       <VChart class="h-full w-full" :option="chartOption" autoresize />
     </div>
-    <p v-else-if="!loading && !error" class="text-sm text-muted-foreground py-4">
-      {{ t('dashboard.noStats') }}
-    </p>
+    <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

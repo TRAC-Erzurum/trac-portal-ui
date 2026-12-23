@@ -2,11 +2,8 @@
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
+import { FormField, FormSheet } from '@/components/shared'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { CallSignInput } from '@/components/ui/call-sign-input'
@@ -192,6 +189,9 @@ const { validateForm, getFieldError, shouldShowError } = useFormValidation(
   { counterpartCallSign, qsoAt, mode, submode, otherMode },
 )
 
+const fieldError = (field: string) =>
+  shouldShowError(field, isSubmitted.value) ? getFieldError(field) : undefined
+
 async function handleSubmit() {
   isSubmitted.value = true
   if (!validateForm()) return
@@ -216,159 +216,133 @@ async function handleSubmit() {
     isSubmitting.value = false
   }
 }
-
-function close() {
-  emit('update:open', false)
-}
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ isEdit ? t('logbook.editEntryTitle') : t('logbook.addEntryTitle') }}</SheetTitle>
-        <SheetDescription>{{ t('logbook.entryDescription') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="isEdit ? t('logbook.editEntryTitle') : t('logbook.addEntryTitle')"
+    :description="t('logbook.entryDescription')"
+    novalidate
+    :submitting="isSubmitting"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <FormField id="logbook-station" v-slot="{ field }" :label="t('logbook.stationCallSign')">
+      <Input v-bind="field" :model-value="ownCallSign" readonly disabled />
+    </FormField>
 
-      <form novalidate class="space-y-4 py-4 px-1" @submit.prevent="handleSubmit">
-        <div class="space-y-2">
-          <Label for="logbook-station">{{ t('logbook.stationCallSign') }}</Label>
-          <Input id="logbook-station" :model-value="ownCallSign" readonly disabled />
-        </div>
+    <FormField
+      id="logbook-counterpart"
+      v-slot="{ field }"
+      :label="t('logbook.counterpartCallSign')"
+      :error="fieldError('counterpartCallSign')"
+    >
+      <CallSignInput
+        v-bind="field"
+        v-model="counterpartCallSign"
+        :placeholder="t('form.callSignPlaceholder')"
+      />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="logbook-counterpart">{{ t('logbook.counterpartCallSign') }}</Label>
-          <CallSignInput
-            id="logbook-counterpart"
-            v-model="counterpartCallSign"
-            :placeholder="t('form.callSignPlaceholder')"
-            :class="shouldShowError('counterpartCallSign', isSubmitted) ? 'border-destructive' : ''"
-          />
-          <p v-if="shouldShowError('counterpartCallSign', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('counterpartCallSign') }}
-          </p>
-        </div>
+    <FormField id="logbook-qso-at" v-slot="{ id, invalid }" :label="t('logbook.dateTime')" :error="fieldError('qsoAt')">
+      <DateTimePicker
+        :id="id"
+        v-model="qsoAt"
+        with-time
+        :max-date="today"
+        :invalid="invalid"
+      />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="logbook-qso-at">{{ t('logbook.dateTime') }}</Label>
-          <DateTimePicker
-            id="logbook-qso-at"
-            v-model="qsoAt"
-            with-time
-            :max-date="today"
-            :invalid="shouldShowError('qsoAt', isSubmitted)"
-          />
-          <p v-if="shouldShowError('qsoAt', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('qsoAt') }}
-          </p>
-        </div>
+    <div class="grid grid-cols-2 gap-3">
+      <FormField id="logbook-frequency" v-slot="{ field }" :label="t('logbook.frequencyMhz')">
+        <Input
+          v-bind="field"
+          v-model="frequencyMhz"
+          type="number"
+          step="0.001"
+          inputmode="decimal"
+          :placeholder="t('logbook.frequencyPlaceholder')"
+          @input="onFrequencyInput"
+        />
+      </FormField>
+      <FormField id="logbook-band" v-slot="{ field }" :label="t('logbook.band')">
+        <Select v-model="band">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue :placeholder="t('common.select')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="b in ADIF_BANDS" :key="b.value" :value="b.value">
+              {{ b.value }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+    </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-2">
-            <Label for="logbook-frequency">{{ t('logbook.frequencyMhz') }}</Label>
-            <Input
-              id="logbook-frequency"
-              v-model="frequencyMhz"
-              type="number"
-              step="0.001"
-              inputmode="decimal"
-              :placeholder="t('logbook.frequencyPlaceholder')"
-              @input="onFrequencyInput"
-            />
-          </div>
-          <div class="space-y-2">
-            <Label for="logbook-band">{{ t('logbook.band') }}</Label>
-            <Select v-model="band">
-              <SelectTrigger id="logbook-band" class="w-full">
-                <SelectValue :placeholder="t('common.select')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="b in ADIF_BANDS" :key="b.value" :value="b.value">
-                  {{ b.value }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
+    <FormField id="logbook-mode" v-slot="{ field }" :label="t('logbook.mode')" :error="fieldError('mode')">
+      <Select v-model="mode">
+        <SelectTrigger v-bind="field" class="w-full">
+          <SelectValue :placeholder="t('common.select')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="opt in LOGBOOK_MODE_OPTIONS" :key="opt.value" :value="opt.value">
+            {{ modeLabel(opt) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="logbook-mode">{{ t('logbook.mode') }}</Label>
-          <Select v-model="mode">
-            <SelectTrigger id="logbook-mode" class="w-full"
-              :class="shouldShowError('mode', isSubmitted) ? 'border-destructive' : ''">
-              <SelectValue :placeholder="t('common.select')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in LOGBOOK_MODE_OPTIONS" :key="opt.value" :value="opt.value">
-                {{ modeLabel(opt) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <p v-if="shouldShowError('mode', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('mode') }}
-          </p>
-        </div>
+    <FormField
+      v-if="showSubmode"
+      id="logbook-submode"
+      v-slot="{ field }"
+      :label="t('logbook.submode')"
+      :error="fieldError('submode')"
+    >
+      <Select v-model="submode">
+        <SelectTrigger v-bind="field" class="w-full">
+          <SelectValue :placeholder="t('common.select')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="s in DIGITALVOICE_SUBMODES" :key="s" :value="s">
+            {{ s }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
 
-        <div v-if="showSubmode" class="space-y-2">
-          <Label for="logbook-submode">{{ t('logbook.submode') }}</Label>
-          <Select v-model="submode">
-            <SelectTrigger id="logbook-submode" class="w-full"
-              :class="shouldShowError('submode', isSubmitted) ? 'border-destructive' : ''">
-              <SelectValue :placeholder="t('common.select')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="s in DIGITALVOICE_SUBMODES" :key="s" :value="s">
-                {{ s }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <p v-if="shouldShowError('submode', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('submode') }}
-          </p>
-        </div>
+    <FormField
+      v-if="showOtherMode"
+      id="logbook-other-mode"
+      v-slot="{ field }"
+      :label="t('logbook.modeOther')"
+      :error="fieldError('otherMode')"
+    >
+      <Input
+        v-bind="field"
+        v-model="otherMode"
+      />
+    </FormField>
 
-        <div v-if="showOtherMode" class="space-y-2">
-          <Label for="logbook-other-mode">{{ t('logbook.modeOther') }}</Label>
-          <Input
-            id="logbook-other-mode"
-            v-model="otherMode"
-            :class="shouldShowError('otherMode', isSubmitted) ? 'border-destructive' : ''"
-          />
-          <p v-if="shouldShowError('otherMode', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('otherMode') }}
-          </p>
-        </div>
+    <div class="grid grid-cols-2 gap-3">
+      <FormField id="logbook-rst-sent" v-slot="{ field }" :label="t('logbook.rstSent')">
+        <Input v-bind="field" v-model="rstSent" :placeholder="t('logbook.rstPlaceholder')" />
+      </FormField>
+      <FormField id="logbook-rst-rcvd" v-slot="{ field }" :label="t('logbook.rstRcvd')">
+        <Input v-bind="field" v-model="rstRcvd" :placeholder="t('logbook.rstPlaceholder')" />
+      </FormField>
+    </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-2">
-            <Label for="logbook-rst-sent">{{ t('logbook.rstSent') }}</Label>
-            <Input id="logbook-rst-sent" v-model="rstSent" :placeholder="t('logbook.rstPlaceholder')" />
-          </div>
-          <div class="space-y-2">
-            <Label for="logbook-rst-rcvd">{{ t('logbook.rstRcvd') }}</Label>
-            <Input id="logbook-rst-rcvd" v-model="rstRcvd" :placeholder="t('logbook.rstPlaceholder')" />
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <Label for="logbook-comment">
-            {{ t('logbook.comment') }}
-            <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
-          </Label>
-          <Textarea id="logbook-comment" v-model="comment" rows="2" class="min-h-16" />
-        </div>
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isSubmitting" @click="close">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :disabled="isSubmitting">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isSubmitting ? t('common.saving') : t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <FormField id="logbook-comment">
+      <template #label>
+        {{ t('logbook.comment') }}
+        <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
+      </template>
+      <template #default="{ field }">
+        <Textarea v-bind="field" v-model="comment" rows="2" class="min-h-16" />
+      </template>
+    </FormField>
+  </FormSheet>
 </template>
