@@ -74,3 +74,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
   - `Sidebar` lists the app sections and "Geri bildirim gönder" at its bottom. It is rendered only from `lg` up and has two states: `w-64` expanded and a `w-16` icon rail that expands on hover, switched with the toggle at its bottom.
   - The header holds the title, the pending-requests button (text always visible) and the user menu (personal items, the Yönetim section for super admins, Çıkış).
 - Permissions: an item the user cannot open is hidden, not greyed and not guarded by a toast. Route guards stay as the authority.
+
+## Menü panel
+
+Below `lg`, `MobileMenuPanel` (mounted once in `AppLayout`, state in `useMenuPanel`) is a full-screen panel above the bottom bar, without backdrop. It closes on item pick, browser back and Escape. App sections come from `useNavItems`, shared with `Sidebar`; items the user may not open are hidden. Add a new navigation item there, or to the panel's `adminItems` for super admin pages.
