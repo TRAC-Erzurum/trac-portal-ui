@@ -111,7 +111,6 @@ const categoryPhotoUrl = computed(() => {
 const sheetTitle = computed(() =>
   equipment.value?.label || equipment.value?.category?.name || t('inventory.equipment')
 )
-const sheetDescription = computed(() => t('inventory.equipmentDetail'))
 
 const sortedPhotos = computed(() => {
   if (!equipment.value?.photos?.length) return []
@@ -214,7 +213,6 @@ watch(enlargedPhotoUrl, (url) => {
   <DetailSheet
     :open="open"
     :title="sheetTitle"
-    :description="sheetDescription"
     body-class="space-y-0"
     @update:open="handleClose"
   >
@@ -248,11 +246,9 @@ watch(enlargedPhotoUrl, (url) => {
 
       <Separator class="my-6" />
 
-      <!-- Etiket ve not sola yaslı -->
+      <!-- Fotoğraflar ve not sola yaslı -->
       <div class="space-y-4 text-left">
-        <p v-if="equipment.label" class="font-medium">{{ equipment.label }}</p>
-
-        <!-- Fotoğraflar: label sonrası, tıklanınca büyüt -->
+        <!-- Fotoğraflar: tıklanınca büyüt -->
         <div v-if="sortedPhotos.length" class="flex flex-wrap gap-2">
           <button
             v-for="photo in sortedPhotos"

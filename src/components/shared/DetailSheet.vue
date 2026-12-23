@@ -24,6 +24,8 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
   /** `right` (default) or `bottom` (85dvh high, rounded top; `size` does not apply). */
   side?: 'right' | 'bottom'
+  /** Body without padding and `space-y`, for a panel that manages its own padding. */
+  flush?: boolean
   /** Classes for the scrollable body (`SheetBody`), e.g. `space-y-6`. No padding. */
   bodyClass?: HTMLAttributes['class']
   /** Classes for `SheetContent`. Layout only; width comes from `size`. */
@@ -80,7 +82,7 @@ function close() {
         <SheetTitle>{{ props.title }}</SheetTitle>
         <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
       </SheetHeader>
-      <SheetBody :class="props.bodyClass">
+      <SheetBody :class="[props.flush && 'space-y-0 p-0 sm:px-0', props.bodyClass]">
         <slot />
       </SheetBody>
       <SheetFooter v-if="slots.footer">

@@ -129,9 +129,9 @@ Width comes from the `size` prop (`SheetContent`, `FormSheet`, `DetailSheet`), f
 
 A bottom sheet (`side="bottom"`, `DetailSheet` only) has the same regions; it is `85dvh` high with `rounded-t-xl`, and `size` does not apply.
 
-`FormSheet`: props `open`, `title`, `description`, `size`, `submitLabel` (`common.save`), `cancelLabel` (`common.cancel`), `submitting` (submit `loading`, both buttons disabled), `submitDisabled`, `destructive` (submit `variant="destructive"`), `novalidate`, `bodyClass`, `class`; emits `update:open`, `submit`, `cancel`; slots default (fields) and `#footer="{ cancel, submitting }"` (replaces the buttons; a `type="submit"` button still submits).
+`FormSheet`: props `open`, `title`, `description`, `size`, `submitLabel` (`common.save`), `cancelLabel` (`common.cancel`), `submitting` (submit `loading`, both buttons disabled), `submitDisabled`, `destructive` (submit `variant="destructive"`), `novalidate`, `bodyClass`, `class`; emits `update:open`, `submit`, `cancel`; slots default (fields), `#footer="{ cancel, submitting }"` (replaces the buttons; a `type="submit"` button still submits) and optional `#header-actions` (in the header, left of the close button; for a "⋯" `ActionMenu`).
 
-`DetailSheet`: props `open`, `title`, `description`, `size`, `side` (`right` or `bottom`), `bodyClass`, `class`; emits `update:open`; slots default (body) and optional `#footer="{ close }"` (no footer without it).
+`DetailSheet`: props `open`, `title`, `description`, `size`, `side` (`right` or `bottom`), `flush` (body without padding and `space-y`, for panels that manage their own padding, e.g. map search), `bodyClass`, `class`; emits `update:open`; slots default (body), optional `#footer="{ close }"` (no footer without it) and optional `#header-actions` (in the header, left of the close button; for a "⋯" `ActionMenu`).
 
 ## Editing: Sheet, not inline or separate pages
 

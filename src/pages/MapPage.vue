@@ -1103,6 +1103,7 @@ watch(selectedLatLng, (latlng) => {
         v-model:open="mobileSheetOpen"
         :title="t('mapSearch.openSearch')"
         side="bottom"
+        flush
         body-class="flex flex-col overflow-hidden"
       >
         <MapSearchPanel
