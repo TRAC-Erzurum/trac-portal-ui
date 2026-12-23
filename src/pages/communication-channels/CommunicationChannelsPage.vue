@@ -34,7 +34,7 @@ interface UserMembership {
   status: string
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const authStore = useAuthStore()
 const userMemberships = ref<UserMembership[]>([])
 const searchQuery = ref('')
@@ -320,7 +320,7 @@ fetchChannels()
   <PublicPageLayout v-if="!authStore.isAuthenticated">
     <div class="space-y-4">
       <h1 class="text-2xl lg:text-3xl font-bold mb-4">
-        {{ t('nav.communicationChannels').toLocaleUpperCase(locale) }}
+        {{ t('nav.communicationChannels') }}
       </h1>
       <FilterBar class="lg:w-1/2">
         <template #search>
@@ -408,7 +408,7 @@ fetchChannels()
     </DetailSheet>
   </PublicPageLayout>
 
-  <AppLayout v-else :title="t('nav.communicationChannels').toLocaleUpperCase(locale)">
+  <AppLayout v-else :title="t('nav.communicationChannels')">
     <div class="space-y-4">
       <FilterBar class="lg:w-1/2">
         <template #search>

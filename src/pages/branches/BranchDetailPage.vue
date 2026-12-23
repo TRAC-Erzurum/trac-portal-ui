@@ -235,11 +235,6 @@ const canChangeRole = (member: BranchMember) => {
   return true
 }
 
-const typeLabel = computed(() => {
-  if (!branch.value) return ''
-  return branch.value.type === 'branch' ? t('branches.typeBranch') : t('branches.typeRepresentative')
-})
-
 const branchCallSignsSorted = computed(() => {
   if (!branch.value?.callSigns?.length) return []
   const list = [...branch.value.callSigns]
@@ -988,7 +983,7 @@ onMounted(() => {
 
 <template>
   <AppLayout
-    :title="branch ? typeLabel : t('common.loading')"
+    :title="branch?.name"
     :breadcrumb-label="branch?.name"
   >
     <div v-if="isLoading" class="space-y-4">
@@ -1021,7 +1016,7 @@ onMounted(() => {
                   {{ cs.callSign }}
                 </span>
               </div>
-              <h1 class="text-2xl font-bold">{{ branch.name }}</h1>
+              <p class="text-2xl font-bold">{{ branch.name }}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>

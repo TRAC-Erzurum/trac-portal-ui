@@ -17,7 +17,7 @@ import type { Disaster, DisasterListResponse } from '@/types/disaster'
 
 type StatusTab = 'active' | 'archived'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const authStore = useAuthStore()
 
 const disasters = ref<Disaster[]>([])
@@ -89,7 +89,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppLayout :title="t('nav.disasters').toLocaleUpperCase(locale)">
+  <AppLayout :title="t('nav.disasters')">
     <div class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
         <SegmentedControl

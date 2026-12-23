@@ -129,7 +129,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppLayout :title="t('nav.contests').toLocaleUpperCase(locale)">
+  <AppLayout :title="t('nav.contests')">
     <div class="space-y-4">
       <FilterBar layout="inline">
         <SegmentedControl

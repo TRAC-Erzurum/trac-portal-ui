@@ -755,6 +755,7 @@
     "dashboard": "Dashboard",
     "home": "Home",
     "menu": "Menu",
+    "breadcrumb": "Breadcrumb",
     "collapseSidebar": "Collapse menu",
     "expandSidebar": "Expand menu",
     "closeMenu": "Close menu",

@@ -16,6 +16,8 @@ declare module 'vue-router' {
     forceChangePassword?: boolean
     /** i18n key for document title (tab). Rendered as "TRAC Portal | {t(titleKey)}" */
     titleKey?: string
+    /** Parent route name. A route with a parent is a detail page and shows the breadcrumb (D37). */
+    parent?: string
   }
 }
 
@@ -92,7 +94,7 @@ const router = createRouter({
       path: '/nets/:id',
       name: 'net-detail',
       component: () => import('@/pages/nets/NetDetailPage.vue'),
-      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'nav.nets' }
+      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'nav.nets', parent: 'nets' }
     },
     {
       path: '/operators',
@@ -104,7 +106,7 @@ const router = createRouter({
       path: '/operators/:id',
       name: 'profile',
       component: () => import('@/pages/operators/ProfilePage.vue'),
-      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'operators.profile' }
+      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'operators.profile', parent: 'operators' }
     },
     {
       path: '/certificates',
@@ -134,7 +136,7 @@ const router = createRouter({
       path: '/contests/:id',
       name: 'contest-detail',
       component: () => import('@/pages/contests/ContestDetailPage.vue'),
-      meta: { requiresAuth: true, titleKey: 'nav.contests' }
+      meta: { requiresAuth: true, titleKey: 'nav.contests', parent: 'contests' }
     },
     {
       path: '/branches',
@@ -146,7 +148,7 @@ const router = createRouter({
       path: '/branches/:id',
       name: 'branch-detail',
       component: () => import('@/pages/branches/BranchDetailPage.vue'),
-      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'nav.branches' }
+      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'branches.typeBranch', parent: 'branches' }
     },
     {
       path: '/communication-channels',
@@ -164,7 +166,7 @@ const router = createRouter({
       path: '/disasters/:id',
       name: 'disaster-detail',
       component: () => import('@/pages/disasters/DisasterDetailPage.vue'),
-      meta: { requiresAuth: true, minRole: 'guest', titleKey: 'nav.disasters' }
+      meta: { requiresAuth: true, minRole: 'guest', titleKey: 'nav.disasters', parent: 'disasters' }
     },
     {
       path: '/admin/requests',
@@ -181,13 +183,13 @@ const router = createRouter({
       path: '/operators/:id/inventory',
       name: 'operator-inventory',
       component: () => import('@/pages/operators/OperatorInventoryPage.vue'),
-      meta: { requiresAuth: true, minRole: 'volunteer' as UserRole, titleKey: 'inventory.operatorInventory' }
+      meta: { requiresAuth: true, minRole: 'volunteer' as UserRole, titleKey: 'inventory.operatorInventory', parent: 'profile' }
     },
     {
       path: '/branches/:id/inventory',
       name: 'branch-inventory',
       component: () => import('@/pages/branches/BranchInventoryPage.vue'),
-      meta: { requiresAuth: true, minRole: 'volunteer' as UserRole, titleKey: 'inventory.branchInventory' }
+      meta: { requiresAuth: true, minRole: 'volunteer' as UserRole, titleKey: 'inventory.branchInventory', parent: 'branch-detail' }
     },
     {
       path: '/admin/inventory',
@@ -217,7 +219,7 @@ const router = createRouter({
       path: '/admin/feedback/:id',
       name: 'admin-feedback-detail',
       component: () => import('@/pages/admin/FeedbackAdminPage.vue'),
-      meta: { requiresAuth: true, minRole: 'super_admin' as UserRole, titleKey: 'nav.feedback' }
+      meta: { requiresAuth: true, minRole: 'super_admin' as UserRole, titleKey: 'feedback.admin.detailTitle', parent: 'admin-feedback' }
     },
     {
       path: '/oidc/consent',

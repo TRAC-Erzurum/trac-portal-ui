@@ -14,8 +14,8 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 6. Load-more container (only when more pages exist).
 
 **Header**
-- Use the `title` prop with a `nav.*` key. The title is rendered as-is (not uppercased).
-- Do not set `breadcrumb-label` or `breadcrumb-items` on list pages; the breadcrumb is generated from the route.
+- Use the `title` prop with a `nav.*` key, or omit it to use `t(route.meta.titleKey)`. The title is rendered as-is (never uppercased).
+- List pages and the dashboard have no breadcrumb. Do not set `breadcrumb-label`; there is no `breadcrumb-items` prop.
 
 **Filter bar**
 - Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters, `#actions` for page actions. `layout="stacked"` (default) puts the search above the filters; `layout="inline"` keeps them in one wrapping row.
@@ -43,7 +43,8 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 ## 2. Detail page
 
 - Wrapper `div` with `space-y-6`.
-- Header: `AppLayout` with the `title` prop or a custom `#title` slot, plus `:breadcrumb-label` set to the record name or identifier.
+- Header: `AppLayout` with the record name as `title` (or in the `#title` slot), plus `:breadcrumb-label` set to the record name or identifier. The content adds no second `<h1>`.
+- Breadcrumb: built from route meta. Each detail route sets `meta.parent` (the parent route name); the trail is the parent (`t(parent.meta.titleKey)`, linked) then the current page (`breadcrumb-label`, else `t(meta.titleKey)`). Only routes with `meta.parent` show it: `/nets/:id`, `/operators/:id`, `/operators/:id/inventory`, `/contests/:id`, `/branches/:id`, `/branches/:id/inventory`, `/disasters/:id`, `/admin/feedback/:id`. No "home" root crumb.
 - A custom title slot is acceptable when badges or status are needed (e.g. `BranchDetailPage`). A page-specific header component (e.g. `NetHeader`) is also acceptable.
 - Header actions: one `ActionMenu` (`:visible="2"`): at most two `outline` buttons on wide screens, the rest in "⋯", everything in "⋯" below `lg`. Do not keep a second copy of the buttons for mobile. Section-level actions go in the `SectionHeader` `#actions` slot as `variant="outline" size="sm"`.
 - Sections: `<section>` blocks separated by `<Separator class="my-8" />`. Section titles use `SectionHeader`.

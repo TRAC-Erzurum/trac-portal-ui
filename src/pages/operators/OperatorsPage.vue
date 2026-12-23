@@ -48,7 +48,7 @@ interface OperatorsResponse {
   total: number
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const authStore = useAuthStore()
 
 type MembershipFilter = 'all' | 'registered' | 'unregistered'
@@ -174,7 +174,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppLayout :title="t('nav.operators').toLocaleUpperCase(locale)">
+  <AppLayout :title="t('nav.operators')">
     <div class="space-y-4">
       <FilterBar>
         <template #search>

@@ -68,7 +68,7 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 ## Typography
 
 - Font: Rajdhani, bundled in `src/assets/fonts/` and declared with `@font-face` in `src/style.css`. Do not load other font families. An Orbitron font file is bundled but not referenced by `style.css`; do not use it without a decision.
-- Page title: `text-2xl lg:text-3xl font-bold` (the `AppLayout` title already applies this).
+- Page title: the `<h1>` in the `AppLayout` header, `text-lg font-bold truncate lg:text-3xl`, visible at every width. It comes from the `title` prop, else `t(route.meta.titleKey)`; the `#title` slot replaces its content. Titles are never uppercased. Every rendered page has exactly one `<h1>`: content adds no second one (a record name repeated in the content is a `<p>`), and `AuthLayout`'s brand title is a `<p>`.
 - Section headings use `SectionHeader`, never a hand-written `<h2>`/`<h3>`. Pick the level with `as` (`h2`/`h3`/`h4`) and the look with `size`:
   - `size="md"` (default): a section of a page. `text-base font-semibold text-foreground`, icon `size-4`.
   - `size="sm"`: a sub-heading inside a card, panel, sheet or form. `text-sm font-medium text-muted-foreground`, icon `size-4`.

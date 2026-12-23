@@ -180,7 +180,7 @@ const formatDuration = (net: Net) => {
             <span class="relative inline-flex rounded-full size-3" :class="statusDotClass" />
           </span>
           <span v-else class="relative flex size-3 shrink-0 rounded-full" :class="statusDotClass" :title="statusLabel" />
-          <h1 class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</h1>
+          <p class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</p>
           <span class="text-lg text-muted-foreground shrink-0">· {{ statusLabel }}</span>
         </div>
         <ActionMenu :actions="headerActions" :visible="2" />

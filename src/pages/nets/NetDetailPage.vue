@@ -1015,7 +1015,7 @@ const fetchComparePrevious = async () => {
 </script>
 
 <template>
-  <AppLayout :title="t('nav.nets')" :breadcrumb-label="net?.name ?? '...'">
+  <AppLayout :title="net?.name ?? t('nav.nets')" :breadcrumb-label="net?.name ?? '...'">
     <div v-if="isLoading" class="space-y-4">
       <div class="h-8 w-64 bg-muted rounded-md animate-pulse" />
       <div class="h-4 w-48 bg-muted rounded-md animate-pulse" />

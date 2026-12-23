@@ -219,7 +219,7 @@ const downloadAllCertificates = async () => {
 </script>
 
 <template>
-  <AppLayout :title="t('nav.certificates')" :breadcrumb-label="t('nav.certificates')">
+  <AppLayout :title="t('nav.certificates')">
     <div class="space-y-6">
       <section class="space-y-4">
         <div class="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">

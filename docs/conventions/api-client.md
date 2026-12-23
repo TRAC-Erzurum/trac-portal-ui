@@ -25,5 +25,5 @@
 ## Routing
 
 - Routes are lazy-loaded: `component: () => import('@/pages/...')`.
-- Typed `meta` (declared in `src/router/index.ts`): `requiresAuth`, `guestOnly`, `minRole`, `requiresRequestQueueAccess`, `forceChangePassword`, `titleKey` (document title, i18n key).
+- Typed `meta` (declared in `src/router/index.ts`): `requiresAuth`, `guestOnly`, `minRole`, `requiresRequestQueueAccess`, `forceChangePassword`, `titleKey` (i18n key for the document title and the `AppLayout` page title), `parent` (parent route name on detail routes; drives the breadcrumb).
 - Guards in the router enforce auth and role meta. Adding a page means adding its route, its `titleKey`, and both locale entries.
