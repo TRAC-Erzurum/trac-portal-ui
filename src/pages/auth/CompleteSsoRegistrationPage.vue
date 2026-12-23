@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CallSignInput } from '@/components/ui/call-sign-input'
@@ -102,7 +103,7 @@ async function handleSubmit() {
             v-bind="field"
             :model-value="pending.email"
             type="email"
-            disabled
+            readonly
           />
         </FormField>
 
@@ -152,9 +153,12 @@ async function handleSubmit() {
         </Button>
       </form>
 
-      <p v-else class="text-muted-foreground text-center">
-        {{ t('common.loading') }}
-      </p>
+      <div v-else role="status" class="space-y-4">
+        <span class="sr-only">{{ t('common.loading') }}</span>
+        <Skeleton class="h-9 w-full" />
+        <Skeleton class="h-9 w-full" />
+        <Skeleton class="h-9 w-full" />
+      </div>
     </div>
   </AuthLayout>
 </template>

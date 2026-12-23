@@ -25,7 +25,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const form = useCertificateTemplateForm(() => props.branchId)
-const { name, imagePath, elements, isComplete } = form
+const { name, imagePath, elements } = form
 const isLoading = ref(false)
 
 watch(
@@ -35,6 +35,7 @@ watch(
       name.value = ''
       imagePath.value = ''
       elements.value = [normalizeCertificateTemplateElement(DEFAULT_SERIAL_ELEMENT)]
+      form.resetValidation()
     }
   }
 )
@@ -63,9 +64,8 @@ const handleSubmit = async () => {
     :open="open"
     :title="t('certificates.create')"
     :description="t('certificates.createDescription')"
-    size="lg"
     :submitting="isLoading"
-    :submit-disabled="!isComplete"
+    novalidate
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >

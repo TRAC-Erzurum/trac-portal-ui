@@ -88,3 +88,12 @@ class ApiClient {
 
 export const api = new ApiClient(API_BASE)
 export type { ApiError }
+
+/** Load state of a detail page: still loading, loaded, record missing (404, or 400 for a malformed id), or failed. */
+export type LoadState = 'loading' | 'ready' | 'notFound' | 'error'
+
+/** Maps a failed detail load to `notFound` (404, or 400 for a malformed id) or `error`. */
+export function loadFailureState(error: unknown): 'notFound' | 'error' {
+  const status = (error as Partial<ApiError> | null)?.statusCode
+  return status === 404 || status === 400 ? 'notFound' : 'error'
+}

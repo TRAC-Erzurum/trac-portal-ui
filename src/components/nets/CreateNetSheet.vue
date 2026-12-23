@@ -16,7 +16,8 @@ import {
 } from '@/components/nets/useNetForm'
 import { translateError, i18n as i18nInstance } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { getTodayIstanbul } from '@/lib/scheduler-name'
+import { nameTemplateDateParts, shiftDateStr } from '@/lib/scheduler-name'
+import { istanbulDay } from '@/lib/istanbul-day'
 import { useBranchStore, type Branch } from '@/stores/branch'
 import { useAuthStore } from '@/stores/auth'
 import { useFormValidation } from '@/composables'
@@ -61,14 +62,13 @@ const startDate = ref('')
 const recurrence = ref<'one_time' | 'daily' | 'weekly' | 'monthly'>('one_time')
 const endDate = ref('')
 const isLoading = ref(false)
-const isSubmitted = ref(false)
 
 const selectedBranchId = ref<string>('')
 const availableBranches = ref<Branch[]>([])
 
 const form = useNetForm({
   branchId: () => selectedBranchId.value || undefined,
-  searchDate: getTodayIstanbul,
+  searchDate: () => istanbulDay(),
   searchSelectedLabel: true,
 })
 const {
@@ -110,7 +110,7 @@ const validators = {
   ...form.validators,
 }
 
-const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormValidation(
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   validators,
   {
     name: namePlain,
@@ -120,14 +120,8 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
   }
 )
 
-const errorOf = (fieldName: string) =>
-  shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
-
-const tomorrowISO = computed(() => {
-  const d = new Date()
-  d.setDate(d.getDate() + 1)
-  return d.toISOString().slice(0, 10)
-})
+/** Tomorrow (YYYY-MM-DD) by the API's Europe/Istanbul day boundary. */
+const tomorrowISO = computed(() => shiftDateStr(istanbulDay(), 1))
 const minStartDate = computed(() =>
   createMode.value === 'scheduled' ? tomorrowISO.value : undefined
 )
@@ -141,7 +135,8 @@ const getBranchForTemplate = () => {
   )
 }
 
-const formatTemplateString = (source: string, date: Date | null) => {
+/** Fills a name template for a calendar day (YYYY-MM-DD), with the API's month and day names. */
+const formatTemplateString = (source: string, dateStr: string | null) => {
   const branch = getBranchForTemplate()
   const branchName = branch?.name ?? ''
   const branchCallsign =
@@ -149,13 +144,9 @@ const formatTemplateString = (source: string, date: Date | null) => {
       ? manualCallSign.value.trim().toUpperCase()
       : (branchCallSigns.value.find(c => c.id === selectedCallSignId.value)?.callSign ??
         branchCallSigns.value[0]?.callSign ?? '')
-  const day = date ? String(date.getDate()).padStart(2, '0') : ''
-  const localeCode = locale.value ?? 'tr-TR'
-  const month = date
-    ? date.toLocaleDateString(localeCode, { month: 'long' })
-    : ''
-  const year = date ? String(date.getFullYear()) : ''
-  const dayOfWeek = date ? date.toLocaleDateString(localeCode, { weekday: 'long' }) : ''
+  const { day, month, year, dayOfWeek } = dateStr
+    ? nameTemplateDateParts(dateStr, locale.value)
+    : { day: '', month: '', year: '', dayOfWeek: '' }
   const time = scheduledTime.value || '20:00'
   const operatorCallsign = selectedOperator.value?.callSign ?? ''
   const operatorName = selectedOperator.value?.fullName ?? selectedOperator.value?.user?.fullName ?? ''
@@ -173,15 +164,13 @@ const formatTemplateString = (source: string, date: Date | null) => {
 }
 
 const namePreview = computed(() => {
-  const dateForPreview = createMode.value === 'today'
-    ? new Date()
-    : startDate.value ? new Date(startDate.value + 'T12:00:00') : null
+  const dateForPreview = createMode.value === 'today' ? istanbulDay() : startDate.value || null
   const source = createMode.value === 'today' ? namePlain.value : nameTemplate.value
   return formatTemplateString(source, dateForPreview)
 })
 
 const updateInstantName = () => {
-  namePlain.value = formatTemplateString(nameTemplate.value, new Date())
+  namePlain.value = formatTemplateString(nameTemplate.value, istanbulDay())
 }
 
 const loadAvailableBranches = async () => {
@@ -272,16 +261,14 @@ watch(createMode, (mode) => {
 
 watch(() => props.open, async (isOpen) => {
   if (isOpen) {
-    isSubmitted.value = false
-    fieldErrors.value = {}
+    resetValidation()
     nameTemplate.value = nameTemplateDefault.value
     namePlain.value = ''
     scheduledTime.value = '20:00'
     estimatedDurationMinutes.value = 30
     recurrence.value = 'one_time'
     endDate.value = ''
-    const today = new Date().toISOString().slice(0, 10)
-    startDate.value = today
+    startDate.value = istanbulDay()
     selectedOperator.value = null
     operatorSearch.value = ''
     operatorSuggestions.value = []
@@ -308,16 +295,13 @@ watch(() => props.open, async (isOpen) => {
 })
 
 async function handleSubmit() {
-  isSubmitted.value = true
-
   // Validate form
-  const isFormValid = validateForm()
+  const isFormValid = submitForm()
   if (!isFormValid) {
     return
   }
 
   const communicationChannels = form.buildChannelsPayload()
-  if (!communicationChannels) return
 
   if (!selectedOperator.value || !selectedBranchId.value || !selectedCallSignId.value) {
     return
@@ -326,7 +310,7 @@ async function handleSubmit() {
   isLoading.value = true
   try {
     const isToday = createMode.value === 'today'
-    const startDateValue = isToday ? new Date().toISOString().slice(0, 10) : startDate.value
+    const startDateValue = isToday ? istanbulDay() : startDate.value
     const recurrenceValue = isToday ? 'one_time' : recurrence.value
 
     await api.post('/net-schedulers', {
@@ -364,6 +348,7 @@ onMounted(() => {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('nets.createNet')"
     :description="t('nets.createDescription')"
     :submit-label="t('nets.create')"
@@ -371,7 +356,7 @@ onMounted(() => {
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >
-    <FormField group :label="t('nets.createType')" label-class="text-sm font-medium text-muted-foreground">
+    <FormField group :label="t('nets.createType')" required label-class="text-sm font-medium text-muted-foreground">
       <div class="flex flex-row flex-wrap gap-4">
         <label class="flex cursor-pointer items-center gap-2">
           <input v-model="createMode" type="radio" value="today" class="rounded-md border-input" />
@@ -385,11 +370,7 @@ onMounted(() => {
     </FormField>
 
     <template v-if="createMode === 'scheduled'">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField id="startDate" v-slot="{ field }" :label="t('scheduler.startDate')" :error="errorOf('startDate')">
-          <Input v-bind="field" v-model="startDate" type="date" :min="minStartDate" class="w-full" />
-        </FormField>
-        <FormField id="recurrence" v-slot="{ field }" :label="t('scheduler.recurrence')">
+      <FormField id="recurrence" v-slot="{ field }" :label="t('scheduler.recurrence')" required>
           <Select v-model="recurrence">
             <SelectTrigger v-bind="field" class="w-full">
               <SelectValue />
@@ -402,13 +383,30 @@ onMounted(() => {
             </SelectContent>
           </Select>
         </FormField>
-      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id="startDate"
+          v-slot="{ field }"
+          :label="t('scheduler.startDate')"
+          required
+          :error="errorOf('startDate')"
+          @blur="touchField('startDate')"
+        >
+          <Input v-bind="field" v-model="startDate" type="date" :min="minStartDate" class="w-full" />
+        </FormField>
       <FormField v-if="recurrence !== 'one_time'" id="endDate" v-slot="{ field }" :label="t('scheduler.endDate')">
         <Input v-bind="field" v-model="endDate" type="date" class="w-full" />
       </FormField>
+      </div>
     </template>
 
-    <FormField id="branch" :label="t('nets.branch')" :error="errorOf('branch')">
+    <FormField
+      id="branch"
+      :label="t('nets.branch')"
+      required
+      :error="errorOf('branch')"
+      @blur="touchField('branch')"
+    >
       <template #default="{ field }">
         <Select v-model="selectedBranchId" :disabled="isLoadingCallSigns">
           <SelectTrigger v-bind="field" class="w-full">
@@ -429,19 +427,29 @@ onMounted(() => {
       </template>
     </FormField>
 
-    <NetFormFields :form="form" :error="errorOf" :has-branch="!!selectedBranchId">
+    <NetFormFields :form="form" :error="errorOf" :touch="touchField" :has-branch="!!selectedBranchId">
       <template #name>
         <FormField
           v-if="createMode === 'scheduled'"
           group
-          label="Çevrim adı"
+          :label="t('nets.netName')"
+          required
           :error="errorOf('name')"
           :hint="`${t('nets.namePreview')}: ${namePreview}`"
           class="min-w-0 break-words"
+          @blur="touchField('name')"
         >
           <NameTemplateInput v-model="nameTemplate" :placeholder-keys="SCHEDULER_PLACEHOLDER_KEYS" />
         </FormField>
-        <FormField v-else id="name" v-slot="{ field }" label="Çevrim adı" :error="errorOf('name')">
+        <FormField
+          v-else
+          id="name"
+          v-slot="{ field }"
+          :label="t('nets.netName')"
+          required
+          :error="errorOf('name')"
+          @blur="touchField('name')"
+        >
           <Input v-bind="field" v-model="namePlain" type="text" class="w-full" />
         </FormField>
       </template>

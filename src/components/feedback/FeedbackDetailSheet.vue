@@ -4,20 +4,13 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Send } from 'lucide-vue-next'
 import FeedbackGithubStatusBadge from '@/components/feedback/FeedbackGithubStatusBadge.vue'
-import { AlertBanner, SectionHeader } from '@/components/shared'
+import { AlertBanner, DetailSheet, EmptyState, ImageViewer, SectionHeader, type ImageViewerImage } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
-import { getUploadedFileUrl, useAsyncStaleGuard } from '@/composables'
+import { Skeleton } from '@/components/ui/skeleton'
+import { getUploadedFileUrl, useAsyncStaleGuard, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
+import { api, loadFailureState, type ApiError } from '@/lib/api'
 import type { FeedbackRecord } from '@/types/feedback'
 
 const props = defineProps<{
@@ -30,10 +23,19 @@ const emit = defineEmits<{
   updated: [record: FeedbackRecord]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const record = ref<FeedbackRecord | null>(null)
+const attachmentViewerIndex = ref<number | null>(null)
+const attachmentImages = computed<ImageViewerImage[]>(() =>
+  (record.value?.attachmentPaths ?? []).map((path, index) => ({
+    src: getUploadedFileUrl(path),
+    alt: t('feedback.admin.attachmentAlt', { n: index + 1 }),
+  })),
+)
 const isLoading = ref(false)
+const loadFailure = ref<'notFound' | 'error' | null>(null)
 const isForwarding = ref(false)
 const detailGuard = useAsyncStaleGuard()
 
@@ -46,6 +48,7 @@ const canForward = computed(() => {
 async function load(id: string | null) {
   const token = detailGuard.beginReplace()
   record.value = null
+  loadFailure.value = null
   if (!id) {
     isLoading.value = false
     return
@@ -57,8 +60,7 @@ async function load(id: string | null) {
     record.value = result
   } catch (e) {
     if (!detailGuard.isCurrent(token)) return
-    toast.error(translateError((e as ApiError).message))
-    emit('update:open', false)
+    loadFailure.value = loadFailureState(e)
   } finally {
     if (detailGuard.isCurrent(token)) isLoading.value = false
   }
@@ -88,101 +90,109 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="(value: boolean) => emit('update:open', value)">
-    <SheetContent side="right" class="flex size-full flex-col gap-0 overflow-y-auto px-4 sm:max-w-xl sm:px-6">
-      <SheetHeader class="text-left pr-8">
-        <SheetTitle>{{ t('feedback.admin.detailTitle') }}</SheetTitle>
-        <SheetDescription v-if="record">{{ formatDateTime(record.createdAt, locale) }}</SheetDescription>
-      </SheetHeader>
+  <DetailSheet
+    :open="open"
+    :title="t('feedback.admin.detailTitle')"
+    :description="record ? dateTime(record.createdAt) : undefined"
+    @update:open="(value: boolean) => emit('update:open', value)"
+  >
+    <div v-if="isLoading" class="space-y-4" aria-busy="true">
+      <Skeleton v-for="i in 4" :key="i" class="h-6" />
+    </div>
 
-      <div v-if="isLoading" class="space-y-4 py-6" aria-busy="true">
-        <div v-for="i in 4" :key="i" class="h-6 rounded-md bg-muted animate-pulse" />
-      </div>
+    <EmptyState v-else-if="loadFailure === 'notFound'" compact :message="t('error.notFound')">
+      <template #action>
+        <Button variant="outline" size="sm" @click="emit('update:open', false)">
+          {{ t('common.backToList') }}
+        </Button>
+      </template>
+    </EmptyState>
 
-      <div v-else-if="record" class="space-y-6 py-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
-          <div>
-            <p class="text-xs text-muted-foreground">{{ t('feedback.admin.createdAt') }}</p>
-            <p class="font-medium">{{ formatDateTime(record.createdAt, locale) }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-muted-foreground">{{ t('feedback.admin.callSign') }}</p>
-            <p class="font-medium font-mono">{{ record.callSign || '—' }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-muted-foreground">{{ t('feedback.categoryLabel') }}</p>
-            <p class="font-medium">{{ t(`feedback.categories.${record.category}.title`) }}</p>
-          </div>
-          <div>
-            <p class="text-xs text-muted-foreground">{{ t('feedback.admin.githubStatus') }}</p>
-            <div class="mt-1">
-              <FeedbackGithubStatusBadge
-                :status="record.githubStatus"
-                :issue-number="record.githubIssueNumber"
-                :issue-url="record.githubIssueUrl"
-              />
-            </div>
+    <EmptyState v-else-if="loadFailure === 'error'" compact variant="error" @retry="load(feedbackId)" />
+
+    <div v-else-if="record" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
+        <div>
+          <p class="text-xs text-muted-foreground">{{ t('feedback.admin.createdAt') }}</p>
+          <p class="font-medium">{{ dateTime(record.createdAt) }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted-foreground">{{ t('feedback.admin.callSign') }}</p>
+          <p class="font-medium font-mono">{{ record.callSign || '—' }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted-foreground">{{ t('feedback.categoryLabel') }}</p>
+          <p class="font-medium">{{ t(`feedback.categories.${record.category}.title`) }}</p>
+        </div>
+        <div>
+          <p class="text-xs text-muted-foreground">{{ t('feedback.admin.githubStatus') }}</p>
+          <div class="mt-1">
+            <FeedbackGithubStatusBadge
+              :status="record.githubStatus"
+              :issue-number="record.githubIssueNumber"
+              :issue-url="record.githubIssueUrl"
+            />
           </div>
         </div>
-
-        <section>
-          <SectionHeader size="sm" class="mb-2" :title="t('feedback.summaryLabel')" />
-          <p class="font-medium break-words">{{ record.summary }}</p>
-        </section>
-
-        <section>
-          <SectionHeader size="sm" class="mb-2" :title="t('feedback.bodyLabel')" />
-          <p class="whitespace-pre-wrap break-words text-sm">{{ record.body }}</p>
-        </section>
-
-        <AlertBanner
-          v-if="record.category === 'security'"
-          tone="warning"
-          size="sm"
-          :message="t('feedback.admin.securityNotForwardable')"
-        />
-
-        <section v-if="record.githubError">
-          <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.lastError')" />
-          <p class="text-sm break-words text-destructive">{{ record.githubError }}</p>
-        </section>
-
-        <div v-if="canForward">
-          <Button
-            variant="outline"
-            :loading="isForwarding"
-            @click="forward"
-          >
-            <Send class="size-4" aria-hidden="true" />
-            {{ t('feedback.admin.forward') }}
-          </Button>
-        </div>
-
-        <template v-if="record.attachmentPaths.length">
-          <Separator />
-          <section>
-            <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.attachments')" />
-            <p class="text-xs text-muted-foreground mb-3">{{ t('feedback.admin.openFullSize') }}</p>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <a
-                v-for="(path, index) in record.attachmentPaths"
-                :key="path"
-                :href="getUploadedFileUrl(path)"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="block overflow-hidden rounded-md border bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <img
-                  :src="getUploadedFileUrl(path)"
-                  :alt="t('feedback.admin.attachmentAlt', { n: index + 1 })"
-                  loading="lazy"
-                  class="h-32 w-full object-contain"
-                />
-              </a>
-            </div>
-          </section>
-        </template>
       </div>
-    </SheetContent>
-  </Sheet>
+
+      <section>
+        <SectionHeader size="sm" class="mb-2" :title="t('feedback.summaryLabel')" />
+        <p class="font-medium break-words">{{ record.summary }}</p>
+      </section>
+
+      <section>
+        <SectionHeader size="sm" class="mb-2" :title="t('feedback.bodyLabel')" />
+        <p class="whitespace-pre-wrap break-words text-sm">{{ record.body }}</p>
+      </section>
+
+      <AlertBanner
+        v-if="record.category === 'security'"
+        tone="warning"
+        size="sm"
+        :message="t('feedback.admin.securityNotForwardable')"
+      />
+
+      <section v-if="record.githubError">
+        <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.lastError')" />
+        <p class="text-sm break-words text-destructive">{{ record.githubError }}</p>
+      </section>
+
+      <div v-if="canForward">
+        <Button
+          variant="outline"
+          :loading="isForwarding"
+          @click="forward"
+        >
+          <Send class="size-4" aria-hidden="true" />
+          {{ t('feedback.admin.forward') }}
+        </Button>
+      </div>
+
+      <template v-if="record.attachmentPaths.length">
+        <Separator />
+        <section>
+          <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.attachments')" />
+          <p class="text-xs text-muted-foreground mb-3">{{ t('feedback.admin.openFullSize') }}</p>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button
+              v-for="(image, index) in attachmentImages"
+              :key="image.src"
+              type="button"
+              class="block cursor-zoom-in overflow-hidden rounded-md border bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              @click="attachmentViewerIndex = index"
+            >
+              <img :src="image.src" :alt="image.alt" loading="lazy" class="h-32 w-full object-contain" />
+            </button>
+          </div>
+        </section>
+      </template>
+    </div>
+  </DetailSheet>
+  <ImageViewer
+    :open="attachmentViewerIndex !== null"
+    :images="attachmentImages"
+    :index="attachmentViewerIndex ?? 0"
+    @update:open="(value) => !value && (attachmentViewerIndex = null)"
+  />
 </template>

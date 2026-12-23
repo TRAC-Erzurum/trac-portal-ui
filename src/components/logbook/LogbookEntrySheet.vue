@@ -221,6 +221,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="isEdit ? t('logbook.editEntryTitle') : t('logbook.addEntryTitle')"
     :description="t('logbook.entryDescription')"
     novalidate
@@ -229,7 +230,7 @@ async function handleSubmit() {
     @submit="handleSubmit"
   >
     <FormField id="logbook-station" v-slot="{ field }" :label="t('logbook.stationCallSign')">
-      <Input v-bind="field" :model-value="ownCallSign" readonly disabled />
+      <Input v-bind="field" :model-value="ownCallSign" readonly />
     </FormField>
 
     <FormField
@@ -255,7 +256,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField id="logbook-frequency" v-slot="{ field }" :label="t('logbook.frequencyMhz')">
         <Input
           v-bind="field"
@@ -326,7 +327,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField id="logbook-rst-sent" v-slot="{ field }" :label="t('logbook.rstSent')">
         <Input v-bind="field" v-model="rstSent" :placeholder="t('logbook.rstPlaceholder')" />
       </FormField>

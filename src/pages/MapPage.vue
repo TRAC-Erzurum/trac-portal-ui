@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconButton } from '@/components/shared'
+import { DetailSheet, IconButton } from '@/components/shared'
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -30,18 +30,14 @@ import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasureme
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCookieConsentStore } from '@/stores/cookieConsent'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { api } from '@/lib/api'
 import { usePlaceLookup } from '@/composables/usePlaceLookup'
+import { useFormat } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import {
   getZoomForLocatorLength,
@@ -116,6 +112,7 @@ function createClusterIcon(cluster: any): L.DivIcon {
 let channelClusterGroup: any = null
 
 const { t, locale } = useI18n()
+const { number } = useFormat()
 const { resolvePlace } = usePlaceLookup()
 const route = useRoute()
 const router = useRouter()
@@ -472,7 +469,7 @@ const popupElevationDisplay = computed(() => {
   const m = elevationMeters.value
   if (m == null) return ''
   const ft = Math.round(m * 3.28084)
-  return `${m} m / ${ft.toLocaleString()} ft`
+  return `${number(m)} m / ${number(ft)} ft`
 })
 
 async function fetchAddress(lat: number, lng: number) {
@@ -989,7 +986,7 @@ watch(selectedLatLng, (latlng) => {
               <!-- Adres -->
               <div class="flex items-center gap-1.5 mt-1 text-2xs leading-tight">
                 <Globe class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span v-if="addressLoading" class="text-muted-foreground">{{ t('common.loading') }}</span>
+                <Skeleton v-if="addressLoading" class="h-4 w-32" />
                 <span v-else-if="popupAddressDisplay" class="font-medium min-w-0 flex-1 truncate" :title="addressPlace?.displayName">{{ popupAddressDisplay }}</span>
                 <span v-else class="text-muted-foreground">—</span>
               </div>
@@ -1105,18 +1102,19 @@ watch(selectedLatLng, (latlng) => {
 
 
       <!-- Mobile Sheet -->
-      <Sheet v-model:open="mobileSheetOpen">
-        <SheetContent side="bottom" class="h-[85vh] flex flex-col p-0 rounded-t-xl">
-          <SheetHeader class="px-4 pt-4 pb-0 shrink-0">
-            <SheetTitle>{{ t('mapSearch.openSearch') }}</SheetTitle>
-          </SheetHeader>
-          <MapSearchPanel
-            :visible="mobileSheetOpen"
-            @go-to="handleSearchGoTo"
-            @close="mobileSheetOpen = false"
-          />
-        </SheetContent>
-      </Sheet>
+      <DetailSheet
+        v-model:open="mobileSheetOpen"
+        :title="t('mapSearch.openSearch')"
+        side="bottom"
+        flush
+        body-class="flex flex-col overflow-hidden"
+      >
+        <MapSearchPanel
+          :visible="mobileSheetOpen"
+          @go-to="handleSearchGoTo"
+          @close="mobileSheetOpen = false"
+        />
+      </DetailSheet>
     </div>
 
     <AppFooter class="bg-background/95 safe-area-inset px-4 py-3" />

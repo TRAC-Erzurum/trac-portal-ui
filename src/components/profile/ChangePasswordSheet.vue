@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FormField, FormSheet } from '@/components/shared'
+import { useFormValidation } from '@/composables'
 import { PasswordInput } from '@/components/ui/password-input'
 import { translateError } from '@/i18n'
 import type { ApiError } from '@/lib/api'
@@ -22,14 +23,22 @@ const newPassword = ref('')
 const confirmPassword = ref('')
 const isLoading = ref(false)
 
-const canSubmit = computed(() => {
-  return newPassword.value.length >= 6 && newPassword.value === confirmPassword.value
-})
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    newPassword: [(value: string) => value.length >= 6 || t('admin.passwordTooShort')],
+    confirmPassword: [
+      (value: string) => !!value || t('form.validation.required'),
+      (value: string) => value === newPassword.value || t('admin.passwordMismatch'),
+    ],
+  },
+  { newPassword, confirmPassword },
+)
 
 function resetForm() {
   currentPassword.value = ''
   newPassword.value = ''
   confirmPassword.value = ''
+  resetValidation()
 }
 
 function handleOpenChange(isOpen: boolean) {
@@ -38,7 +47,7 @@ function handleOpenChange(isOpen: boolean) {
 }
 
 async function handleSubmit() {
-  if (!canSubmit.value) return
+  if (!submitForm()) return
 
   isLoading.value = true
   try {
@@ -73,11 +82,11 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('profile.changePassword')"
     :description="t('profile.changePasswordDesc')"
     :submit-label="t('profile.changePassword')"
     :submitting="isLoading"
-    :submit-disabled="!canSubmit"
     @update:open="handleOpenChange"
     @submit="handleSubmit"
   >
@@ -90,11 +99,25 @@ async function handleSubmit() {
       <PasswordInput v-bind="field" v-model="currentPassword" placeholder="••••••••" />
     </FormField>
 
-    <FormField id="newPassword" v-slot="{ field }" :label="t('profile.newPassword')">
+    <FormField
+      id="newPassword"
+      v-slot="{ field }"
+      :label="t('profile.newPassword')"
+      required
+      :error="errorOf('newPassword')"
+      @blur="touchField('newPassword')"
+    >
       <PasswordInput v-bind="field" v-model="newPassword" placeholder="••••••••" />
     </FormField>
 
-    <FormField id="confirmPassword" v-slot="{ field }" :label="t('form.passwordConfirm')">
+    <FormField
+      id="confirmPassword"
+      v-slot="{ field }"
+      :label="t('form.passwordConfirm')"
+      required
+      :error="errorOf('confirmPassword')"
+      @blur="touchField('confirmPassword')"
+    >
       <PasswordInput v-bind="field" v-model="confirmPassword" placeholder="••••••••" />
     </FormField>
   </FormSheet>

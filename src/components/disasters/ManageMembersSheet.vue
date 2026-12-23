@@ -3,8 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Search, Trash2, UserPlus } from 'lucide-vue-next'
-import { ConfirmDialog, EmptyState, FormField, IconButton } from '@/components/shared'
+import { ConfirmDialog, DetailSheet, EmptyState, FormField, IconButton } from '@/components/shared'
+import { requiredRule, useFormValidation } from '@/composables'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -13,13 +15,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
 import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -79,12 +74,18 @@ function userDisplay(user: UserListItem): string {
   return user.operator?.callSign ? `${user.operator.callSign} · ${base}` : base
 }
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  { userId: [(value) => requiredRule(t('form.validation.required'))(value)] },
+  { userId: userIdInput },
+)
+
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     selectedRole.value = 'FIELD_OFFICER'
     userIdInput.value = ''
     userSearch.value = ''
     userSuggestions.value = []
+    resetValidation()
   }
 })
 
@@ -135,11 +136,8 @@ function memberLabel(member: DisasterMembership): string {
 }
 
 async function handleAddMember() {
+  if (!submitForm()) return
   const userId = userIdInput.value.trim()
-  if (!userId) {
-    toast.error(t('form.validation.required'))
-    return
-  }
 
   isAdding.value = true
   try {
@@ -150,6 +148,7 @@ async function handleAddMember() {
     toast.success(t('disaster.memberAdded'))
     userIdInput.value = ''
     userSearch.value = ''
+    resetValidation()
     emit('updated')
   } catch (e) {
     const error = e as ApiError
@@ -206,119 +205,128 @@ async function confirmRemove() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('disaster.manageMembers') }}</SheetTitle>
-        <SheetDescription>{{ t('disaster.manageMembersDescription') }}</SheetDescription>
-      </SheetHeader>
-
-      <div class="space-y-6 py-4 px-1">
-        <EmptyState v-if="members.length === 0" compact :message="t('disaster.noMembers')" />
-        <ul v-else class="space-y-3">
-          <li
-            v-for="member in members"
-            :key="member.id"
-            class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg border"
+  <DetailSheet
+    :open="open"
+    :title="t('disaster.manageMembers')"
+    :description="t('disaster.manageMembersDescription')"
+    size="sm"
+    body-class="space-y-6"
+    @update:open="emit('update:open', $event)"
+  >
+    <EmptyState v-if="members.length === 0" compact :message="t('disaster.noMembers')" />
+    <ul v-else class="space-y-3">
+      <li
+        v-for="member in members"
+        :key="member.id"
+        class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg border"
+      >
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-medium truncate">{{ memberLabel(member) }}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <Select
+            :model-value="member.role"
+            :disabled="isUpdatingUserId === member.userId"
+            @update:model-value="(v) => handleRoleChange(member, v as DisasterRole)"
           >
-            <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium truncate">{{ memberLabel(member) }}</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <Select
-                :model-value="member.role"
-                :disabled="isUpdatingUserId === member.userId"
-                @update:model-value="(v) => handleRoleChange(member, v as DisasterRole)"
-              >
-                <SelectTrigger class="w-35 h-8">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ADMIN">{{ t('disaster.roleAdmin') }}</SelectItem>
-                  <SelectItem value="FIELD_OFFICER">{{ t('disaster.roleFieldOfficer') }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <IconButton variant="destructive"
-                :label="t('disaster.removeMember')"
-                @click="promptRemove(member)"
-              >
-                <Trash2 class="size-4" />
-              </IconButton>
-            </div>
-          </li>
-        </ul>
+            <SelectTrigger class="w-35 h-8">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ADMIN">{{ t('disaster.roleAdmin') }}</SelectItem>
+              <SelectItem value="FIELD_OFFICER">{{ t('disaster.roleFieldOfficer') }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <IconButton variant="destructive"
+            :label="t('disaster.removeMember')"
+            @click="promptRemove(member)"
+          >
+            <Trash2 class="size-4" />
+          </IconButton>
+        </div>
+      </li>
+    </ul>
 
-        <div class="space-y-3 pt-2 border-t">
-          <p class="text-sm font-medium text-muted-foreground">{{ t('disaster.addMember') }}</p>
-          <p v-if="!canSearchUsers" class="text-xs text-muted-foreground">
-            {{ t('disaster.userPickerLimitation') }}
-          </p>
+    <div class="space-y-3 pt-2 border-t">
+      <p class="text-sm font-medium text-muted-foreground">{{ t('disaster.addMember') }}</p>
+      <p v-if="!canSearchUsers" class="text-xs text-muted-foreground">
+        {{ t('disaster.userPickerLimitation') }}
+      </p>
+
+      <FormField
+        v-if="canSearchUsers"
+        id="member-user-search"
+        v-slot="{ field }"
+        :label="t('disaster.userIdOrEmail')"
+            required
+            :error="errorOf('userId')"
+            @blur="touchField('userId')"
+      >
+        <div class="relative">
+          <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+          <Input
+            v-bind="field"
+            v-model="userSearch"
+            type="text"
+            :placeholder="t('disaster.userSearchPlaceholder')"
+            class="pl-9"
+            @focus="showUserDropdown = userSearch.length >= 2"
+          />
+          <div
+            v-if="showUserDropdown && (userSuggestions.length > 0 || isSearchingUsers)"
+            class="absolute top-full left-0 right-0 mt-1 bg-background border rounded-lg z-50 max-h-48 overflow-y-auto"
+          >
+                <div v-if="isSearchingUsers" class="p-3">
+                  <Skeleton class="h-4 w-40" />
+            </div>
+            <button
+              v-for="user in userSuggestions"
+              :key="user.id"
+              type="button"
+              class="w-full p-3 text-left hover:bg-muted/50 text-sm"
+              @click="selectUser(user)"
+            >
+              {{ userDisplay(user) }}
+            </button>
+          </div>
+        </div>
+      </FormField>
 
           <FormField
-            v-if="canSearchUsers"
-            id="member-user-search"
+            v-else
+            id="member-user-id"
             v-slot="{ field }"
             :label="t('disaster.userIdOrEmail')"
+            required
+            :error="errorOf('userId')"
+            @blur="touchField('userId')"
           >
-            <div class="relative">
-              <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-              <Input
-                v-bind="field"
-                v-model="userSearch"
-                type="text"
-                :placeholder="t('disaster.userSearchPlaceholder')"
-                class="pl-9"
-                @focus="showUserDropdown = userSearch.length >= 2"
-              />
-              <div
-                v-if="showUserDropdown && (userSuggestions.length > 0 || isSearchingUsers)"
-                class="absolute top-full left-0 right-0 mt-1 bg-background border rounded-lg z-50 max-h-48 overflow-y-auto"
-              >
-                <div v-if="isSearchingUsers" class="p-3 text-center text-sm text-muted-foreground">
-                  {{ t('common.loading') }}
-                </div>
-                <button
-                  v-for="user in userSuggestions"
-                  :key="user.id"
-                  type="button"
-                  class="w-full p-3 text-left hover:bg-muted/50 text-sm"
-                  @click="selectUser(user)"
-                >
-                  {{ userDisplay(user) }}
-                </button>
-              </div>
-            </div>
-          </FormField>
+        <Input
+          v-bind="field"
+          v-model="userIdInput"
+          type="text"
+          :placeholder="t('disaster.userIdOrEmailPlaceholder')"
+        />
+      </FormField>
 
-          <FormField v-else id="member-user-id" v-slot="{ field }" :label="t('disaster.userIdOrEmail')">
-            <Input
-              v-bind="field"
-              v-model="userIdInput"
-              type="text"
-              :placeholder="t('disaster.userIdOrEmailPlaceholder')"
-            />
-          </FormField>
+          <FormField id="member-role" v-slot="{ field }" :label="t('disaster.memberRole')" required>
+        <Select v-model="selectedRole">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="ADMIN">{{ t('disaster.roleAdmin') }}</SelectItem>
+            <SelectItem value="FIELD_OFFICER">{{ t('disaster.roleFieldOfficer') }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
 
-          <FormField id="member-role" v-slot="{ field }" :label="t('disaster.memberRole')">
-            <Select v-model="selectedRole">
-              <SelectTrigger v-bind="field" class="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ADMIN">{{ t('disaster.roleAdmin') }}</SelectItem>
-                <SelectItem value="FIELD_OFFICER">{{ t('disaster.roleFieldOfficer') }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </FormField>
-
-          <Button variant="outline" class="w-full" :loading="isAdding" @click="handleAddMember">
-            <UserPlus class="size-4" />
-            {{ t('disaster.addMember') }}
-          </Button>
-        </div>
-      </div>
-    </SheetContent>
-  </Sheet>
+      <Button variant="outline" class="w-full" :loading="isAdding" @click="handleAddMember">
+        <UserPlus class="size-4" />
+        {{ t('disaster.addMember') }}
+      </Button>
+    </div>
+  </DetailSheet>
 
   <ConfirmDialog
     v-model:open="showRemoveDialog"

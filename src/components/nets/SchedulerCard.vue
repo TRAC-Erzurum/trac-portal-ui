@@ -3,10 +3,10 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Building2, Calendar, CalendarRange, Clock, Edit, Pause, Play, Repeat, Square, Trash2 } from 'lucide-vue-next'
-import { ActionMenu, type ActionMenuItem, ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
+import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailSheet, EmptyState, StatusBadge } from '@/components/shared'
 import { Card } from '@/components/ui/card'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { useDateFormat } from '@/composables'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import {
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const { formatDateShort } = useDateFormat()
+const { date, dateTime } = useFormat()
 
 const status = computed<NetSchedulerStatus>(() => props.scheduler.status ?? 'active')
 const isPaused = computed(() => status.value === 'paused')
@@ -151,19 +151,11 @@ const displayedNets = computed(() =>
 const hasMoreThanFive = computed(() => upcomingNets.value.length >= FETCH_LIMIT)
 const lastListedDateLabel = computed(() => {
   const last = displayedNets.value[displayedNets.value.length - 1]
-  return last ? formatDateShort(last.date + 'T12:00:00') : ''
+  return last ? date(last.date) : ''
 })
 
 function formatScheduledAt(scheduledAt: string) {
-  if (!scheduledAt) return '—'
-  const d = new Date(scheduledAt)
-  return d.toLocaleString(locale.value === 'tr' ? 'tr-TR' : 'en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return dateTime(scheduledAt)
 }
 
 const nextDateStr = computed(() =>
@@ -192,19 +184,13 @@ const scheduledLabel = computed(() => {
   const start = props.scheduler.startDate
   const time = props.scheduler.scheduledTime?.slice(0, 5) ?? '20:00'
   if (!start) return ''
-  const d = new Date(start + 'T12:00:00')
-  const datePart = d.toLocaleDateString(locale.value === 'tr' ? 'tr-TR' : 'en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-  return `${datePart} ${time}`
+  return `${date(start)} ${time}`
 })
 
 const endDateLabel = computed(() => {
   const end = props.scheduler.endDate
   if (!end) return ''
-  return formatDateShort(end + 'T12:00:00')
+  return date(end)
 })
 
 const branchName = computed(() => props.scheduler.branch?.name ?? '')
@@ -271,49 +257,50 @@ const branchCallSign = computed(
     </div>
   </Card>
 
-  <Sheet :open="plannedSheetOpen" @update:open="plannedSheetOpen = $event">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('scheduler.plannedNets') }}</SheetTitle>
-        <SheetDescription class="sr-only">{{ t('scheduler.plannedNets') }}</SheetDescription>
-      </SheetHeader>
-      <div class="mt-4 space-y-3 px-2 sm:px-4">
-        <div v-if="isLoadingPlanned" class="py-6 text-sm text-muted-foreground">
-          {{ t('common.loading') }}
-        </div>
-        <template v-else>
-          <EmptyState
-            v-if="displayedNets.length === 0"
-            compact
-            :message="endDateLabel ? t('scheduler.endsOnNoMoreNets', { date: endDateLabel }) : t('common.noResults')"
-          />
-          <div v-else class="space-y-2">
-            <div
-              v-for="item in displayedNets"
-              :key="item.date"
-              class="w-full text-left p-4 rounded-lg border bg-background flex flex-col gap-1"
-            >
-              <p class="font-semibold truncate">{{ item.name }}</p>
-              <p class="text-sm text-muted-foreground flex items-center gap-1">
-                <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
-                {{ formatScheduledAt(item.scheduledAt) }}
-              </p>
-            </div>
-          </div>
-          <div
-            v-if="hasMoreThanFive"
-            class="w-full rounded-lg border border-dashed bg-background flex items-center justify-center py-3 text-muted-foreground/60"
-            :aria-label="t('scheduler.plannedNetsMoreHint')"
-          >
-            <span class="text-lg tracking-widest" aria-hidden="true">⋯</span>
-          </div>
-          <p v-if="endDateLabel && lastListedDateLabel && !hasMoreThanFive" class="text-sm text-muted-foreground">
-            {{ t('scheduler.lastNetOn', { date: lastListedDateLabel }) }}
-          </p>
-        </template>
+  <DetailSheet
+    :open="plannedSheetOpen"
+    :title="t('scheduler.plannedNets')"
+    size="sm"
+    body-class="space-y-3"
+    @update:open="plannedSheetOpen = $event"
+  >
+    <div v-if="isLoadingPlanned" class="space-y-2">
+      <div v-for="n in 3" :key="n" class="p-4 rounded-lg border bg-background flex flex-col gap-2">
+        <Skeleton class="h-4 w-40" />
+        <Skeleton class="h-3 w-32" />
       </div>
-    </SheetContent>
-  </Sheet>
+    </div>
+    <template v-else>
+      <EmptyState
+        v-if="displayedNets.length === 0"
+        compact
+        :message="endDateLabel ? t('scheduler.endsOnNoMoreNets', { date: endDateLabel }) : t('common.noResults')"
+      />
+      <div v-else class="space-y-2">
+        <div
+          v-for="item in displayedNets"
+          :key="item.date"
+          class="w-full text-left p-4 rounded-lg border bg-background flex flex-col gap-1"
+        >
+          <p class="font-semibold truncate">{{ item.name }}</p>
+          <p class="text-sm text-muted-foreground flex items-center gap-1">
+            <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
+            {{ formatScheduledAt(item.scheduledAt) }}
+          </p>
+        </div>
+      </div>
+      <div
+        v-if="hasMoreThanFive"
+        class="w-full rounded-lg border border-dashed bg-background flex items-center justify-center py-3 text-muted-foreground/60"
+        :aria-label="t('scheduler.plannedNetsMoreHint')"
+      >
+        <span class="text-lg tracking-widest" aria-hidden="true">⋯</span>
+      </div>
+      <p v-if="endDateLabel && lastListedDateLabel && !hasMoreThanFive" class="text-sm text-muted-foreground">
+        {{ t('scheduler.lastNetOn', { date: lastListedDateLabel }) }}
+      </p>
+        </template>
+  </DetailSheet>
 
   <ConfirmDialog
     :open="pendingAction !== null"

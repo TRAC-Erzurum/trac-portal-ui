@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from 'reka-ui'
 import { Button } from '@/components/ui/button'
+import { DialogFooter } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
 
 /**
@@ -91,23 +92,22 @@ function onOpenChange(open: boolean) {
           </AlertDialogDescription>
         </div>
         <slot />
-        <div class="flex flex-row justify-end gap-2">
+        <DialogFooter>
           <AlertDialogCancel as-child>
-            <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="props.loading">
+            <Button type="button" variant="outline" :disabled="props.loading">
               {{ props.cancelLabel ?? t('common.cancel') }}
             </Button>
           </AlertDialogCancel>
           <Button
             type="button"
             :variant="props.destructive ? 'destructive-solid' : 'default'"
-            class="trac-sheet-btn"
             :disabled="props.confirmDisabled"
             :loading="props.loading"
             @click="emit('confirm')"
           >
             {{ props.confirmLabel }}
           </Button>
-        </div>
+        </DialogFooter>
       </AlertDialogContent>
     </AlertDialogPortal>
   </AlertDialogRoot>

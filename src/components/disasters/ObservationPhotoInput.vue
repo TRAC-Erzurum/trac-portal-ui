@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { IconButton } from '@/components/shared'
-import { ref, watch } from 'vue'
+import { FormField, IconButton, ImageViewer } from '@/components/shared'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
 import { ImagePlus, X } from 'lucide-vue-next'
-import { Label } from '@/components/ui/label'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { readFileAsDataUrl } from '@/lib/utils'
 
@@ -22,6 +20,11 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const previewUrls = ref<string[]>([])
+const photoViewerIndex = ref<number | null>(null)
+const photoImages = computed(() =>
+  previewUrls.value.map((src, index) => ({ src, alt: `${t('disaster.photos')} ${index + 1}` })),
+)
+const error = ref('')
 
 watch(
   () => props.modelValue,
@@ -36,14 +39,15 @@ async function handleChange(event: Event) {
   const files = input.files
   if (!files) return
 
+  error.value = ''
   const newFiles: File[] = []
   for (const file of Array.from(files)) {
     if (!VALID_TYPES.includes(file.type)) {
-      toast.error(t('error.invalidFileType'))
+      error.value = t('error.invalidFileType')
       continue
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error(t('error.fileTooLarge'))
+      error.value = t('error.fileTooLarge')
       continue
     }
     newFiles.push(file)
@@ -51,7 +55,7 @@ async function handleChange(event: Event) {
 
   const combined = [...props.modelValue, ...newFiles]
   if (combined.length > MAX_PHOTOS) {
-    toast.error(t('disaster.maxPhotosReached', { count: MAX_PHOTOS }))
+    error.value = t('disaster.maxPhotosReached', { count: MAX_PHOTOS })
   }
   emit('update:modelValue', combined.slice(0, MAX_PHOTOS))
   input.value = ''
@@ -66,17 +70,23 @@ function removePhoto(index: number) {
 </script>
 
 <template>
-  <div class="space-y-2">
-    <Label>{{ t('disaster.photos') }}</Label>
-    <p class="text-xs text-muted-foreground">{{ t('disaster.photosHint', { count: MAX_PHOTOS }) }}</p>
+  <FormField
+    group
+    :label="t('disaster.photos')"
+    :hint="t('disaster.photosHint', { count: MAX_PHOTOS })"
+    :error="error || undefined"
+  >
 
     <div v-if="modelValue.length > 0" class="flex flex-wrap gap-2">
       <div v-for="(_, idx) in modelValue" :key="idx" class="relative size-20">
-        <img
-          :src="previewUrls[idx]"
-          alt=""
-          class="size-20 rounded-md object-cover border"
-        />
+        <button
+          type="button"
+          class="size-20 overflow-hidden rounded-md border cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          :aria-label="photoImages[idx]?.alt"
+          @click="photoViewerIndex = idx"
+        >
+          <img :src="previewUrls[idx]" alt="" class="size-full object-cover" />
+        </button>
         <IconButton variant="destructive"
           :label="t('common.delete')"
           class="absolute -top-2 -right-2 size-5 rounded-full"
@@ -86,6 +96,12 @@ function removePhoto(index: number) {
         </IconButton>
       </div>
     </div>
+    <ImageViewer
+      :open="photoViewerIndex !== null"
+      :images="photoImages"
+      :index="photoViewerIndex ?? 0"
+      @update:open="(value) => !value && (photoViewerIndex = null)"
+    />
 
     <label
       v-if="modelValue.length < MAX_PHOTOS"
@@ -101,5 +117,5 @@ function removePhoto(index: number) {
         @change="handleChange"
       />
     </label>
-  </div>
+  </FormField>
 </template>

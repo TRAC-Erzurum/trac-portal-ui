@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { translateError } from '@/i18n'
+import type { ApiError } from '@/lib/api'
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Input } from '@/components/ui/input'
@@ -40,7 +42,6 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const isSubmitting = ref(false)
-const isSubmitted = ref(false)
 const form = ref({
   name: '',
   location: emptyLocation(),
@@ -60,15 +61,14 @@ const validators = computed(() => ({
   ]
 }))
 
-const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormValidation(
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   validators.value,
   { name: form }
 )
 
 watch(() => [props.open, props.attendee] as const, ([open, attendee]) => {
   if (open && attendee) {
-    isSubmitted.value = false
-    fieldErrors.value = {}
+    resetValidation()
     initialLocation = {
       ...emptyLocation(),
       country: attendee.country || DEFAULT_COUNTRY,
@@ -85,13 +85,7 @@ watch(() => [props.open, props.attendee] as const, ([open, attendee]) => {
 }, { immediate: true, deep: true })
 
 const handleSubmit = async () => {
-  isSubmitted.value = true
-
-  // Validate form
-  const isFormValid = validateForm()
-  if (!isFormValid) {
-    return
-  }
+  if (!submitForm()) return
 
   const { country, city, district } = toLocationPayload(form.value.location)
 
@@ -108,7 +102,7 @@ const handleSubmit = async () => {
     toast.success(t('netDetail.attendeeUpdated'))
     emit('updated')
   } catch (error) {
-    toast.error(t('error.serverError'))
+    toast.error(translateError((error as ApiError).message))
   } finally {
     isSubmitting.value = false
   }
@@ -118,6 +112,7 @@ const handleSubmit = async () => {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('netDetail.editAttendee')"
     :description="attendee.callSign"
     :submitting="isSubmitting"
@@ -127,14 +122,16 @@ const handleSubmit = async () => {
     <FormField
       v-slot="{ field }"
       :label="t('form.fullName')"
-      :error="shouldShowError('name', isSubmitted) ? getFieldError('name') : undefined"
+      :error="errorOf('name')"
+      required
+      @blur="touchField('name')"
     >
       <Input v-bind="field" v-model="form.name" :placeholder="t('form.fullNamePlaceholder')" />
     </FormField>
 
     <LocationField v-model="form.location" :show-map="false" id-prefix="edit-attendee" />
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField v-slot="{ field }" :label="t('operators.readability')">
         <Select v-model="form.readability">
           <SelectTrigger v-bind="field" class="w-full">

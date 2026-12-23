@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { Radio, UserPlus, Activity as ActivityIcon } from 'lucide-vue-next'
 import { EmptyState, LoadMoreButton, SectionHeader } from '@/components/shared'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface Activity {
   id: string
@@ -19,34 +21,23 @@ interface Props {
   isLoading?: boolean
   hasMore?: boolean
   isLoadingMore?: boolean
+  loadFailed?: boolean
 }
 
 withDefaults(defineProps<Props>(), {
   isLoading: false,
   hasMore: false,
   isLoadingMore: false,
+  loadFailed: false,
 })
 
 const emit = defineEmits<{
   loadMore: []
+  retry: []
 }>()
 
 const { t } = useI18n()
-
-const formatTime = (dateString: string) => {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffMins = Math.floor(diffMs / 60000)
-  const diffHours = Math.floor(diffMins / 60)
-  const diffDays = Math.floor(diffHours / 24)
-
-  if (diffMins < 1) return t('dashboard.timeNow')
-  if (diffMins < 60) return t('dashboard.timeMinutes', { count: diffMins })
-  if (diffHours < 24) return t('dashboard.timeHours', { count: diffHours })
-  if (diffDays === 1) return t('dashboard.timeYesterday')
-  return t('dashboard.timeDays', { count: diffDays })
-}
+const { relative } = useFormat()
 
 const getActivityIcon = (type: string) => {
   if (type.startsWith('net.')) return Radio
@@ -100,12 +91,14 @@ const getActivityText = (activity: Activity) => {
     
     <div v-if="isLoading" class="space-y-3 shrink-0">
       <div v-for="i in 3" :key="i" class="flex items-center gap-3">
-        <div class="size-2 bg-muted rounded-full" />
-        <div class="h-4 flex-1 bg-muted animate-pulse rounded-md" />
-        <div class="h-4 w-16 bg-muted animate-pulse rounded-md" />
+        <Skeleton class="size-2 rounded-full" />
+        <Skeleton class="h-4 flex-1" />
+        <Skeleton class="h-4 w-16" />
       </div>
     </div>
     
+    <EmptyState v-else-if="loadFailed && activities.length === 0" compact variant="error" class="shrink-0" @retry="emit('retry')" />
+
     <EmptyState v-else-if="activities.length === 0" compact class="shrink-0" :message="t('dashboard.noActivity')" />
     
     <template v-else>
@@ -123,13 +116,13 @@ const getActivityText = (activity: Activity) => {
           />
           <div class="flex-1 min-w-0">
             <p class="text-sm leading-snug">{{ getActivityText(activity) }}</p>
-            <p class="text-xs text-muted-foreground mt-0.5">{{ formatTime(activity.createdAt) }}</p>
+            <p class="text-xs text-muted-foreground mt-0.5">{{ relative(activity.createdAt) }}</p>
           </div>
         </div>
 
         <div v-if="isLoadingMore" class="flex items-center gap-3 py-2">
-          <div class="size-4 bg-muted animate-pulse rounded-md" />
-          <div class="h-4 flex-1 bg-muted animate-pulse rounded-md" />
+          <Skeleton class="size-4" />
+          <Skeleton class="h-4 flex-1" />
         </div>
 
         <LoadMoreButton

@@ -21,7 +21,8 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const { name, type, magnitude, epicenterLocation, affectedCitiesInput, applyToMetadata } = useDisasterForm()
+const { name, type, magnitude, epicenterLocation, affectedCitiesInput, applyToMetadata, validation } =
+  useDisasterForm()
 const isLoading = ref(false)
 
 function resetForm() {
@@ -30,6 +31,7 @@ function resetForm() {
   magnitude.value = ''
   epicenterLocation.value = emptyLocation()
   affectedCitiesInput.value = ''
+  validation.resetValidation()
 }
 
 watch(() => props.open, (isOpen) => {
@@ -37,10 +39,7 @@ watch(() => props.open, (isOpen) => {
 })
 
 async function handleSubmit() {
-  if (!name.value.trim()) {
-    toast.error(t('form.validation.required'))
-    return
-  }
+  if (!validation.submitForm()) return
 
   isLoading.value = true
   try {
@@ -68,6 +67,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('disaster.create')"
     :description="t('disaster.createDescription')"
     :submitting="isLoading"
@@ -84,6 +84,8 @@ async function handleSubmit() {
       location-id-prefix="disaster-epicenter"
       :name-placeholder="t('disaster.namePlaceholder')"
       :cities-placeholder="t('disaster.affectedCitiesPlaceholder')"
+      :name-error="validation.errorOf('name')"
+      @name-blur="validation.touchField('name')"
     />
   </FormSheet>
 </template>

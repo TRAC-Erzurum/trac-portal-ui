@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -8,10 +9,11 @@ import { ConfirmDialog, EmptyState, FilterBar, IconButton, LoadMoreButton, Mobil
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
-import { formatDateTime } from '@/lib/formatters'
+import { useFormat } from '@/composables'
 import { parseLocalInput as localDayStart } from '@/lib/local-date-time'
 import { LOGBOOK_ENTRY_STATUS_TONE } from '@/lib/status-tones'
 import { useAuthStore } from '@/stores/auth'
@@ -20,7 +22,8 @@ import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
 import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/types/logbook'
 import { Card } from '@/components/ui/card'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { date, dateTime } = useFormat()
 const authStore = useAuthStore()
 
 const PAGE_SIZE = 20
@@ -30,6 +33,7 @@ const total = ref(0)
 const pageNumber = ref(1)
 const isLoading = ref(false)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const fromDate = ref('')
 const toDate = ref('')
 const statusFilter = ref<'all' | 'UNCONFIRMED' | 'CONFIRMED' | 'NET'>('all')
@@ -48,6 +52,7 @@ async function fetchLogbook(reset = false) {
     pageNumber.value = 1
     items.value = []
     isLoading.value = true
+    loadFailed.value = false
   } else {
     isLoadingMore.value = true
   }
@@ -68,7 +73,11 @@ async function fetchLogbook(reset = false) {
     items.value = reset ? res.data : [...items.value, ...res.data]
     total.value = res.total
   } catch (e) {
+    if (reset) loadFailed.value = true
+    else {
+      pageNumber.value -= 1
     toast.error(translateError((e as ApiError).message))
+    }
   } finally {
     isLoading.value = false
     isLoadingMore.value = false
@@ -134,27 +143,40 @@ async function handleDelete() {
     isDeleting.value = false
   }
 }
+
+const statusFilterLabels = {
+  UNCONFIRMED: 'logbook.filterUnconfirmed',
+  CONFIRMED: 'logbook.filterConfirmed',
+  NET: 'logbook.filterNet',
+  all: 'logbook.filterAll',
+} as const
+const dateChip = (prefix: string, value: string) => `${t(prefix)}: ${date(value)}`
+const activeFilters = computed(() => [
+  ...filterChip('from', fromDate, '', (v) => dateChip('logbook.from', v)),
+  ...filterChip('to', toDate, '', (v) => dateChip('logbook.to', v)),
+  ...filterChip('status', statusFilter, 'all', (v) => t(statusFilterLabels[v])),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.logbook')">
     <div class="space-y-4">
-      <FilterBar layout="inline">
+      <FilterBar :filters="activeFilters">
         <DateTimePicker
           id="logbook-from"
           v-model="fromDate"
           :prefix="t('logbook.from')"
-          class="w-full sm:w-52"
+          class="w-52"
         />
         <DateTimePicker
           id="logbook-to"
           v-model="toDate"
           :prefix="t('logbook.to')"
           :min-date="fromDate || undefined"
-          class="w-full sm:w-52"
+          class="w-52"
         />
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto sm:min-w-50" :aria-label="t('logbook.statusPrefix')">
+          <SelectTrigger :aria-label="t('logbook.statusPrefix')">
             <span class="flex min-w-0 items-center gap-1.5">
               <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
               <SelectValue />
@@ -186,8 +208,10 @@ async function handleDelete() {
 
       <!-- Loading -->
       <div v-if="isLoading" class="space-y-3">
-        <div v-for="i in 5" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
+        <Skeleton v-for="i in PAGE_SIZE" :key="i" class="h-10" />
       </div>
+
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchLogbook(true)" />
 
       <!-- Empty -->
       <EmptyState v-else-if="items.length === 0" :icon="BookOpen" :message="t('logbook.empty')">
@@ -220,7 +244,7 @@ async function handleDelete() {
           </thead>
           <tbody>
             <tr v-for="item in items" :key="`${item.kind}-${item.id}`" class="border-t hover:bg-muted/50 transition-colors">
-              <td class="px-3 py-2 whitespace-nowrap">{{ formatDateTime(item.qsoAt, locale) }}</td>
+              <td class="px-3 py-2 whitespace-nowrap">{{ dateTime(item.qsoAt, { utc: true }) }}</td>
               <td class="px-3 py-2">
                 <div class="font-medium">{{ item.counterpartCallSign }}</div>
                 <template v-if="item.netName">
@@ -258,7 +282,7 @@ async function handleDelete() {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-medium">{{ item.counterpartCallSign }}</div>
-              <div class="text-xs text-muted-foreground">{{ formatDateTime(item.qsoAt, locale) }}</div>
+              <div class="text-xs text-muted-foreground">{{ dateTime(item.qsoAt, { utc: true }) }}</div>
             </div>
             <StatusBadge class="shrink-0" :tone="LOGBOOK_ENTRY_STATUS_TONE[item.status]">{{ t(statusLabelKey(item.status)) }}</StatusBadge>
           </div>

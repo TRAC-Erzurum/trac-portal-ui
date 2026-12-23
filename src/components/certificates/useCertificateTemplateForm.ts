@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import {
@@ -6,6 +6,7 @@ import {
   type CertificateTemplateElement,
 } from '@/components/certificates/certificate-template-defaults'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
+import { requiredRule, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { API_BASE } from '@/lib/api'
 
@@ -21,19 +22,36 @@ export function useCertificateTemplateForm(branchId: () => string) {
   const elements = ref<CertificateTemplateElement[]>([])
   const isUploading = ref(false)
 
-  const isComplete = computed(() => !!name.value?.trim() && !!imagePath.value)
+  /** Why the last chosen file was refused; shown under the image field. */
+  const fileError = ref<string | null>(null)
+
+  const validation = useFormValidation(
+    {
+      name: [(value) => requiredRule(t('form.validation.required'))(value)],
+      imagePath: [
+        (value: string) => fileError.value ?? (!!value || t('form.validation.required')),
+      ],
+    },
+    { name, imagePath },
+  )
+
+  function refuseFile(message: string) {
+    fileError.value = message
+    validation.touchField('imagePath')
+  }
 
   const uploadImage = async (e: Event) => {
     const input = e.target as HTMLInputElement
     const file = input.files?.[0]
     if (!file) return
+    fileError.value = null
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error(t('error.invalidFileType'))
+      refuseFile(t('error.invalidFileType'))
       input.value = ''
       return
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      toast.error(t('error.fileTooLarge'))
+      refuseFile(t('error.fileTooLarge'))
       input.value = ''
       return
     }
@@ -57,6 +75,7 @@ export function useCertificateTemplateForm(branchId: () => string) {
       }
       const data = await response.json()
       imagePath.value = data.imagePath ?? ''
+      validation.clearFieldError('imagePath')
     } catch {
       toast.error(t('error.somethingWentWrong'))
       input.value = ''
@@ -66,12 +85,10 @@ export function useCertificateTemplateForm(branchId: () => string) {
     }
   }
 
-  /** Request body, or `null` after showing that the form is incomplete. */
+  /** Request body, or `null` after showing the field errors of an incomplete form. */
   const buildPayload = () => {
-    if (!isComplete.value) {
-      toast.error(t('error.somethingWentWrong'))
-      return null
-    }
+    fileError.value = null
+    if (!validation.submitForm()) return null
     return {
       name: name.value.trim(),
       imagePath: imagePath.value,
@@ -79,7 +96,23 @@ export function useCertificateTemplateForm(branchId: () => string) {
     }
   }
 
-  return { name, imagePath, elements, isUploading, isComplete, uploadImage, buildPayload }
+  /** Clears errors when the sheet opens. */
+  const resetValidation = () => {
+    fileError.value = null
+    validation.resetValidation()
+  }
+
+  return {
+    name,
+    imagePath,
+    elements,
+    isUploading,
+    uploadImage,
+    buildPayload,
+    errorOf: validation.errorOf,
+    touchField: validation.touchField,
+    resetValidation,
+  }
 }
 
 export type CertificateTemplateForm = ReturnType<typeof useCertificateTemplateForm>

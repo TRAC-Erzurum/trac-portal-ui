@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import SectionHeader from '@/components/shared/SectionHeader.vue'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
+import { Clock, MapPin, ThumbsDown, ThumbsUp, User } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { getUploadedFileUrl } from '@/composables'
-import { formatDateTime, formatTime } from '@/lib/formatters'
+import { getUploadedFileUrl, useFormat } from '@/composables'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { isFollowUpType } from '@/lib/observation-lifecycle'
@@ -28,7 +27,7 @@ import type {
   ObservationType,
   RankedObservation,
 } from '@/types/disaster'
-import IconButton from './IconButton.vue'
+import ImageViewer, { type ImageViewerImage } from './ImageViewer.vue'
 
 type RecordStatusKey = 'OPEN' | 'CLOSED' | 'REFUTED' | 'CLOSURE_REFUTED'
 type NeedStageKey = 'OPEN' | 'DISPATCHED' | 'DELIVERED' | 'FULFILLED'
@@ -68,7 +67,8 @@ const emit = defineEmits<{
   showOnMap: []
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime, time } = useFormat()
 
 const typeLabel = computed(() => t(`disaster.observationType.${props.observation.type}`))
 
@@ -119,13 +119,13 @@ const lastUpdateAt = computed(() =>
 
 const statusLine = computed(() => {
   if (recordCount.value > 1) {
-    return `${t('disaster.openReports', { n: props.observation.openCount ?? 0 })} · ${formatTime(lastUpdateAt.value, locale.value)}`
+    return `${t('disaster.openReports', { n: props.observation.openCount ?? 0 })} · ${time(lastUpdateAt.value)}`
   }
   const latest = props.observation.latestFollowUp
   if (latest) {
-    return `${t(`disaster.observationType.${latest.type}`)} · ${formatTime(latest.eventTime, locale.value)}`
+    return `${t(`disaster.observationType.${latest.type}`)} · ${time(latest.eventTime)}`
   }
-  return `${typeLabel.value} · ${formatTime(props.observation.eventTime, locale.value)}`
+  return `${typeLabel.value} · ${time(props.observation.eventTime)}`
 })
 
 function reporterFor(o: RankedObservation): string {
@@ -167,7 +167,7 @@ const timeline = computed((): TimelineEntry[] => {
       description: isRoot ? null : (o.description ?? null),
       resourceKind: o.resourceKind ?? null,
       followsLabel: target
-        ? `${t(`disaster.observationType.${target.type}`)} ${formatTime(target.eventTime, locale.value)}`
+        ? `${t(`disaster.observationType.${target.type}`)} ${time(target.eventTime)}`
         : null,
       reporter: reporterFor(o),
       isOwn:
@@ -190,14 +190,18 @@ const timeline = computed((): TimelineEntry[] => {
   return entries
 })
 
-const enlargedPhotoUrl = ref<string | null>(null)
-const photoOverlayRef = ref<HTMLElement | null>(null)
+const photoViewer = ref<{ images: ImageViewerImage[]; index: number } | null>(null)
 
-watch(enlargedPhotoUrl, (url) => {
-  if (url) {
-    nextTick(() => photoOverlayRef.value?.focus())
-  }
-})
+function photoImages(photos: ObservationPhoto[]): ImageViewerImage[] {
+  return photos.map((photo, index) => ({
+    src: getUploadedFileUrl(photo.filePath),
+    alt: `${t('disaster.photos')} ${index + 1}`,
+  }))
+}
+
+function openPhoto(photos: ObservationPhoto[], index: number) {
+  photoViewer.value = { images: photoImages(photos), index }
+}
 </script>
 
 <template>
@@ -257,7 +261,7 @@ watch(enlargedPhotoUrl, (url) => {
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <span class="inline-flex items-center gap-1" :title="t('disaster.lastUpdate')">
               <Clock class="size-3.5 shrink-0" aria-hidden="true" />
-              {{ formatDateTime(entry.eventTime, locale) }}
+              {{ dateTime(entry.eventTime) }}
             </span>
             <span
               v-if="entry.isOwn"
@@ -323,18 +327,19 @@ watch(enlargedPhotoUrl, (url) => {
               {{ entry.contradictCount }}
             </Button>
           </div>
+          <p v-if="!readOnly && entry.isOwn" class="mt-1 text-xs text-muted-foreground">{{ t('disaster.cannotVoteOwn') }}</p>
           <div v-if="entry.photos.length > 0" class="mt-2 flex flex-wrap gap-2">
             <button
-              v-for="photo in entry.photos"
+              v-for="(photo, index) in entry.photos"
               :key="photo.id"
               type="button"
               class="rounded-md border overflow-hidden size-16 shrink-0 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
-              :aria-label="t('disaster.photos')"
-              @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
+              :aria-label="`${t('disaster.photos')} ${index + 1}`"
+              @click="openPhoto(entry.photos, index)"
             >
               <img
                 :src="getUploadedFileUrl(photo.filePath)"
-                :alt="t('disaster.photos')"
+                alt=""
                 class="size-full object-cover"
                 loading="lazy"
               />
@@ -353,31 +358,10 @@ watch(enlargedPhotoUrl, (url) => {
     </div>
   </Card>
 
-  <Teleport to="body">
-    <div
-      v-if="enlargedPhotoUrl"
-      ref="photoOverlayRef"
-      tabindex="-1"
-      class="fixed inset-0 z-[950] flex items-center justify-center bg-black/80 p-4 outline-none"
-      role="dialog"
-      :aria-label="t('disaster.photos')"
-      @click.self="enlargedPhotoUrl = null"
-      @keydown.escape="enlargedPhotoUrl = null"
-    >
-      <IconButton
-        :label="t('common.close')"
-        size="icon"
-        class="absolute right-4 top-4 text-white hover:bg-white/20 hover:text-white"
-        @click="enlargedPhotoUrl = null"
-      >
-        <X class="size-5" />
-      </IconButton>
-      <img
-        :src="enlargedPhotoUrl"
-        :alt="t('disaster.photos')"
-        class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-md"
-        @click.stop
-      />
-    </div>
-  </Teleport>
+  <ImageViewer
+    :open="photoViewer !== null"
+    :images="photoViewer?.images ?? []"
+    :index="photoViewer?.index ?? 0"
+    @update:open="(value) => !value && (photoViewer = null)"
+  />
 </template>

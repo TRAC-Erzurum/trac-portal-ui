@@ -4,14 +4,17 @@ import { toast } from 'vue-sonner'
 import { Clock, Download, Package, Pencil, Plus, Radio, Save, Search, Trash2, X } from 'lucide-vue-next'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import {
+  ActionMenu,
   AlertBanner,
   AutocompleteCombobox,
   ConfirmDialog,
+  DetailSheet,
   EmptyState,
   FilterBar,
   FormField,
   FormSheet,
   IconButton,
+  ImageViewer,
   LoadMoreButton,
   MobileFab,
   SearchInput,
@@ -33,7 +36,6 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -136,13 +138,34 @@ function loadMore() {
   window.setTimeout(() => (isLoadingMore.value = false), 1200)
 }
 
-const sheetSize = ref<'md' | 'lg' | 'xl'>('md')
+type SheetSize = 'sm' | 'md' | 'lg'
+const SHEET_SIZES: SheetSize[] = ['sm', 'md', 'lg']
+const sheetSize = ref<SheetSize>('md')
 const sheetOpen = ref(false)
+const sheetDestructive = ref(false)
 const customFooterOpen = ref(false)
+const sheetHeaderActions = ref(false)
 const isSubmitting = ref(false)
-function openSheet(size: 'md' | 'lg' | 'xl') {
+function openSheet(size: SheetSize, destructive = false, headerActions = false) {
   sheetSize.value = size
+  sheetDestructive.value = destructive
+  sheetHeaderActions.value = headerActions
   sheetOpen.value = true
+}
+const SHEET_HEADER_ACTIONS = [
+  { key: 'duplicate', label: 'Kopyala', onSelect: () => toast('Kopyalandı') },
+  { key: 'delete', label: 'Sil', icon: Trash2, destructive: true, onSelect: () => ask(true) },
+]
+
+const detailSize = ref<SheetSize>('md')
+const detailSide = ref<'right' | 'bottom'>('right')
+const detailOpen = ref(false)
+const detailHeaderActions = ref(false)
+function openDetail(size: SheetSize, side: 'right' | 'bottom' = 'right', headerActions = false) {
+  detailSize.value = size
+  detailSide.value = side
+  detailHeaderActions.value = headerActions
+  detailOpen.value = true
 }
 function submitSheet() {
   isSubmitting.value = true
@@ -169,6 +192,19 @@ function deleteItem() {
 }
 
 const confirmResult = ref('-')
+
+// Inline SVG samples so the ImageViewer demo needs no network.
+const sampleImage = (label: string, from: string, to: string, width: number, height: number) =>
+  `data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#g)"/><text x="50%" y="50%" fill="#fff" font-family="sans-serif" font-size="${Math.round(height / 8)}" text-anchor="middle" dominant-baseline="middle">${label}</text></svg>`,
+  )}`
+const viewerImages = [
+  { src: sampleImage('1 · yatay', '#0f766e', '#1e3a8a', 1200, 800), alt: 'Örnek görsel 1, yatay' },
+  { src: sampleImage('2 · dikey', '#9a3412', '#831843', 600, 900), alt: 'Örnek görsel 2, dikey' },
+  { src: sampleImage('3 · kare', '#4d7c0f', '#155e75', 800, 800), alt: 'Örnek görsel 3, kare' },
+]
+const viewerIndex = ref<number | null>(null)
+const singleViewerOpen = ref(false)
 async function ask(destructive: boolean) {
   const ok = await confirm(
     destructive
@@ -288,10 +324,9 @@ async function askTwice() {
             </SelectContent>
           </Select>
           <Textarea v-model="textarea" placeholder="Textarea" aria-label="Textarea" />
-          <div class="flex items-center gap-2">
-            <Checkbox id="ds-check" v-model="checked" />
-            <Label for="ds-check">Checkbox</Label>
-          </div>
+          <FormField id="ds-check" v-slot="{ field }" inline label="Checkbox">
+            <Checkbox v-bind="field" v-model="checked" />
+          </FormField>
           <SearchInput v-model="text" placeholder="SearchInput" />
         </div>
         <div class="space-y-4">
@@ -474,32 +509,110 @@ async function askTwice() {
     <Separator class="my-8" />
 
     <section>
+      <SectionHeader as="h2" title="ImageViewer" />
+      <p class="mb-2 text-xs text-muted-foreground">
+        Küçük görsele tıklayın. Oklar, klavye okları ve kaydırma ile gezinilir; Escape kapatır.
+      </p>
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          v-for="(image, index) in viewerImages"
+          :key="image.src"
+          type="button"
+          class="size-20 cursor-zoom-in overflow-hidden rounded-md border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          :aria-label="image.alt"
+          @click="viewerIndex = index"
+        >
+          <img :src="image.src" alt="" class="size-full object-cover" />
+        </button>
+        <Button variant="outline" @click="singleViewerOpen = true">Tek görsel + araç çubuğu</Button>
+      </div>
+      <ImageViewer
+        :open="viewerIndex !== null"
+        :images="viewerImages"
+        :index="viewerIndex ?? 0"
+        @update:open="(value) => !value && (viewerIndex = null)"
+      />
+      <ImageViewer
+        v-model:open="singleViewerOpen"
+        :images="[viewerImages[0]]"
+        title="Sertifika"
+        description="Erzurum şubesi · 23 Aralık 2026"
+      >
+        <template #actions="{ buttonClass }">
+          <IconButton label="İndir" size="icon" :class="buttonClass" @click="toast.success('İndirildi')">
+            <Download class="size-5" />
+          </IconButton>
+        </template>
+      </ImageViewer>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
       <SectionHeader as="h2" title="FormSheet" />
       <div class="flex flex-wrap items-center gap-2">
-        <Button v-for="size in (['md', 'lg', 'xl'] as const)" :key="size" variant="outline" @click="openSheet(size)">
+        <Button v-for="size in SHEET_SIZES" :key="size" variant="outline" @click="openSheet(size)">
           {{ size }}
         </Button>
+        <Button variant="outline" @click="openSheet('sm', true)">destructive</Button>
         <Button variant="outline" @click="customFooterOpen = true">footer slotu</Button>
+        <Button variant="outline" @click="openSheet('md', false, true)">header-actions</Button>
       </div>
       <FormSheet
         v-model:open="sheetOpen"
         title="Kayıt düzenle"
         description="Gövde kayar, alt bilgi sabit kalır."
         :size="sheetSize"
+        :destructive="sheetDestructive"
+        :submit-label="sheetDestructive ? 'Reddet' : undefined"
         :submitting="isSubmitting"
         @submit="submitSheet"
       >
+        <template v-if="sheetHeaderActions" #header-actions>
+          <ActionMenu :actions="SHEET_HEADER_ACTIONS" :visible="0" />
+        </template>
         <FormField v-for="n in 12" :key="n" v-slot="{ field }" :label="`Alan ${n}`">
           <Input v-bind="field" />
         </FormField>
         <Button type="button" variant="outline" @click="ask(true)">Sheet üstünde onay</Button>
+        <Button type="button" variant="outline" @click="viewerIndex = 0">Sheet üstünde görsel</Button>
       </FormSheet>
       <FormSheet v-model:open="customFooterOpen" title="Özel alt bilgi">
         <p class="text-sm">Açıklamasız sheet.</p>
         <template #footer="{ cancel }">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">Kapat</Button>
+          <Button type="button" variant="outline" @click="cancel">Kapat</Button>
         </template>
       </FormSheet>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="DetailSheet" />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button v-for="size in SHEET_SIZES" :key="size" variant="outline" @click="openDetail(size)">
+          {{ size }}
+        </Button>
+        <Button variant="outline" @click="openDetail('md', 'bottom')">bottom</Button>
+        <Button variant="outline" @click="openDetail('md', 'right', true)">header-actions</Button>
+      </div>
+      <DetailSheet
+        v-model:open="detailOpen"
+        title="Kayıt ayrıntısı"
+        description="Başlık, gövde ve alt bilgi aynı sol kenarı paylaşır."
+        :size="detailSize"
+        :side="detailSide"
+      >
+        <template v-if="detailHeaderActions" #header-actions>
+          <ActionMenu :actions="SHEET_HEADER_ACTIONS" :visible="0" />
+        </template>
+        <p v-for="n in 12" :key="n" class="text-sm">
+          Satır {{ n }}: ayrıntılar, yardım içeriği, listeler ve birden fazla bağımsız eylem bu sheet'te durur.
+        </p>
+        <template #footer="{ close }">
+          <Button type="button" variant="outline" @click="close">Kapat</Button>
+        </template>
+      </DetailSheet>
     </section>
 
     <Separator class="my-8" />
@@ -510,7 +623,7 @@ async function askTwice() {
       <FilterBar>
         <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
         <Select v-for="n in 2" :key="n" v-model="select">
-          <SelectTrigger class="w-full min-w-30 flex-1 sm:w-auto" aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
         <template #actions>
@@ -518,10 +631,10 @@ async function askTwice() {
         </template>
       </FilterBar>
       <p class="mb-2 text-xs text-muted-foreground">inline</p>
-      <FilterBar layout="inline">
+      <FilterBar>
         <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
         <Select v-model="select">
-          <SelectTrigger class="flex-1 sm:w-45 sm:flex-none" aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
       </FilterBar>

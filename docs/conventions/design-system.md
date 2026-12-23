@@ -35,17 +35,25 @@ Run `yarn dev` and open `/design-system` to see every token, primitive and share
 
 A tone is the color choice of a status component: `neutral`, `primary`, `info`, `success`, `warning`, `high`, `danger` (`src/lib/tone.ts`). Domain statuses map to tones in one place, `src/lib/status-tones.ts`. Add new statuses there, not in the component. For markup that is not a `StatusBadge` or `AlertBanner`, use `TONE_DOT_CLASS`, `TONE_TEXT_CLASS`, `TONE_BADGE_CLASS`, `TONE_ALERT_CLASS` or `TONE_RING_CLASS` (selected option).
 
-| Status | Map |
+Each tone has one meaning:
+
+| Tone | Meaning |
 |---|---|
-| Net | `NET_STATUS_TONE` |
-| Net plan | `NET_SCHEDULER_STATUS_TONE` |
-| Branch membership request | `MEMBERSHIP_STATUS_TONE` |
-| User or branch role | `roleTone()` (`ROLE_TONE`) |
-| Contest period | `CONTEST_PERIOD_STATUS_TONE` |
-| Logbook entry | `LOGBOOK_ENTRY_STATUS_TONE` |
-| Observation severity, confidence, open or closed state | `OBSERVATION_SEVERITY_TONE`, `OBSERVATION_CONFIDENCE_TONE`, `OBSERVATION_STATUS_TONE` |
-| Publication of a disaster | `PUBLICATION_STATUS_TONE` |
-| Feedback on GitHub | `FEEDBACK_GITHUB_STATUS_TONE` |
+| `success` | live or positive: active, open, confirmed, delivered |
+| `warning` | waiting for someone: pending, grace, paused |
+| `danger` | failed, rejected, refuted |
+| `neutral` | finished, cancelled, inactive |
+| `info` | scheduled, upcoming |
+| `primary` | the user's own relationship: branch member, headquarters |
+| `high` | only in the severity scale |
+
+The maps: `NET_STATUS_TONE`, `NET_SCHEDULER_STATUS_TONE`, `MEMBERSHIP_STATUS_TONE`, `CONTEST_PERIOD_STATUS_TONE`, `LOGBOOK_ENTRY_STATUS_TONE`, `PUBLICATION_STATUS_TONE`, `FEEDBACK_GITHUB_STATUS_TONE`, `OBSERVATION_STATUS_TONE`, and `roleTone()` (`ROLE_TONE`). Ordered scales keep their scale mapping: `OBSERVATION_SEVERITY_TONE` and `OBSERVATION_CONFIDENCE_TONE`.
+
+Badge usage:
+- Roles are `neutral`. Badges for `super_admin`, `president` and `admin` show a `ShieldCheck` icon before the label (`roleShowsShield()`).
+- Call signs are not badges. They are text with `font-mono font-medium`.
+- Free-form labels (expertise areas, enum values, name template variables) are `neutral` `StatusBadge`s. A removable one holds an `IconButton` (`size="icon-xs"`) after the label. No hand-built pill.
+- `tone="primary"` is used only for branch membership and headquarters.
 
 ### Lint rule and exceptions
 
@@ -75,7 +83,7 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
   - Exempt: `PrivacyPage.vue` (legal text), `LandingPage.vue` (public marketing page), `ExportReportTemplate.vue` (export output). Markdown rendered with `v-html` (branch and channel descriptions) cannot use a component; its `##` and `###` get the `md` and `sm` classes.
 - Field label: `text-xs text-muted-foreground`.
 - Field value: `font-medium`.
-- Below `text-xs`: `text-2xs` (11px) and `text-3xs` (10px), for dense cards only. A new font-size name must also be added to `extendTailwindMerge` in `src/lib/utils.ts`, or `cn()` drops it next to a text color.
+- Below `text-xs`: `text-2xs` (11px), `text-3xs` (10px) and `text-4xs` (9px, map legend on mobile), for dense cards only. A new font-size name must also be added to `extendTailwindMerge` in `src/lib/utils.ts`, or `cn()` drops it next to a text color.
 
 ## Shape and depth
 
@@ -103,9 +111,8 @@ Shadow:
 - List page wrapper: `space-y-4`. Detail page wrapper: `space-y-6`.
 - Section separator: `<Separator class="my-8" />`.
 - Grid gap: `gap-3` for card grids, `gap-4 lg:gap-6` on dashboard modules.
-- No arbitrary pixel values (`[Npx]`). Use the Tailwind spacing scale; Tailwind 4 accepts any multiple of 0.25rem: `min-w-[120px]` → `min-w-30`, `w-[180px]` → `w-45`, `p-[3px]` → `p-0.75`, `ring-[3px]` → `ring-3`. `grep -rnE '\-\[[0-9]+px\]' src` should find only the exemptions.
+- No arbitrary pixel values (`[Npx]`). Use the Tailwind spacing scale; Tailwind 4 accepts any multiple of 0.25rem: `min-w-[120px]` → `min-w-30`, `w-[180px]` → `w-45`, `p-[3px]` → `p-0.75`, `ring-[3px]` → `ring-3`. `grep -rnE '\-\[[0-9.]+px\]' src` should find nothing. Below the scale, use the tokens in `src/style.css`: `blur-2xs` (2px), `blur-3xs` (1px).
 - Chart heights come from `StatCard`'s `height` prop: `md` (`h-56 sm:h-60`) for bar and line charts, `lg` (`h-72 sm:h-80`) for heatmaps. Callers do not set chart heights.
-- Exempt: map internals and certificate/report export output (the same files as the lint exceptions above).
 
 ## Icons
 
@@ -122,8 +129,7 @@ Shadow:
 Use these instead of re-declaring the same class strings:
 
 - `trac-load-more-btn`: "Load more" button width (applied by `LoadMoreButton`).
-- `trac-sheet-actions` and `trac-sheet-btn`: sheet footer row and buttons (applied by `FormSheet`; `trac-sheet-btn` is `min-w-24`, `flex-1` below `lg`).
 
-Button looks come from `Button` variants and sizes, not from classes: destructive actions use `variant="destructive"`, small icon buttons `size="icon-xs"`, and header and card action groups `ActionMenu` (see `components.md`). The former `trac-page-action-btn`, `trac-top-actions`, `trac-btn-destructive-outlined`, `trac-btn-icon-destructive`, `trac-mobile-action-row`, `trac-card-action-btn`, `trac-icon-btn-xs` and `trac-chip-remove-btn` classes are gone; do not bring them back.
+Button looks come from `Button` variants and sizes, not from classes: destructive actions use `variant="destructive"`, small icon buttons `size="icon-xs"`, and header and card action groups `ActionMenu` (see `components.md`). The former `trac-page-action-btn`, `trac-top-actions`, `trac-btn-destructive-outlined`, `trac-btn-icon-destructive`, `trac-mobile-action-row`, `trac-card-action-btn`, `trac-icon-btn-xs`, `trac-chip-remove-btn`, `trac-sheet-actions` and `trac-sheet-btn` classes are gone (sheet footers get their layout from `SheetFooter`); do not bring them back.
 
 Add a new `trac-*` class only when the same class string would otherwise repeat across several components.

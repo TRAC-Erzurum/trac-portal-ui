@@ -4,8 +4,9 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Award, Edit2, MapPin, Search, Trash2, User, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import { EmptyState, IconButton, SearchInput } from '@/components/shared'
+import { EmptyState, FilterBar, IconButton, SearchInput } from '@/components/shared'
 
 interface Attendee {
   id: string
@@ -142,22 +143,20 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div v-if="!isLoading" class="mb-4">
-    <div class="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
-      <div class="w-full lg:max-w-[50%]">
+  <FilterBar v-if="!isLoading">
+    <template #search>
         <SearchInput
           v-model="localSearchQuery"
           :placeholder="t('common.search')"
         />
-      </div>
-      <div class="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
+    </template>
+    <template #actions>
         <slot name="actions" />
-      </div>
-    </div>
-  </div>
+    </template>
+  </FilterBar>
 
   <div v-if="isLoading" class="space-y-2">
-    <div v-for="i in 5" :key="i" class="h-16 bg-muted/30 rounded-lg animate-pulse" />
+    <Skeleton v-for="i in 5" :key="i" class="h-16 rounded-lg" />
   </div>
 
   <EmptyState

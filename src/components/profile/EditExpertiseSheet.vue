@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Plus, Trash2, X } from 'lucide-vue-next'
-import { FormField, FormSheet, IconButton } from '@/components/shared'
+import { FormField, FormSheet, IconButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { translateError } from '@/i18n'
@@ -89,7 +89,6 @@ async function handleSubmit() {
     :open="open"
     :title="t('account.editExpertise')"
     :description="t('account.editExpertiseDesc')"
-    size="xl"
     body-class="space-y-10"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"
@@ -98,10 +97,9 @@ async function handleSubmit() {
     <!-- Expertise Areas -->
     <FormField v-slot="{ field }" :label="t('account.expertiseAreas')" label-class="text-base font-semibold" class="space-y-4">
       <div class="flex flex-wrap gap-2 min-h-10 p-2 border rounded-md bg-muted/30">
-        <div
+        <StatusBadge
           v-for="(area, idx) in expertiseAreas"
           :key="idx"
-          class="inline-flex items-center rounded-full border text-xs font-semibold bg-secondary text-secondary-foreground gap-1 px-3 py-1"
         >
           {{ area }}
           <IconButton
@@ -111,7 +109,7 @@ async function handleSubmit() {
           >
             <X class="size-3.5" />
           </IconButton>
-        </div>
+        </StatusBadge>
         <p v-if="!expertiseAreas.length" class="text-sm text-muted-foreground italic px-1">
           {{ t('account.expertiseEmpty') }}
         </p>
@@ -145,8 +143,8 @@ async function handleSubmit() {
           </IconButton>
 
           <div class="space-y-4 pr-8">
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <FormField v-slot="{ field }" :label="t('account.trainingTitle')" class="sm:col-span-3">
+            <div class="grid gap-4">
+              <FormField v-slot="{ field }" :label="t('account.trainingTitle')">
                 <Input v-bind="field" v-model="training.title" />
               </FormField>
               <FormField v-slot="{ field }" :label="t('account.trainingYear')">

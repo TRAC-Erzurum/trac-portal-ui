@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import type { ApiError } from '@/lib/api'
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   Award,
   Clock,
@@ -21,13 +22,14 @@ import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { api, API_BASE } from '@/lib/api'
+import { api, API_BASE, loadFailureState, type LoadState } from '@/lib/api'
 import { getFilenameFromContentDisposition } from '@/lib/content-disposition'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { toast } from 'vue-sonner'
-import { useConfirm, useDateFormat } from '@/composables'
+import { useConfirm, useFormat } from '@/composables'
+import { istanbulDay } from '@/lib/istanbul-day'
 import { translateError } from '@/i18n'
 import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
@@ -38,13 +40,15 @@ import NetHeader from '@/components/nets/NetHeader.vue'
 import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
 import ImportAttendeesSheet from '@/components/nets/ImportAttendeesSheet.vue'
-import { ActionMenu, type ActionMenuItem, ConfirmDialog, EmptyState, SectionHeader } from '@/components/shared'
+import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailPageSkeleton, EmptyState, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
 import QRCode from 'qrcode'
 import type { Map as LeafletMap } from 'leaflet'
 import { Card } from '@/components/ui/card'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 
 // Extend Leaflet with MarkerClusterGroup (side effect)
 import 'leaflet.markercluster'
@@ -126,16 +130,17 @@ interface CertificatePreview {
 
 
 const { t } = useI18n()
+const { date, dateTime, time } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const { formatDateTime, formatTime } = useDateFormat()
 const confirm = useConfirm()
 
 const net = ref<Net | null>(null)
 const attendees = ref<Attendee[]>([])
-const isLoading = ref(true)
+const loadState = ref<LoadState>('loading')
 const isLoadingAttendees = ref(false)
+const attendeesFailed = ref(false)
 const canDownloadOthersCertificates = ref(false)
 
 const editingAttendee = ref<Attendee | null>(null)
@@ -182,13 +187,9 @@ const tileLayerAttribution = computed(() => {
     : undefined
 })
 
-const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
-
 /** The net's reference day (startedAt, else scheduledAt, else createdAt, else today) as YYYY-MM-DD in Europe/Istanbul. */
 const netDate = computed(() =>
-  ISTANBUL_DAY.format(
-    new Date(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || Date.now())
-  )
+  istanbulDay(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || new Date())
 )
 
 const netStatus = computed(() => {
@@ -479,7 +480,8 @@ watch(shareDialogOpen, (open) => {
   else closeShareReportSSE()
 })
 
-onMounted(() => {
+function loadPage() {
+  loadState.value = 'loading'
   Promise.all([fetchNet(), fetchAttendees()]).then(async () => {
     if (net.value && netStatus.value === 'completed') {
       await fetchComparePrevious()
@@ -492,7 +494,9 @@ onMounted(() => {
       })
     }
   })
-})
+}
+
+onMounted(loadPage)
 
 onUnmounted(() => {
   shareReportEventSource?.close()
@@ -586,10 +590,9 @@ const fetchNet = async () => {
     } else {
       canDownloadOthersCertificates.value = false
     }
+    loadState.value = 'ready'
   } catch (error) {
-    router.push('/nets')
-  } finally {
-    isLoading.value = false
+    loadState.value = loadFailureState(error)
   }
 }
 
@@ -613,6 +616,7 @@ interface AttendeeResponse {
 
 const fetchAttendees = async () => {
   isLoadingAttendees.value = true
+  attendeesFailed.value = false
   try {
     const data = await api.get<AttendeeResponse[]>(`/net/${route.params.id}/attendee`)
     attendees.value = data.map(a => ({
@@ -620,8 +624,9 @@ const fetchAttendees = async () => {
       picture: a.operator?.user?.picture || null,
       operatorId: a.operator?.id
     }))
-  } catch (error) {
+  } catch {
     attendees.value = []
+    attendeesFailed.value = true
   } finally {
     isLoadingAttendees.value = false
   }
@@ -648,7 +653,7 @@ const endNet = async () => {
     await fetchComparePrevious()
     toast.success(t('netDetail.netEnded'))
   } catch (error) {
-    toast.error(t('error.serverError'))
+    toast.error(translateError((error as ApiError).message))
   }
 }
 
@@ -688,7 +693,7 @@ const deleteAttendee = async (attendee: Attendee) => {
     if (net.value) net.value.attendeeCount = attendees.value.length
     toast.success(t('netDetail.attendeeDeleted'))
   } catch (error) {
-    toast.error(t('error.serverError'))
+    toast.error(translateError((error as ApiError).message))
   }
 }
 
@@ -733,11 +738,11 @@ const getNetDateInfo = () => {
   if (!net.value) return ''
   const { startedAt, endedAt } = net.value
   if (!startedAt) return '-'
-  if (!endedAt) return formatDateTime(startedAt)
-  const startDate = startedAt.split('T')[0]
-  const endDate = endedAt.split('T')[0]
-  if (startDate === endDate) return `${formatDateTime(startedAt)} - ${formatTime(endedAt)}`
-  return `${formatDateTime(startedAt)} - ${formatDateTime(endedAt)}`
+  if (!endedAt) return dateTime(startedAt)
+  const startDate = date(startedAt)
+  const endDate = date(endedAt)
+  if (startDate === endDate) return `${dateTime(startedAt)} - ${time(endedAt)}`
+  return `${dateTime(startedAt)} - ${dateTime(endedAt)}`
 }
 
 const formatReadabilitySignal = (a: Attendee) => {
@@ -805,7 +810,7 @@ const exportToExcel = async () => {
     const headers = ['#', t('operators.callSign'), t('operators.name'), t('operators.qth'), t('operators.signal'), t('netReport.joinTime')]
     const rows = sorted.map((a, i) => {
       const qth = [a.district, a.city].filter(Boolean).join(', ') || '-'
-      return [i + 1, a.callSign || '', a.name || '', qth, formatReadabilitySignal(a), formatDateTime(a.createdAt)]
+      return [i + 1, a.callSign || '', a.name || '', qth, formatReadabilitySignal(a), dateTime(a.createdAt)]
     })
     const workbook = XLSX.utils.book_new()
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])
@@ -1016,12 +1021,19 @@ const fetchComparePrevious = async () => {
 
 <template>
   <AppLayout :title="net?.name ?? t('nav.nets')" :breadcrumb-label="net?.name ?? '...'">
-    <div v-if="isLoading" class="space-y-4">
-      <div class="h-8 w-64 bg-muted rounded-md animate-pulse" />
-      <div class="h-4 w-48 bg-muted rounded-md animate-pulse" />
-    </div>
+    <DetailPageSkeleton v-if="loadState === 'loading'" />
 
-    <div v-else-if="net" class="space-y-6">
+    <EmptyState v-else-if="loadState === 'notFound'" :message="t('error.notFound')">
+      <template #action>
+        <Button as-child variant="outline" size="sm">
+          <RouterLink to="/nets">{{ t('common.backToList') }}</RouterLink>
+        </Button>
+      </template>
+    </EmptyState>
+
+    <EmptyState v-else-if="loadState === 'error' || !net" variant="error" @retry="loadPage" />
+
+    <div v-else class="space-y-6">
       <NetHeader :net="net" :can-manage="canManageNet" :can-delete="canDeleteNet"
         :is-admin="canManageNet" :attendees-count="attendees.length" :is-exporting="isExporting"
         @start="startNet" @end="endNet" @edit="openEditNet" @delete="showDeleteNetDialog = true"
@@ -1030,9 +1042,7 @@ const fetchComparePrevious = async () => {
         <template v-if="net?.certificateTemplate && (certificatePreviewImageUrl || isLoadingCertificatePreview)"
           #certificate>
           <div class="rounded-lg border bg-muted/30 overflow-hidden">
-            <div v-if="isLoadingCertificatePreview" class="aspect-[4/3] max-h-32 flex items-center justify-center">
-              <span class="text-xs text-muted-foreground">{{ t('common.loading') }}</span>
-            </div>
+            <Skeleton v-if="isLoadingCertificatePreview" class="aspect-[4/3] max-h-32 w-full rounded-none" />
             <img v-else-if="certificatePreviewImageUrl" :src="certificatePreviewImageUrl"
               :alt="t('certificates.template')" class="w-full aspect-[4/3] object-contain max-h-32" />
           </div>
@@ -1080,7 +1090,7 @@ const fetchComparePrevious = async () => {
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
               </div>
               <div v-else-if="isLoadingCompare" class="p-4 rounded-lg border text-center shrink-0">
-                <div class="h-8 bg-muted animate-pulse rounded-md mx-auto w-24" />
+                <Skeleton class="h-8 mx-auto w-24" />
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
               </div>
             </div>
@@ -1169,10 +1179,7 @@ const fetchComparePrevious = async () => {
             {{ t('netDetail.participantsMapDesc') }}
           </p>
           <div class="rounded-lg overflow-hidden border flex-1 min-h-70 lg:min-h-0 bg-muted/30">
-            <div v-if="mapLoading"
-              class="h-full min-h-70 flex items-center justify-center text-sm text-muted-foreground">
-              {{ t('netDetail.mapLoading') }}
-            </div>
+            <Skeleton v-if="mapLoading" class="h-full min-h-70 w-full rounded-none" />
             <EmptyState
               v-else-if="attendeePoints.length === 0"
               class="flex h-full min-h-70 items-center justify-center"
@@ -1198,7 +1205,9 @@ const fetchComparePrevious = async () => {
         <AddAttendeePanel v-if="canManageNet && (netStatus === 'active' || (netStatus === 'completed' && showAddAttendeeForm))" :net-id="(route.params.id as string)"
           :attendees="attendees" :priority-branch-id="net?.branch?.id" :net-date="netDate" @attendee-added="handleAttendeeAdded" />
 
-        <AttendeeList :attendees="attendees" :is-loading="isLoadingAttendees" :can-manage="canManageNet"
+        <EmptyState v-if="attendeesFailed" variant="error" @retry="fetchAttendees" />
+
+        <AttendeeList v-else :attendees="attendees" :is-loading="isLoadingAttendees" :can-manage="canManageNet"
           :show-certificate-download="!!(net?.certificateTemplate && netStatus === 'completed')"
           :can-download-others-certificates="canDownloadOthersCertificates"
           :current-user-operator-id="auth.user?.operator?.id" @edit="openEditAttendee" @delete="deleteAttendee"

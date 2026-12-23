@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { Share2 } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { DetailSheet } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
 import { Button } from '@/components/ui/button'
 import { toast } from 'vue-sonner'
@@ -49,38 +49,37 @@ const copyLink = async () => {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6 py-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('netDetail.shareQRTitle') }}</SheetTitle>
-        <SheetDescription>
-          {{ t('netDetail.shareQRDescription') }}
-        </SheetDescription>
-      </SheetHeader>
-      <div class="flex justify-center bg-muted/30 rounded-lg p-4 mt-4 mb-4">
-        <img
-          v-if="shareQrDataUrl"
-          :src="shareQrDataUrl"
-          alt="QR Code"
-          class="size-64 object-contain"
-        />
-      </div>
-      <Separator class="my-4" />
-      <p class="text-xs text-muted-foreground text-center mb-4">
-        {{ t('common.or') }}
-      </p>
-      <Button
-        variant="outline"
-        size="sm"
-        class="w-full gap-2"
-        @click="copyLink"
-      >
-        <Share2 class="size-4" />
-        {{ t('netDetail.copyLink') }}
-      </Button>
-      <p class="text-xs text-muted-foreground text-right mt-6">
-        {{ t('netDetail.shareQRExpiry') }}
-      </p>
-    </SheetContent>
-  </Sheet>
+  <DetailSheet
+    :open="open"
+    :title="t('netDetail.shareQRTitle')"
+    :description="t('netDetail.shareQRDescription')"
+    size="sm"
+    body-class="space-y-4"
+    @update:open="emit('update:open', $event)"
+  >
+    <div class="flex justify-center bg-muted/30 rounded-lg p-4">
+      <img
+        v-if="shareQrDataUrl"
+        :src="shareQrDataUrl"
+          :alt="t('netDetail.shareQrAlt')"
+        class="size-64 object-contain"
+      />
+    </div>
+    <Separator />
+    <p class="text-xs text-muted-foreground text-center">
+      {{ t('common.or') }}
+    </p>
+    <Button
+      variant="outline"
+      size="sm"
+      class="w-full gap-2"
+      @click="copyLink"
+    >
+      <Share2 class="size-4" />
+      {{ t('netDetail.copyLink') }}
+    </Button>
+    <p class="text-xs text-muted-foreground text-right pt-2">
+      {{ t('netDetail.shareQRExpiry') }}
+    </p>
+  </DetailSheet>
 </template>

@@ -11,7 +11,7 @@
 ## Primitives
 
 - Use the existing shadcn-vue primitives from `@/components/ui/` (Button, Input, Select, Sheet, Dialog, DropdownMenu, Checkbox, Skeleton, Separator, Avatar, ...).
-- `src/components/ui/` started from shadcn-vue but contains project changes: `Button` has the project variant set (see Buttons) and a `loading` prop, `Sheet` uses `z-[900]`, menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input`, `tooltip` and `user-avatar` are our own. `App.vue` wraps the app in `TooltipProvider`. Do not regenerate these files from upstream.
+- `src/components/ui/` started from shadcn-vue but contains project changes: `Button` has the project variant set (see Buttons) and a `loading` prop, `Sheet` uses `z-[900]` and has fixed regions (see Sheets below), menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input`, `tooltip` and `user-avatar` are our own. `App.vue` wraps the app in `TooltipProvider`. Do not regenerate these files from upstream.
 - `Card` has project props (`compact`, `interactive`, `selected`, `as`); see Lists below.
 - `src/components/ui/**` owns the design system: the primitives and their project styling live there, and design-system changes are made there. Feature work does not edit `ui/` and does not override a primitive's look from feature code (colors, borders, shadows, radius, padding). Layout classes (width, margin, flex/grid placement, padding that makes room for an inner icon) are allowed. Use a variant or prop instead (for example `DropdownMenuItem variant="destructive"`).
 - `/design-system` shows every primitive and shared component with its variants, sizes and states in both themes; use it as the reference for examples.
@@ -28,10 +28,11 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Short feedback after an action | `toast` (`vue-sonner`) | `AlertBanner` |
 | Nothing to show in a list or section | `EmptyState` (`compact` in panels and sheets) | a centered `div` |
 | Yes/no question before an action | `useConfirm()` (`@/composables`) | native `confirm()` |
-| Confirmation that shows request progress, extra content or a required input | `ConfirmDialog` | a hand-built `Dialog` |
+| Confirmation that shows request progress or extra content | `ConfirmDialog` | a hand-built `Dialog` |
+| Action that sends user input to the API (even an optional reason) | `FormSheet` (`destructive` for a reject) | a `Dialog` or `ConfirmDialog` with a field |
 | Label, hint and error around a control | `FormField` | separate `Label` and error `p` |
-| Create or edit form | `FormSheet` | `Sheet` with a hand-built footer |
-| Details, or several independent forms in one panel | `Sheet` | `FormSheet` |
+| Create or edit form: the whole content is submitted by one button | `FormSheet` | `Sheet` with a hand-built footer |
+| Details, help content, lists, or several independent actions in one panel | `DetailSheet` | `SheetContent` directly, `FormSheet` |
 | Title row of a section | `SectionHeader` (`size="md"` page section, `size="sm"` inside a card, panel, sheet or form) | an `h2`/`h3` with repeated classes |
 | Next page of a list | `LoadMoreButton` | a hand-built button |
 | Create action on mobile | `MobileFab` | a fixed `Button` |
@@ -39,6 +40,7 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Actions of a card or detail header | `ActionMenu` (visible buttons on wide screens, the rest in "⋯") | rows of buttons plus a separate mobile copy |
 | Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |
 | One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
+| Opening an image (certificate, photo, screenshot) | `ImageViewer` (full screen, at every width) | a hand-built overlay, a `Dialog`, or a link to the file in a new tab |
 
 ```vue
 <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[period.status]">{{ label }}</StatusBadge>
@@ -65,7 +67,13 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 `ConfirmDialog` notes:
 - `confirmLabel` is required and names the action ("Sil", "Ayrıl", "Devam et"). There is no generic fallback; never use "Tamam", "Evet" or `common.confirm`.
 - `loading` disables both buttons and blocks Escape. `confirmDisabled` blocks only the confirm button, for example until the user types a name.
-- Put extra content (a warning, a field) in the default slot. It does not close on an outside click, and focus starts on Cancel.
+- Put extra content (a warning, a blocked-reason text, the type-to-confirm field) in the default slot. Input that is sent to the API belongs in a `FormSheet` instead. It does not close on an outside click, and focus starts on Cancel.
+
+`ImageViewer` notes:
+- Props: `open` (`v-model:open`), `images: { src, alt }[]`, `index` (`v-model:index`), optional `title`, `description` and `loading`. Every image needs a real `alt`; it names the dialog when there is no `title`.
+- The image sits centered (`object-contain`) on a black full-screen layer, with a white close button ("Kapat") top right. Escape closes it. With several images it shows previous/next arrows and a counter, and the arrow keys and a horizontal swipe change the image.
+- `#actions="{ buttonClass }"` adds toolbar buttons next to close, for example a download `IconButton` with `:class="buttonClass"`. The default slot replaces the `<img>` (for example a certificate with its texts, see `CertificateViewer`); it is rendered in a box sized to the image's aspect ratio.
+- It is the one modal allowed on top of a sheet (`z-[950]`, above sheets at 900). A thumbnail or an inline preview in a form or editor stays at its own size; a click on it opens `ImageViewer`. Make the thumbnail a `<button>` with an `aria-label` and `cursor-zoom-in`.
 
 ## Buttons
 
@@ -100,14 +108,41 @@ Rules:
 Placement and order:
 - List page create: `variant="default" class="hidden lg:inline-flex"` in the `FilterBar` actions, plus `MobileFab` below `lg`.
 - Other header actions and card actions: `ActionMenu`. Headers show at most 2 buttons on wide screens (`:visible="2"`); cards show the first action (usually Düzenle). The rest go in the "⋯" menu (`common.moreActions`), destructive items last. Below `lg` every action is in "⋯".
-- Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24` (`trac-sheet-btn`); below `lg` each is `flex-1`, in one row, never stacked.
+- Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24`; below `lg` each is `flex-1`, in one row, never stacked. `SheetFooter` and `DialogFooter` apply this to their direct `Button` children, so footer buttons carry no sizing classes.
 - Footer buttons have no icons.
 - No sheet footer contains a delete button. In an edit sheet, delete lives in the "⋯" menu in the sheet header, or in a "Tehlikeli bölge" row at the bottom of the sheet body (a `destructive` button with one line of explanation). Never in the footer.
 - An informational dialog has a single `outline` "Kapat" button.
 
+## Sheets
+
+Feature code uses `FormSheet` or `DetailSheet` (`@/components/shared`), never `SheetContent` directly. A sheet whose whole content is submitted by one button is a `FormSheet`; every other sheet is a `DetailSheet`.
+
+Regions (`@/components/ui/sheet`, used by both wrappers). Padding belongs to the regions, so the title, body text and footer buttons share one left edge:
+
+| Region | Classes |
+|---|---|
+| `SheetContent` | `flex flex-col gap-0 p-0`, no padding of its own |
+| `SheetHeader` | `shrink-0 px-4 sm:px-6 pt-4 pb-3 pr-12` (clear of the close button) |
+| `SheetBody` | `min-h-0 flex-1 overflow-y-auto px-4 sm:px-6 py-4 space-y-4` |
+| `SheetFooter` | `shrink-0 border-t bg-background px-4 sm:px-6 py-3 flex flex-row justify-end gap-3` (plus the safe-area inset at the bottom); sizes its direct `Button` children |
+
+Width comes from the `size` prop (`SheetContent`, `FormSheet`, `DetailSheet`), for side sheets; below `sm` every sheet is full width. No feature file sets `max-w-*` or padding on a sheet.
+
+| `size` | From `sm` |
+|---|---|
+| `sm` | `sm:max-w-md` (28rem) |
+| `md` (default) | `sm:max-w-xl` (36rem) |
+| `lg` | `sm:max-w-2xl` (42rem) |
+
+A bottom sheet (`side="bottom"`, `DetailSheet` only) has the same regions; it is `85dvh` high with `rounded-t-xl`, and `size` does not apply.
+
+`FormSheet`: props `open`, `title`, `description`, `size`, `submitLabel` (`common.save`), `cancelLabel` (`common.cancel`), `submitting` (submit `loading`, both buttons disabled), `submitDisabled`, `destructive` (submit `variant="destructive"`), `novalidate`, `bodyClass`, `class`; emits `update:open`, `submit`, `cancel`; slots default (fields), `#footer="{ cancel, submitting }"` (replaces the buttons; a `type="submit"` button still submits) and optional `#header-actions` (in the header, left of the close button; for a "⋯" `ActionMenu`).
+
+`DetailSheet`: props `open`, `title`, `description`, `size`, `side` (`right` or `bottom`), `flush` (body without padding and `space-y`, for panels that manage their own padding, e.g. map search), `bodyClass`, `class`; emits `update:open`; slots default (body), optional `#footer="{ close }"` (no footer without it) and optional `#header-actions` (in the header, left of the close button; for a "⋯" `ActionMenu`).
+
 ## Editing: Sheet, not inline or separate pages
 
-- Clicking an item opens a `Sheet` sliding from the right (the `SheetContent` default). Use `FormSheet`: the form lives in the scrollable body; Save and Cancel are in the footer that stays visible.
+- Clicking an item opens a sheet sliding from the right. Use `FormSheet`: the form lives in the scrollable body; Save and Cancel are in the footer that stays visible.
 - Do not implement inline editing or a separate edit route for a single record.
 - Escape closes the sheet (reka-ui default; do not block it without reason).
 
@@ -154,10 +189,18 @@ Root element:
 
 - Confirmation: `useConfirm()`, or `ConfirmDialog` when the dialog must stay open during a request. Never use native `confirm()`.
 - `useConfirm()` resolves to `false` on Cancel, Escape or when another request replaces it. It also works in `onBeforeRouteLeave`, which accepts a promise. It cannot be used in `beforeunload`.
-- Success, info and error feedback: `toast` from `vue-sonner`. Error text goes through `translateError()` (see `i18n.md`).
+- A `toast` (`vue-sonner`) reports the result of an action the user just took. Every successful create, update and delete shows `toast.success` with "<object> <past-tense verb>" ("Net created", "Member deleted"). Server errors that have no field to attach to show `toast.error(translateError(…))` (see `i18n.md`).
+- `AlertBanner` shows a lasting state of the page or sheet (archived, waiting for approval, integration not enabled, similar observation found).
+- Load failures and validation errors are never toasts.
 - Show loading state with a `ref<boolean>` and `try/catch/finally`; pass it to the triggering button's `loading` prop.
 
 ## Forms
 
-- Client-side validation with `useFormValidation` (`src/composables/useFormValidation.ts`). Show field-level messages next to the field.
+- Every field is wrapped in `FormField`; no raw `Label`, no hand-drawn `*`. Every required field sets `required`.
+- The hint sits under the control; an error replaces it in the same place.
+- Validation goes through `useFormValidation` (`src/composables/useFormValidation.ts`): a field's error shows after it loses focus (`@blur="touchField(name)"`); `submitForm()` shows all errors and focuses the first invalid field.
+- Validation errors are never toasts.
+- The submit button is never disabled because the form is invalid or incomplete, only while submitting or when the action is already done.
+- One column by default. `sm:grid-cols-2` only for pairs that form one value: start/end date-time, frequency/offset, latitude/longitude.
+- Form sections: `SectionHeader size="sm" as="h3"`, separated by `space-y-6`; no `Separator`. Inside a section the identifying field comes first, then required, then optional fields.
 - Keep forms short; prefer selects and presets over free text when the domain allows.

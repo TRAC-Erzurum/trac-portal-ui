@@ -315,7 +315,7 @@ onUnmounted(() => {
   <div class="rounded-lg overflow-hidden border w-full min-h-55 sm:min-h-80 h-[38vh] sm:h-[min(62vh,560px)] bg-muted/20 relative">
     <div
       v-if="loading"
-      class="absolute inset-0 z-[2] flex items-center justify-center text-sm text-muted-foreground bg-background/60 backdrop-blur-[1px]"
+      class="absolute inset-0 z-[2] flex items-center justify-center text-sm text-muted-foreground bg-background/60 backdrop-blur-3xs"
     >
       {{ t('netDetail.mapLoading') }}
     </div>
@@ -350,12 +350,12 @@ onUnmounted(() => {
       />
     </LMap>
 
-    <div class="pointer-events-none absolute right-1.5 bottom-1.5 sm:right-2 sm:bottom-2 z-[1] rounded-md border bg-background/90 px-1.5 py-1 sm:px-2 sm:py-1.5 text-[9px] sm:text-3xs text-foreground/85">
-      <p class="font-medium mb-1">Yoğunluk</p>
+    <div class="pointer-events-none absolute right-1.5 bottom-1.5 sm:right-2 sm:bottom-2 z-[1] rounded-md border bg-background/90 px-1.5 py-1 sm:px-2 sm:py-1.5 text-4xs sm:text-3xs text-foreground/85">
+      <p class="font-medium mb-1">{{ t('dashboard.densityLegend') }}</p>
       <div class="h-2 w-24 sm:h-2.5 sm:w-28 rounded-sm bg-[linear-gradient(90deg,#d6e4f5_0%,#2b5ca1_100%)]" />
       <div class="mt-1 flex items-center justify-between text-3xs text-muted-foreground">
-        <span>Az</span>
-        <span>En Yüksek</span>
+        <span>{{ t('dashboard.densityLow') }}</span>
+        <span>{{ t('dashboard.densityHigh') }}</span>
       </div>
     </div>
   </div>

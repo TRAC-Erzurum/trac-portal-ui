@@ -15,12 +15,13 @@ import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
 import { getUploadedFileUrl } from '@/composables'
 import { EmptyState } from '@/components/shared'
+import { Skeleton } from '@/components/ui/skeleton'
 import NetCard from '@/components/shared/NetCard.vue'
 import NetCardSkeleton from '@/components/shared/NetCardSkeleton.vue'
 import type { CommunicationChannel } from '@/types/communication-channel'
 import CommunicationChannelCard from '@/components/shared/CommunicationChannelCard.vue'
 import BranchCard from '@/components/shared/BranchCard.vue'
-import CertificatePreviewDialog from '@/components/certificates/CertificatePreviewDialog.vue'
+import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import { useCertificateAssets } from '@/composables/useCertificateAssets'
 import { api, type ApiError } from '@/lib/api'
 
@@ -168,6 +169,11 @@ const closeCertificatePreview = () => {
   certificatePreviewDialogCert.value = null
 }
 
+const inventoryFailed = ref(false)
+const channelsFailed = ref(false)
+const certificatesFailed = ref(false)
+const netsFailed = ref(false)
+
 async function fetchInventory() {
   const opId = operatorId.value
   if (!opId) {
@@ -177,6 +183,7 @@ async function fetchInventory() {
   }
 
   isLoadingInventory.value = true
+  inventoryFailed.value = false
   try {
     const response = await api.get<{ data: Array<any>; total: number }>(`/equipment/operator/${opId}?pageSize=200`)
     const visible = (response.data ?? []).filter((equipment) => equipment.isVisible !== false)
@@ -193,6 +200,7 @@ async function fetchInventory() {
     inventoryItems.value = nextItems
   } catch (e) {
     console.error('Failed to fetch inventory:', e)
+    inventoryFailed.value = true
     inventoryItems.value = []
   } finally {
     isLoadingInventory.value = false
@@ -208,11 +216,13 @@ const channelsForMyBranches = computed(() => {
 
 async function fetchChannels() {
   isLoadingChannels.value = true
+  channelsFailed.value = false
   try {
     const response = await api.get<{ data: CommunicationChannel[]; total: number }>(`/communication-channel?pageNumber=1&pageSize=100`)
     channels.value = response.data ?? []
   } catch (e) {
     console.error('Failed to fetch channels:', e)
+    channelsFailed.value = true
     channels.value = []
   } finally {
     isLoadingChannels.value = false
@@ -231,6 +241,7 @@ async function fetchMyCertificates() {
 
   isLoadingCertificates.value = true
   isCertificateEndpointUnavailable.value = false
+  certificatesFailed.value = false
   try {
     const items = await api.get<OperatorCertificateItem[]>(`/operator/${opId}/certificates`)
     await loadCertificatePreviews(items ?? [])
@@ -244,6 +255,8 @@ async function fetchMyCertificates() {
     const err = e as ApiError
     if (err.statusCode === 404) {
       isCertificateEndpointUnavailable.value = true
+    } else {
+      certificatesFailed.value = true
     }
     myCertificates.value = []
     resetCertificatePreviews()
@@ -255,9 +268,11 @@ async function fetchMyCertificates() {
 const fetchNets = async () => {
   try {
     isLoadingNets.value = true
+    netsFailed.value = false
     homeNets.value = await api.get<HomeNet[]>('/dashboard/nets/home?limit=6')
   } catch (e) {
     console.error('Failed to fetch nets:', e)
+    netsFailed.value = true
     homeNets.value = []
   } finally {
     isLoadingNets.value = false
@@ -265,8 +280,14 @@ const fetchNets = async () => {
 }
 
 // Activity
+const activityFailed = ref(false)
+
 const fetchActivity = async (append = false) => {
   if (append) isLoadingMoreActivity.value = true
+  else {
+    isLoadingActivity.value = true
+    activityFailed.value = false
+  }
   try {
     const offset = append ? activities.value.length : 0
     const data = await api.get<Activity[]>(`/dashboard/activity?limit=${ACTIVITY_PAGE_SIZE}&offset=${offset}`)
@@ -274,6 +295,7 @@ const fetchActivity = async (append = false) => {
     hasMoreActivity.value = data.length === ACTIVITY_PAGE_SIZE
   } catch (e) {
     console.error('Failed to fetch activity:', e)
+    if (!append) activityFailed.value = true
   } finally {
     isLoadingActivity.value = false
     isLoadingMoreActivity.value = false
@@ -304,6 +326,7 @@ onMounted(async () => {
           <div v-if="isLoadingNets" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             <NetCardSkeleton v-for="i in 3" :key="i" compact />
           </div>
+          <EmptyState v-else-if="netsFailed" variant="error" class="rounded-lg border" @retry="fetchNets" />
           <EmptyState v-else-if="homeNetItems.length === 0" :icon="Radio" class="rounded-lg border"
             :message="t('dashboard.noNets')" />
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -324,7 +347,8 @@ onMounted(async () => {
           <DashboardCarousel :icon="Award" :title="t('dashboard.myCertificatesTitle')" :button-text="t('nav.certificates')"
             to="/certificates" :items="myCertificates" :is-loading="isLoadingCertificates" item-key="attendeeId">
             <template #empty>
-              <EmptyState :icon="Award"
+              <EmptyState v-if="certificatesFailed" compact variant="error" @retry="fetchMyCertificates" />
+              <EmptyState v-else :icon="Award"
                 :message="isCertificateEndpointUnavailable ? t('dashboard.certificateEndpointUnavailable') : t('certificates.noCertificates')" />
             </template>
             <template #default="{ item }">
@@ -343,7 +367,8 @@ onMounted(async () => {
             :button-text="t('inventory.viewInventory')" :to="inventoryLink" :is-loading="isLoadingInventory"
             :items="inventoryItems" item-key="equipmentId">
             <template #empty>
-              <EmptyState :icon="Package"
+              <EmptyState v-if="inventoryFailed" compact variant="error" @retry="fetchInventory" />
+              <EmptyState v-else :icon="Package"
                 :message="t('inventory.noEquipmentYet')" />
             </template>
             <template #default="{ item }">
@@ -366,7 +391,8 @@ onMounted(async () => {
             :button-text="t('inventory.viewAll')" to="/communication-channels" :items="channelsForMyBranches"
             :is-loading="isLoadingChannels" item-key="id">
             <template #empty>
-              <EmptyState :icon="TowerControl"
+              <EmptyState v-if="channelsFailed" compact variant="error" @retry="fetchChannels" />
+              <EmptyState v-else :icon="TowerControl"
                 :message="t('communicationChannels.noInfrastructure')" />
             </template>
             <template #default="{ item }">
@@ -380,10 +406,7 @@ onMounted(async () => {
         <Suspense>
           <MapPreviewWidget />
           <template #fallback>
-            <div
-              class="rounded-lg border bg-background overflow-hidden min-h-105 flex items-center justify-center text-sm text-muted-foreground">
-              {{ t('common.loading') }}
-            </div>
+            <Skeleton class="min-h-105 rounded-lg" />
           </template>
         </Suspense>
       </div>
@@ -395,6 +418,8 @@ onMounted(async () => {
         <ActivityFeed
           :activities="activities"
           :is-loading="isLoadingActivity"
+          :load-failed="activityFailed"
+          @retry="fetchActivity()"
           :has-more="hasMoreActivity"
           :is-loading-more="isLoadingMoreActivity"
           @load-more="loadMoreActivity"
@@ -402,7 +427,7 @@ onMounted(async () => {
       </aside>
     </div>
 
-    <CertificatePreviewDialog
+    <CertificateViewer
       :open="!!certificatePreviewDialogCert"
       :certificate="certificatePreviewDialogCert"
       :preview="certificatePreviewDialogCert ? certificatePreviews[certificatePreviewDialogCert.attendeeId] ?? null : null"

@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Textarea } from '@/components/ui/textarea'
 import { CTCSS_TONES, DCS_CODES } from './commChannelOptions'
 import type { CommChannelForm } from './useCommChannelForm'
@@ -107,11 +106,10 @@ const {
       />
     </FormField>
 
-    <Separator />
 
     <template v-if="showLocationFields">
       <div class="space-y-4">
-        <SectionHeader size="sm" as="h4" :title="t('communicationChannels.locationSection')" />
+        <SectionHeader size="sm" as="h3" :title="t('communicationChannels.locationSection')" />
 
         <FormField group :label="t('communicationChannels.selectLocationOnMap')">
           <LocationField
@@ -147,7 +145,6 @@ const {
         </FormField>
       </div>
 
-      <Separator />
     </template>
 
     <template v-if="showRepeaterFields">
@@ -161,9 +158,9 @@ const {
 
       <template v-if="showDmrFields">
         <div class="space-y-4">
-          <SectionHeader size="sm" as="h4" :title="t('communicationChannels.dmrSection')" />
+          <SectionHeader size="sm" as="h3" :title="t('communicationChannels.dmrSection')" />
 
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid gap-4">
             <FormField v-slot="{ field }" :label="t('communicationChannels.dmrColorCode')">
               <Select v-model="dmrColorCode">
                 <SelectTrigger v-bind="field" class="w-full">
@@ -195,10 +192,9 @@ const {
             <Input v-bind="field" v-model.number="dmrRepeaterId" type="number" placeholder="286001" />
           </FormField>
 
-          <Separator />
 
           <div class="space-y-3">
-            <SectionHeader size="sm" as="h4" class="mb-3" :title="t('communicationChannels.talkgroups')">
+            <SectionHeader size="sm" as="h3" class="mb-3" :title="t('communicationChannels.talkgroups')">
               <template #actions>
                 <Button type="button" variant="outline" size="sm" @click="addTalkgroup">
                   <Plus class="size-3.5" />
@@ -254,11 +250,10 @@ const {
           </div>
         </div>
 
-        <Separator v-if="showAnalogFields" />
       </template>
 
       <template v-if="showAnalogFields">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="grid gap-4">
           <!-- TX Card -->
           <div class="space-y-4 rounded-lg border bg-muted/20 p-4">
             <div class="flex items-center gap-2">
@@ -286,7 +281,6 @@ const {
               </div>
             </FormField>
 
-            <Separator class="my-2" />
             <FormField
               v-slot="{ field }"
               :label="t('communicationChannels.tone')"
@@ -389,7 +383,6 @@ const {
               </template>
             </FormField>
 
-            <Separator class="my-2" />
             <FormField
               v-slot="{ field }"
               :label="t('communicationChannels.tone')"
@@ -450,9 +443,9 @@ const {
     </template>
 
     <div v-if="showEcholinkFields" class="space-y-4">
-      <SectionHeader size="sm" as="h4" :title="t('communicationChannels.echolinkSection')" />
+      <SectionHeader size="sm" as="h3" :title="t('communicationChannels.echolinkSection')" />
 
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid gap-4">
         <FormField v-slot="{ field }" :label="t('communicationChannels.echolinkNode')">
           <Input v-bind="field" v-model="echolinkNode" type="text" placeholder="123456" />
         </FormField>
@@ -463,7 +456,7 @@ const {
     </div>
 
     <div v-if="showAprsFields" class="space-y-4">
-      <SectionHeader size="sm" as="h4" :title="t('communicationChannels.aprsSection')" />
+      <SectionHeader size="sm" as="h3" :title="t('communicationChannels.aprsSection')" />
 
       <FormField v-slot="{ field }" :label="t('communicationChannels.aprsFrequency')">
         <Input

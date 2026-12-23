@@ -1,4 +1,6 @@
 import { onScopeDispose, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { requiredRule, useFormValidation } from '@/composables'
 import { api } from '@/lib/api'
 
 /** Sentinel for "no parent category"; SelectItem cannot use value="" */
@@ -26,6 +28,12 @@ export function useCategoryForm() {
   const properties = ref<CategoryPropertyDraft[]>([])
   const photoFile = ref<File | null>(null)
   const photoPreview = ref<string | null>(null)
+
+  const { t } = useI18n()
+  const validation = useFormValidation(
+    { name: [(value) => requiredRule(t('form.validation.required'))(value)] },
+    { name },
+  )
 
   function revokePreview() {
     if (photoPreview.value) {
@@ -80,5 +88,6 @@ export function useCategoryForm() {
     clearPhoto,
     uploadPhoto,
     toPropertyDefinitions,
+    validation,
   }
 }

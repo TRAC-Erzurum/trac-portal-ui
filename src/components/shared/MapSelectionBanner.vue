@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, watch, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Loader2, MapPin, Search, X } from 'lucide-vue-next'
+import { MapPin, Search, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
 import IconButton from './IconButton.vue'
 
@@ -105,8 +106,8 @@ function pickResult(result: PlaceResult) {
       </IconButton>
     </div>
 
-    <div v-if="loading" class="flex items-center justify-center py-2">
-      <Loader2 class="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
+    <div v-if="loading" class="space-y-1 py-1">
+      <Skeleton v-for="i in 2" :key="i" class="h-8" />
     </div>
 
     <div v-else-if="results.length > 0" class="max-h-48 overflow-y-auto">

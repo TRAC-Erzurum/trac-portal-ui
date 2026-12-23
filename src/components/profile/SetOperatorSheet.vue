@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FormField, FormSheet, LocationField } from '@/components/shared'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
 import { useAuthStore } from '@/stores/auth'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -27,23 +28,22 @@ const callSign = ref('')
 const location = ref(emptyLocation())
 const dmrId = ref<number | undefined>()
 const isLoading = ref(false)
-const isSubmitted = ref(false)
-
-const callSignError = computed(() => {
-  if (!isSubmitted.value) return ''
-  const value = callSign.value.trim()
-  if (!value) return t('form.validation.required')
-  if (!isValidCallSignFormat(value, { allowSlashes: false })) {
-    return t('error.callSignPlainOnly')
-  }
-  return ''
-})
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    callSign: [
+      (value: string) => !!value.trim() || t('form.validation.required'),
+      (value: string) =>
+        isValidCallSignFormat(value.trim(), { allowSlashes: false }) || t('error.callSignPlainOnly'),
+    ],
+  },
+  { callSign },
+)
 
 function resetForm() {
   callSign.value = ''
   location.value = emptyLocation()
   dmrId.value = undefined
-  isSubmitted.value = false
+  resetValidation()
 }
 
 function handleOpenChange(isOpen: boolean) {
@@ -52,8 +52,7 @@ function handleOpenChange(isOpen: boolean) {
 }
 
 async function handleSubmit() {
-  isSubmitted.value = true
-  if (callSignError.value) return
+  if (!submitForm()) return
 
   isLoading.value = true
   try {
@@ -80,6 +79,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('profile.setOperator')"
     :description="t('profile.setOperatorDesc')"
     body-class="space-y-6"
@@ -92,7 +92,8 @@ async function handleSubmit() {
       v-slot="{ field }"
       :label="t('form.callSign')"
       required
-      :error="callSignError"
+      :error="errorOf('callSign')"
+      @blur="touchField('callSign')"
     >
       <CallSignInput v-bind="field" v-model="callSign" />
     </FormField>

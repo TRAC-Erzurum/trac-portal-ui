@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { filterChip } from '@/lib/filters'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { Plus, Trophy } from 'lucide-vue-next'
 import { EmptyState, FilterBar, LoadMoreButton, MobileFab, SectionHeader, StatusBadge } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
@@ -9,7 +11,10 @@ import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
-import { api } from '@/lib/api'
+import ContestCardSkeleton from '@/components/contests/ContestCardSkeleton.vue'
+import { api, type ApiError } from '@/lib/api'
+import { translateError } from '@/i18n'
+import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
 import { contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel, periodKeyFor, periodStartContaining } from '@/lib/contest-period'
@@ -17,7 +22,8 @@ import { CONTEST_PERIOD_STATUS_TONE } from '@/lib/status-tones'
 import type { ContestSummary, ContestOrganizer, ContestPeriodStatus } from '@/types/contest'
 import { Card } from '@/components/ui/card'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { monthYear } = useFormat()
 const authStore = useAuthStore()
 
 type StatusTab = 'active' | 'upcoming' | 'past'
@@ -30,6 +36,7 @@ const organizers = ref<ContestOrganizer[]>([])
 const total = ref(0)
 const isLoading = ref(false)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const pageNumber = ref(1)
 const pageSize = 12
 const showCreateSheet = ref(false)
@@ -55,6 +62,7 @@ const statusLabels = computed<Record<ContestPeriodStatus, string>>(() => ({
 
 const loadContests = async () => {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const params = new URLSearchParams({ status: statusTab.value, pageNumber: String(pageNumber.value), pageSize: String(pageSize) })
     if (organizerFilter.value !== ALL_ORGANIZERS) params.set('branchId', organizerFilter.value)
@@ -65,6 +73,7 @@ const loadContests = async () => {
   } catch {
     contests.value = []
     total.value = 0
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -81,8 +90,9 @@ const loadMore = async () => {
     contests.value = [...contests.value, ...res.data]
     total.value = res.total
     organizers.value = res.organizers ?? []
-  } catch {
+  } catch (e) {
     pageNumber.value -= 1
+    toast.error(translateError((e as ApiError).message))
   } finally {
     isLoadingMore.value = false
   }
@@ -123,15 +133,27 @@ const timeLeft = (end?: string | null): string => {
   return t('contests.durationMinutes', { minutes })
 }
 
+watch([statusTab, organizerFilter], applyFilter)
+
 onMounted(() => {
   loadContests()
 })
+
+const organizerName = (id: string) => {
+  const organizer = organizers.value.find((o) => o.id === id)
+  if (!organizer) return ''
+  return organizer.isHeadquarters ? t('contests.headquarters') : organizer.name
+}
+const activeFilters = computed(() => [
+  ...filterChip('status', statusTab, 'active', (v) => t(v === 'past' ? 'contests.tabPast' : 'contests.tabUpcoming')),
+  ...filterChip('organizer', organizerFilter, ALL_ORGANIZERS, organizerName),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.contests')">
     <div class="space-y-4">
-      <FilterBar layout="inline">
+      <FilterBar :filters="activeFilters">
         <SegmentedControl
           :model-value="statusTab"
           :options="[
@@ -140,11 +162,10 @@ onMounted(() => {
             { value: 'past', label: t('contests.tabPast') },
           ]"
           :aria-label="t('contests.tabsAria')"
-          class="w-full sm:w-auto"
-          @update:model-value="(v) => { statusTab = v; applyFilter() }"
+          @update:model-value="(v) => (statusTab = v)"
         />
-        <Select v-model="organizerFilter" @update:model-value="applyFilter()">
-          <SelectTrigger class="w-full sm:w-55">
+        <Select v-model="organizerFilter">
+          <SelectTrigger>
             <SelectValue :placeholder="t('contests.allOrganizers')" />
           </SelectTrigger>
           <SelectContent>
@@ -164,14 +185,15 @@ onMounted(() => {
         </template>
       </FilterBar>
 
-      <p v-if="!isLoading" class="text-sm text-muted-foreground">
+      <p v-if="!isLoading && !loadFailed" class="text-sm text-muted-foreground">
         {{ contests.length }}/{{ total }} {{ t('contests.nameEntity') }}
       </p>
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div v-for="i in 6" :key="i" class="h-40 rounded-lg bg-muted animate-pulse" />
+        <ContestCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="loadContests" />
       <EmptyState v-else-if="contests.length === 0" :message="t('contests.empty')" />
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <Card as="RouterLink" interactive
@@ -193,7 +215,7 @@ onMounted(() => {
           </div>
           <div v-for="p in [cardPeriod(c)]" :key="p.key ?? 'none'" class="flex flex-wrap items-center gap-2 mt-3">
             <StatusBadge v-if="p.status" :tone="CONTEST_PERIOD_STATUS_TONE[p.status]">{{ statusLabels[p.status] }}</StatusBadge>
-            <span v-if="p.key && p.key !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(p.key, t, locale) }}</span>
+            <span v-if="p.key && p.key !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(p.key, t, (d) => monthYear(d, { utc: true })) }}</span>
             <span v-if="p.status === 'OPEN' && timeLeft(p.end)" class="text-xs text-muted-foreground">
               {{ t('contests.timeLeft', { time: timeLeft(p.end) }) }}
             </span>

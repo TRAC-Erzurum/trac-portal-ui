@@ -5,7 +5,7 @@ import { RouterLink } from 'vue-router'
 import { Award, Building2, CheckCircle2, ChevronRight, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { useDateFormat } from '@/composables'
+import { useFormat } from '@/composables'
 import { NET_STATUS_TONE } from '@/lib/status-tones'
 import { TONE_DOT_CLASS } from '@/lib/tone'
 import type { NetStatus } from '@/types/net'
@@ -35,9 +35,9 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const netDetailLink = computed(() => `/nets/${props.id}`)
-const { formatDateShort } = useDateFormat()
 
 const footerStatusLabel = computed(() => {
   if (props.status === 'active' && calculatedDuration.value) {
@@ -45,7 +45,7 @@ const footerStatusLabel = computed(() => {
   }
 
   if ((props.status === 'completed' || props.status === 'cancelled') && props.endedAt) {
-    return formatDateShort(props.endedAt)
+    return dateTime(props.endedAt)
   }
 
   if (props.status === 'pending') {
@@ -84,8 +84,7 @@ const statusDotClass = computed(() => TONE_DOT_CLASS[NET_STATUS_TONE[props.statu
 
 const scheduledLabel = computed(() => {
   if (!props.scheduledAt) return ''
-  const d = new Date(props.scheduledAt)
-  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })
+  return dateTime(props.scheduledAt)
 })
 
 </script>

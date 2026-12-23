@@ -1,19 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { RouterLink } from 'vue-router'
 import { CalendarPlus, ChevronRight, Siren } from 'lucide-vue-next'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { formatDateTime } from '@/lib/formatters'
 import type { Disaster } from '@/types/disaster'
 
 const props = defineProps<{
   disaster: Disaster
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const isArchived = computed(() => !!props.disaster.archivedAt)
 
@@ -42,7 +43,7 @@ const detailLink = computed(() => `/disasters/${props.disaster.id}`)
         <p class="mt-1 text-sm text-muted-foreground truncate">{{ typeLabel }}</p>
         <p class="mt-2 text-xs text-muted-foreground inline-flex items-center gap-1" :title="t('disaster.createdAt')">
           <CalendarPlus class="size-3.5 shrink-0" aria-hidden="true" />
-          {{ formatDateTime(disaster.createdAt, locale) }}
+          {{ dateTime(disaster.createdAt) }}
         </p>
       </div>
     </div>

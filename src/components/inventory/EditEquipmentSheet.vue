@@ -2,12 +2,12 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Loader2 } from 'lucide-vue-next'
 import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import { useEquipmentForm, type EquipmentPhoto } from '@/components/inventory/useEquipmentForm'
-import { FormSheet } from '@/components/shared'
-import { Separator } from '@/components/ui/separator'
+import { EmptyState, FormSheet } from '@/components/shared'
+import { Skeleton } from '@/components/ui/skeleton'
+import { requiredRule, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -73,6 +73,7 @@ const {
   fetchCategories,
   fetchStatuses,
   fetchEffectiveProperties,
+  photoError,
   addPhotos,
   removePhoto,
   clearPhotos,
@@ -87,6 +88,7 @@ async function removeStoredPhoto(photoId: string) {
   if (!props.equipmentId) return
   try {
     await api.delete(`/equipment/${props.equipmentId}/photos/${photoId}`)
+    toast.success(t('inventory.photoDeleted'))
     storedPhotos.value = storedPhotos.value.filter((p) => p.id !== photoId)
     if (equipment.value) {
       equipment.value.photos = equipment.value.photos.filter((p) => p.id !== photoId)
@@ -97,9 +99,12 @@ async function removeStoredPhoto(photoId: string) {
   }
 }
 
+const loadFailed = ref(false)
+
 async function fetchEquipment() {
   if (!props.equipmentId) return
   isLoading.value = true
+  loadFailed.value = false
   try {
     equipment.value = await api.get<Equipment>(`/equipment/${props.equipmentId}`)
     categoryId.value = equipment.value.categoryId
@@ -118,10 +123,9 @@ async function fetchEquipment() {
     relationSelection.value = buildRelationSelection(equipment.value)
 
     await fetchEffectiveProperties(equipment.value.categoryId)
-  } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
-    emit('update:open', false)
+  } catch {
+    equipment.value = null
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -176,8 +180,14 @@ async function applyRelationChanges() {
   }
 }
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  { statusId: [(value) => requiredRule(t('form.validation.required'))(value)] },
+  { statusId },
+)
+
 async function handleSave() {
-  if (!props.equipmentId || !statusId.value || isSaving.value) return
+  if (isSaving.value || isLoading.value || !equipment.value || !submitForm()) return
+  if (!props.equipmentId) return
 
   isSaving.value = true
   try {
@@ -221,6 +231,7 @@ watch(
   () => [props.open, props.equipmentId] as const,
   ([open, id]) => {
     if (open && id) {
+      resetValidation()
       fetchCategories()
       fetchStatuses()
       fetchEquipment()
@@ -235,18 +246,18 @@ watch(
     :open="open"
     :title="t('inventory.editEquipment')"
     :description="t('inventory.equipment')"
-    size="xl"
     novalidate
     :submitting="isSaving"
-    :submit-disabled="isLoading || !equipment || !statusId"
     @update:open="handleOpenChange"
     @submit="handleSave"
   >
-    <div v-if="isLoading" class="flex items-center justify-center py-12">
-      <Loader2 class="size-6 animate-spin text-muted-foreground" />
+    <div v-if="isLoading" class="space-y-4">
+      <Skeleton v-for="i in 4" :key="i" class="h-10" />
     </div>
 
-    <template v-else-if="equipment">
+    <EmptyState v-else-if="loadFailed" compact variant="error" @retry="fetchEquipment" />
+
+    <div v-else-if="equipment" class="space-y-6">
       <EquipmentFormFields
         v-model:category-id="categoryId"
         v-model:status-id="statusId"
@@ -260,14 +271,16 @@ watch(
         :statuses="statuses"
         :effective-properties="effectiveProperties"
         :stored-photos="storedPhotos"
+        :photo-error="photoError"
         :new-photo-urls="photoPreviewUrls"
         :new-photo-count="photoFiles.length"
         @add-photos="addPhotos($event, storedPhotos.length)"
         @remove-new-photo="removePhoto"
         @remove-stored-photo="removeStoredPhoto"
+        :errors="{ statusId: errorOf('statusId') }"
+        @field-blur="touchField"
       />
 
-      <Separator class="my-4" />
       <EquipmentRelationsPanel
         v-if="equipment.id"
         :equipment-id="equipment.id"
@@ -281,6 +294,6 @@ watch(
         @update:relation-draft="relationSelection = $event"
         @updated="fetchEquipment"
       />
-    </template>
+    </div>
   </FormSheet>
 </template>

@@ -52,6 +52,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
     :title="t('dashboard.stats.geography')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
   >
     <template #actions>
       <SegmentedControl

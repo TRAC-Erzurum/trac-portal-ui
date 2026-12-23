@@ -9,7 +9,9 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import CreateBranchSheet from '@/components/branches/CreateBranchSheet.vue'
 import { BranchCard, BranchCardSkeleton, EmptyState, FilterBar, LoadMoreButton, MobileFab, SearchInput } from '@/components/shared'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
-import { api } from '@/lib/api'
+import { api, type ApiError } from '@/lib/api'
+import { toast } from 'vue-sonner'
+import { translateError } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 
 interface BranchCallSign {
@@ -42,6 +44,7 @@ const authStore = useAuthStore()
 const branches = ref<Branch[]>([])
 const total = ref(0)
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const isLoadingMore = ref(false)
 const search = ref('')
 const includeInactive = ref(false)
@@ -69,6 +72,7 @@ const fetchBranches = async (append = false) => {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -96,8 +100,13 @@ const fetchBranches = async (append = false) => {
     if (!branchesListGuard.isCurrent(token)) {
       return
     }
-    console.error('Failed to fetch branches:', error)
+    if (append) toast.error(translateError((error as ApiError).message))
+    else {
     branches.value = []
+      total.value = 0
+      hasMore.value = false
+      loadFailed.value = true
+    }
   } finally {
     if (branchesListGuard.isCurrent(token)) {
       isLoading.value = false
@@ -144,21 +153,27 @@ watch(includeInactive, handleFilterChange)
 onMounted(() => {
   fetchBranches()
 })
+
+const activeFilters = computed(() =>
+  includeInactive.value
+    ? [{ key: 'deleted', label: t('branches.showDeleted'), clear: toggleShowDeleted }]
+    : [],
+)
 </script>
 
 <template>
   <AppLayout :title="t('nav.branches')">
     <div class="space-y-4">
-      <FilterBar>
+      <FilterBar :filters="activeFilters">
         <template #search>
-          <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-2 items-center">
             <SearchInput
               v-model="search"
               :placeholder="t('branches.searchPlaceholder')"
             />
+        </template>
             <div
               v-if="canCreate"
-              class="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer select-none w-full lg:w-auto min-w-0"
+          class="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer select-none"
               @click="toggleShowDeleted"
             >
               <Checkbox
@@ -169,8 +184,6 @@ onMounted(() => {
                 {{ t('branches.showDeleted') }}
               </span>
             </div>
-          </div>
-        </template>
         <template #actions>
           <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
             <Plus class="size-4" />
@@ -182,9 +195,10 @@ onMounted(() => {
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <BranchCardSkeleton v-for="i in 6" :key="i" />
+        <BranchCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
 
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchBranches()" />
       <EmptyState v-else-if="branches.length === 0" :message="t('branches.noResults')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -200,7 +214,7 @@ onMounted(() => {
         />
       </div>
 
-      <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
+      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
         <p v-if="!isLoading && (total > 0 || branches.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
           {{ branches.length }}/{{ total }} {{ t('branches.nameEntity') }}
         </p>

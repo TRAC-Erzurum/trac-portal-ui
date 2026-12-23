@@ -179,7 +179,6 @@ async function handleSubmit() {
     :open="props.open"
     :title="t('communicationChannels.create')"
     :description="t('communicationChannels.createDescription')"
-    size="lg"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"

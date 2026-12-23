@@ -78,7 +78,6 @@ async function handleSubmit() {
     :open="open"
     :title="t('account.personalInfo')"
     :description="t('profile.editPersonalDesc')"
-    size="xl"
     body-class="space-y-6"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"
@@ -87,7 +86,7 @@ async function handleSubmit() {
     <FormField v-slot="{ field }" :label="t('form.fullName')">
       <Input v-bind="field" v-model="fullName" />
     </FormField>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="grid gap-4">
       <FormField v-slot="{ field }" :label="t('account.profession')">
         <Input v-bind="field" v-model="profession" />
       </FormField>

@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Boxes, Loader2, Plus } from 'lucide-vue-next'
+import { Boxes, Plus } from 'lucide-vue-next'
 import CategoryTree from '@/components/inventory/CategoryTree.vue'
 import CreateCategorySheet from '@/components/inventory/CreateCategorySheet.vue'
 import EditCategorySheet from '@/components/inventory/EditCategorySheet.vue'
@@ -11,6 +11,7 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import { ConfirmDialog, EmptyState, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -41,6 +42,7 @@ const { t } = useI18n()
 
 const categories = ref<Category[]>([])
 const isLoadingCategories = ref(true)
+const categoriesFailed = ref(false)
 const isCreateCategorySheetOpen = ref(false)
 const isEditCategorySheetOpen = ref(false)
 const selectedCategory = ref<Category | null>(null)
@@ -62,12 +64,12 @@ function getAncestorIds(tree: Category[], targetId: string, path: string[] = [])
 
 const fetchCategories = async () => {
   isLoadingCategories.value = true
+  categoriesFailed.value = false
   try {
     categories.value = await api.get<Category[]>('/equipment-categories')
   } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
     categories.value = []
+    categoriesFailed.value = true
   } finally {
     isLoadingCategories.value = false
   }
@@ -142,9 +144,11 @@ onMounted(() => {
           </template>
         </SectionHeader>
 
-        <div v-if="isLoadingCategories" class="flex items-center justify-center py-12">
-          <Loader2 class="size-6 animate-spin text-muted-foreground" />
+        <div v-if="isLoadingCategories" class="space-y-2">
+          <Skeleton v-for="i in 4" :key="i" class="h-12 rounded-lg" />
         </div>
+
+        <EmptyState v-else-if="categoriesFailed" variant="error" @retry="fetchCategories" />
 
         <EmptyState
           v-else-if="categories.length === 0"

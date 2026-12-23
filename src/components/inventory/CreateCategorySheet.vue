@@ -40,6 +40,7 @@ const {
   clearPhoto,
   uploadPhoto,
   toPropertyDefinitions,
+  validation,
 } = useCategoryForm()
 const isSaving = ref(false)
 
@@ -51,7 +52,7 @@ function getNextSortOrder(): number {
 }
 
 async function handleSave() {
-  if (!name.value.trim() || isSaving.value) return
+  if (isSaving.value || !validation.submitForm()) return
 
   isSaving.value = true
   try {
@@ -84,6 +85,7 @@ function resetForm() {
   sortOrder.value = getNextSortOrder()
   properties.value = []
   clearPhoto()
+  validation.resetValidation()
 }
 
 function handleOpenChange(value: boolean) {
@@ -101,10 +103,8 @@ watch(() => props.open, (val) => {
     :open="open"
     :title="t('inventory.createCategory')"
     :description="t('inventory.categories')"
-    size="lg"
     novalidate
     :submitting="isSaving"
-    :submit-disabled="!name.trim()"
     @update:open="handleOpenChange"
     @submit="handleSave"
   >
@@ -118,6 +118,8 @@ watch(() => props.open, (val) => {
       :properties-hint="t('inventory.categoryPropertiesCreateHint')"
       @photo-selected="selectPhoto"
       @photo-removed="clearPhoto"
+      :name-error="validation.errorOf('name')"
+      @name-blur="validation.touchField('name')"
     />
   </FormSheet>
 </template>

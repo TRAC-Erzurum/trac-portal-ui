@@ -4,23 +4,25 @@ import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
+  SheetBody,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { cn } from '@/lib/utils'
 
 /**
- * Right-hand sheet that holds a form: header, scrollable body and a footer that stays visible.
+ * Right-hand sheet whose whole content is one form submitted by one button: header, scrollable
+ * body and a footer that stays visible (the `SheetHeader`/`SheetBody`/`SheetFooter` regions).
  * Extra attributes and listeners (e.g. `@open-auto-focus`) go to `SheetContent`.
  */
 interface Props {
   open: boolean
   title: string
   description?: string
-  /** Width from the `sm` breakpoint: md 28rem, lg 32rem, xl 36rem. Full width below it. */
-  size?: 'md' | 'lg' | 'xl'
+  /** Width from the `sm` breakpoint: sm 28rem, md 36rem (default), lg 42rem. Full width below it. */
+  size?: 'sm' | 'md' | 'lg'
   /** Defaults to `common.save` */
   submitLabel?: string
   /** Defaults to `common.cancel` */
@@ -29,11 +31,13 @@ interface Props {
   submitting?: boolean
   /** Disables only the submit button, e.g. while the form data loads. */
   submitDisabled?: boolean
+  /** Renders the submit as `variant="destructive"`, e.g. a reject with an optional reason. */
+  destructive?: boolean
   /** Turns off native browser validation; use with `useFormValidation`. */
   novalidate?: boolean
-  /** Classes for the scrollable body. */
+  /** Classes for the scrollable body (`SheetBody`), e.g. `space-y-6`. No padding. */
   bodyClass?: HTMLAttributes['class']
-  /** Classes for `SheetContent`. */
+  /** Classes for `SheetContent`. Layout only; width comes from `size`. */
   class?: HTMLAttributes['class']
 }
 
@@ -46,6 +50,7 @@ const props = withDefaults(defineProps<Props>(), {
   cancelLabel: undefined,
   submitting: false,
   submitDisabled: false,
+  destructive: false,
   novalidate: false,
 })
 
@@ -56,20 +61,22 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-defineSlots<{
+const slots = defineSlots<{
   /** Form fields */
   default?: () => unknown
-  /** Replaces the footer buttons. A `type="submit"` button in it still submits the form. */
+  /**
+   * Actions next to the title, left of the close button, e.g. a "⋯" `ActionMenu` that holds
+   * delete (D11). Omit for a plain header.
+   */
+  'header-actions'?: () => unknown
+  /**
+   * Replaces the footer buttons; they are placed in `SheetFooter`, which sizes direct `Button`
+   * children. A `type="submit"` button in it still submits the form.
+   */
   footer?: (props: { cancel: () => void; submitting: boolean }) => unknown
 }>()
 
 const { t } = useI18n()
-
-const SIZE_CLASS: Record<NonNullable<Props['size']>, string> = {
-  md: 'sm:max-w-md',
-  lg: 'sm:max-w-lg',
-  xl: 'sm:max-w-xl',
-}
 
 function submit() {
   if (props.submitting || props.submitDisabled) return
@@ -86,9 +93,19 @@ function cancel() {
   <Sheet :open="props.open" @update:open="emit('update:open', $event)">
     <SheetContent
       v-bind="{ ...$attrs, ...(props.description ? {} : { 'aria-describedby': undefined }) }"
-      :class="cn('gap-0 px-4 sm:px-6', SIZE_CLASS[props.size], props.class)"
+      :size="props.size"
+      :class="props.class"
     >
-      <SheetHeader class="shrink-0">
+      <SheetHeader v-if="slots['header-actions']" class="flex-row items-start gap-2">
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <SheetTitle>{{ props.title }}</SheetTitle>
+          <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
+        </div>
+        <div class="-mt-1 shrink-0">
+          <slot name="header-actions" />
+        </div>
+      </SheetHeader>
+      <SheetHeader v-else>
         <SheetTitle>{{ props.title }}</SheetTitle>
         <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
       </SheetHeader>
@@ -98,15 +115,14 @@ function cancel() {
         :novalidate="props.novalidate"
         @submit.prevent="submit"
       >
-        <div :class="cn('min-h-0 flex-1 space-y-4 overflow-y-auto px-1 py-4', props.bodyClass)">
+        <SheetBody :class="props.bodyClass">
           <slot />
-        </div>
-        <div class="trac-sheet-actions -mx-4 shrink-0 border-t bg-background px-4 pb-4 sm:-mx-6 sm:px-6">
+        </SheetBody>
+        <SheetFooter>
           <slot name="footer" :cancel="cancel" :submitting="props.submitting">
             <Button
               type="button"
               variant="outline"
-              class="trac-sheet-btn"
               :disabled="props.submitting"
               @click="cancel"
             >
@@ -114,15 +130,14 @@ function cancel() {
             </Button>
             <Button
               type="submit"
-              variant="default"
-              class="trac-sheet-btn"
+              :variant="props.destructive ? 'destructive' : 'default'"
               :disabled="props.submitDisabled"
               :loading="props.submitting"
             >
               {{ props.submitLabel ?? t('common.save') }}
             </Button>
           </slot>
-        </div>
+        </SheetFooter>
       </form>
     </SheetContent>
   </Sheet>

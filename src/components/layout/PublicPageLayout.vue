@@ -19,7 +19,7 @@ const { t } = useI18n()
         >
           <img src="/logo-s.svg" alt="TRAC" class="h-10 w-auto" />
         </router-link>
-        <nav class="flex items-center gap-2" aria-label="Account">
+        <nav class="flex items-center gap-2" :aria-label="t('nav.account')">
           <Button
             variant="outline"
             size="sm"

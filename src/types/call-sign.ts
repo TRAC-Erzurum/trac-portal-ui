@@ -33,28 +33,13 @@ export interface CallSignPreview {
   conflict: boolean
 }
 
-/** Today's calendar day in Europe/Istanbul, as YYYY-MM-DD. */
-export function todayInIstanbul(): string {
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Europe/Istanbul',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(new Date())
-}
-
-/** YYYY-MM-DD to DD.MM.YYYY without timezone shifts. */
-export function formatCallSignDate(date: string | null | undefined): string {
-  if (!date) return ''
-  const [year, month, day] = date.split('-')
-  if (!year || !month || !day) return date
-  return `${day}.${month}.${year}`
-}
-
-/** "TA9AAR · 12.03.2019 – 14.12.2026"; an open start is shown as "…". */
-export function formatCallSignPeriod(period: CallSignPeriod): string {
-  const from = formatCallSignDate(period.validFrom) || '…'
-  const to = formatCallSignDate(period.validTo) || '…'
+/**
+ * "TA9AAR · 12 Mar 2019 – 14 Ara 2026"; an open start or end is shown as "…".
+ * `formatDate` is `useFormat().date`, which shows a YYYY-MM-DD day without time zone shifts.
+ */
+export function formatCallSignPeriod(period: CallSignPeriod, formatDate: (date: string) => string): string {
+  const from = period.validFrom ? formatDate(period.validFrom) : '…'
+  const to = period.validTo ? formatDate(period.validTo) : '…'
   return `${period.callSign} · ${from} – ${to}`
 }
 

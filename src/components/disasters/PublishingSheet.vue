@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { RefreshCw, RotateCcw } from 'lucide-vue-next'
-import { EmptyState, FormField, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
+import { DetailSheet, EmptyState, FormField, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import { PUBLICATION_STATUS_TONE } from '@/lib/status-tones'
 import type {
   DisasterPublishing,
@@ -34,7 +34,8 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const PAGE_SIZE = 20
 const REFRESH_MS = 5000
@@ -93,8 +94,11 @@ async function refresh() {
   historyTotal.value = res.total
 }
 
+const loadFailed = ref(false)
+
 async function load() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const view = await api.get<DisasterPublishing>(`/disaster/${props.disasterId}/publishing`)
     state.value = view
@@ -105,8 +109,8 @@ async function load() {
       history.value = []
       historyTotal.value = 0
     }
-  } catch (e) {
-    toast.error(translateError((e as ApiError).message))
+  } catch {
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -134,6 +138,7 @@ watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
+      resetValidation()
       void load()
       startRefreshing()
     } else {
@@ -144,11 +149,22 @@ watch(
 
 onBeforeUnmount(stopRefreshing)
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    name: [(value: string) => !!value.trim() || t('form.validation.required')],
+    intakeUrl: [
+      (value: string) => !!value.trim() || t('form.validation.required'),
+      (value: string) => URL.canParse(value.trim()) || t('form.validation.invalidUrl'),
+    ],
+    sharedSecret: [
+      (value: string) => !!state.value?.target || !!value.trim() || t('error.publishTargetKeyRequired'),
+    ],
+  },
+  { name, intakeUrl, sharedSecret },
+)
+
 async function save() {
-  if (!state.value?.target && !sharedSecret.value.trim()) {
-    toast.error(t('error.publishTargetKeyRequired'))
-    return
-  }
+  if (!submitForm()) return
   isSaving.value = true
   try {
     const body: SaveDisasterPublishing = {
@@ -187,6 +203,7 @@ async function retryOne(item: PublicationHistoryItem) {
   retryingId.value = item.id
   try {
     await api.post(`/disaster/${props.disasterId}/publishing/history/${item.id}/retry`, {})
+    toast.success(t('publishing.history.retryStarted'))
     await refresh()
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
@@ -218,141 +235,148 @@ function statusLabel(item: PublicationHistoryItem): string {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-xl overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('publishing.disaster.title') }}</SheetTitle>
-        <SheetDescription>{{ t('publishing.disaster.description') }}</SheetDescription>
-      </SheetHeader>
+  <DetailSheet
+    :open="open"
+    :title="t('publishing.disaster.title')"
+    :description="t('publishing.disaster.description')"
+    @update:open="emit('update:open', $event)"
+  >
+    <EmptyState v-if="loadFailed" compact variant="error" @retry="load" />
 
-      <div v-if="isLoading || !state" class="space-y-3 py-4">
-        <div v-for="i in 4" :key="i" class="h-10 rounded-md bg-muted/40 animate-pulse" />
-      </div>
+    <div v-else-if="isLoading || !state" class="space-y-3">
+      <Skeleton v-for="i in 4" :key="i" class="h-10" />
+    </div>
 
-      <div v-else class="space-y-8 py-4 px-1">
-        <form class="space-y-5" @submit.prevent="save">
-          <SectionHeader size="sm" :title="t('publishing.settings.title')" class="mb-0" />
+    <div v-else class="space-y-8">
+      <form id="publishing-settings-form" class="space-y-5" novalidate @submit.prevent="save">
+        <SectionHeader size="sm" :title="t('publishing.settings.title')" class="mb-0" />
 
-          <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')">
-            <Input v-bind="field" v-model="name" maxlength="200" required />
-          </FormField>
+        <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')" required :error="errorOf('name')" @blur="touchField('name')">
+            <Input v-bind="field" v-model="name" maxlength="200" />
+        </FormField>
 
-          <FormField
-            id="publishing-url"
-            v-slot="{ field }"
-            :label="t('publishing.settings.address')"
-            :hint="t('publishing.settings.addressHint')"
-          >
-            <Input
-              v-bind="field"
-              v-model="intakeUrl"
-              type="url"
-              inputmode="url"
-              :placeholder="INTAKE_URL_EXAMPLE"
-              required
-            />
-          </FormField>
+        <FormField
+          id="publishing-url"
+          v-slot="{ field }"
+          :label="t('publishing.settings.address')"
+          :hint="t('publishing.settings.addressHint')"
+          required
+          :error="errorOf('intakeUrl')"
+          @blur="touchField('intakeUrl')"
+        >
+          <Input
+            v-bind="field"
+            v-model="intakeUrl"
+            type="url"
+            inputmode="url"
+            :placeholder="INTAKE_URL_EXAMPLE"
+          />
+        </FormField>
 
-          <FormField
-            id="publishing-key"
-            v-slot="{ field }"
-            :label="t('publishing.settings.key')"
-            :hint="hasTarget ? t('publishing.settings.keyKeepHint') : t('publishing.settings.keyHint')"
-          >
-            <Input
-              v-bind="field"
-              v-model="sharedSecret"
-              type="password"
-              autocomplete="off"
-              :required="!hasTarget"
-            />
-          </FormField>
+        <FormField
+          id="publishing-key"
+          v-slot="{ field }"
+          :label="t('publishing.settings.key')"
+          :hint="hasTarget ? t('publishing.settings.keyKeepHint') : t('publishing.settings.keyHint')"
+          :required="!hasTarget"
+          :error="errorOf('sharedSecret')"
+          @blur="touchField('sharedSecret')"
+        >
+          <Input
+            v-bind="field"
+            v-model="sharedSecret"
+            type="password"
+            autocomplete="off"
+          />
+        </FormField>
 
-          <div class="flex items-start gap-3">
-            <Checkbox id="publishing-enabled" v-model="enabled" class="mt-0.5" />
-            <div class="space-y-1">
-              <Label for="publishing-enabled">{{ t('publishing.settings.enabled') }}</Label>
-              <p class="text-xs text-muted-foreground">{{ t('publishing.settings.enabledHint') }}</p>
+        <FormField
+          id="publishing-enabled"
+          v-slot="{ field }"
+          inline
+          :label="t('publishing.settings.enabled')"
+          :hint="t('publishing.settings.enabledHint')"
+        >
+          <Checkbox v-bind="field" v-model="enabled" />
+        </FormField>
+
+      </form>
+
+      <section v-if="hasTarget" class="space-y-3">
+        <SectionHeader size="sm" :title="t('publishing.history.title')" class="mb-0">
+          <template #actions>
+            <Button type="button" variant="outline" size="sm" :disabled="!canSend || isSyncing" @click="syncAll">
+              <RefreshCw class="size-4" :class="{ 'animate-spin': isSyncing }" />
+              {{ t('publishing.history.syncAll') }}
+            </Button>
+          </template>
+        </SectionHeader>
+        <p class="text-xs text-muted-foreground">{{ t('publishing.history.syncHint') }}</p>
+        <p v-if="!canSend" class="text-xs text-muted-foreground">{{ t('publishing.history.needsEnabled') }}</p>
+
+        <dl class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-md border p-2">
+            <dd class="text-lg font-semibold">{{ state?.counts.delivered }}</dd>
+            <dt class="text-xs text-muted-foreground">{{ t('publishing.history.statusDelivered') }}</dt>
+          </div>
+          <div class="rounded-md border p-2">
+            <dd class="text-lg font-semibold">{{ state?.counts.failed }}</dd>
+            <dt class="text-xs text-muted-foreground">{{ t('publishing.history.statusFailed') }}</dt>
+          </div>
+          <div class="rounded-md border p-2">
+            <dd class="text-lg font-semibold">{{ (state?.notSent ?? 0) + (state?.counts.waiting ?? 0) }}</dd>
+            <dt class="text-xs text-muted-foreground">{{ t('publishing.history.notSent') }}</dt>
+          </div>
+        </dl>
+        <p v-if="(state?.counts.alreadyExisted ?? 0) > 0" class="text-xs text-muted-foreground">
+          {{ t('publishing.history.alreadyExistedCount', { count: state?.counts.alreadyExisted ?? 0 }) }}
+        </p>
+
+        <EmptyState v-if="history.length === 0" compact :message="t('publishing.history.empty')" />
+        <ul v-else class="space-y-2">
+          <li v-for="item in history" :key="item.id" class="rounded-md border p-2 text-sm space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-medium">{{ typeLabel(item) }}</span>
+              <span class="text-xs text-muted-foreground">{{ dateTime(item.observedAt) }}</span>
             </div>
-          </div>
-
-          <div class="trac-sheet-actions">
-            <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-              {{ t('common.cancel') }}
-            </Button>
-            <Button type="submit" variant="default" class="trac-sheet-btn" :loading="isSaving">
-              {{ t('common.save') }}
-            </Button>
-          </div>
-        </form>
-
-        <section v-if="hasTarget" class="space-y-3">
-          <SectionHeader size="sm" :title="t('publishing.history.title')" class="mb-0">
-            <template #actions>
-              <Button type="button" variant="outline" size="sm" :disabled="!canSend || isSyncing" @click="syncAll">
-                <RefreshCw class="size-4" :class="{ 'animate-spin': isSyncing }" />
-                {{ t('publishing.history.syncAll') }}
+            <p v-if="item.description" class="text-xs text-muted-foreground line-clamp-2">{{ item.description }}</p>
+            <div class="flex items-center justify-between gap-2">
+              <StatusBadge :tone="PUBLICATION_STATUS_TONE[item.status]">{{ statusLabel(item) }}</StatusBadge>
+              <Button
+                v-if="item.status === 'FAILED'"
+                type="button"
+                variant="outline"
+                size="sm"
+                :disabled="!canSend || retryingId === item.id"
+                @click="retryOne(item)"
+              >
+                <RotateCcw class="size-4" />
+                {{ t('publishing.history.retry') }}
               </Button>
-            </template>
-          </SectionHeader>
-          <p class="text-xs text-muted-foreground">{{ t('publishing.history.syncHint') }}</p>
-          <p v-if="!canSend" class="text-xs text-muted-foreground">{{ t('publishing.history.needsEnabled') }}</p>
+            </div>
+            <p v-if="item.status === 'FAILED' && item.lastResult" class="text-xs text-muted-foreground break-words">
+              {{ item.lastResult }}
+            </p>
+          </li>
+        </ul>
+        <div v-if="hasMore" class="flex justify-center">
+          <LoadMoreButton
+            size="sm"
+            :label="t('publishing.history.loadMore')"
+            :loading="isLoadingMore"
+            @load-more="loadMore"
+          />
+        </div>
+      </section>
+    </div>
 
-          <dl class="grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-md border p-2">
-              <dd class="text-lg font-semibold">{{ state?.counts.delivered }}</dd>
-              <dt class="text-xs text-muted-foreground">{{ t('publishing.history.statusDelivered') }}</dt>
-            </div>
-            <div class="rounded-md border p-2">
-              <dd class="text-lg font-semibold">{{ state?.counts.failed }}</dd>
-              <dt class="text-xs text-muted-foreground">{{ t('publishing.history.statusFailed') }}</dt>
-            </div>
-            <div class="rounded-md border p-2">
-              <dd class="text-lg font-semibold">{{ (state?.notSent ?? 0) + (state?.counts.waiting ?? 0) }}</dd>
-              <dt class="text-xs text-muted-foreground">{{ t('publishing.history.notSent') }}</dt>
-            </div>
-          </dl>
-          <p v-if="(state?.counts.alreadyExisted ?? 0) > 0" class="text-xs text-muted-foreground">
-            {{ t('publishing.history.alreadyExistedCount', { count: state?.counts.alreadyExisted ?? 0 }) }}
-          </p>
-
-          <EmptyState v-if="history.length === 0" compact :message="t('publishing.history.empty')" />
-          <ul v-else class="space-y-2">
-            <li v-for="item in history" :key="item.id" class="rounded-md border p-2 text-sm space-y-1">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-medium">{{ typeLabel(item) }}</span>
-                <span class="text-xs text-muted-foreground">{{ formatDateTime(item.observedAt, locale) }}</span>
-              </div>
-              <p v-if="item.description" class="text-xs text-muted-foreground line-clamp-2">{{ item.description }}</p>
-              <div class="flex items-center justify-between gap-2">
-                <StatusBadge :tone="PUBLICATION_STATUS_TONE[item.status]">{{ statusLabel(item) }}</StatusBadge>
-                <Button
-                  v-if="item.status === 'FAILED'"
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  :disabled="!canSend || retryingId === item.id"
-                  @click="retryOne(item)"
-                >
-                  <RotateCcw class="size-4" />
-                  {{ t('publishing.history.retry') }}
-                </Button>
-              </div>
-              <p v-if="item.status === 'FAILED' && item.lastResult" class="text-xs text-muted-foreground break-words">
-                {{ item.lastResult }}
-              </p>
-            </li>
-          </ul>
-          <div v-if="hasMore" class="flex justify-center">
-            <LoadMoreButton
-              size="sm"
-              :label="t('publishing.history.loadMore')"
-              :loading="isLoadingMore"
-              @load-more="loadMore"
-            />
-          </div>
-        </section>
-      </div>
-    </SheetContent>
-  </Sheet>
+    <template v-if="!isLoading && state" #footer="{ close }">
+      <Button type="button" variant="outline" @click="close">
+        {{ t('common.cancel') }}
+      </Button>
+      <Button type="submit" form="publishing-settings-form" :loading="isSaving">
+        {{ t('common.save') }}
+      </Button>
+    </template>
+  </DetailSheet>
 </template>

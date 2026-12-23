@@ -16,12 +16,13 @@ import EditEmergencyContactsSheet from '@/components/profile/EditEmergencyContac
 import EditExpertiseSheet from '@/components/profile/EditExpertiseSheet.vue'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
-import { useDateFormat } from '@/composables'
+import { useFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge } from '@/components/shared'
+import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge, EmptyState } from '@/components/shared'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
@@ -72,10 +73,10 @@ interface Profile {
 }
 
 const { t } = useI18n()
+const { date } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const { formatDateLong } = useDateFormat()
 
 const profileUrl = computed(() => {
   const id = authStore.user?.operator?.id ?? profile.value?.operator?.id
@@ -207,16 +208,15 @@ function openOperatorSheet() {
   }
 }
 
-const memberSince = computed(() => formatDateLong(profile.value?.createdAt))
+const memberSince = computed(() => date(profile.value?.createdAt))
 
 async function fetchProfile() {
   isLoading.value = true
   try {
     profile.value = await api.get<Profile>('/user/profile')
     fetchCallSigns()
-  } catch (e) {
-    const error = e as ApiError
-    toast.error(translateError(error.message))
+  } catch {
+    profile.value = null
   } finally {
     isLoading.value = false
   }
@@ -326,22 +326,24 @@ watch(
   <AppLayout :title="t('nav.account')">
     <div class="space-y-6">
       <template v-if="isLoading">
-        <div class="animate-pulse space-y-8">
+        <div class="space-y-8">
           <div class="flex flex-col gap-4 sm:flex-row sm:gap-6">
-            <div class="size-24 rounded-full bg-muted self-center sm:self-start shrink-0" />
+            <Skeleton class="size-24 rounded-full self-center sm:self-start shrink-0" />
             <div class="flex-1 space-y-3 w-full min-w-0">
-              <div class="h-7 w-full max-w-xs bg-muted rounded-md mx-auto sm:mx-0" />
-              <div class="h-5 w-full max-w-sm bg-muted rounded-md mx-auto sm:mx-0" />
-              <div class="h-4 w-full max-w-xs bg-muted rounded-md mx-auto sm:mx-0" />
+              <Skeleton class="h-7 w-full max-w-xs mx-auto sm:mx-0" />
+              <Skeleton class="h-5 w-full max-w-sm mx-auto sm:mx-0" />
+              <Skeleton class="h-4 w-full max-w-xs mx-auto sm:mx-0" />
             </div>
           </div>
-          <div class="h-px bg-muted" />
+          <Skeleton class="h-px" />
           <div class="space-y-3">
-            <div class="h-5 w-40 bg-muted rounded-md" />
-            <div class="h-4 w-full max-w-md bg-muted rounded-md" />
+            <Skeleton class="h-5 w-40" />
+            <Skeleton class="h-4 w-full max-w-md" />
           </div>
         </div>
       </template>
+
+      <EmptyState v-else-if="!profile" variant="error" @retry="fetchProfile" />
 
       <template v-else-if="profile">
 
@@ -505,9 +507,9 @@ watch(
               </template>
             </SectionHeader>
             <ul v-if="endedCallSigns.length" class="space-y-1 text-sm">
-              <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period) }}</li>
+              <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
             </ul>
-            <p v-else class="text-sm text-muted-foreground">{{ t('account.noFormerCallSigns') }}</p>
+            <EmptyState v-else compact :message="t('account.noFormerCallSigns')" />
           </section>
         </div>
 
@@ -586,7 +588,7 @@ watch(
                 <p class="text-xs text-muted-foreground">{{ t('account.birthDate') }}</p>
                 <p class="text-sm font-medium flex items-center gap-2">
                   <Calendar class="size-4 text-muted-foreground" />
-                  {{ profile.birthDate ? formatDateLong(profile.birthDate) : '-' }}
+                  {{ date(profile.birthDate) }}
                 </p>
               </div>
               <div class="space-y-1 sm:col-span-2">
@@ -616,7 +618,7 @@ watch(
                 class="rounded-lg bg-muted/30 p-3 flex flex-col gap-1">
                 <div class="flex items-center justify-between font-medium">
                   <span class="truncate">{{ contact.name }}</span>
-                  <StatusBadge v-if="contact.callSign" tone="primary">{{ contact.callSign }}</StatusBadge>
+                  <span v-if="contact.callSign" class="font-mono font-medium">{{ contact.callSign }}</span>
                 </div>
                 <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
               </div>

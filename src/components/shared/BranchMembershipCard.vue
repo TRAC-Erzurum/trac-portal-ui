@@ -2,11 +2,11 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { Building2, ChevronRight } from 'lucide-vue-next'
+import { Building2, ChevronRight, ShieldCheck } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
-import { roleTone } from '@/lib/status-tones'
+import { roleShowsShield, roleTone } from '@/lib/status-tones'
 
 interface Props {
   branchId: string
@@ -38,7 +38,10 @@ const detailLink = computed(() => `/branches/${props.branchId}`)
           {{ branchName }}
         </RouterLink>
         <div class="flex flex-wrap gap-1 mt-1">
-          <StatusBadge :tone="roleTone(badgeRole)">{{ t(`roles.${badgeRole}`) }}</StatusBadge>
+          <StatusBadge :tone="roleTone(badgeRole)">
+            <template v-if="roleShowsShield(badgeRole)" #icon><ShieldCheck /></template>
+            {{ t(`roles.${badgeRole}`) }}
+          </StatusBadge>
         </div>
       </div>
     </div>
