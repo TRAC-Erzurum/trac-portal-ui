@@ -9,7 +9,7 @@ import {
   normalizeCertificateTemplateElement,
   type CertificateTemplateElement,
 } from '@/components/certificates/certificate-template-defaults'
-import { FormField } from '@/components/shared'
+import { FormField, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -171,9 +171,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
 <template>
   <div class="space-y-4">
     <div>
-      <h4 class="text-sm font-medium text-muted-foreground mb-1">
-        {{ t('certificates.elementsSection') }}
-      </h4>
+      <SectionHeader as="h4" class="mb-1" :title="t('certificates.elementsSection')" />
       <p class="text-xs text-muted-foreground">
         {{ t('certificates.elementsHint') }}
       </p>

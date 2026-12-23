@@ -1284,7 +1284,6 @@
     "firstRowHeader": "İlk satır başlıktır",
     "mappingTitle": "Sütun eşleştirme",
     "columnLabel": "Sütun {letter}",
-    "required": "zorunlu",
     "callSignRequired": "İçe aktarmak için Çağrı İşareti sütununu eşleştirin.",
     "fields": {
       "callSign": "Çağrı işareti",

@@ -9,7 +9,11 @@ import { formatDateTime, formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { isFollowUpType } from '@/lib/observation-lifecycle'
-import { OBSERVATION_CONFIDENCE_TONE, OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
+import {
+  OBSERVATION_CONFIDENCE_TONE,
+  OBSERVATION_SEVERITY_TONE,
+  OBSERVATION_STATUS_TONE,
+} from '@/lib/status-tones'
 import { TONE_DOT_CLASS } from '@/lib/tone'
 import type {
   ObservationConfidenceLabel,
@@ -214,7 +218,7 @@ watch(enlargedPhotoUrl, (url) => {
           <StatusBadge :tone="OBSERVATION_CONFIDENCE_TONE[observation.confidenceLabel]" size="sm">
             {{ t(`disaster.confidence.${observation.confidenceLabel}`) }}
           </StatusBadge>
-          <StatusBadge v-if="groupBadgeKey" :tone="groupBadgeKey === 'REFUTED' ? 'danger' : 'neutral'" size="sm">
+          <StatusBadge v-if="groupBadgeKey" :tone="OBSERVATION_STATUS_TONE[groupBadgeKey]" size="sm">
             {{ t(`disaster.recordStatus.${groupBadgeKey}`) }}
           </StatusBadge>
         </div>

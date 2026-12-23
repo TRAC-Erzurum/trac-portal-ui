@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FileText, Upload, X } from 'lucide-vue-next'
-import { FormSheet } from '@/components/shared'
+import { FormSheet, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
@@ -125,12 +125,12 @@ async function handleImport() {
     </button>
 
     <div v-if="result" role="status" class="space-y-3">
-      <h3 class="text-sm font-medium text-muted-foreground">{{ t('logbook.importResultTitle') }}</h3>
+      <SectionHeader class="mb-0" :title="t('logbook.importResultTitle')" />
       <p class="text-sm font-medium">
         {{ t('logbook.importSummary', { imported: result.imported, confirmed: result.confirmed, netVerified: result.netVerified }) }}
       </p>
       <div v-if="result.skipped.length > 0" class="space-y-2">
-        <h4 class="text-sm font-medium text-muted-foreground">{{ t('logbook.importSkippedTitle') }}</h4>
+        <SectionHeader as="h4" class="mb-0" :title="t('logbook.importSkippedTitle')" />
         <div class="max-h-72 overflow-auto border rounded-md">
           <table class="w-full text-xs text-left">
             <thead class="bg-muted sticky top-0">

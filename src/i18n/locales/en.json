@@ -1284,7 +1284,6 @@
     "firstRowHeader": "First row is a header",
     "mappingTitle": "Column mapping",
     "columnLabel": "Column {letter}",
-    "required": "required",
     "callSignRequired": "Map the Call Sign column before importing.",
     "fields": {
       "callSign": "Call sign",

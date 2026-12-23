@@ -215,7 +215,7 @@ onMounted(() => {
         <OperatorCardSkeleton v-for="i in 6" :key="i" />
       </div>
 
-      <EmptyState v-else-if="operators.length === 0" compact :message="t('operators.noResults')" />
+      <EmptyState v-else-if="operators.length === 0" :message="t('operators.noResults')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <OperatorCard

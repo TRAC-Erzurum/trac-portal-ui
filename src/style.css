@@ -243,7 +243,7 @@
   }
 
   .trac-avatar-overlay-btn-danger {
-    @apply text-white hover:bg-red-500/50;
+    @apply text-white hover:bg-destructive/50;
   }
 
   .trac-chip-remove-btn {

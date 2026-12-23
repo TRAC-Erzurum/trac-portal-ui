@@ -1,7 +1,11 @@
 import type { Tone } from '@/lib/tone'
 import type { UserRole } from '@/lib/ui-helpers'
 import type { ContestPeriodStatus } from '@/types/contest'
-import type { ObservationConfidenceLabel, ObservationSeverity } from '@/types/disaster'
+import type {
+  ObservationConfidenceLabel,
+  ObservationSeverity,
+  ObservationStatus,
+} from '@/types/disaster'
 import type { FeedbackGithubStatus } from '@/types/feedback'
 import type { LogbookEntryStatus } from '@/types/logbook'
 import type { MembershipStatus } from '@/types/membership'
@@ -46,6 +50,13 @@ export const OBSERVATION_CONFIDENCE_TONE: Readonly<Record<ObservationConfidenceL
   NEEDS_CONFIRMATION: 'neutral',
   CONFLICTING: 'warning',
   MISLEADING: 'danger',
+}
+
+/** An open record shows no badge. */
+export const OBSERVATION_STATUS_TONE: Readonly<Record<ObservationStatus, Tone>> = {
+  OPEN: 'neutral',
+  CLOSED: 'neutral',
+  REFUTED: 'danger',
 }
 
 export const NET_STATUS_TONE: Readonly<Record<NetStatus, Tone>> = {
