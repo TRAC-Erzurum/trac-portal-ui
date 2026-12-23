@@ -29,9 +29,8 @@ function isActive(path: string) {
 
 /** On the current page only the panel closes, which also steps back over its history entry. */
 function goTo(path: string) {
-  const samePage = router.resolve(path).fullPath === route.fullPath
-  menuPanel.close()
-  if (!samePage) router.push(path)
+  if (router.resolve(path).fullPath === route.fullPath) menuPanel.close()
+  else menuPanel.navigate(router, path)
 }
 
 const itemClass = (active: boolean) => [
