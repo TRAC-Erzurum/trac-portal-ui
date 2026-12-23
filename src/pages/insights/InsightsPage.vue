@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { SectionHeader } from '@/components/shared'
+import { EmptyState, SectionHeader } from '@/components/shared'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -135,9 +135,13 @@ const branchOptions = computed(() => [
   })),
 ])
 
+const personalFailed = ref(false)
+const communityFailed = ref(false)
+
 const fetchPersonalStats = async () => {
   try {
     isLoadingPersonal.value = true
+    personalFailed.value = false
     const query = currentScope.value === 'branch'
       ? currentBranchId.value
         ? `branchId=${currentBranchId.value}`
@@ -148,6 +152,7 @@ const fetchPersonalStats = async () => {
     )
   } catch (error) {
     console.error('Failed to load personal stats:', error)
+    personalFailed.value = true
     personalStats.value = null
   } finally {
     isLoadingPersonal.value = false
@@ -157,6 +162,7 @@ const fetchPersonalStats = async () => {
 const fetchCommunityStats = async () => {
   try {
     isLoadingCommunity.value = true
+    communityFailed.value = false
     const query = new URLSearchParams()
     query.set('period', communityPeriod.value)
     if (currentScope.value === 'branch' && currentBranchId.value) {
@@ -169,6 +175,7 @@ const fetchCommunityStats = async () => {
     )
   } catch (error) {
     console.error('Failed to load community stats:', error)
+    communityFailed.value = true
     communityStats.value = null
   } finally {
     isLoadingCommunity.value = false
@@ -208,11 +215,14 @@ watch(communityPeriod, fetchCommunityStats)
 
       <section aria-labelledby="insights-summary" class="space-y-4">
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-4">
-          <PersonalStatsModule :stats="personalStats" :is-loading="isLoadingPersonal" />
+          <EmptyState v-if="personalFailed" variant="error" @retry="fetchPersonalStats" />
+          <PersonalStatsModule v-else :stats="personalStats" :is-loading="isLoadingPersonal" />
           <PersonalLastNetsWidget :scope="currentScope" :branch-id="currentBranchId" />
           <PersonalTrendWidget :scope="currentScope" :branch-id="currentBranchId" />
         </div>
+        <EmptyState v-if="communityFailed" variant="error" @retry="fetchCommunityStats" />
         <CommunityModule
+          v-else
           v-model:period="communityPeriod"
           :stats="communityStats"
           :is-loading="isLoadingCommunity"

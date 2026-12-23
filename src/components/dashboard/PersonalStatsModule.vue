@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { Radio, TrendingUp, Users } from 'lucide-vue-next'
 import { EmptyState, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface PersonalStats {
   attendedNets: number
@@ -103,8 +104,8 @@ const displayTriple = computed(() => {
 
     <div v-if="isLoading" class="grid grid-cols-3 gap-2 sm:gap-3">
       <div v-for="i in 3" :key="i" class="p-3 rounded-lg border bg-background space-y-2">
-        <div class="h-7 w-10 bg-muted animate-pulse rounded-md mx-auto" />
-        <div class="h-3 w-14 bg-muted animate-pulse rounded-md mx-auto" />
+        <Skeleton class="h-7 w-10 mx-auto" />
+        <Skeleton class="h-3 w-14 mx-auto" />
       </div>
     </div>
 

@@ -15,6 +15,7 @@ import {
   type ActionMenuItem,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -37,6 +38,7 @@ const confirm = useConfirm()
 
 const clients = ref<OidcClientItem[]>([])
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const busyId = ref<string | null>(null)
 
 const showCreate = ref(false)
@@ -58,10 +60,11 @@ function showError(e: unknown) {
 
 async function fetchClients() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     clients.value = await api.get<OidcClientItem[]>('/oidc/admin/clients')
-  } catch (e) {
-    showError(e)
+  } catch {
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -211,9 +214,10 @@ onMounted(fetchClients)
     </div>
 
     <div v-if="isLoading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-28 rounded-lg border bg-muted/30 animate-pulse" />
+      <Skeleton v-for="i in 3" :key="i" class="h-28 rounded-lg" />
     </div>
 
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchClients" />
     <EmptyState v-else-if="clients.length === 0" :message="t('oidc.clients.empty')" />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-16 lg:pb-0">

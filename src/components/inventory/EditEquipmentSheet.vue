@@ -2,12 +2,12 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Loader2 } from 'lucide-vue-next'
 import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import { useEquipmentForm, type EquipmentPhoto } from '@/components/inventory/useEquipmentForm'
-import { FormSheet } from '@/components/shared'
+import { EmptyState, FormSheet } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -97,9 +97,12 @@ async function removeStoredPhoto(photoId: string) {
   }
 }
 
+const loadFailed = ref(false)
+
 async function fetchEquipment() {
   if (!props.equipmentId) return
   isLoading.value = true
+  loadFailed.value = false
   try {
     equipment.value = await api.get<Equipment>(`/equipment/${props.equipmentId}`)
     categoryId.value = equipment.value.categoryId
@@ -118,10 +121,9 @@ async function fetchEquipment() {
     relationSelection.value = buildRelationSelection(equipment.value)
 
     await fetchEffectiveProperties(equipment.value.categoryId)
-  } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
-    emit('update:open', false)
+  } catch {
+    equipment.value = null
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -242,9 +244,11 @@ watch(
     @update:open="handleOpenChange"
     @submit="handleSave"
   >
-    <div v-if="isLoading" class="flex items-center justify-center py-12">
-      <Loader2 class="size-6 animate-spin text-muted-foreground" />
+    <div v-if="isLoading" class="space-y-4">
+      <Skeleton v-for="i in 4" :key="i" class="h-10" />
     </div>
+
+    <EmptyState v-else-if="loadFailed" compact variant="error" @retry="fetchEquipment" />
 
     <template v-else-if="equipment">
       <EquipmentFormFields

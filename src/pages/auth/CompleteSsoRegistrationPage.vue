@@ -102,7 +102,7 @@ async function handleSubmit() {
             v-bind="field"
             :model-value="pending.email"
             type="email"
-            disabled
+            readonly
           />
         </FormField>
 

@@ -153,6 +153,7 @@ async function handleImport() {
     </div>
 
     <template #footer="{ cancel, submitting }">
+      <p v-if="!selectedFile" class="w-full text-xs text-muted-foreground">{{ t('common.selectFileFirst') }}</p>
       <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
         {{ t('common.close') }}
       </Button>

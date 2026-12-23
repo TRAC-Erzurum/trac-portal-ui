@@ -2,9 +2,10 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Link2, Loader2, Search } from 'lucide-vue-next'
+import { Link2, Search } from 'lucide-vue-next'
 import { EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -69,6 +70,7 @@ const { t } = useI18n()
 
 const ownerEquipment = ref<OwnerEquipment[]>([])
 const isLoadingEquipment = ref(false)
+const loadFailed = ref(false)
 const searchQuery = ref('')
 const updatingEquipmentId = ref<string | null>(null)
 
@@ -155,6 +157,7 @@ async function fetchOwnerEquipment() {
     return
   }
   isLoadingEquipment.value = true
+  loadFailed.value = false
   try {
     const endpoint =
       props.ownerType === 'operator'
@@ -162,10 +165,9 @@ async function fetchOwnerEquipment() {
         : `/equipment/branch/${props.ownerId}?pageSize=100`
     const res = await api.get<{ data: OwnerEquipment[]; total: number }>(endpoint)
     ownerEquipment.value = res.data || []
-  } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+  } catch {
     ownerEquipment.value = []
+    loadFailed.value = true
   } finally {
     isLoadingEquipment.value = false
   }
@@ -249,9 +251,11 @@ watch(
       />
     </div>
 
-    <div v-if="canEdit && isLoadingEquipment" class="flex items-center justify-center py-6">
-      <Loader2 class="size-4 animate-spin text-muted-foreground" />
+    <div v-if="canEdit && isLoadingEquipment" class="space-y-1">
+      <Skeleton v-for="i in 3" :key="i" class="h-10" />
     </div>
+
+    <EmptyState v-else-if="canEdit && loadFailed" compact variant="error" @retry="fetchOwnerEquipment" />
 
     <div v-else-if="hasItemsToShow" class="space-y-1">
       <div
@@ -287,10 +291,6 @@ watch(
           @update:model-value="(v) => { if (v != null) setRelation(item.equipment.id, String(v)) }"
         >
           <SelectTrigger class="w-45 shrink-0 h-8">
-            <Loader2
-              v-if="updatingEquipmentId === item.equipment.id"
-              class="size-3.5 animate-spin mr-1.5"
-            />
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

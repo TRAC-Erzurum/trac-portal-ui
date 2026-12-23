@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState, FormField, FormSheet, SearchInput } from '@/components/shared'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { UserAvatar } from '@/components/ui/user-avatar'
@@ -185,12 +186,12 @@ const handleOpenChange = (open: boolean) => {
       </FormField>
 
       <div v-if="isSearching" class="space-y-2">
-        <div v-for="i in 3" :key="i" class="p-3 rounded-lg border animate-pulse">
+        <div v-for="i in 3" :key="i" class="p-3 rounded-lg border">
           <div class="flex items-center gap-3">
-            <div class="size-10 rounded-full bg-muted" />
+            <Skeleton class="size-10 rounded-full" />
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-32 bg-muted rounded-md" />
-              <div class="h-3 w-24 bg-muted rounded-md" />
+              <Skeleton class="h-4 w-32" />
+              <Skeleton class="h-3 w-24" />
             </div>
           </div>
         </div>

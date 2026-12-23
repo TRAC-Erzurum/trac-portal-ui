@@ -7,6 +7,7 @@ import { Building2, Check, CheckCircle2, ChevronRight, Key, Radio, X } from 'luc
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { EmptyState, FormField, FormSheet, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -71,6 +72,7 @@ const { formatDateSimple } = useDateFormat()
 const confirm = useConfirm()
 const refreshPendingRequestsCount = inject<() => Promise<void>>('refreshPendingRequestsCount', () => Promise.resolve())
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const membershipRequests = ref<BranchRequests[]>([])
 const passwordResetRequests = ref<PasswordResetRequest[]>([])
 const callSignRequests = ref<AdminCallSignRequest[]>([])
@@ -90,7 +92,10 @@ const approvePwNewPassword = ref('')
 const approvePwConfirmPassword = ref('')
 
 async function fetchPending(options: { silent?: boolean } = {}) {
-  if (!options.silent) isLoading.value = true
+  if (!options.silent) {
+    isLoading.value = true
+    loadFailed.value = false
+  }
   try {
     const data = await api.get<AdminPendingResponse>('/auth/admin/pending-requests')
     membershipRequests.value = data.membershipRequests || []
@@ -98,8 +103,8 @@ async function fetchPending(options: { silent?: boolean } = {}) {
     callSignRequests.value = data.callSignRequests || []
     callSignConflictIds.value = {}
   } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+    if (options.silent) toast.error(translateError((e as ApiError).message))
+    else loadFailed.value = true
   } finally {
     if (!options.silent) isLoading.value = false
   }
@@ -322,20 +327,22 @@ onMounted(fetchPending)
     <!-- Loading -->
     <div v-if="isLoading" class="grid grid-cols-1 gap-8 xl:grid-cols-2">
       <div class="space-y-4">
-        <div class="h-5 w-40 bg-muted rounded-md animate-pulse" />
-        <div class="h-4 w-full bg-muted rounded-md animate-pulse" />
+        <Skeleton class="h-5 w-40" />
+        <Skeleton class="h-4 w-full" />
         <div class="space-y-2">
-          <div v-for="i in 3" :key="i" class="h-20 rounded-lg border bg-muted/30 animate-pulse" />
+          <Skeleton v-for="i in 3" :key="i" class="h-20 rounded-lg" />
         </div>
       </div>
       <div class="space-y-4">
-        <div class="h-5 w-44 bg-muted rounded-md animate-pulse" />
-        <div class="h-4 w-full bg-muted rounded-md animate-pulse" />
+        <Skeleton class="h-5 w-44" />
+        <Skeleton class="h-4 w-full" />
         <div class="space-y-2">
-          <div v-for="i in 2" :key="i" class="h-16 rounded-lg border bg-muted/30 animate-pulse" />
+          <Skeleton v-for="i in 2" :key="i" class="h-16 rounded-lg" />
         </div>
       </div>
     </div>
+
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchPending()" />
 
     <!-- Empty -->
     <EmptyState v-else-if="!hasAnyRequests" :icon="CheckCircle2" :message="t('admin.allCaughtUp')" />
@@ -421,6 +428,7 @@ onMounted(fetchPending)
                     <Check class="size-4" />
                     {{ t('admin.approve') }}
                   </Button>
+                  <p v-if="!hasSelectedRole(m.id)" class="text-xs text-muted-foreground">{{ t('admin.selectRoleToApprove') }}</p>
                 </div>
                 <!-- Sütun 3 - Satır 1: Red sebebi + Input, Satır 2: Reddet -->
                 <div class="flex flex-col gap-1.5 min-w-0">

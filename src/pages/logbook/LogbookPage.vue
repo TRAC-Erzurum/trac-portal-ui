@@ -8,6 +8,7 @@ import { ConfirmDialog, EmptyState, FilterBar, IconButton, LoadMoreButton, Mobil
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
@@ -30,6 +31,7 @@ const total = ref(0)
 const pageNumber = ref(1)
 const isLoading = ref(false)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const fromDate = ref('')
 const toDate = ref('')
 const statusFilter = ref<'all' | 'UNCONFIRMED' | 'CONFIRMED' | 'NET'>('all')
@@ -48,6 +50,7 @@ async function fetchLogbook(reset = false) {
     pageNumber.value = 1
     items.value = []
     isLoading.value = true
+    loadFailed.value = false
   } else {
     isLoadingMore.value = true
   }
@@ -68,7 +71,11 @@ async function fetchLogbook(reset = false) {
     items.value = reset ? res.data : [...items.value, ...res.data]
     total.value = res.total
   } catch (e) {
-    toast.error(translateError((e as ApiError).message))
+    if (reset) loadFailed.value = true
+    else {
+      pageNumber.value -= 1
+      toast.error(translateError((e as ApiError).message))
+    }
   } finally {
     isLoading.value = false
     isLoadingMore.value = false
@@ -186,8 +193,10 @@ async function handleDelete() {
 
       <!-- Loading -->
       <div v-if="isLoading" class="space-y-3">
-        <div v-for="i in 5" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
+        <Skeleton v-for="i in PAGE_SIZE" :key="i" class="h-10" />
       </div>
+
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchLogbook(true)" />
 
       <!-- Empty -->
       <EmptyState v-else-if="items.length === 0" :icon="BookOpen" :message="t('logbook.empty')">

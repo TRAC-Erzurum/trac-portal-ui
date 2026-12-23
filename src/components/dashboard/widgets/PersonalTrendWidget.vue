@@ -130,6 +130,7 @@ const hasSeries = computed(() => (data.value?.monthlySeries?.length ?? 0) > 0)
     :title="t('dashboard.stats.personalTrend')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
     :height="data && hasSeries ? 'md' : undefined"
   >
     <VChart

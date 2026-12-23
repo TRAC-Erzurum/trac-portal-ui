@@ -1,16 +1,14 @@
 <script setup lang="ts">
-import { SectionHeader } from '@/components/shared'
+import { EmptyState, SectionHeader } from '@/components/shared'
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
-import { toast } from 'vue-sonner'
 import { ChevronRight, Siren } from 'lucide-vue-next'
 import CreateObservationSheet from '@/components/disasters/CreateObservationSheet.vue'
 import DashboardDisasterCard from '@/components/disasters/DashboardDisasterCard.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api } from '@/lib/api'
 import type { DisasterListResponse, DisasterWithStats, ObservationType } from '@/types/disaster'
 
 const { t } = useI18n()
@@ -21,15 +19,17 @@ const showCreateSheet = ref(false)
 const selectedDisasterId = ref<string | null>(null)
 const createObservationType = ref<ObservationType | undefined>(undefined)
 
+const loadFailed = ref(false)
+
 async function fetchActiveDisasters() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const response = await api.get<DisasterListResponse>('/disaster?status=active&limit=6')
     disasters.value = (response.data ?? []) as DisasterWithStats[]
-  } catch (e) {
-    const error = e as ApiError
-    toast.error(translateError(error.message))
+  } catch {
     disasters.value = []
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -52,7 +52,7 @@ onMounted(() => {
 
 <template>
   <section
-    v-if="isLoading || disasters.length > 0"
+    v-if="isLoading || loadFailed || disasters.length > 0"
     aria-labelledby="dashboard-active-disasters-heading"
     class="rounded-lg border bg-background overflow-hidden"
   >
@@ -77,6 +77,8 @@ onMounted(() => {
       <div v-if="isLoading" class="space-y-3">
         <Skeleton v-for="i in 3" :key="i" class="h-40 w-full rounded-lg" />
       </div>
+
+      <EmptyState v-else-if="loadFailed" compact variant="error" @retry="fetchActiveDisasters" />
 
       <div v-else class="space-y-3">
         <DashboardDisasterCard

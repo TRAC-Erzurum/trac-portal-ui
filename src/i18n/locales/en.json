@@ -1104,7 +1104,8 @@
     "startedAtTime": "Start time",
     "endedAtDate": "End date",
     "endedAtTime": "End time",
-    "estimatedDuration": "Estimated duration"
+    "estimatedDuration": "Estimated duration",
+    "selectBranchFirst": "Select a branch first"
   },
   "certificates": {
     "pageTitle": "Certificates",
@@ -1181,7 +1182,9 @@
       "award_rank": "Rank",
       "award_score": "Score",
       "award_type": "Award type"
-    }
+    },
+    "uploadImageFirst": "Upload the background image first",
+    "allPlaceholdersAdded": "All fields have been added"
   },
   "scheduler": {
     "title": "Net schedule",
@@ -1284,7 +1287,8 @@
     "role": "Role",
     "removeMemberConfirmTitle": "Remove Member",
     "removeMemberConfirmDescription": "Are you sure you want to remove this member from the branch?",
-    "memberRemoved": "Member removed from branch"
+    "memberRemoved": "Member removed from branch",
+    "headquartersNameFixed": "The headquarters name cannot be changed"
   },
   "attendeeImport": {
     "title": "Import attendees from Excel",
@@ -1451,7 +1455,8 @@
     "rejectPasswordResetConfirmTitle": "Reject password reset?",
     "rejectPasswordResetConfirmDescription": "The request will be cancelled.",
     "membershipRejected": "Membership request rejected",
-    "passwordResetRejected": "Request rejected"
+    "passwordResetRejected": "Request rejected",
+    "selectRoleToApprove": "Select a role to approve"
   },
   "common": {
     "loadMore": "Load more",
@@ -1499,7 +1504,9 @@
     "appVersionAriaSingle": "Application version {version}",
     "appVersionAriaSplit": "UI version {ui}, API version {api}",
     "previousMonth": "Previous month",
-    "nextMonth": "Next month"
+    "nextMonth": "Next month",
+    "selectFileFirst": "Select a file first",
+    "noImportableRows": "No valid rows to import"
   },
   "inventory": {
     "title": "Inventory",
@@ -1508,7 +1515,6 @@
     "branchInventory": "Branch Inventory",
     "memberEquipment": "Member Inventory",
     "operatorInventory": "Operator Inventory",
-
     "categories": "Categories",
     "category": "Category",
     "categoryName": "Category Name",
@@ -1527,7 +1533,6 @@
     "categoryCreated": "Category created",
     "categoryUpdated": "Category updated",
     "categoryDeleted": "Category deleted",
-
     "properties": "Properties",
     "property": "Property",
     "propertyName": "Property Name",
@@ -1545,7 +1550,6 @@
     "propertyCreated": "Property created",
     "propertyUpdated": "Property updated",
     "propertyDeleted": "Property deleted",
-
     "propertyTypes": {
       "enum": "Selection List",
       "multi_select": "Multi-Select",
@@ -1555,7 +1559,6 @@
       "boolean": "Yes / No",
       "date": "Date"
     },
-
     "statuses": "Statuses",
     "status": "Status",
     "statusName": "Status Name",
@@ -1568,7 +1571,6 @@
     "statusCreated": "Status created",
     "statusUpdated": "Status updated",
     "statusDeleted": "Status deleted",
-
     "equipment": "Equipment",
     "quantity": "Quantity",
     "equipmentLabel": "Equipment Label",
@@ -1585,12 +1587,10 @@
     "equipmentUpdated": "Equipment updated",
     "equipmentDeleted": "Equipment deleted",
     "noEquipmentYet": "No equipment yet",
-
     "photos": "Photos",
     "uploadPhoto": "Upload Photo",
     "maxPhotosReached": "Maximum number of photos reached",
     "maxPhotosCount": "Maximum {count} photos",
-
     "relations": "Relations",
     "addRelation": "Add Relation",
     "removeRelation": "Remove Relation",
@@ -1607,27 +1607,23 @@
       "used_together": "Used Together"
     },
     "relationTypeLabel": "Relation type",
-
     "equipmentStatus": {
       "working": "Working",
       "broken": "Broken",
       "maintenance": "Under Maintenance",
       "unknown": "Unknown"
     },
-
     "searchEquipment": "Search equipment...",
     "allCategories": "All Categories",
     "allStatuses": "All Statuses",
     "filterByCategory": "Filter by Category",
     "filterByStatus": "Filter by Status",
-
     "viewAll": "View All",
     "viewInventory": "View Inventory",
     "loadMore": "Load More",
     "showing": "Showing: {count} / {total}",
     "emptyState": "No equipment found to display",
     "operator": "Operator",
-
     "validation": {
       "requiredProperty": "'{name}' is required",
       "invalidNumber": "Invalid number value",
@@ -1975,7 +1971,8 @@
       "reset": "Clear filters",
       "noResults": "No records match the filters"
     },
-    "openReports": "{n} open reports"
+    "openReports": "{n} open reports",
+    "cannotVoteOwn": "You cannot vote on your own observation"
   },
   "oidc": {
     "consent": {

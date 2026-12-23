@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useAsyncStaleGuard } from '@/composables'
 import { api } from '@/lib/api'
+import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
 import type { Disaster, DisasterListResponse } from '@/types/disaster'
 
@@ -24,6 +25,7 @@ const disasters = ref<Disaster[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const hasMore = ref(true)
 const statusTab = ref<StatusTab>('active')
 const showCreateSheet = ref(false)
@@ -39,6 +41,7 @@ async function fetchDisasters(append = false) {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -56,9 +59,14 @@ async function fetchDisasters(append = false) {
     hasMore.value = disasters.value.length < response.total
   } catch {
     if (!listGuard.isCurrent(token)) return
-    if (!append) disasters.value = []
+    if (append) {
+      toast.error(t('common.error'))
+      return
+    }
+    disasters.value = []
     total.value = 0
     hasMore.value = false
+    loadFailed.value = true
   } finally {
     if (listGuard.isCurrent(token)) {
       isLoading.value = false
@@ -120,16 +128,17 @@ onMounted(() => {
         <SectionHeader heading-id="disasters-list-heading" :icon="Siren" :title="t('disaster.title')" />
 
         <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <DisasterCardSkeleton v-for="i in 6" :key="i" />
+          <DisasterCardSkeleton v-for="i in pageSize" :key="i" />
         </div>
 
+        <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchDisasters()" />
         <EmptyState v-else-if="disasters.length === 0" :message="t('disaster.noResults')" />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <DisasterCard v-for="disaster in disasters" :key="disaster.id" :disaster="disaster" />
         </div>
 
-        <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
+        <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
           <p v-if="total > 0" class="text-sm text-muted-foreground order-2 lg:order-1">
             {{ disasters.length }}/{{ total }}
           </p>

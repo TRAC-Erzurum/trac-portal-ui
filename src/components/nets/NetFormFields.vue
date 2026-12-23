@@ -145,7 +145,8 @@ const clearSimplexRow = (index: number) => {
       :disabled="callSignLocked"
       @update:model-value="manualCallSign = String($event).toUpperCase()"
     />
-    <p v-if="callSignLocked" class="text-xs text-warning-strong">
+    <p v-if="!hasBranch && !callSignLocked" class="text-xs text-muted-foreground">{{ t('nets.selectBranchFirst') }}</p>
+      <p v-if="callSignLocked" class="text-xs text-warning-strong">
       {{ t('nets.callSignLockedHint') }}
     </p>
   </FormField>

@@ -5,6 +5,7 @@ import { Phone, MapPin, HeartPulse, Briefcase, Calendar, Badge, UserCircle } fro
 import { EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useDateFormat } from '@/composables'
 import { api } from '@/lib/api'
 
@@ -47,14 +48,18 @@ const { formatDateLong } = useDateFormat()
 
 const profile = ref<UserProfile | null>(null)
 const isLoading = ref(false)
+const loadFailed = ref(false)
 
 async function fetchDetails() {
   if (!props.userId) return
   isLoading.value = true
+  loadFailed.value = false
   try {
     profile.value = await api.get<UserProfile>(`/user/${props.userId}`)
   } catch (err) {
     console.error('Failed to fetch user details:', err)
+    profile.value = null
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -75,9 +80,12 @@ watch(() => props.open, (isOpen) => {
         <SheetDescription>{{ profile?.fullName }}</SheetDescription>
       </SheetHeader>
 
-      <div v-if="isLoading" class="py-10 flex justify-center">
-        <div class="size-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+      <div v-if="isLoading" class="mt-8 space-y-4">
+        <Skeleton class="h-5 w-40" />
+        <Skeleton v-for="i in 3" :key="i" class="h-16 rounded-lg" />
       </div>
+
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchDetails" />
 
       <div v-else-if="profile" class="mt-8 space-y-8 pb-10">
         <!-- Contact Info Section -->

@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { FormField, IconButton, LocationField, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, IconButton, LocationField, StatusBadge } from '@/components/shared'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { api } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -532,9 +532,7 @@ onUnmounted(() => {
               </div>
             </template>
 
-            <div v-else class="p-3 text-center text-muted-foreground">
-              {{ t('operators.noResults') }}
-            </div>
+            <EmptyState v-else compact :message="t('operators.noResults')" />
           </template>
         </div>
       </div>
@@ -577,7 +575,6 @@ onUnmounted(() => {
             :model-value="selectedEntry.callSign"
             class="uppercase"
             readonly
-            disabled
           />
         </FormField>
         <FormField data-name-input v-slot="{ field }" :label="t('form.fullName')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">

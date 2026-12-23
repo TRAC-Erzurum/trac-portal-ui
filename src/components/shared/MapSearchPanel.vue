@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { MapPin, Search, X, Mountain, Navigation, Loader2, LocateFixed, Trash2, ArrowRight } from 'lucide-vue-next'
+import { MapPin, Search, X, Mountain, Navigation, LocateFixed, Trash2, ArrowRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import IconButton from './IconButton.vue'
@@ -171,8 +172,8 @@ const elevationDiffDisplay = computed(() => {
       </div>
 
       <!-- Loading -->
-      <div v-if="searchLoading" class="flex items-center justify-center py-6">
-        <Loader2 class="size-5 animate-spin text-muted-foreground" />
+      <div v-if="searchLoading" class="space-y-2 px-3 py-2">
+        <Skeleton v-for="i in 3" :key="i" class="h-10" />
       </div>
 
       <!-- Results -->
@@ -247,7 +248,7 @@ const elevationDiffDisplay = computed(() => {
             </p>
             <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Mountain class="size-3.5" aria-hidden="true" />
-              <Loader2 v-if="pointA.elevationLoading" class="size-3.5 animate-spin" />
+              <Skeleton v-if="pointA.elevationLoading" class="h-3 w-10" />
               <span v-else-if="pointA.elevation != null">{{ pointA.elevation }} m</span>
               <span v-else>—</span>
             </div>
@@ -293,7 +294,7 @@ const elevationDiffDisplay = computed(() => {
             </p>
             <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Mountain class="size-3.5" aria-hidden="true" />
-              <Loader2 v-if="pointB.elevationLoading" class="size-3.5 animate-spin" />
+              <Skeleton v-if="pointB.elevationLoading" class="h-3 w-10" />
               <span v-else-if="pointB.elevation != null">{{ pointB.elevation }} m</span>
               <span v-else>—</span>
             </div>

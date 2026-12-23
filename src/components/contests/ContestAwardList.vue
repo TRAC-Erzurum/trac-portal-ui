@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { Download } from 'lucide-vue-next'
 import { EmptyState } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { translateError } from '@/i18n'
 import { api, API_BASE } from '@/lib/api'
 import { contestPeriodLabel } from '@/lib/contest-period'
@@ -18,15 +19,18 @@ const { t, locale } = useI18n()
 
 const awards = ref<ContestAward[]>([])
 const isLoading = ref(false)
+const loadFailed = ref(false)
 const downloadingId = ref<string>("")
 
 const load = async () => {
   if (!props.operatorId) return
   isLoading.value = true
+  loadFailed.value = false
   try {
     awards.value = await api.get<ContestAward[]>(`/operator/${props.operatorId}/contest-awards`)
   } catch {
     awards.value = []
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -61,7 +65,10 @@ watch(() => props.operatorId, () => load())
 
 <template>
   <div class="space-y-2">
-    <p v-if="isLoading" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
+    <template v-if="isLoading">
+      <Skeleton v-for="i in 2" :key="i" class="h-16 rounded-lg" />
+    </template>
+    <EmptyState v-else-if="loadFailed" compact variant="error" @retry="load" />
     <EmptyState v-else-if="awards.length === 0" compact :message="t('contests.noAwards')" />
     <div v-for="award in awards" :key="award.id" class="flex items-center justify-between gap-2 rounded-lg border p-3">
       <div class="min-w-0">

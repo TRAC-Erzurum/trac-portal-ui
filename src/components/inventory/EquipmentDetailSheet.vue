@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
-import { Loader2, X } from 'lucide-vue-next'
+import { X } from 'lucide-vue-next'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
-import { IconButton } from '@/components/shared'
+import { EmptyState, IconButton } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { getUploadedFileUrl } from '@/composables'
-import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api } from '@/lib/api'
 
 interface EquipmentPhoto {
   id: string
@@ -157,17 +156,19 @@ function formatPropertyValue(value: any, type: string): string {
   return String(value)
 }
 
+const loadFailed = ref(false)
+
 async function fetchEquipment() {
   const id = currentEquipmentId.value ?? props.equipmentId
   if (!id) return
   isLoading.value = true
   equipment.value = null
+  loadFailed.value = false
   try {
     equipment.value = await api.get<Equipment>(`/equipment/${id}`)
-  } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+  } catch {
     equipment.value = null
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -217,10 +218,14 @@ watch(enlargedPhotoUrl, (url) => {
       <SheetTitle class="sr-only">{{ sheetTitle }}</SheetTitle>
       <SheetDescription class="sr-only">{{ sheetDescription }}</SheetDescription>
       <template v-if="isLoading">
-        <div class="flex items-center justify-center py-20">
-          <Loader2 class="size-6 animate-spin text-muted-foreground" />
+        <div class="space-y-4 py-4">
+          <Skeleton class="h-6 w-1/2" />
+          <Skeleton class="h-40 rounded-lg" />
+          <Skeleton class="h-24 rounded-lg" />
         </div>
       </template>
+
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchEquipment" />
 
       <template v-else-if="equipment">
         <!-- Üstten boşluk -->

@@ -59,6 +59,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
     :title="t('dashboard.stats.participation')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
   >
     <template v-if="data">
       <SegmentedControl

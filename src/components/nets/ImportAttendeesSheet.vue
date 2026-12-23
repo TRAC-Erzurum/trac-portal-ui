@@ -235,6 +235,7 @@ function close() {
             variant="outline"
             class="gap-2"
             :disabled="isImporting"
+            :loading="isParsing"
             @click="fileInput?.click()"
           >
             <Upload class="size-4" aria-hidden="true" />
@@ -244,7 +245,6 @@ function close() {
             <FileType class="size-4" aria-hidden="true" />
             {{ selectedFileName }}
           </p>
-          <p v-if="isParsing" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
           <p v-if="errorMessage" role="alert" class="text-sm text-destructive">{{ errorMessage }}</p>
         </div>
 
@@ -351,6 +351,7 @@ function close() {
       </div>
 
       <SheetFooter class="px-6 py-4 border-t trac-sheet-actions">
+        <p v-if="!hasValidRows" class="text-xs text-muted-foreground">{{ t('common.noImportableRows') }}</p>
         <div class="flex w-full justify-end gap-3">
           <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isImporting" @click="close">
             {{ t('common.close') }}

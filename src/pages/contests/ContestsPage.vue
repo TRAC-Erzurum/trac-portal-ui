@@ -9,7 +9,10 @@ import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
-import { api } from '@/lib/api'
+import ContestCardSkeleton from '@/components/contests/ContestCardSkeleton.vue'
+import { api, type ApiError } from '@/lib/api'
+import { translateError } from '@/i18n'
+import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
 import { contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel, periodKeyFor, periodStartContaining } from '@/lib/contest-period'
@@ -30,6 +33,7 @@ const organizers = ref<ContestOrganizer[]>([])
 const total = ref(0)
 const isLoading = ref(false)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const pageNumber = ref(1)
 const pageSize = 12
 const showCreateSheet = ref(false)
@@ -55,6 +59,7 @@ const statusLabels = computed<Record<ContestPeriodStatus, string>>(() => ({
 
 const loadContests = async () => {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const params = new URLSearchParams({ status: statusTab.value, pageNumber: String(pageNumber.value), pageSize: String(pageSize) })
     if (organizerFilter.value !== ALL_ORGANIZERS) params.set('branchId', organizerFilter.value)
@@ -65,6 +70,7 @@ const loadContests = async () => {
   } catch {
     contests.value = []
     total.value = 0
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -81,8 +87,9 @@ const loadMore = async () => {
     contests.value = [...contests.value, ...res.data]
     total.value = res.total
     organizers.value = res.organizers ?? []
-  } catch {
+  } catch (e) {
     pageNumber.value -= 1
+    toast.error(translateError((e as ApiError).message))
   } finally {
     isLoadingMore.value = false
   }
@@ -164,14 +171,15 @@ onMounted(() => {
         </template>
       </FilterBar>
 
-      <p v-if="!isLoading" class="text-sm text-muted-foreground">
+      <p v-if="!isLoading && !loadFailed" class="text-sm text-muted-foreground">
         {{ contests.length }}/{{ total }} {{ t('contests.nameEntity') }}
       </p>
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div v-for="i in 6" :key="i" class="h-40 rounded-lg bg-muted animate-pulse" />
+        <ContestCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="loadContests" />
       <EmptyState v-else-if="contests.length === 0" :message="t('contests.empty')" />
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <Card as="RouterLink" interactive

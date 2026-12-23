@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Award, Loader2 } from 'lucide-vue-next'
+import { Award } from 'lucide-vue-next'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import type { CertificateAssetItem, CertificatePreviewData } from '@/composables/useCertificateAssets'
 
@@ -53,10 +54,7 @@ const close = () => emit('update:open', false)
       </DialogHeader>
 
       <div class="overflow-hidden rounded-lg border bg-muted/20">
-        <div v-if="isLoading" class="flex min-h-105 items-center justify-center px-6 py-10 text-center text-sm text-muted-foreground">
-          <Loader2 class="mr-2 size-4 animate-spin" />
-          {{ t('common.loading') }}
-        </div>
+        <Skeleton v-if="isLoading" class="min-h-105 rounded-none" />
         <CertificateFilledPreview
           v-else-if="preview"
           :image-path="preview.imagePath"

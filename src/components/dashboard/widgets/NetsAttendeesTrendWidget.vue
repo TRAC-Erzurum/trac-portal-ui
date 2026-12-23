@@ -107,6 +107,7 @@ const chartOption = computed(() => {
     :title="t('dashboard.stats.netsAttendeesTrend')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
     :icon="TrendingUp"
     :height="data.length ? 'md' : undefined"
   >
