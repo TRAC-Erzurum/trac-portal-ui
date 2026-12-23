@@ -1,5 +1,5 @@
 import { computed, type Component } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Award, BarChart3, Building2, ClipboardList, Map, Radio, Siren, TowerControl, Trophy, Users } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
@@ -26,6 +26,7 @@ export interface NavItem {
 export function useNavItems() {
   const { t } = useI18n()
   const route = useRoute()
+  const router = useRouter()
   const authStore = useAuthStore()
 
   const navItems = computed<NavItem[]>(() => {
@@ -45,8 +46,12 @@ export function useNavItems() {
     ]
   })
 
-  /** Whether the current user may open the item; items they may not open are hidden (D42). */
-  function canOpen(item: { restricted: boolean }) {
+  /**
+   * Whether the current user may open the item; items they may not open are hidden (D42).
+   * Signed-out visitors may open public routes only.
+   */
+  function canOpen(item: { route: string; restricted?: boolean }) {
+    if (!authStore.isAuthenticated) return router.resolve(item.route).meta.requiresAuth === false
     return !(item.restricted && authStore.isGuest)
   }
 

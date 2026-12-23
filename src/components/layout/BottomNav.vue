@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Home, Map, Menu } from 'lucide-vue-next'
 import { useMenuPanel } from '@/composables/useMenuPanel'
+import { useNavItems } from '@/composables/useNavItems'
 
 const props = defineProps<{
   /** Shows a dot on "Menü" (requests are pending for a user who can see /admin/requests). */
@@ -14,20 +15,23 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const menuPanel = useMenuPanel()
+const { canOpen } = useNavItems()
 
 const routeItems = computed(() => [
   { icon: Home, label: t('nav.dashboard'), route: '/dashboard' },
   { icon: Map, label: t('nav.map'), route: '/map' },
-])
+].filter(canOpen))
 
 function isActive(path: string) {
   if (menuPanel.isOpen.value) return false
   return route.path === path || route.path.startsWith(path + '/')
 }
 
+/** On the current page only the panel closes, which also steps back over its history entry. */
 function goTo(path: string) {
+  const samePage = router.resolve(path).fullPath === route.fullPath
   menuPanel.close()
-  router.push(path)
+  if (!samePage) router.push(path)
 }
 
 const itemClass = (active: boolean) => [

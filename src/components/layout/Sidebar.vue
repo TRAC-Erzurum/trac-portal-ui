@@ -26,12 +26,10 @@ const feedbackStore = useFeedbackStore()
 
 const effectiveExpanded = computed(() => !props.collapsed || sidebarHovered.value)
 
-const { navItems: allNavItems } = useNavItems()
+const { navItems: allNavItems, canOpen } = useNavItems()
 
-/** Guests see only the items they may open (hidden, not greyed). */
-const navItems = computed(() =>
-  allNavItems.value.filter((item) => !(item.restricted && authStore.isGuest))
-)
+/** Only the items the current user may open are listed (hidden, not greyed). */
+const navItems = computed(() => allNavItems.value.filter(canOpen))
 
 function isActive(item: { route: string; children?: NavChild[] }) {
   const path = item.route

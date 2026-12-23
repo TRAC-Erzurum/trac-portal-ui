@@ -152,9 +152,11 @@ watch(isOpen, async (open) => {
   }
 })
 
-onMounted(() => window.addEventListener('popstate', onPopState))
+// Capture phase: runs before the router's own listener, so `popping` is set before the guards
+// run and `afterEach` always resets it.
+onMounted(() => window.addEventListener('popstate', onPopState, true))
 onBeforeUnmount(() => {
-  window.removeEventListener('popstate', onPopState)
+  window.removeEventListener('popstate', onPopState, true)
   removeBeforeEach()
   removeAfterEach()
 })
