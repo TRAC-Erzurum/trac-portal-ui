@@ -5,8 +5,10 @@ import { toast } from 'vue-sonner'
 import { CheckCheck, FileType, Upload } from 'lucide-vue-next'
 import { FormField, FormSheet, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api, type ApiError } from '@/lib/api'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 
 defineProps<{
@@ -52,13 +54,20 @@ const isCallSignMapped = computed(
   () => !!mapping.value.callSign && mapping.value.callSign !== UNMAPPED_VALUE
 )
 
+const fileError = ref('')
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation({
+  file: [() => !!selectedFile.value || t('form.validation.required')],
+  callSign: [() => isCallSignMapped.value || t('form.validation.required')],
+})
+
 function handleFileSelect(event: Event) {
+  fileError.value = ''
   const target = event.target as HTMLInputElement
   const file = target.files?.[0]
   if (!file) return
 
   if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
-    toast.error(t('error.invalidFileType'))
+    fileError.value = t('error.invalidFileType')
     return
   }
 
@@ -74,13 +83,13 @@ async function parseExcelHeaders(file: File) {
     const worksheet = workbook.Sheets[workbook.SheetNames[0]]
     
     if (!worksheet) {
-      toast.error(t('error.invalidFileType'))
+      fileError.value = t('error.invalidFileType')
       return
     }
 
     const data = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as unknown[][]
     if (data.length === 0) {
-      toast.error(t('error.invalidFileType'))
+      fileError.value = t('error.invalidFileType')
       return
     }
 
@@ -103,13 +112,13 @@ async function parseExcelHeaders(file: File) {
       })
     })
   } catch (error) {
-    toast.error(t('error.invalidFileType'))
+    fileError.value = t('error.invalidFileType')
     selectedFile.value = null
   }
 }
 
 async function handleImport() {
-  if (!selectedFile.value || !isCallSignMapped.value) return
+  if (!submitForm() || !selectedFile.value) return
 
   isLoading.value = true
   try {
@@ -139,6 +148,8 @@ async function handleImport() {
 }
 
 function reset() {
+  fileError.value = ''
+  resetValidation()
   selectedFile.value = null
   headers.value = []
   previewRows.value = []
@@ -171,12 +182,12 @@ function getMappedValue(rowIndex: number, field: string) {
     body-class="space-y-6"
     :submit-label="t('operators.import')"
     :submitting="isLoading"
-    :submit-disabled="!isFileSelected || !isCallSignMapped"
     @update:open="emit('update:open', $event)"
     @submit="handleImport"
   >
     <!-- File Selection -->
     <div class="space-y-4">
+      <FormField group required :error="fileError || (isFileSelected ? undefined : errorOf('file'))">
       <div
         class="border-2 border-dashed rounded-lg p-8 text-center bg-muted/50 transition-colors hover:bg-muted/80 cursor-pointer"
         @click="fileInput?.click()"
@@ -200,6 +211,7 @@ function getMappedValue(rowIndex: number, field: string) {
           </Button>
         </div>
       </div>
+      </FormField>
       <p class="text-xs text-muted-foreground text-center italic">
         {{ t('operators.importNotice') }}
       </p>
@@ -208,13 +220,15 @@ function getMappedValue(rowIndex: number, field: string) {
     <!-- Mapping -->
     <div v-if="isFileSelected" class="space-y-4">
       <SectionHeader size="sm" :icon="CheckCheck" :title="t('operators.columnMapping')" />
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="grid gap-4">
         <FormField
           v-for="name in fields"
           :key="name"
           v-slot="{ field }"
           :label="t(`operators.fields.${name}`)"
           :required="name === 'callSign'"
+          :error="name === 'callSign' && !isCallSignMapped ? errorOf('callSign') : undefined"
+          @blur="name === 'callSign' && touchField('callSign')"
           label-class="text-xs uppercase text-muted-foreground font-bold"
         >
           <Select v-model="mapping[name]">
@@ -235,23 +249,15 @@ function getMappedValue(rowIndex: number, field: string) {
     <!-- Preview -->
     <div v-if="isFileSelected && previewRows.length > 0" class="space-y-4 pt-4 border-t">
       <SectionHeader size="sm" :title="t('operators.preview')" />
-      <div class="overflow-x-auto border rounded-md">
-        <table class="w-full text-xs text-left">
-          <thead class="bg-muted">
-            <tr>
-              <th v-for="field in fields" :key="field" class="px-2 py-2 border-b whitespace-nowrap">
-                {{ t(`operators.fields.${field}`) }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(_, idx) in previewRows" :key="idx" class="hover:bg-muted/50 transition-colors">
-              <td v-for="field in fields" :key="field" class="px-2 py-2 border-b">
-                {{ getMappedValue(idx, field) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="space-y-2">
+        <Card v-for="(_, idx) in previewRows" :key="idx" compact>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <span v-for="field in fields" :key="field" class="min-w-0 wrap-anywhere">
+              <span class="text-muted-foreground">{{ t(`operators.fields.${field}`) }}:</span>
+              {{ getMappedValue(idx, field) }}
+            </span>
+          </div>
+        </Card>
       </div>
     </div>
   </FormSheet>

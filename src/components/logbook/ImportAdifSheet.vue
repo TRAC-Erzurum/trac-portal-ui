@@ -3,8 +3,10 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FileText, Upload } from 'lucide-vue-next'
-import { FormSheet, SectionHeader } from '@/components/shared'
+import { FormField, FormSheet, SectionHeader } from '@/components/shared'
+import { useFormValidation } from '@/composables'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import type { LogbookImportResponse } from '@/types/logbook'
@@ -27,12 +29,21 @@ const isImporting = ref(false)
 const result = ref<LogbookImportResponse | null>(null)
 const hasImported = ref(false)
 const isDragging = ref(false)
+/** Why the last chosen file was refused. */
+const fileError = ref<string | null>(null)
+
+const { errorOf, submitForm, touchField, resetValidation } = useFormValidation(
+  { file: [(value: File | null) => fileError.value ?? (!!value || t('form.validation.required'))] },
+  { file: selectedFile },
+)
 
 function resetState() {
   selectedFile.value = null
   selectedFileName.value = ''
   result.value = null
   hasImported.value = false
+  fileError.value = null
+  resetValidation()
   if (fileInput.value) fileInput.value.value = ''
 }
 
@@ -60,16 +71,20 @@ function handleDrop(event: DragEvent) {
 function acceptFile(file: File) {
   const lowerName = file.name.toLowerCase()
   if (!lowerName.endsWith('.adi') && !lowerName.endsWith('.adif')) {
-    toast.error(t('logbook.importInvalidFileType'))
+    fileError.value = t('logbook.importInvalidFileType')
+    touchField('file')
     return
   }
+  fileError.value = null
   selectedFile.value = file
   selectedFileName.value = file.name
   result.value = null
 }
 
 async function handleImport() {
-  if (!selectedFile.value || isImporting.value) return
+  if (isImporting.value || result.value) return
+  fileError.value = null
+  if (!submitForm() || !selectedFile.value) return
   isImporting.value = true
   try {
     const formData = new FormData()
@@ -77,6 +92,7 @@ async function handleImport() {
     const response = await api.post<LogbookImportResponse>('/logbook/import', formData)
     result.value = response
     hasImported.value = true
+    toast.success(t('logbook.imported'))
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
   } finally {
@@ -93,7 +109,7 @@ async function handleImport() {
     :description="t('logbook.importDescription')"
     novalidate
     :submitting="isImporting"
-    :submit-disabled="!selectedFile || !!result"
+    :submit-disabled="!!result"
     @update:open="emit('update:open', $event)"
     @submit="handleImport"
   >
@@ -104,7 +120,14 @@ async function handleImport() {
       accept=".adi,.adif"
       @change="handleFileSelect"
     />
+    <FormField
+      v-slot="{ field }"
+      :label="t('logbook.importFile')"
+      required
+      :error="errorOf('file')"
+    >
     <button
+      v-bind="field"
       type="button"
       class="flex w-full items-center gap-3 rounded-lg border border-dashed border-input p-4 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
       :class="isDragging ? 'border-primary bg-primary/5' : ''"
@@ -124,6 +147,7 @@ async function handleImport() {
       </span>
       <span v-if="selectedFileName" class="text-xs text-muted-foreground">{{ t('logbook.importChangeFile') }}</span>
     </button>
+    </FormField>
 
     <div v-if="result" role="status" class="space-y-3">
       <SectionHeader size="sm" class="mb-0" :title="t('logbook.importResultTitle')" />
@@ -132,35 +156,33 @@ async function handleImport() {
       </p>
       <div v-if="result.skipped.length > 0" class="space-y-2">
         <SectionHeader size="sm" as="h4" class="mb-0" :title="t('logbook.importSkippedTitle')" />
-        <div class="max-h-72 overflow-auto border rounded-md">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-muted sticky top-0">
-              <tr>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('logbook.importColumnRecord') }}</th>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('logbook.importColumnCallSign') }}</th>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('logbook.importColumnReason') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in result.skipped" :key="`${item.record}-${item.callSign}`" class="hover:bg-muted/50 transition-colors">
-                <td class="px-2 py-2 border-b">{{ item.record }}</td>
-                <td class="px-2 py-2 border-b font-medium">{{ item.callSign }}</td>
-                <td class="px-2 py-2 border-b">{{ te(`logbook.importReasons.${item.reason}`) ? t(`logbook.importReasons.${item.reason}`) : t('logbook.importReasons.failed') }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="max-h-72 space-y-2 overflow-y-auto">
+          <Card v-for="item in result.skipped" :key="`${item.record}-${item.callSign}`" compact>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              <span class="min-w-0 font-medium wrap-anywhere">{{ item.callSign }}</span>
+              <span class="min-w-0 wrap-anywhere">
+                <span class="text-muted-foreground">{{ t('logbook.importColumnRecord') }}:</span>
+                {{ item.record }}
+              </span>
+              <span class="min-w-0 wrap-anywhere">
+                <span class="text-muted-foreground">{{ t('logbook.importColumnReason') }}:</span>
+                {{ te(`logbook.importReasons.${item.reason}`) ? t(`logbook.importReasons.${item.reason}`) : t('logbook.importReasons.failed') }}
+              </span>
+            </div>
+          </Card>
         </div>
       </div>
     </div>
 
     <template #footer="{ cancel, submitting }">
+      <p v-if="!selectedFile" class="w-full text-xs text-muted-foreground">{{ t('common.selectFileFirst') }}</p>
       <Button type="button" variant="outline" :disabled="submitting" @click="cancel">
         {{ t('common.close') }}
       </Button>
       <Button
         type="submit"
         variant="default"
-        :disabled="!selectedFile || !!result"
+        :disabled="!!result"
         :loading="submitting"
       >
         {{ t('logbook.importButton') }}

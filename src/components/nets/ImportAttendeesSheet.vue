@@ -5,8 +5,8 @@ import { toast } from 'vue-sonner'
 import { FileType, Upload } from 'lucide-vue-next'
 import { FormField, FormSheet, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
@@ -182,6 +182,7 @@ async function handleImport() {
       { rows: rows.value }
     )
     result.value = response
+    toast.success(t('attendeeImport.success'))
     hasImported.value = true
     // The sheet may have been closed while the request was in flight: the close watcher
     // already ran, so refresh the parent and clear the state here instead.
@@ -204,8 +205,6 @@ async function handleImport() {
     :title="t('attendeeImport.title')"
     :description="t('attendeeImport.description')"
     size="lg"
-    :submit-label="t('attendeeImport.import')"
-    :cancel-label="t('common.close')"
     :submitting="isImporting"
     :submit-disabled="!hasValidRows || !!result"
     body-class="space-y-6"
@@ -226,6 +225,7 @@ async function handleImport() {
         variant="outline"
         class="gap-2"
         :disabled="isImporting"
+            :loading="isParsing"
         @click="fileInput?.click()"
       >
         <Upload class="size-4" aria-hidden="true" />
@@ -235,24 +235,22 @@ async function handleImport() {
         <FileType class="size-4" aria-hidden="true" />
         {{ selectedFileName }}
       </p>
-      <p v-if="isParsing" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
       <p v-if="errorMessage" role="alert" class="text-sm text-destructive">{{ errorMessage }}</p>
     </div>
 
     <!-- Column mapping -->
     <div v-if="isSheetLoaded && !result" class="space-y-4 pt-4 border-t">
-      <div class="flex items-center gap-3">
+          <FormField id="attendee-import-header" v-slot="{ field }" inline :label="t('attendeeImport.firstRowHeader')">
         <Checkbox
-          id="attendee-import-header"
+              v-bind="field"
           :model-value="hasHeader"
           @update:model-value="setHasHeader($event === true)"
         />
-        <Label for="attendee-import-header">{{ t('attendeeImport.firstRowHeader') }}</Label>
-      </div>
+          </FormField>
 
       <div class="space-y-3">
         <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.mappingTitle')" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid gap-4">
           <FormField
             v-for="column in ATTENDEE_IMPORT_FIELDS"
             :id="`attendee-column-${column}`"
@@ -285,29 +283,32 @@ async function handleImport() {
     <div v-if="hasValidRows && !result" class="space-y-3 pt-4 border-t">
       <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.previewTitle')" />
       <p class="text-sm">{{ t('attendeeImport.rowCount', { count: rows.length }) }}</p>
-      <div class="max-h-72 overflow-auto border rounded-md">
-        <table class="w-full text-xs text-left">
-          <thead class="bg-muted sticky top-0">
-            <tr>
-              <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.row') }}</th>
-              <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.callSign') }}</th>
-              <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.name') }}</th>
-              <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.city') }}</th>
-              <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.district') }}</th>
-              <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.signal') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in rows" :key="item.row" class="hover:bg-muted/50 transition-colors">
-              <td class="px-2 py-2 border-b">{{ item.row }}</td>
-              <td class="px-2 py-2 border-b font-medium">{{ item.callSign }}</td>
-              <td class="px-2 py-2 border-b">{{ item.name ?? '-' }}</td>
-              <td class="px-2 py-2 border-b">{{ item.city ?? '-' }}</td>
-              <td class="px-2 py-2 border-b">{{ item.district ?? '-' }}</td>
-              <td class="px-2 py-2 border-b">{{ item.readability }}/{{ item.signalStrength }}</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="max-h-72 space-y-2 overflow-y-auto">
+        <Card v-for="item in rows" :key="item.row" compact>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <span class="min-w-0 font-medium wrap-anywhere">{{ item.callSign }}</span>
+            <span class="min-w-0 wrap-anywhere">
+              <span class="text-muted-foreground">{{ t('attendeeImport.columns.row') }}:</span>
+              {{ item.row }}
+            </span>
+            <span class="min-w-0 wrap-anywhere">
+              <span class="text-muted-foreground">{{ t('attendeeImport.columns.name') }}:</span>
+              {{ item.name ?? '-' }}
+            </span>
+            <span class="min-w-0 wrap-anywhere">
+              <span class="text-muted-foreground">{{ t('attendeeImport.columns.city') }}:</span>
+              {{ item.city ?? '-' }}
+            </span>
+            <span class="min-w-0 wrap-anywhere">
+              <span class="text-muted-foreground">{{ t('attendeeImport.columns.district') }}:</span>
+              {{ item.district ?? '-' }}
+            </span>
+            <span class="min-w-0 wrap-anywhere">
+              <span class="text-muted-foreground">{{ t('attendeeImport.columns.signal') }}:</span>
+              {{ item.readability }}/{{ item.signalStrength }}
+            </span>
+          </div>
+        </Card>
       </div>
     </div>
 
@@ -319,25 +320,32 @@ async function handleImport() {
       </p>
       <div v-if="result.skipped.length > 0" class="space-y-2">
         <SectionHeader size="sm" as="h4" class="mb-0" :title="t('attendeeImport.skippedTitle')" />
-        <div class="max-h-72 overflow-auto border rounded-md">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-muted sticky top-0">
-              <tr>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.row') }}</th>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.callSign') }}</th>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.reason') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in result.skipped" :key="`${item.row}-${item.callSign}`" class="hover:bg-muted/50 transition-colors">
-                <td class="px-2 py-2 border-b">{{ item.row }}</td>
-                <td class="px-2 py-2 border-b font-medium">{{ item.callSign }}</td>
-                <td class="px-2 py-2 border-b">{{ t(`attendeeImport.skipReasons.${item.reason}`) }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="max-h-72 space-y-2 overflow-y-auto">
+          <Card v-for="item in result.skipped" :key="`${item.row}-${item.callSign}`" compact>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              <span class="min-w-0 font-medium wrap-anywhere">{{ item.callSign }}</span>
+              <span class="min-w-0 wrap-anywhere">
+                <span class="text-muted-foreground">{{ t('attendeeImport.columns.row') }}:</span>
+                {{ item.row }}
+              </span>
+              <span class="min-w-0 wrap-anywhere">
+                <span class="text-muted-foreground">{{ t('attendeeImport.columns.reason') }}:</span>
+                {{ t(`attendeeImport.skipReasons.${item.reason}`) }}
+              </span>
+            </div>
+          </Card>
         </div>
       </div>
     </div>
+
+    <template #footer="{ cancel, submitting }">
+      <p v-if="!hasValidRows" class="w-full text-xs text-muted-foreground">{{ t('common.noImportableRows') }}</p>
+      <Button type="button" variant="outline" :disabled="submitting" @click="cancel">
+        {{ t('common.close') }}
+      </Button>
+      <Button type="submit" :disabled="!hasValidRows || !!result" :loading="submitting">
+        {{ t('attendeeImport.import') }}
+      </Button>
+    </template>
   </FormSheet>
 </template>

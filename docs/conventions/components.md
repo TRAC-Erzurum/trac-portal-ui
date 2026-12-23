@@ -40,6 +40,7 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Actions of a card or detail header | `ActionMenu` (visible buttons on wide screens, the rest in "⋯") | rows of buttons plus a separate mobile copy |
 | Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |
 | One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
+| Opening an image (certificate, photo, screenshot) | `ImageViewer` (full screen, at every width) | a hand-built overlay, a `Dialog`, or a link to the file in a new tab |
 
 ```vue
 <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[period.status]">{{ label }}</StatusBadge>
@@ -67,6 +68,12 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 - `confirmLabel` is required and names the action ("Sil", "Ayrıl", "Devam et"). There is no generic fallback; never use "Tamam", "Evet" or `common.confirm`.
 - `loading` disables both buttons and blocks Escape. `confirmDisabled` blocks only the confirm button, for example until the user types a name.
 - Put extra content (a warning, a blocked-reason text, the type-to-confirm field) in the default slot. Input that is sent to the API belongs in a `FormSheet` instead. It does not close on an outside click, and focus starts on Cancel.
+
+`ImageViewer` notes:
+- Props: `open` (`v-model:open`), `images: { src, alt }[]`, `index` (`v-model:index`), optional `title`, `description` and `loading`. Every image needs a real `alt`; it names the dialog when there is no `title`.
+- The image sits centered (`object-contain`) on a black full-screen layer, with a white close button ("Kapat") top right. Escape closes it. With several images it shows previous/next arrows and a counter, and the arrow keys and a horizontal swipe change the image.
+- `#actions="{ buttonClass }"` adds toolbar buttons next to close, for example a download `IconButton` with `:class="buttonClass"`. The default slot replaces the `<img>` (for example a certificate with its texts, see `CertificateViewer`); it is rendered in a box sized to the image's aspect ratio.
+- It is the one modal allowed on top of a sheet (`z-[950]`, above sheets at 900). A thumbnail or an inline preview in a form or editor stays at its own size; a click on it opens `ImageViewer`. Make the thumbnail a `<button>` with an `aria-label` and `cursor-zoom-in`.
 
 ## Buttons
 
@@ -182,10 +189,18 @@ Root element:
 
 - Confirmation: `useConfirm()`, or `ConfirmDialog` when the dialog must stay open during a request. Never use native `confirm()`.
 - `useConfirm()` resolves to `false` on Cancel, Escape or when another request replaces it. It also works in `onBeforeRouteLeave`, which accepts a promise. It cannot be used in `beforeunload`.
-- Success, info and error feedback: `toast` from `vue-sonner`. Error text goes through `translateError()` (see `i18n.md`).
+- A `toast` (`vue-sonner`) reports the result of an action the user just took. Every successful create, update and delete shows `toast.success` with "<object> <past-tense verb>" ("Net created", "Member deleted"). Server errors that have no field to attach to show `toast.error(translateError(…))` (see `i18n.md`).
+- `AlertBanner` shows a lasting state of the page or sheet (archived, waiting for approval, integration not enabled, similar observation found).
+- Load failures and validation errors are never toasts.
 - Show loading state with a `ref<boolean>` and `try/catch/finally`; pass it to the triggering button's `loading` prop.
 
 ## Forms
 
-- Client-side validation with `useFormValidation` (`src/composables/useFormValidation.ts`). Show field-level messages next to the field.
+- Every field is wrapped in `FormField`; no raw `Label`, no hand-drawn `*`. Every required field sets `required`.
+- The hint sits under the control; an error replaces it in the same place.
+- Validation goes through `useFormValidation` (`src/composables/useFormValidation.ts`): a field's error shows after it loses focus (`@blur="touchField(name)"`); `submitForm()` shows all errors and focuses the first invalid field.
+- Validation errors are never toasts.
+- The submit button is never disabled because the form is invalid or incomplete, only while submitting or when the action is already done.
+- One column by default. `sm:grid-cols-2` only for pairs that form one value: start/end date-time, frequency/offset, latitude/longitude.
+- Form sections: `SectionHeader size="sm" as="h3"`, separated by `space-y-6`; no `Separator`. Inside a section the identifying field comes first, then required, then optional fields.
 - Keep forms short; prefer selects and presets over free text when the domain allows.

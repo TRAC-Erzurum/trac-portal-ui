@@ -7,10 +7,11 @@ import { Building2, Check, CheckCircle2, ChevronRight, Key, Radio, X } from 'luc
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { EmptyState, FormField, FormSheet, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useConfirm, useDateFormat } from '@/composables'
+import { useConfirm, useFormat, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { Card } from '@/components/ui/card'
@@ -66,11 +67,12 @@ interface AdminPendingResponse {
 }
 
 const { t } = useI18n()
+const { date } = useFormat()
 const router = useRouter()
-const { formatDateSimple } = useDateFormat()
 const confirm = useConfirm()
 const refreshPendingRequestsCount = inject<() => Promise<void>>('refreshPendingRequestsCount', () => Promise.resolve())
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const membershipRequests = ref<BranchRequests[]>([])
 const passwordResetRequests = ref<PasswordResetRequest[]>([])
 const callSignRequests = ref<AdminCallSignRequest[]>([])
@@ -92,7 +94,10 @@ const approvePwNewPassword = ref('')
 const approvePwConfirmPassword = ref('')
 
 async function fetchPending(options: { silent?: boolean } = {}) {
-  if (!options.silent) isLoading.value = true
+  if (!options.silent) {
+    isLoading.value = true
+    loadFailed.value = false
+  }
   try {
     const data = await api.get<AdminPendingResponse>('/auth/admin/pending-requests')
     membershipRequests.value = data.membershipRequests || []
@@ -100,8 +105,8 @@ async function fetchPending(options: { silent?: boolean } = {}) {
     callSignRequests.value = data.callSignRequests || []
     callSignConflictIds.value = {}
   } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+    if (options.silent) toast.error(translateError((e as ApiError).message))
+    else loadFailed.value = true
   } finally {
     if (!options.silent) isLoading.value = false
   }
@@ -170,24 +175,28 @@ async function rejectMembership(branchId: string, membershipId: string) {
   }
 }
 
+const approvePwValidation = useFormValidation(
+  {
+    newPassword: [(value: string) => value.length >= 6 || t('admin.passwordTooShort')],
+    confirmPassword: [
+      (value: string) => !!value || t('form.validation.required'),
+      (value: string) => value === approvePwNewPassword.value || t('admin.passwordMismatch'),
+    ],
+  },
+  { newPassword: approvePwNewPassword, confirmPassword: approvePwConfirmPassword },
+)
+
 function openApprovePwSheet(requestId: string) {
   pendingApprovePwId.value = requestId
   approvePwNewPassword.value = ''
   approvePwConfirmPassword.value = ''
+  approvePwValidation.resetValidation()
   showApprovePwSheet.value = true
 }
 
 async function confirmApprovePasswordReset() {
   const requestId = pendingApprovePwId.value
-  if (!requestId) return
-  if (approvePwNewPassword.value.length < 6) {
-    toast.error(t('admin.passwordTooShort'))
-    return
-  }
-  if (approvePwNewPassword.value !== approvePwConfirmPassword.value) {
-    toast.error(t('admin.passwordMismatch'))
-    return
-  }
+  if (!requestId || !approvePwValidation.submitForm()) return
   showApprovePwSheet.value = false
   pendingApprovePwId.value = null
   processingPasswordResetId.value = requestId
@@ -241,8 +250,8 @@ function getCallSignRequestedLabel(r: AdminCallSignRequest): string {
 
 function getCallSignDatesLabel(r: AdminCallSignRequest): string | null {
   if (r.type === 'registration') return null
-  const from = formatDateSimple(r.validFrom)
-  const to = formatDateSimple(r.validTo)
+  const from = date(r.validFrom)
+  const to = date(r.validTo)
   if (r.type === 'renewal') return t('admin.callSignRenewalDates', { validFrom: from, validTo: to })
   return t('admin.callSignHistoricalDates', { validFrom: from, validTo: to })
 }
@@ -332,20 +341,22 @@ onMounted(fetchPending)
     <!-- Loading -->
     <div v-if="isLoading" class="grid grid-cols-1 gap-8 xl:grid-cols-2">
       <div class="space-y-4">
-        <div class="h-5 w-40 bg-muted rounded-md animate-pulse" />
-        <div class="h-4 w-full bg-muted rounded-md animate-pulse" />
+        <Skeleton class="h-5 w-40" />
+        <Skeleton class="h-4 w-full" />
         <div class="space-y-2">
-          <div v-for="i in 3" :key="i" class="h-20 rounded-lg border bg-muted/30 animate-pulse" />
+          <Skeleton v-for="i in 3" :key="i" class="h-20 rounded-lg" />
         </div>
       </div>
       <div class="space-y-4">
-        <div class="h-5 w-44 bg-muted rounded-md animate-pulse" />
-        <div class="h-4 w-full bg-muted rounded-md animate-pulse" />
+        <Skeleton class="h-5 w-44" />
+        <Skeleton class="h-4 w-full" />
         <div class="space-y-2">
-          <div v-for="i in 2" :key="i" class="h-16 rounded-lg border bg-muted/30 animate-pulse" />
+          <Skeleton v-for="i in 2" :key="i" class="h-16 rounded-lg" />
         </div>
       </div>
     </div>
+
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchPending()" />
 
     <!-- Empty -->
     <EmptyState v-else-if="!hasAnyRequests" :icon="CheckCircle2" :message="t('admin.allCaughtUp')" />
@@ -389,7 +400,7 @@ onMounted(fetchPending)
                       }}</span>
                     </template>
                     <span class="text-muted-foreground mx-1">·</span>
-                    <span class="text-xs text-muted-foreground">{{ formatDateSimple(m.createdAt) }}</span>
+                    <span class="text-xs text-muted-foreground">{{ date(m.createdAt) }}</span>
                   </div>
                   <!-- Sütun 1 - Satır 2: Detay butonu -->
                   <Button
@@ -431,6 +442,7 @@ onMounted(fetchPending)
                     <Check class="size-4" />
                     {{ t('admin.approve') }}
                   </Button>
+                  <p v-if="!hasSelectedRole(m.id)" class="text-xs text-muted-foreground">{{ t('admin.selectRoleToApprove') }}</p>
                 </div>
                 <!-- Sütun 3: Reddet (gerekçe FormSheet'te sorulur) -->
                 <div class="flex flex-col gap-1.5 min-w-0 sm:self-end">
@@ -588,11 +600,17 @@ onMounted(fetchPending)
       :description="t('admin.approvePasswordResetSheetDescription', { callSign: passwordResetRequests.find(r => r.id === pendingApprovePwId)?.callSign || '' })"
       :submit-label="t('admin.approve')"
       :submitting="processingPasswordResetId !== null"
-      :submit-disabled="!approvePwNewPassword || !approvePwConfirmPassword"
       @submit="confirmApprovePasswordReset"
     >
       <!-- Enter does not submit: setting someone else's password takes an explicit button press. -->
-      <FormField id="approvePwNew" v-slot="{ field }" :label="t('admin.newPassword')">
+      <FormField
+        id="approvePwNew"
+        v-slot="{ field }"
+        :label="t('admin.newPassword')"
+        required
+        :error="approvePwValidation.errorOf('newPassword')"
+        @blur="approvePwValidation.touchField('newPassword')"
+      >
         <Input
           v-bind="field"
           v-model="approvePwNewPassword"
@@ -601,7 +619,14 @@ onMounted(fetchPending)
           @keydown.enter.prevent
         />
       </FormField>
-      <FormField id="approvePwConfirm" v-slot="{ field }" :label="t('admin.confirmPassword')">
+      <FormField
+        id="approvePwConfirm"
+        v-slot="{ field }"
+        :label="t('admin.confirmPassword')"
+        required
+        :error="approvePwValidation.errorOf('confirmPassword')"
+        @blur="approvePwValidation.touchField('confirmPassword')"
+      >
         <Input
           v-bind="field"
           v-model="approvePwConfirmPassword"

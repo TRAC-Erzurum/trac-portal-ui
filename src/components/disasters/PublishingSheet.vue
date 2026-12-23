@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { RefreshCw, RotateCcw } from 'lucide-vue-next'
 import { DetailSheet, EmptyState, FormField, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import { PUBLICATION_STATUS_TONE } from '@/lib/status-tones'
 import type {
   DisasterPublishing,
@@ -33,7 +34,8 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const PAGE_SIZE = 20
 const REFRESH_MS = 5000
@@ -92,8 +94,11 @@ async function refresh() {
   historyTotal.value = res.total
 }
 
+const loadFailed = ref(false)
+
 async function load() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const view = await api.get<DisasterPublishing>(`/disaster/${props.disasterId}/publishing`)
     state.value = view
@@ -104,8 +109,8 @@ async function load() {
       history.value = []
       historyTotal.value = 0
     }
-  } catch (e) {
-    toast.error(translateError((e as ApiError).message))
+  } catch {
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -133,6 +138,7 @@ watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
+      resetValidation()
       void load()
       startRefreshing()
     } else {
@@ -143,11 +149,22 @@ watch(
 
 onBeforeUnmount(stopRefreshing)
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    name: [(value: string) => !!value.trim() || t('form.validation.required')],
+    intakeUrl: [
+      (value: string) => !!value.trim() || t('form.validation.required'),
+      (value: string) => URL.canParse(value.trim()) || t('form.validation.invalidUrl'),
+    ],
+    sharedSecret: [
+      (value: string) => !!state.value?.target || !!value.trim() || t('error.publishTargetKeyRequired'),
+    ],
+  },
+  { name, intakeUrl, sharedSecret },
+)
+
 async function save() {
-  if (!state.value?.target && !sharedSecret.value.trim()) {
-    toast.error(t('error.publishTargetKeyRequired'))
-    return
-  }
+  if (!submitForm()) return
   isSaving.value = true
   try {
     const body: SaveDisasterPublishing = {
@@ -186,6 +203,7 @@ async function retryOne(item: PublicationHistoryItem) {
   retryingId.value = item.id
   try {
     await api.post(`/disaster/${props.disasterId}/publishing/history/${item.id}/retry`, {})
+    toast.success(t('publishing.history.retryStarted'))
     await refresh()
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
@@ -223,16 +241,18 @@ function statusLabel(item: PublicationHistoryItem): string {
     :description="t('publishing.disaster.description')"
     @update:open="emit('update:open', $event)"
   >
-    <div v-if="isLoading || !state" class="space-y-3">
-      <div v-for="i in 4" :key="i" class="h-10 rounded-md bg-muted/40 animate-pulse" />
+    <EmptyState v-if="loadFailed" compact variant="error" @retry="load" />
+
+    <div v-else-if="isLoading || !state" class="space-y-3">
+      <Skeleton v-for="i in 4" :key="i" class="h-10" />
     </div>
 
     <div v-else class="space-y-8">
-      <form id="publishing-settings-form" class="space-y-5" @submit.prevent="save">
+      <form id="publishing-settings-form" class="space-y-5" novalidate @submit.prevent="save">
         <SectionHeader size="sm" :title="t('publishing.settings.title')" class="mb-0" />
 
-        <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')">
-          <Input v-bind="field" v-model="name" maxlength="200" required />
+        <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')" required :error="errorOf('name')" @blur="touchField('name')">
+            <Input v-bind="field" v-model="name" maxlength="200" />
         </FormField>
 
         <FormField
@@ -240,6 +260,9 @@ function statusLabel(item: PublicationHistoryItem): string {
           v-slot="{ field }"
           :label="t('publishing.settings.address')"
           :hint="t('publishing.settings.addressHint')"
+          required
+          :error="errorOf('intakeUrl')"
+          @blur="touchField('intakeUrl')"
         >
           <Input
             v-bind="field"
@@ -247,7 +270,6 @@ function statusLabel(item: PublicationHistoryItem): string {
             type="url"
             inputmode="url"
             :placeholder="INTAKE_URL_EXAMPLE"
-            required
           />
         </FormField>
 
@@ -256,23 +278,28 @@ function statusLabel(item: PublicationHistoryItem): string {
           v-slot="{ field }"
           :label="t('publishing.settings.key')"
           :hint="hasTarget ? t('publishing.settings.keyKeepHint') : t('publishing.settings.keyHint')"
+          :required="!hasTarget"
+          :error="errorOf('sharedSecret')"
+          @blur="touchField('sharedSecret')"
         >
           <Input
             v-bind="field"
             v-model="sharedSecret"
             type="password"
             autocomplete="off"
-            :required="!hasTarget"
           />
         </FormField>
 
-        <div class="flex items-start gap-3">
-          <Checkbox id="publishing-enabled" v-model="enabled" class="mt-0.5" />
-          <div class="space-y-1">
-            <Label for="publishing-enabled">{{ t('publishing.settings.enabled') }}</Label>
-            <p class="text-xs text-muted-foreground">{{ t('publishing.settings.enabledHint') }}</p>
-          </div>
-        </div>
+        <FormField
+          id="publishing-enabled"
+          v-slot="{ field }"
+          inline
+          :label="t('publishing.settings.enabled')"
+          :hint="t('publishing.settings.enabledHint')"
+        >
+          <Checkbox v-bind="field" v-model="enabled" />
+        </FormField>
+
       </form>
 
       <section v-if="hasTarget" class="space-y-3">
@@ -310,7 +337,7 @@ function statusLabel(item: PublicationHistoryItem): string {
           <li v-for="item in history" :key="item.id" class="rounded-md border p-2 text-sm space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="font-medium">{{ typeLabel(item) }}</span>
-              <span class="text-xs text-muted-foreground">{{ formatDateTime(item.observedAt, locale) }}</span>
+              <span class="text-xs text-muted-foreground">{{ dateTime(item.observedAt) }}</span>
             </div>
             <p v-if="item.description" class="text-xs text-muted-foreground line-clamp-2">{{ item.description }}</p>
             <div class="flex items-center justify-between gap-2">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -34,6 +35,7 @@ import {
   MemberCard,
   NetCard,
   NetCardSkeleton,
+  DetailPageSkeleton,
   SearchInput,
   SectionHeader,
   StatusBadge,
@@ -44,10 +46,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
 import { formatCallSign, formatCommunicationChannelLabel } from '@/lib/formatters'
 import { MEMBERSHIP_STATUS_TONE } from '@/lib/status-tones'
 import { buildTutorialContent } from '@/lib/tutorial-content'
@@ -104,7 +107,13 @@ const branchNetsListGuard = useAsyncStaleGuard()
 const branchSchedulersListGuard = useAsyncStaleGuard()
 
 const branch = ref<Branch | null>(null)
-const isLoading = ref(true)
+const loadState = ref<LoadState>('loading')
+const membersFailed = ref(false)
+const channelsFailed = ref(false)
+const templatesFailed = ref(false)
+const netsFailed = ref(false)
+const schedulersFailed = ref(false)
+const equipmentFailed = ref(false)
 const isEditSheetOpen = ref(false)
 const showAddMemberSheet = ref(false)
 const showDeleteDialog = ref(false)
@@ -138,6 +147,7 @@ const membersPageSize = 6
 const hasMoreMembers = ref(true)
 const isLoadingMembers = ref(true)
 const isLoadingMoreMembers = ref(false)
+const loadMoreMembersFailed = ref(false)
 const membersSearch = ref('')
 const membersRoleFilter = ref<string>('all')
 const updatingRoleMembershipId = ref<string | null>(null)
@@ -169,6 +179,7 @@ const contestsUsingCertificateTemplate = ref<{ id: string; name: string }[]>([])
 const schedulers = ref<any[]>([])
 const isLoadingSchedulers = ref(false)
 const isLoadingMoreSchedulers = ref(false)
+const loadMoreSchedulersFailed = ref(false)
 const schedulersTotal = ref(0)
 const hasMoreSchedulers = ref(false)
 const schedulerRefreshKey = ref(0)
@@ -235,11 +246,6 @@ const canChangeRole = (member: BranchMember) => {
   return true
 }
 
-const typeLabel = computed(() => {
-  if (!branch.value) return ''
-  return branch.value.type === 'branch' ? t('branches.typeBranch') : t('branches.typeRepresentative')
-})
-
 const branchCallSignsSorted = computed(() => {
   if (!branch.value?.callSigns?.length) return []
   const list = [...branch.value.callSigns]
@@ -249,9 +255,10 @@ const branchCallSignsSorted = computed(() => {
 const renderMarkdown = (content: string) => {
   if (!content) return ''
   return content
-    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="text-lg font-bold mt-4 mb-2">$1</h1>')
+    .replace(/^### (.+)$/gm, '<h4 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h3>')
+    // One level down: the page already has its h1.
+    .replace(/^# (.+)$/gm, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
@@ -267,11 +274,10 @@ const fetchBranch = async () => {
   try {
     const data = await api.get<Branch>(`/branches/${route.params.id}`)
     branch.value = data
+    loadState.value = 'ready'
     await fetchCommunityStats()
   } catch (error) {
-    router.push('/branches')
-  } finally {
-    isLoading.value = false
+    loadState.value = loadFailureState(error)
   }
 }
 
@@ -300,10 +306,12 @@ const fetchMembers = async (append = false) => {
   if (!route.params.id) return
   if (!userMembership.value || userMembership.value.status !== 'approved') return
   const token = append ? membersListGuard.beginAppend() : membersListGuard.beginReplace()
+  loadMoreMembersFailed.value = false
   if (append) {
     isLoadingMoreMembers.value = true
   } else {
     isLoadingMembers.value = true
+    membersFailed.value = false
   }
 
   try {
@@ -331,7 +339,13 @@ const fetchMembers = async (append = false) => {
     if (!membersListGuard.isCurrent(token)) {
       return
     }
+    if (append) {
+      membersPage.value-- // retry asks for the same page
+      loadMoreMembersFailed.value = true
+      return
+    }
     members.value = []
+    membersFailed.value = true
   } finally {
     if (membersListGuard.isCurrent(token)) {
       isLoadingMembers.value = false
@@ -468,6 +482,7 @@ const fetchChannels = async (append = false) => {
     isLoadingMoreChannels.value = true
   } else {
     isLoadingChannels.value = true
+    channelsFailed.value = false
   }
 
   try {
@@ -496,7 +511,11 @@ const fetchChannels = async (append = false) => {
     if (!branchChannelsListGuard.isCurrent(token)) {
       return
     }
-    console.error('Failed to fetch channels:', error)
+    if (append) toast.error(translateError((error as ApiError).message))
+    else {
+      channels.value = []
+      channelsFailed.value = true
+    }
   } finally {
     if (branchChannelsListGuard.isCurrent(token)) {
       isLoadingChannels.value = false
@@ -713,12 +732,14 @@ const handleChannelFilterChange = () => {
 const fetchCertificateTemplates = async () => {
   if (!route.params.id) return
   isLoadingCertificateTemplates.value = true
+  templatesFailed.value = false
   try {
     certificateTemplates.value = await api.get<CertificateTemplate[]>(
       `/branches/${route.params.id}/certificate-templates`
     )
   } catch {
     certificateTemplates.value = []
+    templatesFailed.value = true
   } finally {
     isLoadingCertificateTemplates.value = false
   }
@@ -794,6 +815,7 @@ const fetchNets = async (append = false) => {
   if (!append) {
     netsPage.value = 1
     isLoadingNets.value = true
+    netsFailed.value = false
   } else {
     isLoadingMoreNets.value = true
   }
@@ -828,10 +850,14 @@ const fetchNets = async (append = false) => {
     if (!branchNetsListGuard.isCurrent(token)) {
       return
     }
-    console.error('Failed to fetch nets:', error)
+    if (append) {
+      toast.error(translateError((error as ApiError).message))
+      return
+    }
     nets.value = []
     hasMoreNets.value = false
     netsTotal.value = 0
+    netsFailed.value = true
   } finally {
     if (branchNetsListGuard.isCurrent(token)) {
       isLoadingNets.value = false
@@ -856,10 +882,12 @@ const schedulerBranchQuery = computed(() => `branchId=${route.params.id}`)
 const fetchSchedulers = async (append = false) => {
   if (!route.params.id || !canCreateNet.value) return
   const token = append ? branchSchedulersListGuard.beginAppend() : branchSchedulersListGuard.beginReplace()
+  loadMoreSchedulersFailed.value = false
   if (append) {
     isLoadingMoreSchedulers.value = true
   } else {
     isLoadingSchedulers.value = true
+    schedulersFailed.value = false
   }
   try {
     const offset = append ? schedulers.value.length : 0
@@ -876,9 +904,14 @@ const fetchSchedulers = async (append = false) => {
     if (!branchSchedulersListGuard.isCurrent(token)) {
       return
     }
-    if (!append) schedulers.value = []
+    if (append) {
+      loadMoreSchedulersFailed.value = true
+      return
+    }
+    schedulers.value = []
     schedulersTotal.value = 0
     hasMoreSchedulers.value = false
+    schedulersFailed.value = true
   } finally {
     if (branchSchedulersListGuard.isCurrent(token)) {
       isLoadingSchedulers.value = false
@@ -934,6 +967,7 @@ function buildCategoryPath(category: any): string {
 
 const fetchBranchEquipment = async () => {
   branchEquipmentLoading.value = true
+  equipmentFailed.value = false
   try {
     const response = await api.get<{ data: any[]; total: number }>(
       `/equipment/branch/${route.params.id}?pageSize=6`
@@ -943,6 +977,7 @@ const fetchBranchEquipment = async () => {
   } catch {
     branchEquipment.value = []
     branchEquipmentTotal.value = 0
+    equipmentFailed.value = true
   } finally {
     branchEquipmentLoading.value = false
   }
@@ -976,32 +1011,56 @@ watch(
   { immediate: true }
 )
 
-onMounted(() => {
+function loadPage() {
+  loadState.value = 'loading'
   fetchBranch()
   checkMembership()
   fetchChannels()
   fetchCertificateTemplates()
   fetchNets()
   fetchBranchEquipment()
-})
+}
+
+const channelFilters = computed(() => [
+  ...filterChip('channelType', channelTypeFilter, 'all', (v) => t(`communicationChannels.${v}`)),
+])
+const memberFilters = computed(() => [
+  ...filterChip('memberRole', membersRoleFilter, 'all', (v) => t(`roles.${v}`)),
+])
+const netFilters = computed(() => [
+  ...filterChip('netStatus', netsStatusFilter, 'all', (v) => t(`nets.filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)),
+])
+
+onMounted(loadPage)
 </script>
 
 <template>
   <AppLayout
-    :title="branch ? typeLabel : t('common.loading')"
+    :title="branch?.name"
     :breadcrumb-label="branch?.name"
   >
-    <div v-if="isLoading" class="space-y-4">
-      <div class="animate-pulse flex flex-col sm:flex-row gap-6">
-        <div class="size-24 rounded-lg bg-muted flex-shrink-0 self-center sm:self-start" />
+    <div v-if="loadState === 'loading'" class="space-y-6">
+      <div class="flex flex-col sm:flex-row gap-6">
+        <Skeleton class="size-24 rounded-lg shrink-0 self-center sm:self-start" />
         <div class="flex-1 space-y-3">
-          <div class="h-7 w-32 bg-muted rounded-md mx-auto sm:mx-0" />
-          <div class="h-5 w-48 bg-muted rounded-md mx-auto sm:mx-0" />
+          <Skeleton class="h-7 w-32 mx-auto sm:mx-0" />
+          <Skeleton class="h-5 w-48 mx-auto sm:mx-0" />
         </div>
       </div>
+      <DetailPageSkeleton :sections="2" />
     </div>
 
-    <div v-else-if="branch" class="space-y-6">
+    <EmptyState v-else-if="loadState === 'notFound'" :message="t('error.notFound')">
+      <template #action>
+        <Button as-child variant="outline" size="sm">
+          <RouterLink to="/branches">{{ t('common.backToList') }}</RouterLink>
+        </Button>
+      </template>
+    </EmptyState>
+
+    <EmptyState v-else-if="loadState === 'error' || !branch" variant="error" @retry="loadPage" />
+
+    <div v-else class="space-y-6">
       <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
         <div class="flex justify-center sm:justify-start shrink-0">
           <div class="size-24 rounded-lg border bg-muted/30 flex items-center justify-center overflow-hidden">
@@ -1021,7 +1080,7 @@ onMounted(() => {
                   {{ cs.callSign }}
                 </span>
               </div>
-              <h1 class="text-2xl font-bold">{{ branch.name }}</h1>
+              <p class="text-2xl font-bold">{{ branch.name }}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
@@ -1090,6 +1149,8 @@ onMounted(() => {
             <EquipmentCardSkeleton v-for="i in 3" :key="i" />
           </div>
 
+          <EmptyState v-else-if="equipmentFailed" variant="error" @retry="fetchBranchEquipment" />
+
           <EmptyState v-else-if="branchEquipmentTotal === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
 
           <template v-else>
@@ -1123,15 +1184,15 @@ onMounted(() => {
 
       <section>
         <SectionHeader :icon="TowerControl" :title="t('communicationChannels.title')" />
-        <FilterBar>
+        <FilterBar :filters="channelFilters">
           <template #search>
-            <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
               <SearchInput
                 v-model="channelSearch"
                 :placeholder="t('communicationChannels.searchPlaceholder')"
               />
-              <Select v-model="channelTypeFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
+          </template>
+            <Select v-model="channelTypeFilter">
+              <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1141,8 +1202,6 @@ onMounted(() => {
                   <SelectItem value="aprs">{{ t('communicationChannels.aprs') }}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-          </template>
           <template #actions>
             <Button
               v-if="canManage && branch.isActive"
@@ -1158,6 +1217,7 @@ onMounted(() => {
         <div v-if="isLoadingChannels" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" class="h-full" />
         </div>
+        <EmptyState v-else-if="channelsFailed" variant="error" @retry="fetchChannels()" />
         <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-stretch">
           <div v-for="ch in channels" :key="ch.id" class="flex">
@@ -1188,15 +1248,15 @@ onMounted(() => {
       <template v-if="isBranchMember">
         <section>
           <SectionHeader :icon="Users" :title="t('branches.members')" />
-          <FilterBar>
+          <FilterBar :filters="memberFilters">
             <template #search>
-              <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
                 <SearchInput
                   v-model="membersSearch"
                   :placeholder="t('operators.searchPlaceholder')"
                 />
-                <Select v-model="membersRoleFilter" class="w-full min-w-0">
-                  <SelectTrigger class="w-full">
+            </template>
+            <Select v-model="membersRoleFilter">
+              <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1207,8 +1267,6 @@ onMounted(() => {
                     <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-            </template>
             <template #actions>
               <Button
                 v-if="canManageMembers && !branch.isHeadquarters"
@@ -1223,8 +1281,9 @@ onMounted(() => {
           </FilterBar>
 
           <div v-if="isLoadingMembers" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <div v-for="i in 6" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
+            <Skeleton v-for="i in 6" :key="i" class="h-20 rounded-lg" />
           </div>
+          <EmptyState v-else-if="membersFailed" variant="error" @retry="fetchMembers()" />
           <EmptyState v-else-if="members.length === 0" :icon="Users" :message="t('branches.noMembers')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <MemberCard
@@ -1248,7 +1307,7 @@ onMounted(() => {
               {{ members.length }}/{{ membersTotal }} {{ t('branches.members') }}
             </p>
             <div v-if="hasMoreMembers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <LoadMoreButton :loading="isLoadingMoreMembers" @load-more="loadMoreMembers" />
+              <LoadMoreButton :loading="isLoadingMoreMembers" :failed="loadMoreMembersFailed" @load-more="loadMoreMembers" />
             </div>
           </div>
         </section>
@@ -1270,8 +1329,9 @@ onMounted(() => {
           </Button>
         </div>
         <div v-if="isLoadingCertificateTemplates" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <div v-for="i in 6" :key="i" class="h-48 bg-muted rounded-lg animate-pulse" />
+          <Skeleton v-for="i in 6" :key="i" class="h-48 rounded-lg" />
         </div>
+        <EmptyState v-else-if="templatesFailed" variant="error" @retry="fetchCertificateTemplates" />
         <EmptyState v-else-if="certificateTemplates.length === 0" :icon="Award" :message="t('certificates.noTemplates')" />
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <CertificateTemplateCard
@@ -1293,9 +1353,10 @@ onMounted(() => {
             <SectionHeader heading-id="branch-schedulers-heading" :icon="CalendarRange" :title="t('scheduler.title')" class="mb-1" />
             <p class="text-xs text-muted-foreground">{{ t('scheduler.sectionSubtitle') }}</p>
           </div>
-          <div v-if="isLoadingSchedulers" class="py-4 text-sm text-muted-foreground">
-            {{ t('common.loading') }}
+          <div v-if="isLoadingSchedulers" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+            <Skeleton v-for="i in 3" :key="i" class="h-32 rounded-lg" />
           </div>
+          <EmptyState v-else-if="schedulersFailed" variant="error" @retry="fetchSchedulers()" />
           <EmptyState v-else-if="schedulers.length === 0" :message="t('common.noResults')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <SchedulerCard
@@ -1312,7 +1373,7 @@ onMounted(() => {
               {{ schedulers.length }}/{{ schedulersTotal }} {{ t('scheduler.name') }}
             </p>
             <div v-if="hasMoreSchedulers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <LoadMoreButton :loading="isLoadingMoreSchedulers" @load-more="loadMoreSchedulers" />
+              <LoadMoreButton :loading="isLoadingMoreSchedulers" :failed="loadMoreSchedulersFailed" @load-more="loadMoreSchedulers" />
             </div>
           </div>
           <PastSchedulersSection
@@ -1332,15 +1393,15 @@ onMounted(() => {
           <SectionHeader heading-id="branch-nets-heading" :icon="Radio" :title="t('nets.nets')" class="mb-1" />
           <p class="text-xs text-muted-foreground">{{ t('nets.sessionsSectionSubtitle') }}</p>
         </div>
-        <FilterBar>
+        <FilterBar :filters="netFilters">
           <template #search>
-            <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
               <SearchInput
                 v-model="netsSearch"
                 :placeholder="t('nets.searchPlaceholder')"
               />
-              <Select v-model="netsStatusFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
+          </template>
+            <Select v-model="netsStatusFilter">
+              <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1351,8 +1412,6 @@ onMounted(() => {
                   <SelectItem value="cancelled">{{ t('nets.filterCancelled') }}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-          </template>
           <template #actions>
             <Button
               v-if="canCreateNet && branch.isActive"
@@ -1369,6 +1428,8 @@ onMounted(() => {
         <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <NetCardSkeleton v-for="i in 6" :key="i" />
         </div>
+
+        <EmptyState v-else-if="netsFailed" variant="error" @retry="fetchNets()" />
 
         <EmptyState v-else-if="nets.length === 0" :icon="Radio" :message="netsTotal === 0 ? t('nets.noNetsInBranch') : t('nets.noResults')" />
 
@@ -1511,13 +1572,14 @@ onMounted(() => {
     <ConfirmDialog
       v-model:open="showDeleteChannelDialog"
       :title="t('communicationChannels.deleteConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deleteConfirmDescription')"
       :confirm-label="t('common.delete')"
       destructive
       :loading="isDeletingChannel"
       :confirm-disabled="activeNetsCount > 0"
       @confirm="deleteChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
@@ -1529,11 +1591,12 @@ onMounted(() => {
     <ConfirmDialog
       v-model:open="showDeactivateChannelDialog"
       :title="t('communicationChannels.deactivateConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deactivateConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deactivateConfirmDescription')"
       :confirm-label="t('communicationChannels.deactivate')"
       :loading="isDeactivatingChannel"
       @confirm="confirmDeactivateChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
@@ -1543,7 +1606,7 @@ onMounted(() => {
     </ConfirmDialog>
 
     <DetailSheet v-model:open="showTutorialDialog" :title="tutorialTitle" size="md">
-      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
       <template #footer="{ close }">
         <Button variant="outline" @click="close">
           {{ t('common.close') }}

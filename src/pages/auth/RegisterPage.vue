@@ -9,7 +9,7 @@ import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Checkbox } from '@/components/ui/checkbox'
 import { CallSignInput } from '@/components/ui/call-sign-input'
@@ -180,7 +180,7 @@ function handleGoogleLogin() {
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid gap-4">
           <FormField
             id="email"
             v-slot="{ field }"
@@ -196,17 +196,9 @@ function handleGoogleLogin() {
               required
             />
           </FormField>
-          <FormField
-            id="callSign"
-            v-slot="{ field }"
-            :label="`${t('form.callSign')} (${t('form.optionalLabel')})`"
-            :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
-          >
-            <CallSignInput v-bind="field" v-model="callSign" />
-          </FormField>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid gap-4">
           <FormField
             id="password"
             v-slot="{ field }"
@@ -227,15 +219,24 @@ function handleGoogleLogin() {
           </FormField>
         </div>
 
+        <FormField
+          id="callSign"
+          v-slot="{ field }"
+          :label="`${t('form.callSign')} (${t('form.optionalLabel')})`"
+          :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
+        >
+          <CallSignInput v-bind="field" v-model="callSign" />
+        </FormField>
+
         <FormField id="fullName" v-slot="{ field }" :label="t('form.fullName')">
           <Input v-bind="field" v-model="fullName" type="text" placeholder="" />
         </FormField>
 
         <p class="text-xs text-muted-foreground">{{ t('auth.operatorOptionalHelper') }}</p>
 
-        <div class="space-y-2">
-          <div class="flex items-center gap-2">
-            <Label class="text-xs text-muted-foreground">{{ t('auth.branchSelection') }} ({{ t('form.optionalLabel') }})</Label>
+        <FormField group label-class="text-xs text-muted-foreground">
+          <template #label>
+            {{ t('auth.branchSelection') }} ({{ t('form.optionalLabel') }})
             <PopoverRoot>
               <PopoverTrigger
                 type="button"
@@ -251,8 +252,10 @@ function handleGoogleLogin() {
                 <p class="text-xs text-muted-foreground">{{ t('auth.whatIsBranch') }}</p>
               </PopoverContent>
             </PopoverRoot>
+          </template>
+          <div v-if="branchesLoading" class="border rounded-md p-3 space-y-2">
+            <Skeleton v-for="i in 3" :key="i" class="h-5" />
           </div>
-          <div v-if="branchesLoading" class="text-sm text-muted-foreground py-2">{{ t('common.loading') }}</div>
           <div v-else class="border rounded-md p-3 max-h-48 overflow-y-auto space-y-2">
             <label
               v-for="b in branches"
@@ -267,7 +270,7 @@ function handleGoogleLogin() {
               <span v-if="b.isHeadquarters" class="text-xs text-muted-foreground ml-1">({{ t('branches.headquarters') }})</span>
             </label>
           </div>
-        </div>
+        </FormField>
 
         <FormField group :label="t('profile.qth')">
           <LocationField

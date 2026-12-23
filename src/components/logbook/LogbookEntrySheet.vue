@@ -11,7 +11,7 @@ import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { isValidCallSignFormat } from '@/lib/callsign'
-import { localInputToIso, parseLocalInput, toLocalDateInput, toLocalDateTimeInput } from '@/lib/local-date-time'
+import { parseUtcInput, toUtcDateInput, toUtcDateTimeInput, utcInputToIso } from '@/lib/local-date-time'
 import { useAuthStore } from '@/stores/auth'
 import { useFormValidation } from '@/composables'
 import {
@@ -39,11 +39,11 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 
 const isEdit = computed(() => !!props.entry)
-const today = computed(() => toLocalDateInput(new Date()))
+const today = computed(() => toUtcDateInput(new Date()))
 const ownCallSign = computed(() => authStore.user?.operator?.callSign ?? '')
 
 const counterpartCallSign = ref('')
-/** Local wall-clock time "YYYY-MM-DDTHH:mm"; sent to the API as an ISO instant. */
+/** UTC wall-clock time "YYYY-MM-DDTHH:mm"; sent to the API as an ISO instant. */
 const qsoAt = ref('')
 const band = ref('')
 const frequencyMhz = ref('')
@@ -67,7 +67,7 @@ function prefillFromEntry(entry: LogbookItem) {
   counterpartCallSign.value = entry.counterpartCallSign ?? ''
   if (entry.qsoAt) {
     const d = new Date(entry.qsoAt)
-    if (!Number.isNaN(d.getTime())) qsoAt.value = toLocalDateTimeInput(d)
+    if (!Number.isNaN(d.getTime())) qsoAt.value = toUtcDateTimeInput(d)
   }
   band.value = entry.band ?? ''
   frequencyMhz.value = entry.frequencyMhz != null ? String(entry.frequencyMhz) : ''
@@ -110,7 +110,7 @@ watch(
     if (props.entry) {
       prefillFromEntry(props.entry)
     } else {
-      qsoAt.value = toLocalDateTimeInput(new Date())
+      qsoAt.value = toUtcDateTimeInput(new Date())
     }
   },
 )
@@ -140,7 +140,7 @@ function buildPayload(): LogbookEntryPayload {
   return {
     stationCallSign: null,
     counterpartCallSign: counterpartCallSign.value.trim().toUpperCase(),
-    qsoAt: localInputToIso(qsoAt.value) as string,
+    qsoAt: utcInputToIso(qsoAt.value) as string,
     band: band.value || null,
     frequencyMhz: freq,
     mode: modeValue,
@@ -162,7 +162,7 @@ const validators = computed(() => ({
   qsoAt: [
     (value: string) => {
       if (!value) return t('form.validation.required')
-      const date = parseLocalInput(value)
+      const date = parseUtcInput(value)
       if (!date) return t('form.validation.invalid')
       // Minutes are the finest unit here: allow the current minute.
       if (date.getTime() > Date.now() + 60000) return t('error.logbookFutureQso')
@@ -230,7 +230,7 @@ async function handleSubmit() {
     @submit="handleSubmit"
   >
     <FormField id="logbook-station" v-slot="{ field }" :label="t('logbook.stationCallSign')">
-      <Input v-bind="field" :model-value="ownCallSign" readonly disabled />
+      <Input v-bind="field" :model-value="ownCallSign" readonly />
     </FormField>
 
     <FormField
@@ -246,7 +246,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <FormField id="logbook-qso-at" v-slot="{ id, invalid }" :label="t('logbook.dateTime')" :error="fieldError('qsoAt')">
+    <FormField id="logbook-qso-at" v-slot="{ id, invalid }" :label="t('logbook.dateTime')" hint="UTC" :error="fieldError('qsoAt')">
       <DateTimePicker
         :id="id"
         v-model="qsoAt"
@@ -256,7 +256,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField id="logbook-frequency" v-slot="{ field }" :label="t('logbook.frequencyMhz')">
         <Input
           v-bind="field"
@@ -327,7 +327,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField id="logbook-rst-sent" v-slot="{ field }" :label="t('logbook.rstSent')">
         <Input v-bind="field" v-model="rstSent" :placeholder="t('logbook.rstPlaceholder')" />
       </FormField>

@@ -15,6 +15,7 @@ import {
   type ActionMenuItem,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -25,24 +26,33 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useConfirm } from '@/composables'
+import { useConfirm, useFormat, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import type { OidcClientItem, OidcClientWithSecret } from '@/types/oidc'
 import { Card } from '@/components/ui/card'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const confirm = useConfirm()
 
 const clients = ref<OidcClientItem[]>([])
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const busyId = ref<string | null>(null)
 
 const showCreate = ref(false)
 const newName = ref('')
 const newRedirectUris = ref('')
 const isCreating = ref(false)
+
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    name: [(value: string) => !!value.trim() || t('form.validation.required')],
+    redirectUris: [(value: string) => !!value.trim() || t('form.validation.required')],
+  },
+  { name: newName, redirectUris: newRedirectUris },
+)
 
 /** Shown once after create or rotate, then discarded. */
 const revealed = ref<OidcClientWithSecret | null>(null)
@@ -58,10 +68,11 @@ function showError(e: unknown) {
 
 async function fetchClients() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     clients.value = await api.get<OidcClientItem[]>('/oidc/admin/clients')
-  } catch (e) {
-    showError(e)
+  } catch {
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -70,10 +81,12 @@ async function fetchClients() {
 function openCreate() {
   newName.value = ''
   newRedirectUris.value = ''
+  resetValidation()
   showCreate.value = true
 }
 
 async function createClient() {
+  if (!submitForm()) return
   isCreating.value = true
   try {
     const redirectUris = newRedirectUris.value
@@ -211,9 +224,10 @@ onMounted(fetchClients)
     </div>
 
     <div v-if="isLoading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-28 rounded-lg border bg-muted/30 animate-pulse" />
+      <Skeleton v-for="i in 3" :key="i" class="h-28 rounded-lg" />
     </div>
 
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchClients" />
     <EmptyState v-else-if="clients.length === 0" :message="t('oidc.clients.empty')" />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-16 lg:pb-0">
@@ -224,7 +238,7 @@ onMounted(fetchClients)
       >
         <div class="flex items-start justify-between gap-3">
           <p class="font-medium break-words min-w-0">{{ client.name }}</p>
-          <StatusBadge :tone="client.active ? 'primary' : 'neutral'" class="shrink-0">
+          <StatusBadge :tone="client.active ? 'success' : 'neutral'" class="shrink-0">
             {{ client.active ? t('oidc.clients.active') : t('oidc.clients.inactive') }}
           </StatusBadge>
         </div>
@@ -240,7 +254,7 @@ onMounted(fetchClients)
         </div>
 
         <p class="text-xs text-muted-foreground">
-          {{ t('oidc.clients.createdAt') }}: {{ formatDateTime(client.createdAt, locale) }}
+          {{ t('oidc.clients.createdAt') }}: {{ dateTime(client.createdAt) }}
         </p>
 
         <div v-if="client.active" class="flex justify-end">
@@ -256,10 +270,11 @@ onMounted(fetchClients)
       :description="t('oidc.clients.description')"
       :submit-label="t('oidc.clients.create')"
       :submitting="isCreating"
+      novalidate
       @submit="createClient"
     >
-      <FormField id="oidc-client-name" v-slot="{ field }" :label="t('oidc.clients.name')" required>
-        <Input v-bind="field" v-model="newName" :placeholder="t('oidc.clients.namePlaceholder')" required />
+      <FormField id="oidc-client-name" v-slot="{ field }" :label="t('oidc.clients.name')" required :error="errorOf('name')" @blur="touchField('name')">
+        <Input v-bind="field" v-model="newName" :placeholder="t('oidc.clients.namePlaceholder')" />
       </FormField>
       <FormField
         id="oidc-client-redirects"
@@ -267,6 +282,8 @@ onMounted(fetchClients)
         :label="t('oidc.clients.redirectUris')"
         :hint="t('oidc.clients.redirectUrisHint')"
         required
+        :error="errorOf('redirectUris')"
+        @blur="touchField('redirectUris')"
       >
         <Textarea
           v-bind="field"
@@ -274,7 +291,6 @@ onMounted(fetchClients)
           rows="4"
           class="font-mono text-sm"
           :placeholder="REDIRECT_URI_EXAMPLE"
-          required
         />
       </FormField>
     </FormSheet>

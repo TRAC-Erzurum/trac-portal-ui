@@ -4,7 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { Phone, MapPin, HeartPulse, Briefcase, Calendar, Badge, UserCircle } from 'lucide-vue-next'
 import { DetailSheet, EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
-import { useDateFormat } from '@/composables'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useFormat } from '@/composables'
 import { api } from '@/lib/api'
 
 interface Address {
@@ -42,18 +43,22 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatDateLong } = useDateFormat()
+const { date } = useFormat()
 
 const profile = ref<UserProfile | null>(null)
 const isLoading = ref(false)
+const loadFailed = ref(false)
 
 async function fetchDetails() {
   if (!props.userId) return
   isLoading.value = true
+  loadFailed.value = false
   try {
     profile.value = await api.get<UserProfile>(`/user/${props.userId}`)
   } catch (err) {
     console.error('Failed to fetch user details:', err)
+    profile.value = null
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -73,9 +78,12 @@ watch(() => props.open, (isOpen) => {
     :description="profile?.fullName"
     @update:open="emit('update:open', $event)"
   >
-    <div v-if="isLoading" class="py-10 flex justify-center">
-      <div class="size-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+    <div v-if="isLoading" class="space-y-4">
+      <Skeleton class="h-5 w-40" />
+      <Skeleton v-for="i in 3" :key="i" class="h-16 rounded-lg" />
     </div>
+
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchDetails" />
 
     <div v-else-if="profile" class="space-y-8">
       <!-- Contact Info Section -->
@@ -90,7 +98,7 @@ watch(() => props.open, (isOpen) => {
             <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.addresses') }}</p>
             <div v-for="(addr, idx) in profile.addresses" :key="idx" class="border p-3 rounded-lg bg-muted/20 space-y-2">
               <div class="flex items-center justify-between">
-                <StatusBadge tone="primary" class="uppercase">
+                <StatusBadge class="uppercase">
                   <template v-if="addr.type === 'home'">{{ t('account.addressHome') }}</template>
                   <template v-else-if="addr.type === 'work'">{{ t('account.addressWork') }}</template>
                   <template v-else>{{ t('account.addressOther') }}</template>
@@ -129,7 +137,7 @@ watch(() => props.open, (isOpen) => {
             <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.birthDate') }}</p>
             <p class="text-sm font-medium flex items-center gap-2">
               <Calendar class="size-4 text-muted-foreground" />
-              {{ profile.birthDate ? formatDateLong(profile.birthDate) : '-' }}
+              {{ date(profile.birthDate) }}
             </p>
           </div>
           <div class="space-y-1 sm:col-span-2">
@@ -151,7 +159,7 @@ watch(() => props.open, (isOpen) => {
           <div v-for="(contact, idx) in profile.emergencyContacts" :key="idx" class="rounded-lg border p-3 flex flex-col gap-1 bg-muted/20">
             <div class="flex items-center justify-between font-medium">
               <span class="truncate">{{ contact.name }}</span>
-              <StatusBadge v-if="contact.callSign" tone="primary">{{ contact.callSign }}</StatusBadge>
+              <span v-if="contact.callSign" class="font-mono font-medium">{{ contact.callSign }}</span>
             </div>
             <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
           </div>

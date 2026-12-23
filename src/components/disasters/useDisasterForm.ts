@@ -1,4 +1,6 @@
 import { ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { requiredRule, useFormValidation } from '@/composables'
 import type { DisasterMetadata, DisasterType } from '@/types/disaster'
 import {
   emptyLocation,
@@ -28,6 +30,12 @@ export function useDisasterForm() {
   const epicenterLocation = ref<LocationValue>(emptyLocation())
   const affectedCitiesInput = ref('')
 
+  const { t } = useI18n()
+  const validation = useFormValidation(
+    { name: [(value) => requiredRule(t('form.validation.required'))(value)] },
+    { name },
+  )
+
   function parseAffectedCities(): string[] | undefined {
     const cities = affectedCitiesInput.value
       .split(',')
@@ -52,5 +60,5 @@ export function useDisasterForm() {
     if (cities) metadata.affectedCities = cities
   }
 
-  return { name, type, magnitude, epicenterLocation, affectedCitiesInput, applyToMetadata }
+  return { name, type, magnitude, epicenterLocation, affectedCitiesInput, applyToMetadata, validation }
 }

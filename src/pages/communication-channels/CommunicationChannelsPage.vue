@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -24,6 +25,7 @@ import { api, type ApiError } from '@/lib/api'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import type { CommunicationChannel, CommunicationChannelListResponse } from '@/types/communication-channel'
@@ -34,7 +36,7 @@ interface UserMembership {
   status: string
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const authStore = useAuthStore()
 const userMemberships = ref<UserMembership[]>([])
 const searchQuery = ref('')
@@ -46,6 +48,8 @@ const allChannels = ref<CommunicationChannel[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadMoreFailed = ref(false)
+const loadFailed = ref(false)
 const showTutorialDialog = ref(false)
 const searchTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 const tutorialContent = ref({ title: '', content: '' })
@@ -115,10 +119,12 @@ const filteredChannels = computed(() => {
 
 async function fetchChannels(append = false) {
   const token = append ? channelsListGuard.beginAppend() : channelsListGuard.beginReplace()
+  loadMoreFailed.value = false
   if (append) {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -148,8 +154,16 @@ async function fetchChannels(append = false) {
     if (!channelsListGuard.isCurrent(token)) {
       return
     }
+    if (append) {
+      page.value-- // retry asks for the same page
+      loadMoreFailed.value = true
+      return
+    }
     channels.value = []
     allChannels.value = []
+    total.value = 0
+    hasMore.value = false
+    loadFailed.value = true
   } finally {
     if (channelsListGuard.isCurrent(token)) {
       isLoading.value = false
@@ -298,9 +312,10 @@ function openTutorial(channel: CommunicationChannel) {
 const renderMarkdown = (content: string) => {
   if (!content) return ''
   return content
-    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h2>')
-    .replace(/^# (.+)$/gm, '<h1 class="text-lg font-bold mt-4 mb-2">$1</h1>')
+    .replace(/^### (.+)$/gm, '<h4 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h3>')
+    // One level down: the page already has its h1.
+    .replace(/^# (.+)$/gm, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
@@ -314,15 +329,23 @@ onMounted(() => {
   fetchUserMemberships()
 })
 fetchChannels()
+
+const optionLabel = (options: { value: string; label: string }[], value: string) =>
+  options.find((o) => o.value === value)?.label ?? value
+const activeFilters = computed(() => [
+  ...filterChip('type', typeFilter, 'all', (v) => optionLabel(typeOptions.value, v)),
+  ...filterChip('city', cityFilter, 'all', (v) => optionLabel(cityOptions.value, v)),
+  ...filterChip('district', districtFilter, 'all', (v) => optionLabel(districtOptions.value, v)),
+])
 </script>
 
 <template>
   <PublicPageLayout v-if="!authStore.isAuthenticated">
     <div class="space-y-4">
       <h1 class="text-2xl lg:text-3xl font-bold mb-4">
-        {{ t('nav.communicationChannels').toLocaleUpperCase(locale) }}
+        {{ t('nav.communicationChannels') }}
       </h1>
-      <FilterBar class="lg:w-1/2">
+      <FilterBar :filters="activeFilters">
         <template #search>
           <SearchInput
             v-model="searchQuery"
@@ -330,7 +353,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -344,7 +367,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -354,7 +377,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -368,9 +391,10 @@ fetchChannels()
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" />
+        <CommunicationChannelCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
 
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchChannels()" />
       <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -383,12 +407,12 @@ fetchChannels()
         />
       </div>
 
-      <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
+      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
         <p v-if="!isLoading && (total > 0 || filteredChannels.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
         <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
+          <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
         </div>
       </div>
     </div>
@@ -399,7 +423,7 @@ fetchChannels()
       :description="t('communicationChannels.tutorialDescription')"
       size="md"
     >
-      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
       <template #footer="{ close }">
         <Button variant="outline" @click="close">
           {{ t('common.close') }}
@@ -408,9 +432,9 @@ fetchChannels()
     </DetailSheet>
   </PublicPageLayout>
 
-  <AppLayout v-else :title="t('nav.communicationChannels').toLocaleUpperCase(locale)">
+  <AppLayout v-else :title="t('nav.communicationChannels')">
     <div class="space-y-4">
-      <FilterBar class="lg:w-1/2">
+      <FilterBar :filters="activeFilters">
         <template #search>
           <SearchInput
             v-model="searchQuery"
@@ -418,7 +442,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -432,7 +456,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -442,7 +466,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -456,9 +480,10 @@ fetchChannels()
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" />
+        <CommunicationChannelCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
 
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchChannels()" />
       <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -474,12 +499,12 @@ fetchChannels()
         />
       </div>
 
-      <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
+      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
         <p v-if="!isLoading && (total > 0 || filteredChannels.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
         <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
+          <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
         </div>
       </div>
     </div>
@@ -496,13 +521,14 @@ fetchChannels()
     <ConfirmDialog
       v-model:open="showDeleteDialog"
       :title="t('communicationChannels.deleteConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deleteConfirmDescription')"
       :confirm-label="t('common.delete')"
       destructive
       :loading="isDeleting"
       :confirm-disabled="activeNetsCount > 0"
       @confirm="deleteChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
@@ -514,11 +540,12 @@ fetchChannels()
     <ConfirmDialog
       v-model:open="showDeactivateDialog"
       :title="t('communicationChannels.deactivateConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deactivateConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deactivateConfirmDescription')"
       :confirm-label="t('communicationChannels.deactivate')"
       :loading="isDeactivating"
       @confirm="confirmDeactivateChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
@@ -533,7 +560,7 @@ fetchChannels()
       :description="t('communicationChannels.tutorialDescription')"
       size="md"
     >
-      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
       <template #footer="{ close }">
         <Button variant="outline" @click="close">
           {{ t('common.close') }}

@@ -35,17 +35,25 @@ Run `yarn dev` and open `/design-system` to see every token, primitive and share
 
 A tone is the color choice of a status component: `neutral`, `primary`, `info`, `success`, `warning`, `high`, `danger` (`src/lib/tone.ts`). Domain statuses map to tones in one place, `src/lib/status-tones.ts`. Add new statuses there, not in the component. For markup that is not a `StatusBadge` or `AlertBanner`, use `TONE_DOT_CLASS`, `TONE_TEXT_CLASS`, `TONE_BADGE_CLASS`, `TONE_ALERT_CLASS` or `TONE_RING_CLASS` (selected option).
 
-| Status | Map |
+Each tone has one meaning:
+
+| Tone | Meaning |
 |---|---|
-| Net | `NET_STATUS_TONE` |
-| Net plan | `NET_SCHEDULER_STATUS_TONE` |
-| Branch membership request | `MEMBERSHIP_STATUS_TONE` |
-| User or branch role | `roleTone()` (`ROLE_TONE`) |
-| Contest period | `CONTEST_PERIOD_STATUS_TONE` |
-| Logbook entry | `LOGBOOK_ENTRY_STATUS_TONE` |
-| Observation severity, confidence, open or closed state | `OBSERVATION_SEVERITY_TONE`, `OBSERVATION_CONFIDENCE_TONE`, `OBSERVATION_STATUS_TONE` |
-| Publication of a disaster | `PUBLICATION_STATUS_TONE` |
-| Feedback on GitHub | `FEEDBACK_GITHUB_STATUS_TONE` |
+| `success` | live or positive: active, open, confirmed, delivered |
+| `warning` | waiting for someone: pending, grace, paused |
+| `danger` | failed, rejected, refuted |
+| `neutral` | finished, cancelled, inactive |
+| `info` | scheduled, upcoming |
+| `primary` | the user's own relationship: branch member, headquarters |
+| `high` | only in the severity scale |
+
+The maps: `NET_STATUS_TONE`, `NET_SCHEDULER_STATUS_TONE`, `MEMBERSHIP_STATUS_TONE`, `CONTEST_PERIOD_STATUS_TONE`, `LOGBOOK_ENTRY_STATUS_TONE`, `PUBLICATION_STATUS_TONE`, `FEEDBACK_GITHUB_STATUS_TONE`, `OBSERVATION_STATUS_TONE`, and `roleTone()` (`ROLE_TONE`). Ordered scales keep their scale mapping: `OBSERVATION_SEVERITY_TONE` and `OBSERVATION_CONFIDENCE_TONE`.
+
+Badge usage:
+- Roles are `neutral`. Badges for `super_admin`, `president` and `admin` show a `ShieldCheck` icon before the label (`roleShowsShield()`).
+- Call signs are not badges. They are text with `font-mono font-medium`.
+- Free-form labels (expertise areas, enum values, name template variables) are `neutral` `StatusBadge`s. A removable one holds an `IconButton` (`size="icon-xs"`) after the label. No hand-built pill.
+- `tone="primary"` is used only for branch membership and headquarters.
 
 ### Lint rule and exceptions
 
@@ -68,7 +76,7 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 ## Typography
 
 - Font: Rajdhani, bundled in `src/assets/fonts/` and declared with `@font-face` in `src/style.css`. Do not load other font families. An Orbitron font file is bundled but not referenced by `style.css`; do not use it without a decision.
-- Page title: `text-2xl lg:text-3xl font-bold` (the `AppLayout` title already applies this).
+- Page title: the `<h1>` in the `AppLayout` header, `text-lg font-bold truncate lg:text-3xl`, visible at every width. It comes from the `title` prop, else `t(route.meta.titleKey)`; the `#title` slot replaces its content. Titles are never uppercased. Every rendered page has exactly one `<h1>`: content adds no second one (a record name repeated in the content is a `<p>`), and `AuthLayout`'s brand title is a `<p>`.
 - Section headings use `SectionHeader`, never a hand-written `<h2>`/`<h3>`. Pick the level with `as` (`h2`/`h3`/`h4`) and the look with `size`:
   - `size="md"` (default): a section of a page. `text-base font-semibold text-foreground`, icon `size-4`.
   - `size="sm"`: a sub-heading inside a card, panel, sheet or form. `text-sm font-medium text-muted-foreground`, icon `size-4`.

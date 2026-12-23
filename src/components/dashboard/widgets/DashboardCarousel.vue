@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 import { EmptyState, IconButton } from '@/components/shared'
 import DashboardWidget from './DashboardWidget.vue'
+import { Skeleton } from '@/components/ui/skeleton'
 import type { RouteLocationRaw } from 'vue-router'
 
 const CAROUSEL_INTERVAL_MS = 4200
@@ -235,9 +236,9 @@ onUnmounted(() => {
 <template>
   <DashboardWidget :icon="icon" :title="title" :action="{ to, text: buttonText }">
     <div class="flex-1 min-h-0 flex flex-col items-center justify-center p-3">
-      <div v-if="isLoading" class="h-full min-h-40 flex items-center justify-center text-sm text-muted-foreground">
+      <div v-if="isLoading" class="h-full min-h-40 w-full flex items-center justify-center">
         <slot name="loading">
-          {{ t('common.loading') }}
+          <Skeleton class="size-40 rounded-lg" />
         </slot>
       </div>
       <template v-else-if="isEmpty">

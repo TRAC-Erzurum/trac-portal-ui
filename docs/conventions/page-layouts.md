@@ -14,15 +14,17 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 6. Load-more container (only when more pages exist).
 
 **Header**
-- Use the `title` prop with a `nav.*` key. The title is rendered as-is (not uppercased).
-- Do not set `breadcrumb-label` or `breadcrumb-items` on list pages; the breadcrumb is generated from the route.
+- Use the `title` prop with a `nav.*` key, or omit it to use `t(route.meta.titleKey)`. The title is rendered as-is (never uppercased).
+- List pages and the dashboard have no breadcrumb. Do not set `breadcrumb-label`; there is no `breadcrumb-items` prop.
 
 **Filter bar**
-- Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters, `#actions` for page actions. `layout="stacked"` (default) puts the search above the filters; `layout="inline"` keeps them in one wrapping row.
-- Select filters: `w-full sm:w-auto flex-1 min-w-30` (NetsPage), or `flex-1 sm:flex-none sm:w-30` to `sm:w-45` when a fixed width reads better. Keep widths consistent within one page. No `[Npx]` widths (see Spacing in `design-system.md`).
+- Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters, `#actions` for page actions. It has one layout; list filters are never laid out by hand.
+- Wide (`lg` and up): one wrapping row (`flex flex-wrap items-center gap-2`): search (`flex-1 min-w-60`), filters, actions pushed right. Select triggers are `w-45`; do not add width classes to filters or to `FilterBar`.
+- Narrow: full-width search and a "Filtreler" button (`SlidersHorizontal`, active count in parentheses) that opens a `DetailSheet` with the filters stacked. Filters apply immediately; the footer has "Filtreleri temizle" and "Kapat".
+- Pass `filters` (`ActiveFilter[]`, built with `filterChip` from `@/lib/filters`) for the values that differ from their default: they drive the count and the removable chips under the search row. When all filters share one model object, also pass `clear-all`.
+- Status tabs in a filter area use `SegmentedControl`.
 - The create button in `#actions` is the page's primary action: `variant="default" class="hidden lg:inline-flex"` with a `Plus` icon. Below `lg` the `MobileFab` replaces it.
 - Other page actions (import, export) are `variant="outline"`. EmptyState actions are `outline` too.
-- Some pages place filters in two rows on desktop; if you do, keep the same `gap-2` rhythm.
 
 **Count line**
 - Format: `{{ items.length }}/{{ total }} {{ t('<feature>.nameEntity') }}`, shown as `text-sm text-muted-foreground` when `!isLoading`. The "shown / total" form is the convention on list pages.
@@ -43,12 +45,13 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 ## 2. Detail page
 
 - Wrapper `div` with `space-y-6`.
-- Header: `AppLayout` with the `title` prop or a custom `#title` slot, plus `:breadcrumb-label` set to the record name or identifier.
+- Header: `AppLayout` with the record name as `title` (or in the `#title` slot), plus `:breadcrumb-label` set to the record name or identifier. The content adds no second `<h1>`.
+- Breadcrumb: built from route meta. Each detail route sets `meta.parent` (the parent route name); the trail is the parent (`t(parent.meta.titleKey)`, linked) then the current page (`breadcrumb-label`, else `t(meta.titleKey)`). Only routes with `meta.parent` show it: `/nets/:id`, `/operators/:id`, `/operators/:id/inventory`, `/contests/:id`, `/branches/:id`, `/branches/:id/inventory`, `/disasters/:id`, `/admin/feedback/:id`. No "home" root crumb.
 - A custom title slot is acceptable when badges or status are needed (e.g. `BranchDetailPage`). A page-specific header component (e.g. `NetHeader`) is also acceptable.
 - Header actions: one `ActionMenu` (`:visible="2"`): at most two `outline` buttons on wide screens, the rest in "⋯", everything in "⋯" below `lg`. Do not keep a second copy of the buttons for mobile. Section-level actions go in the `SectionHeader` `#actions` slot as `variant="outline" size="sm"`.
 - Sections: `<section>` blocks separated by `<Separator class="my-8" />`. Section titles use `SectionHeader`.
 - Info grids: `grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8`, each field a label (`text-xs text-muted-foreground`) over a value (`font-medium`).
-- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a filter row `flex flex-wrap items-center gap-2 mb-4` with a search input (`flex-1 min-w-50`) and fixed-width selects.
+- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a `FilterBar`.
 - Loading state: skeleton blocks that match the final layout (`bg-muted rounded-md animate-pulse`, `rounded-lg` for box-sized blocks).
 - No `Card` wrappers around sections.
 
@@ -62,3 +65,10 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 - Mobile: default (below 640px). `sm:` 640px, `md:` 768px, `lg:` 1024px, `xl:` 1280px.
 - Mobile only: `lg:hidden`. Desktop only: `hidden lg:flex`.
+
+## No horizontal scrolling
+
+- Content that does not fit wraps or reflows; it never scrolls sideways. Do not use `overflow-x-auto`, `overflow-x-scroll`, `snap-x` or CSS `overflow-x: auto`. Pages must work at 320px wide.
+- Carousels and photo galleries swipe sideways as their normal way of working; that is not overflow (`DashboardCarousel`).
+- A table that would not fit becomes a list of compact `Card`s, one per row, with the fields in `flex flex-wrap gap-x-3 gap-y-1` (import previews). A narrow table keeps only its key columns and puts the other values on a second line (`text-xs text-muted-foreground`), as in contest standings.
+- Long words, URLs and code wrap (`wrap-anywhere`; code blocks `white-space: pre-wrap; overflow-wrap: anywhere`). Toolbars and button rows use `flex flex-wrap`.

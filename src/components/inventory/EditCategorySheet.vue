@@ -48,6 +48,7 @@ const {
   clearPhoto,
   uploadPhoto,
   toPropertyDefinitions,
+  validation,
 } = useCategoryForm()
 /** The stored photo was removed in the form; sent with the PATCH on save. */
 const removeStoredPhoto = ref(false)
@@ -88,6 +89,7 @@ function initForm() {
   properties.value = (props.category.propertyDefinitions || []).map((p) => ({ ...p }))
   clearPhoto()
   removeStoredPhoto.value = false
+  validation.resetValidation()
 }
 
 watch(
@@ -104,7 +106,7 @@ function removePhoto() {
 }
 
 async function handleSave() {
-  if (!name.value.trim() || isSaving.value) return
+  if (isSaving.value || !validation.submitForm()) return
 
   isSaving.value = true
   try {
@@ -136,7 +138,6 @@ async function handleSave() {
     :description="category.name"
     novalidate
     :submitting="isSaving"
-    :submit-disabled="!name.trim()"
     @update:open="emit('update:open', $event)"
     @submit="handleSave"
   >
@@ -149,6 +150,8 @@ async function handleSave() {
       :photo-url="photoUrl"
       @photo-selected="selectPhoto"
       @photo-removed="removePhoto"
+      :name-error="validation.errorOf('name')"
+      @name-blur="validation.touchField('name')"
     />
   </FormSheet>
 </template>

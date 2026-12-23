@@ -61,7 +61,7 @@ const copyLink = async () => {
       <img
         v-if="shareQrDataUrl"
         :src="shareQrDataUrl"
-        alt="QR Code"
+          :alt="t('netDetail.shareQrAlt')"
         class="size-64 object-contain"
       />
     </div>

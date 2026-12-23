@@ -14,7 +14,7 @@ import {
 } from 'lucide-vue-next'
 import IconButton from '@/components/shared/IconButton.vue'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
-import { Label } from '@/components/ui/label'
+import { FormField } from '@/components/shared'
 import {
   applyHeadingToFirstLine,
   applyLineBlockTransform,
@@ -33,10 +33,13 @@ const props = defineProps<{
   label: string
   placeholder: string
   inputId: string
+  required?: boolean
+  error?: string
 }>()
 
 const emit = defineEmits<{
   'update:modelValue': [value: string]
+  blur: []
 }>()
 
 const { t } = useI18n()
@@ -129,12 +132,15 @@ const hasFooter = computed(() => !!slots.footer)
 </script>
 
 <template>
-  <div
-    class="flex min-h-[min(42vh,280px)] flex-1 flex-col space-y-2 overflow-hidden sm:min-h-0"
+  <FormField
+    :id="inputId"
+    :label="label"
+    :required="required"
+    :error="error"
+    label-class="text-xs text-muted-foreground font-normal"
+    class="flex min-h-[min(42vh,280px)] flex-1 flex-col overflow-hidden sm:min-h-0"
+    @blur="emit('blur')"
   >
-    <Label :for="inputId" class="text-xs text-muted-foreground font-normal">
-      {{ label }}
-    </Label>
 
     <div
       class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-input bg-background"
@@ -156,7 +162,7 @@ const hasFooter = computed(() => !!slots.footer)
           v-show="panel === 'write'"
           role="toolbar"
           :aria-label="t('feedback.toolbarAria')"
-          class="-mx-1 flex max-w-full flex-nowrap items-center justify-end gap-px overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible"
+          class="flex max-w-full flex-wrap items-center justify-end gap-px"
         >
           <IconButton
             :label="t('feedback.toolbarHeading')"
@@ -232,6 +238,8 @@ const hasFooter = computed(() => !!slots.footer)
             ref="textareaRef"
             :value="modelValue"
             :placeholder="placeholder"
+            :aria-required="required || undefined"
+            :aria-invalid="!!error || undefined"
             :class="cn(
               'min-h-35 sm:min-h-50 w-full max-h-full flex-1 resize-none overflow-y-auto border-0 bg-transparent px-3 py-3 text-sm leading-relaxed',
               'placeholder:text-muted-foreground',
@@ -273,7 +281,7 @@ const hasFooter = computed(() => !!slots.footer)
         <slot name="footer" />
       </div>
     </div>
-  </div>
+  </FormField>
 </template>
 
 <style scoped>
@@ -312,7 +320,8 @@ const hasFooter = computed(() => !!slots.footer)
   padding: 0.75rem;
   border-radius: 0.375rem;
   background: hsl(var(--muted));
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 0.8125rem;
 }
 .feedback-md-preview-inner :deep(pre code) {

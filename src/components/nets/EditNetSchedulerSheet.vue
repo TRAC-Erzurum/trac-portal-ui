@@ -4,12 +4,14 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FormField, FormSheet } from '@/components/shared'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import NameTemplateInput from '@/components/nets/NameTemplateInput.vue'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
 import { useFormValidation } from '@/composables'
+import { nameTemplateDateParts } from '@/lib/scheduler-name'
 
 const SCHEDULER_PLACEHOLDER_KEYS = [
   'branch_name',
@@ -63,7 +65,7 @@ const emit = defineEmits<{
   'updated': []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const scheduler = ref<Scheduler | null>(null)
 const name = ref('')
@@ -74,11 +76,7 @@ const namePreview = computed(() => {
   if (!s?.startDate) return name.value.replace(/\{\{[^}]*\}\}/g, '')
   const branchName = s.branch?.name ?? ''
   const branchCallsign = branchCallSignDisplay.value
-  const date = new Date(s.startDate + 'T12:00:00')
-  const day = String(date.getDate()).padStart(2, '0')
-  const month = date.toLocaleDateString('tr-TR', { month: 'long' })
-  const year = String(date.getFullYear())
-  const dayOfWeek = date.toLocaleDateString('tr-TR', { weekday: 'long' })
+  const { day, month, year, dayOfWeek } = nameTemplateDateParts(s.startDate, locale.value)
   const time = (scheduledTime.value || (s.scheduledTime?.slice(0, 5) ?? '20:00'))
   const operatorCallsign = s.operator?.callSign ?? ''
   const operatorName = s.operator?.fullName ?? ''
@@ -100,7 +98,6 @@ const recurrence = ref<'one_time' | 'daily' | 'weekly' | 'monthly'>('one_time')
 const endDate = ref('')
 const isLoading = ref(false)
 const isLoadingDetail = ref(false)
-const isSubmitted = ref(false)
 
 /** Sentinel for "no template"; SelectItem cannot use value="" */
 const NO_TEMPLATE_VALUE = '__none__'
@@ -139,13 +136,10 @@ const validators = computed(() => ({
   ],
 }))
 
-const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormValidation(
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   validators.value,
   { name: name, callSign: callSignField }
 )
-
-const errorOf = (fieldName: string) =>
-  shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
 
 const scheduledTimeDisplay = computed(() => {
   const raw = scheduler.value?.scheduledTime ?? '20:00:00'
@@ -240,8 +234,7 @@ const loadScheduler = async () => {
 
 watch([() => props.open, () => props.schedulerId], () => {
   if (props.open && props.schedulerId) {
-    isSubmitted.value = false
-    fieldErrors.value = {}
+    resetValidation()
     loadScheduler()
   } else {
     scheduler.value = null
@@ -249,10 +242,8 @@ watch([() => props.open, () => props.schedulerId], () => {
 })
 
 async function handleSubmit() {
-  isSubmitted.value = true
-
   // Validate form
-  const isFormValid = validateForm()
+  const isFormValid = submitForm()
   if (!isFormValid) {
     return
   }
@@ -279,7 +270,7 @@ async function handleSubmit() {
           ? manualCallSign.value.trim().toUpperCase()
           : null,
     })
-    toast.success(t('common.save'))
+    toast.success(t('scheduler.updateSuccess'))
     emit('updated')
     emit('update:open', false)
   } catch (e) {
@@ -302,8 +293,10 @@ async function handleSubmit() {
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >
-    <div v-if="isLoadingDetail" class="py-2 text-sm text-muted-foreground">
-      {{ t('common.loading') }}
+    <div v-if="isLoadingDetail" class="space-y-4 py-2">
+      <Skeleton class="h-9 w-full" />
+      <Skeleton class="h-9 w-full" />
+      <Skeleton class="h-9 w-full" />
     </div>
 
     <template v-else-if="scheduler">
@@ -311,7 +304,7 @@ async function handleSubmit() {
         <Input v-bind="field" :model-value="branchDisplayName" type="text" disabled class="w-full" />
       </FormField>
 
-      <FormField id="callSign" v-slot="{ field }" :label="t('nets.branchCallSign')" :error="errorOf('callSign')">
+      <FormField id="callSign" v-slot="{ field }" :label="t('nets.branchCallSign')" required :error="errorOf('callSign')" @blur="touchField('callSign')">
         <Select v-model="selectedCallSignId" :disabled="!branchDisplayName || isLoadingCallSigns">
           <SelectTrigger v-bind="field" class="w-full">
             <SelectValue :placeholder="t('nets.selectCallSign')" />
@@ -335,7 +328,9 @@ async function handleSubmit() {
       <FormField
         group
         :label="t('nets.nameTemplate')"
+        required
         :error="errorOf('name')"
+        @blur="touchField('name')"
         :hint="`${t('nets.namePreview')}: ${namePreview}`"
         class="min-w-0 break-words"
       >
@@ -388,7 +383,7 @@ async function handleSubmit() {
         <Input v-bind="field" v-model="endDate" type="date" class="w-full" />
       </FormField>
 
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid gap-4 sm:grid-cols-2">
         <FormField id="scheduledTime" v-slot="{ field }" :label="t('nets.scheduledTime')">
           <Input v-bind="field" v-model="scheduledTime" type="time" class="w-full" />
         </FormField>

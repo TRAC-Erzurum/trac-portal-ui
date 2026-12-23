@@ -52,6 +52,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
     :title="t('dashboard.stats.topStreak')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
   >
     <template v-if="data.length">
       <div class="space-y-1">

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { ChevronRight, MapPin, Radio, Trash2, Users } from 'lucide-vue-next'
+import { ChevronRight, MapPin, Radio, ShieldCheck, Trash2, Users } from 'lucide-vue-next'
 import { Card } from '@/components/ui/card'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useI18n } from 'vue-i18n'
@@ -9,7 +9,7 @@ import StatusBadge from '@/components/shared/StatusBadge.vue'
 import ActionMenu, { type ActionMenuItem } from './ActionMenu.vue'
 import { getMapLocatorUrl } from '@/lib/maidenhead'
 import { formatCallSign, type CallSignParts } from '@/lib/formatters'
-import { roleTone } from '@/lib/status-tones'
+import { roleShowsShield, roleTone } from '@/lib/status-tones'
 
 interface Props {
   id: string
@@ -98,6 +98,7 @@ const mapLocatorUrl = computed(() => {
           </RouterLink>
           <span v-else class="font-semibold">{{ formattedCallSign }}</span>
           <StatusBadge v-if="badgeRole" :tone="roleTone(badgeRole)" size="sm">
+            <template v-if="roleShowsShield(badgeRole)" #icon><ShieldCheck /></template>
             {{ t(`roles.${badgeRole}`) }}
           </StatusBadge>
           <span v-if="(attendedCount && attendedCount > 0) || (managedCount && managedCount > 0)" class="flex items-center gap-2 text-xs text-muted-foreground">

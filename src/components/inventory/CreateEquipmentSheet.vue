@@ -2,13 +2,14 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Link2, Loader2, Search } from 'lucide-vue-next'
+import { Link2, Search } from 'lucide-vue-next'
 import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import { useEquipmentForm } from '@/components/inventory/useEquipmentForm'
 import { EmptyState, FormSheet, SectionHeader } from '@/components/shared'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
+import { requiredRule, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -51,6 +52,7 @@ const {
   fetchCategories,
   fetchStatuses,
   fetchEffectiveProperties,
+  photoError,
   addPhotos,
   removePhoto,
   clearPhotos,
@@ -64,6 +66,7 @@ const RELATION_NONE = 'none'
 
 const ownerEquipment = ref<OwnerEquipmentItem[]>([])
 const isLoadingOwnerEquipment = ref(false)
+const ownerEquipmentFailed = ref(false)
 const relationSearchQuery = ref('')
 const relationSelection = ref<Record<string, string>>({})
 
@@ -103,6 +106,7 @@ async function fetchOwnerEquipment() {
     return
   }
   isLoadingOwnerEquipment.value = true
+  ownerEquipmentFailed.value = false
   try {
     const endpoint =
       props.ownerType === 'operator'
@@ -112,6 +116,7 @@ async function fetchOwnerEquipment() {
     ownerEquipment.value = res.data || []
   } catch {
     ownerEquipment.value = []
+    ownerEquipmentFailed.value = true
   } finally {
     isLoadingOwnerEquipment.value = false
   }
@@ -150,8 +155,16 @@ watch(categoryId, (newId) => {
   }
 })
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    categoryId: [(value) => requiredRule(t('form.validation.required'))(value)],
+    statusId: [(value) => requiredRule(t('form.validation.required'))(value)],
+  },
+  { categoryId, statusId },
+)
+
 async function handleSave() {
-  if (!categoryId.value || !statusId.value || isSaving.value) return
+  if (isSaving.value || !submitForm()) return
 
   isSaving.value = true
   try {
@@ -212,6 +225,7 @@ function resetForm() {
   clearPhotos()
   relationSelection.value = {}
   relationSearchQuery.value = ''
+  resetValidation()
 }
 
 function handleOpenChange(value: boolean) {
@@ -241,7 +255,6 @@ onMounted(() => {
     :description="t('inventory.equipment')"
     novalidate
     :submitting="isSaving"
-    :submit-disabled="!categoryId || !statusId"
     @update:open="handleOpenChange"
     @submit="handleSave"
   >
@@ -256,17 +269,19 @@ onMounted(() => {
       :categories="categories"
       :statuses="statuses"
       :effective-properties="effectiveProperties"
+      :photo-error="photoError"
       :new-photo-urls="photoPreviewUrls"
       :new-photo-count="photoFiles.length"
       @add-photos="addPhotos($event)"
       @remove-new-photo="removePhoto"
+      :errors="{ categoryId: errorOf('categoryId'), statusId: errorOf('statusId') }"
+      @field-blur="touchField"
     >
       <template #after-details>
-        <Separator class="my-4" />
-        <div>
-          <SectionHeader size="sm" as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
+        <section class="space-y-4">
+          <SectionHeader size="sm" as="h3" :icon="Link2" :title="t('inventory.relatedEquipment')" />
 
-          <div class="relative mb-3">
+          <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               v-model="relationSearchQuery"
@@ -277,12 +292,11 @@ onMounted(() => {
             />
           </div>
 
-          <div
-            v-if="isLoadingOwnerEquipment"
-            class="flex items-center justify-center py-6"
-          >
-            <Loader2 class="size-4 animate-spin text-muted-foreground" />
+          <div v-if="isLoadingOwnerEquipment" class="space-y-1">
+            <Skeleton v-for="i in 3" :key="i" class="h-10" />
           </div>
+
+          <EmptyState v-else-if="ownerEquipmentFailed" compact variant="error" @retry="fetchOwnerEquipment" />
 
           <div v-else-if="filteredOwnerEquipment.length" class="space-y-1">
             <div
@@ -328,7 +342,7 @@ onMounted(() => {
           </div>
 
           <EmptyState v-else compact :icon="Link2" :message="t('inventory.noRelationsYet')" />
-        </div>
+        </section>
       </template>
     </EquipmentFormFields>
   </FormSheet>

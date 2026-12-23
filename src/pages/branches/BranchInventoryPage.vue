@@ -1,6 +1,7 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Building2, Package, Plus, Users } from 'lucide-vue-next'
@@ -17,7 +18,7 @@ import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vu
 import { useAsyncStaleGuard } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
 import { flattenCategoriesWithLevel } from '@/lib/category-utils'
 
 interface Branch {
@@ -70,7 +71,9 @@ const isBranchAdmin = computed(() =>
 )
 
 const branch = ref<Branch | null>(null)
-const isLoadingBranch = ref(true)
+const branchState = ref<LoadState>('loading')
+const branchEquipmentFailed = ref(false)
+const memberEquipmentFailed = ref(false)
 const categories = ref<EquipmentCategory[]>([])
 const categoryOptions = computed(() => flattenCategoriesWithLevel(categories.value))
 const statuses = ref<EquipmentStatus[]>([])
@@ -120,19 +123,16 @@ function buildCategoryPath(category: Equipment['category']): string {
 }
 
 async function fetchBranch() {
-  isLoadingBranch.value = true
+  branchState.value = 'loading'
   try {
     branch.value = await api.get<Branch>(`/branches/${branchId.value}`)
     if (branch.value?.isHeadquarters) {
       router.replace(`/branches/${branchId.value}`)
       return
     }
+    branchState.value = 'ready'
   } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
-    router.push('/branches')
-  } finally {
-    isLoadingBranch.value = false
+    branchState.value = loadFailureState(e)
   }
 }
 
@@ -142,6 +142,7 @@ async function fetchBranchEquipment(append = false) {
     isLoadingMoreBranch.value = true
   } else {
     isLoadingBranch_.value = true
+    branchEquipmentFailed.value = false
     branchPage.value = 1
   }
 
@@ -171,8 +172,11 @@ async function fetchBranchEquipment(append = false) {
     if (!branchEquipmentListGuard.isCurrent(token)) {
       return
     }
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+    if (append) toast.error(translateError((e as ApiError).message))
+    else {
+      branchEquipment.value = []
+      branchEquipmentFailed.value = true
+    }
   } finally {
     if (branchEquipmentListGuard.isCurrent(token)) {
       isLoadingBranch_.value = false
@@ -187,6 +191,7 @@ async function fetchMemberEquipment(append = false) {
     isLoadingMoreMember.value = true
   } else {
     isLoadingMember.value = true
+    memberEquipmentFailed.value = false
     memberPage.value = 1
   }
 
@@ -216,8 +221,11 @@ async function fetchMemberEquipment(append = false) {
     if (!memberEquipmentListGuard.isCurrent(token)) {
       return
     }
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+    if (append) toast.error(translateError((e as ApiError).message))
+    else {
+      memberEquipment.value = []
+      memberEquipmentFailed.value = true
+    }
   } finally {
     if (memberEquipmentListGuard.isCurrent(token)) {
       isLoadingMember.value = false
@@ -343,31 +351,49 @@ watch([memberCategoryFilter, memberStatusFilter], () => {
   fetchMemberEquipment()
 })
 
-onMounted(() => {
+function loadPage() {
   fetchBranch()
   fetchCategories()
   fetchStatuses()
   fetchBranchEquipment()
   fetchMemberEquipment()
-})
+}
+
+const categoryName = (id: string) => categoryOptions.value.find((o) => o.category.id === id)?.category.name ?? ''
+const statusName = (id: string) => statuses.value.find((o) => o.id === id)?.name ?? ''
+const branchFilters = computed(() => [
+  ...filterChip('category', branchCategoryFilter, 'all', categoryName),
+  ...filterChip('status', branchStatusFilter, 'all', statusName),
+])
+const memberFilters = computed(() => [
+  ...filterChip('category', memberCategoryFilter, 'all', categoryName),
+  ...filterChip('status', memberStatusFilter, 'all', statusName),
+])
+
+onMounted(loadPage)
 </script>
 
 <template>
   <AppLayout
     :title="t('inventory.branchInventory')"
-    :breadcrumb-items="[
-      { label: t('nav.home'), to: '/dashboard' },
-      { label: t('nav.branches'), to: '/branches' },
-      { label: branch?.name || '...', to: `/branches/${branchId}` },
-    ]"
     :breadcrumb-label="t('inventory.title')"
   >
-    <div class="space-y-4">
+    <EmptyState v-if="branchState === 'notFound'" :message="t('error.notFound')">
+      <template #action>
+        <Button as-child variant="outline" size="sm">
+          <RouterLink to="/branches">{{ t('common.backToList') }}</RouterLink>
+        </Button>
+      </template>
+    </EmptyState>
+
+    <EmptyState v-else-if="branchState === 'error'" variant="error" @retry="loadPage" />
+
+    <div v-else class="space-y-4">
       <!-- Branch Equipment Section -->
       <section>
         <SectionHeader :icon="Building2" :title="t('inventory.branchInventory')" />
 
-        <FilterBar>
+        <FilterBar :filters="branchFilters">
           <template #search>
             <SearchInput
               v-model="branchSearch"
@@ -375,7 +401,7 @@ onMounted(() => {
             />
           </template>
           <Select v-model="branchCategoryFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allCategories')" />
             </SelectTrigger>
             <SelectContent>
@@ -390,7 +416,7 @@ onMounted(() => {
             </SelectContent>
           </Select>
           <Select v-model="branchStatusFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
@@ -417,6 +443,7 @@ onMounted(() => {
           <EquipmentCardSkeleton v-for="i in 6" :key="i" />
         </div>
 
+        <EmptyState v-else-if="branchEquipmentFailed" variant="error" @retry="fetchBranchEquipment()" />
         <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -451,7 +478,7 @@ onMounted(() => {
       <section>
         <SectionHeader :icon="Users" :title="t('inventory.memberEquipment')" />
 
-        <FilterBar class="lg:w-1/2">
+        <FilterBar :filters="memberFilters">
           <template #search>
             <SearchInput
               v-model="memberSearch"
@@ -459,7 +486,7 @@ onMounted(() => {
             />
           </template>
           <Select v-model="memberCategoryFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allCategories')" />
             </SelectTrigger>
             <SelectContent>
@@ -474,7 +501,7 @@ onMounted(() => {
             </SelectContent>
           </Select>
           <Select v-model="memberStatusFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
@@ -490,6 +517,7 @@ onMounted(() => {
           <EquipmentCardSkeleton v-for="i in 6" :key="i" />
         </div>
 
+        <EmptyState v-else-if="memberEquipmentFailed" variant="error" @retry="fetchMemberEquipment()" />
         <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="t('inventory.emptyState')" />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
