@@ -97,8 +97,8 @@ function getCategoryPhotoUrl(category: Category): string | null {
           size="icon-xs"
           :aria-expanded="isExpanded(category.id)"
         >
-          <ChevronDown v-if="isExpanded(category.id)" class="h-4 w-4 text-muted-foreground" />
-          <ChevronRight v-else class="h-4 w-4 text-muted-foreground" />
+          <ChevronDown v-if="isExpanded(category.id)" class="size-4 text-muted-foreground" />
+          <ChevronRight v-else class="size-4 text-muted-foreground" />
         </IconButton>
         <div v-else class="w-5" />
 
@@ -106,11 +106,11 @@ function getCategoryPhotoUrl(category: Category): string | null {
           v-if="getCategoryPhotoUrl(category)"
           :src="getCategoryPhotoUrl(category)!"
           :alt="category.name"
-          class="h-8 w-8 object-cover rounded-md flex-shrink-0 border"
+          class="size-8 object-cover rounded-md flex-shrink-0 border"
         />
         <FolderOpen
           v-else
-          class="h-4 w-4 text-muted-foreground flex-shrink-0"
+          class="size-4 text-muted-foreground flex-shrink-0"
           :aria-hidden="true"
         />
 
@@ -129,10 +129,10 @@ function getCategoryPhotoUrl(category: Category): string | null {
 
         <div class="flex items-center gap-1 shrink-0">
           <IconButton :label="t('inventory.editCategory')" @click.stop="emit('edit', category)">
-            <Edit class="h-4 w-4" />
+            <Edit class="size-4" />
           </IconButton>
           <IconButton :label="t('inventory.deleteCategory')" variant="destructive" @click.stop="emit('delete', category)">
-            <Trash2 class="h-4 w-4" />
+            <Trash2 class="size-4" />
           </IconButton>
         </div>
       </div>

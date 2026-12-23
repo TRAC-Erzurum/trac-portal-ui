@@ -52,7 +52,7 @@ function handleSelect(type: ObservationType) {
       >
         <component
           :is="iconForType(obsType)"
-          class="h-5 w-5 text-muted-foreground shrink-0"
+          class="size-5 text-muted-foreground shrink-0"
           aria-hidden="true"
         />
         <span class="text-3xs font-medium leading-tight">
@@ -77,7 +77,7 @@ function handleSelect(type: ObservationType) {
       >
         <component
           :is="iconForType(obsType)"
-          class="h-4 w-4 text-muted-foreground shrink-0"
+          class="size-4 text-muted-foreground shrink-0"
           aria-hidden="true"
         />
         <span class="text-xs font-medium leading-tight">

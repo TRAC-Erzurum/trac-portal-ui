@@ -90,9 +90,9 @@ const displayCurrentLabel = computed(() => {
       </router-link>
       <ChevronRight
         v-if="index < breadcrumbItems.length - 1 || displayCurrentLabel"
-        class="h-3 w-3 sm:h-3.5 sm:w-3.5"
+        class="size-3.5"
       />
     </template>
-    <span v-if="displayCurrentLabel" class="text-foreground truncate max-w-[200px] sm:max-w-none">{{ displayCurrentLabel }}</span>
+    <span v-if="displayCurrentLabel" class="text-foreground truncate max-w-50 sm:max-w-none">{{ displayCurrentLabel }}</span>
   </nav>
 </template>

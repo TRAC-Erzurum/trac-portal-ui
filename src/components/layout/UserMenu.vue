@@ -39,7 +39,7 @@ async function handleLogout() {
     <DropdownMenuTrigger class="focus:outline-none">
       <UserAvatar 
         :picture="authStore.user?.picture" 
-        class="h-8 w-8 cursor-pointer ring-2 ring-muted-foreground/40" 
+        class="size-8 cursor-pointer ring-2 ring-muted-foreground/40" 
       />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">
@@ -53,11 +53,11 @@ async function handleLogout() {
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuItem @click="handleAccountClick" class="cursor-pointer">
-        <UserCircle class="mr-2 h-4 w-4" />
+        <UserCircle class="mr-2 size-4" />
         {{ t('nav.account') }}
       </DropdownMenuItem>
       <DropdownMenuItem v-if="authStore.user?.operator?.id" @click="router.push('/logbook')" class="cursor-pointer">
-        <BookOpen class="mr-2 h-4 w-4" />
+        <BookOpen class="mr-2 size-4" />
         {{ t('nav.logbook') }}
       </DropdownMenuItem>
       <template v-if="authStore.isSuperAdmin">
@@ -66,25 +66,25 @@ async function handleLogout() {
           {{ t('nav.administration') }}
         </DropdownMenuLabel>
         <DropdownMenuItem @click="router.push('/admin/inventory')" class="cursor-pointer">
-          <ClipboardList class="mr-2 h-4 w-4" />
+          <ClipboardList class="mr-2 size-4" />
           {{ t('inventory.inventoryManagement') }}
         </DropdownMenuItem>
         <DropdownMenuItem @click="router.push('/admin/users')" class="cursor-pointer">
-          <UserCog class="mr-2 h-4 w-4" />
+          <UserCog class="mr-2 size-4" />
           {{ t('nav.userManagement') }}
         </DropdownMenuItem>
         <DropdownMenuItem @click="router.push('/admin/oidc-clients')" class="cursor-pointer">
-          <KeyRound class="mr-2 h-4 w-4" />
+          <KeyRound class="mr-2 size-4" />
           {{ t('nav.oidcClients') }}
         </DropdownMenuItem>
         <DropdownMenuItem @click="router.push('/admin/feedback')" class="cursor-pointer">
-          <Inbox class="mr-2 h-4 w-4" />
+          <Inbox class="mr-2 size-4" />
           {{ t('nav.feedback') }}
         </DropdownMenuItem>
       </template>
       <DropdownMenuSeparator />
-      <DropdownMenuItem @click="handleLogout" class="cursor-pointer text-destructive focus:text-destructive">
-        <LogOut class="mr-2 h-4 w-4" />
+      <DropdownMenuItem @click="handleLogout" variant="destructive" class="cursor-pointer">
+        <LogOut class="mr-2 size-4" />
         {{ t('auth.logout') }}
       </DropdownMenuItem>
     </DropdownMenuContent>

@@ -82,8 +82,8 @@ onMounted(loadContext)
       </p>
 
       <div v-else-if="errorMessage" class="text-center space-y-3">
-        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-destructive/10">
-          <ShieldX class="h-7 w-7 text-destructive" />
+        <div class="inline-flex items-center justify-center size-14 rounded-full bg-destructive/10">
+          <ShieldX class="size-8 text-destructive" />
         </div>
         <h1 class="text-xl font-bold">{{ t('oidc.consent.errorTitle') }}</h1>
         <p class="text-muted-foreground">{{ errorMessage }}</p>
@@ -91,8 +91,8 @@ onMounted(loadContext)
 
       <div v-else class="space-y-6">
         <div class="text-center space-y-3">
-          <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/10">
-            <ShieldCheck class="h-7 w-7 text-primary" />
+          <div class="inline-flex items-center justify-center size-14 rounded-full bg-primary/10">
+            <ShieldCheck class="size-8 text-primary" />
           </div>
           <h1 class="text-xl font-bold break-words">{{ t('oidc.consent.heading', { client: clientName }) }}</h1>
         </div>

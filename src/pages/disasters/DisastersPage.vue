@@ -101,7 +101,7 @@ onMounted(() => {
             :aria-selected="statusTab === 'active'"
             class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
             :class="statusTab === 'active'
-              ? 'bg-background text-foreground shadow-sm'
+              ? 'bg-background text-foreground '
               : 'text-muted-foreground hover:text-foreground'"
             @click="statusTab = 'active'"
           >
@@ -113,7 +113,7 @@ onMounted(() => {
             :aria-selected="statusTab === 'archived'"
             class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
             :class="statusTab === 'archived'
-              ? 'bg-background text-foreground shadow-sm'
+              ? 'bg-background text-foreground '
               : 'text-muted-foreground hover:text-foreground'"
             @click="statusTab = 'archived'"
           >
@@ -127,7 +127,7 @@ onMounted(() => {
             class="trac-page-action-btn hidden lg:flex"
             @click="showCreateSheet = true"
           >
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('disaster.create') }}
           </Button>
         </div>

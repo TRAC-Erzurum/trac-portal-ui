@@ -129,9 +129,9 @@ function openFeedbackSheet() {
     props.mobileOpen ? 'flex lg:flex' : 'hidden lg:flex',
     effectiveExpanded ? 'w-64' : 'w-16'
   ]" @mouseenter="sidebarHovered = true" @mouseleave="sidebarHovered = false">
-    <div class="h-[57px] lg:h-[65px] flex items-center flex-shrink-0">
+    <div class="h-14.25 lg:h-16.25 flex items-center flex-shrink-0">
       <div :class="['flex items-center gap-3 py-2 text-sm font-medium', effectiveExpanded ? 'px-3' : 'justify-center px-0 w-full']" @click="$router.push('/dashboard')" style="user-select: none; cursor: pointer;">
-        <img src="/logo-s.svg" alt="TRAC" class="h-7 w-7 flex-shrink-0" />
+        <img src="/logo-s.svg" alt="TRAC" class="size-7 flex-shrink-0" />
         <span v-if="effectiveExpanded" class="text-lg lg:text-xl font-extrabold tracking-wide truncate">TRAC</span>
       </div>
     </div>
@@ -147,7 +147,7 @@ function openFeedbackSheet() {
               ? 'text-sidebar-foreground/50 hover:bg-sidebar-accent/30'
               : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
         ]" :title="!effectiveExpanded ? item.label : undefined">
-          <component :is="item.icon" class="h-5 w-5 flex-shrink-0" />
+          <component :is="item.icon" class="size-5 flex-shrink-0" />
           <span v-if="effectiveExpanded" class="truncate">{{ item.label }}</span>
         </a>
         <template v-if="effectiveExpanded">
@@ -183,7 +183,7 @@ function openFeedbackSheet() {
         :title="!effectiveExpanded ? t('feedback.openSheet') : undefined"
         @click="openFeedbackSheet"
       >
-        <MessageSquareText class="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+        <MessageSquareText class="size-5 flex-shrink-0" aria-hidden="true" />
         <span v-if="effectiveExpanded" class="truncate">{{ t('feedback.openSheet') }}</span>
       </button>
       <IconButton
@@ -192,7 +192,7 @@ function openFeedbackSheet() {
         class="w-full h-9"
         @click="toggleCollapse"
       >
-        <component :is="isMobile ? PanelLeftClose : (collapsed ? PanelLeft : PanelLeftClose)" class="h-4 w-4" />
+        <component :is="isMobile ? PanelLeftClose : (collapsed ? PanelLeft : PanelLeftClose)" class="size-4" />
       </IconButton>
     </div>
   </aside>

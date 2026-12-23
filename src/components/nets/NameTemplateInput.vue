@@ -187,7 +187,7 @@ function onDrop(e: DragEvent) {
 
     <!-- Input area: text segments + var badges (no gap to avoid extra space) -->
     <div
-      class="flex flex-wrap items-center min-h-9 w-full rounded-md border border-input bg-transparent px-3 py-1.5 text-sm shadow-xs transition-[color,box-shadow] outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background [&>*]:shrink-0"
+      class="flex flex-wrap items-center min-h-9 w-full rounded-md border border-input bg-transparent px-3 py-1.5 text-sm transition-[color,box-shadow] outline-none focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 focus-within:ring-offset-background [&>*]:shrink-0"
       @dragover.prevent
       @drop="onDrop"
     >
@@ -221,7 +221,7 @@ function onDrop(e: DragEvent) {
             tabindex="-1"
             @click="removeVar(i)"
           >
-            <X class="h-3 w-3" />
+            <X class="size-3.5" />
           </IconButton>
         </span>
       </template>

@@ -136,7 +136,7 @@ watch(
       @click="toggle"
     >
       <ChevronRight
-        class="h-4 w-4 shrink-0 transition-transform"
+        class="size-4 shrink-0 transition-transform"
         :class="{ 'rotate-90': expanded }"
         aria-hidden="true"
       />

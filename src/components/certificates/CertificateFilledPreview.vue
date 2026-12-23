@@ -97,7 +97,7 @@ const CERTIFICATE_BOX_CLASS = 'absolute'
         }"
       >
         <div
-          class="flex h-full w-full items-start whitespace-nowrap overflow-hidden"
+          class="flex size-full items-start whitespace-nowrap overflow-hidden"
           :class="getAlignmentClass(el.textAlign)"
           :style="{
             fontSize: `${scaledFontSize(el.fontSize || 12)}px`,

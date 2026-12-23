@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
             :disabled="disabled || searching || !query.trim()"
             @click="runSearch"
           >
-            <Search class="h-4 w-4" aria-hidden="true" />
+            <Search class="size-4" aria-hidden="true" />
             {{ t('location.search') }}
           </Button>
         </div>
@@ -439,7 +439,7 @@ onBeforeUnmount(() => {
             :use-global-leaflet="true"
             :center="mapCenter"
             :zoom="MAP_ZOOM"
-            :class="['h-full w-full', standalone ? 'rounded-lg' : 'rounded-b-lg']"
+            :class="['size-full', standalone ? 'rounded-lg' : 'rounded-b-lg']"
             :options="mapOptions"
             @ready="onMapReady"
           >
@@ -462,7 +462,7 @@ onBeforeUnmount(() => {
             >
               <LPopup :options="{ closeButton: true }">
                 <div
-                  class="w-52 rounded bg-background px-2 py-1.5 shadow-sm"
+                  class="w-52 rounded-lg bg-background px-2 py-1.5 shadow-md"
                   @click.stop
                 >
                   <p class="text-2xs font-medium text-foreground">{{ pending?.gridSquare }}</p>

@@ -85,13 +85,13 @@ const mapLocatorUrl = computed(() => {
 <template>
   <Card class="w-full">
     <div class="flex items-center gap-3 min-w-0 flex-1">
-      <UserAvatar :picture="userPicture" class="h-10 w-10 flex-shrink-0" />
+      <UserAvatar :picture="userPicture" class="size-10 flex-shrink-0" />
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <RouterLink
             v-if="showChevron"
             :to="detailLink"
-            class="rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="rounded-md font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             @click="emit('click', props.id)"
           >
             {{ formattedCallSign }}
@@ -102,11 +102,11 @@ const mapLocatorUrl = computed(() => {
           </StatusBadge>
           <span v-if="(attendedCount && attendedCount > 0) || (managedCount && managedCount > 0)" class="flex items-center gap-2 text-xs text-muted-foreground">
             <span v-if="attendedCount && attendedCount > 0" class="flex items-center gap-0.5">
-              <Users class="h-3 w-3" />
+              <Users class="size-3.5" />
               {{ attendedCount }}
             </span>
             <span v-if="managedCount && managedCount > 0" class="flex items-center gap-0.5">
-              <Radio class="h-3 w-3" />
+              <Radio class="size-3.5" />
               {{ managedCount }}
             </span>
           </span>

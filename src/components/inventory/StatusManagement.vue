@@ -137,17 +137,17 @@ onMounted(fetchStatuses)
 
 <template>
   <div>
-    <SectionHeader :icon="Tags" :title="t('inventory.statuses')">
+    <SectionHeader size="sm" :icon="Tags" :title="t('inventory.statuses')">
       <template #actions>
         <Button variant="outline" size="sm" @click="openCreateSheet">
-          <Plus class="h-4 w-4" />
+          <Plus class="size-4" />
           {{ t('inventory.createStatus') }}
         </Button>
       </template>
     </SectionHeader>
 
     <div v-if="isLoading" class="flex items-center justify-center py-12">
-      <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
+      <Loader2 class="size-6 animate-spin text-muted-foreground" />
     </div>
 
     <EmptyState v-else-if="statuses.length === 0" :icon="Tags" :message="t('common.noData')" />
@@ -159,7 +159,7 @@ onMounted(fetchStatuses)
         class="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent/50 transition-colors group"
       >
         <div
-          class="h-3.5 w-3.5 rounded-full flex-shrink-0 border"
+          class="size-3.5 rounded-full flex-shrink-0 border"
           :style="{ backgroundColor: status.color || '#6b7280' }"
         />
 
@@ -179,14 +179,14 @@ onMounted(fetchStatuses)
             :label="t('inventory.editStatus')"
             @click="openEditSheet(status)"
           >
-            <Edit class="h-3 w-3" />
+            <Edit class="size-3.5" />
           </IconButton>
           <IconButton
             :label="t('inventory.deleteStatus')"
             variant="destructive"
             @click="openDeleteDialog(status)"
           >
-            <Trash2 class="h-3 w-3" />
+            <Trash2 class="size-3.5" />
           </IconButton>
         </div>
       </div>

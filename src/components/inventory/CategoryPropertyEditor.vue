@@ -156,7 +156,7 @@ function handleSave() {
           >
             {{ val }}
             <IconButton :label="t('common.delete')" size="icon-xs" class="size-5" @click="removeEnumValue(idx)">
-              <X class="h-3 w-3" />
+              <X class="size-3.5" />
             </IconButton>
           </span>
         </div>
@@ -172,7 +172,7 @@ function handleSave() {
             @click="addEnumValue"
             :disabled="!newEnumValue.trim()"
           >
-            <Plus class="h-3 w-3" />
+            <Plus class="size-3.5" />
           </IconButton>
         </div>
       </FormField>
@@ -216,7 +216,7 @@ function handleSave() {
 
     <div class="flex items-center justify-end gap-2 pt-2">
       <Button type="button" variant="outline" size="sm" class="h-7" @click="emit('cancel')">
-        <X class="h-3 w-3" />
+        <X class="size-3.5" />
         {{ t('common.cancel') }}
       </Button>
       <Button
@@ -227,7 +227,7 @@ function handleSave() {
         @click="handleSave"
         :disabled="!name.trim()"
       >
-        <Save class="h-3 w-3" />
+        <Save class="size-3.5" />
         {{ t('common.save') }}
       </Button>
     </div>

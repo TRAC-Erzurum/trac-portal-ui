@@ -151,7 +151,7 @@ onMounted(() => {
         <SearchInput v-model="search" :placeholder="t('userManagement.searchPlaceholder')" />
       </template>
       <Select v-model="operatorFilter">
-        <SelectTrigger class="flex-1 sm:flex-none sm:w-[180px]">
+        <SelectTrigger class="flex-1 sm:flex-none sm:w-45">
           <SelectValue :placeholder="t('userManagement.operatorFilter')" />
         </SelectTrigger>
         <SelectContent>
@@ -182,7 +182,7 @@ onMounted(() => {
             :label="t('admin.resetPassword')"
             @click="openResetPassword(user)"
           >
-            <Key class="h-4 w-4" />
+            <Key class="size-4" />
           </IconButton>
         </div>
 

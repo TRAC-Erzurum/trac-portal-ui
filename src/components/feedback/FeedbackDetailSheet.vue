@@ -89,14 +89,14 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
 
 <template>
   <Sheet :open="open" @update:open="(value: boolean) => emit('update:open', value)">
-    <SheetContent side="right" class="flex h-full w-full flex-col gap-0 overflow-y-auto px-4 sm:max-w-xl sm:px-6">
+    <SheetContent side="right" class="flex size-full flex-col gap-0 overflow-y-auto px-4 sm:max-w-xl sm:px-6">
       <SheetHeader class="text-left pr-8">
         <SheetTitle>{{ t('feedback.admin.detailTitle') }}</SheetTitle>
         <SheetDescription v-if="record">{{ formatDateTime(record.createdAt, locale) }}</SheetDescription>
       </SheetHeader>
 
       <div v-if="isLoading" class="space-y-4 py-6" aria-busy="true">
-        <div v-for="i in 4" :key="i" class="h-6 rounded bg-muted animate-pulse" />
+        <div v-for="i in 4" :key="i" class="h-6 rounded-md bg-muted animate-pulse" />
       </div>
 
       <div v-else-if="record" class="space-y-6 py-6">
@@ -126,12 +126,12 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         </div>
 
         <section>
-          <SectionHeader class="mb-2" :title="t('feedback.summaryLabel')" />
+          <SectionHeader size="sm" class="mb-2" :title="t('feedback.summaryLabel')" />
           <p class="font-medium break-words">{{ record.summary }}</p>
         </section>
 
         <section>
-          <SectionHeader class="mb-2" :title="t('feedback.bodyLabel')" />
+          <SectionHeader size="sm" class="mb-2" :title="t('feedback.bodyLabel')" />
           <p class="whitespace-pre-wrap break-words text-sm">{{ record.body }}</p>
         </section>
 
@@ -143,7 +143,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         />
 
         <section v-if="record.githubError">
-          <SectionHeader class="mb-2" :title="t('feedback.admin.lastError')" />
+          <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.lastError')" />
           <p class="text-sm break-words text-destructive">{{ record.githubError }}</p>
         </section>
 
@@ -153,7 +153,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
             :loading="isForwarding"
             @click="forward"
           >
-            <Send v-if="!isForwarding" class="h-4 w-4" aria-hidden="true" />
+            <Send v-if="!isForwarding" class="size-4" aria-hidden="true" />
             {{ t('feedback.admin.forward') }}
           </Button>
         </div>
@@ -161,7 +161,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         <template v-if="record.attachmentPaths.length">
           <Separator />
           <section>
-            <SectionHeader class="mb-2" :title="t('feedback.admin.attachments')" />
+            <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.attachments')" />
             <p class="text-xs text-muted-foreground mb-3">{{ t('feedback.admin.openFullSize') }}</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <a

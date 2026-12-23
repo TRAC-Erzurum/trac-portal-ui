@@ -42,7 +42,7 @@ const fileInputRef = ref<HTMLInputElement>()
       :loading="isUploading"
       @click="fileInputRef?.click()"
     >
-      <Upload class="h-4 w-4" aria-hidden="true" />
+      <Upload class="size-4" aria-hidden="true" />
       {{ t('certificates.uploadImage') }}
     </Button>
     <p v-if="imagePath" class="truncate text-xs text-muted-foreground">

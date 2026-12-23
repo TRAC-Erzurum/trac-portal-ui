@@ -19,7 +19,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 **Filter bar**
 - Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters, `#actions` for page actions. `layout="stacked"` (default) puts the search above the filters; `layout="inline"` keeps them in one wrapping row.
-- Select filters: `w-full sm:w-auto flex-1 min-w-[120px]` (NetsPage), or `flex-1 sm:flex-none sm:w-[120px]` to `sm:w-[180px]` when a fixed width reads better. Keep widths consistent within one page.
+- Select filters: `w-full sm:w-auto flex-1 min-w-30` (NetsPage), or `flex-1 sm:flex-none sm:w-30` to `sm:w-45` when a fixed width reads better. Keep widths consistent within one page. No `[Npx]` widths (see Spacing in `design-system.md`).
 - The create button in `#actions` uses `trac-page-action-btn` with `variant="outline"` and an icon with `gap-2`.
 - Some pages place filters in two rows on desktop; if you do, keep the same `gap-2` rhythm.
 
@@ -47,8 +47,8 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 - Action buttons: in the header (`variant="outline" size="sm"`, `flex-shrink-0`) or in a section header.
 - Sections: `<section>` blocks separated by `<Separator class="my-8" />`. Section titles use `SectionHeader`.
 - Info grids: `grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8`, each field a label (`text-xs text-muted-foreground`) over a value (`font-medium`).
-- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a filter row `flex flex-wrap items-center gap-2 mb-4` with a search input (`flex-1 min-w-[200px]`) and fixed-width selects.
-- Loading state: skeleton blocks that match the final layout (`bg-muted rounded animate-pulse`).
+- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a filter row `flex flex-wrap items-center gap-2 mb-4` with a search input (`flex-1 min-w-50`) and fixed-width selects.
+- Loading state: skeleton blocks that match the final layout (`bg-muted rounded-md animate-pulse`, `rounded-lg` for box-sized blocks).
 - No `Card` wrappers around sections.
 
 ## 3. Dashboard (home) page

@@ -62,7 +62,7 @@ const copyLink = async () => {
           v-if="shareQrDataUrl"
           :src="shareQrDataUrl"
           alt="QR Code"
-          class="w-64 h-64 object-contain"
+          class="size-64 object-contain"
         />
       </div>
       <Separator class="my-4" />
@@ -75,7 +75,7 @@ const copyLink = async () => {
         class="w-full gap-2"
         @click="copyLink"
       >
-        <Share2 class="h-4 w-4" />
+        <Share2 class="size-4" />
         {{ t('netDetail.copyLink') }}
       </Button>
       <p class="text-xs text-muted-foreground text-right mt-6">

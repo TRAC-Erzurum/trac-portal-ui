@@ -6,7 +6,7 @@
 |---|---|
 | Shared UI piece used across features | `src/components/shared/` (export from `index.ts`) |
 | Feature-specific component | `src/components/<feature>/` |
-| shadcn-vue based primitive | `src/components/ui/` (has project changes; do not edit in feature work) |
+| shadcn-vue based primitive | `src/components/ui/` (owns the design system; edit only in design-system work) |
 | Vue reactive logic (`useX`, `getX`) | `src/composables/` (export from `index.ts`) |
 | Pure function, formatter, API client | `src/lib/` |
 | Route-level page | `src/pages/<feature>/` |

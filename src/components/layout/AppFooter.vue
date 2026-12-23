@@ -31,7 +31,7 @@ const githubHref = computed(() => (githubRepoUrl.value ?? '').trim() || '')
           rel="noopener noreferrer"
           :label="t('footer.githubProjectAria')"
         >
-          <GithubMarkIcon class="h-3.5 w-3.5" />
+          <GithubMarkIcon class="size-3.5" />
         </IconButton>
         <span>73!</span>
       </div>

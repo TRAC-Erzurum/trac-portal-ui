@@ -236,21 +236,21 @@ const downloadAllCertificates = async () => {
             :disabled="isDownloadingAll || isLoadingCertificates || !certificates.length"
             @click="downloadAllCertificates"
           >
-            <Loader2 v-if="isDownloadingAll" class="h-4 w-4 animate-spin" />
-            <Download v-else class="h-4 w-4" />
+            <Loader2 v-if="isDownloadingAll" class="size-4 animate-spin" />
+            <Download v-else class="size-4" />
             {{ t('certificates.downloadAll') }}
           </Button>
         </div>
 
         <div
           v-if="showSearchResults"
-          class="overflow-hidden rounded-2xl border bg-card/90 shadow-sm"
+          class="overflow-hidden rounded-lg border bg-card/90"
         >
           <div class="flex items-center gap-2 border-b px-4 py-3 text-sm font-medium text-muted-foreground">
-            <UserRoundSearch class="h-4 w-4" />
+            <UserRoundSearch class="size-4" />
             <span>{{ t('certificates.searchResults') }}</span>
             <span v-if="isSearchingOperators" class="ml-auto inline-flex items-center gap-2 text-xs">
-              <Loader2 class="h-3.5 w-3.5 animate-spin" />
+              <Loader2 class="size-3.5 animate-spin" />
               {{ t('certificates.loadingOperators') }}
             </span>
           </div>
@@ -261,8 +261,8 @@ const downloadAllCertificates = async () => {
             class="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/60"
             @click="selectOperator(item)"
           >
-            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 text-primary">
-              <Award class="h-4 w-4" />
+            <div class="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+              <Award class="size-4" />
             </div>
             <div class="min-w-0 flex-1">
               <p class="truncate font-medium">
@@ -287,12 +287,12 @@ const downloadAllCertificates = async () => {
           <div
             v-for="i in 6"
             :key="i"
-            class="animate-pulse overflow-hidden rounded-2xl border bg-card shadow-sm"
+            class="animate-pulse overflow-hidden rounded-lg border bg-card"
           >
             <div class="aspect-[4/3] bg-muted/40"></div>
             <div class="space-y-2 p-4">
-              <div class="h-4 w-2/3 rounded bg-muted"></div>
-              <div class="h-3 w-1/2 rounded bg-muted"></div>
+              <div class="h-4 w-2/3 rounded-md bg-muted"></div>
+              <div class="h-3 w-1/2 rounded-md bg-muted"></div>
               <div class="h-10 rounded-lg bg-muted/70"></div>
             </div>
           </div>
@@ -302,14 +302,14 @@ const downloadAllCertificates = async () => {
           v-else-if="certificates.length === 0"
           :icon="Award"
           :title="t('certificates.noCertificates')"
-          class="rounded-2xl border border-dashed bg-card/60 px-6 py-10"
+          class="rounded-lg border border-dashed bg-card/60 px-6 py-10"
         />
 
         <div v-else class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <article
             v-for="item in certificates"
             :key="item.attendeeId"
-            class="group flex flex-col overflow-hidden rounded-2xl border bg-card/90 shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
+            class="group flex flex-col overflow-hidden rounded-lg border bg-card/90 transition-all hover:-translate-y-0.5"
           >
             <button
               type="button"
@@ -327,7 +327,7 @@ const downloadAllCertificates = async () => {
               />
               <div v-else class="flex aspect-[4/3] items-center justify-center px-4 py-8">
                 <div class="text-center">
-                  <Award class="mx-auto h-10 w-10 text-primary/70" />
+                  <Award class="mx-auto size-12 text-primary/70" />
                   <p class="mt-3 text-sm font-medium">
                     {{ item.netName }}
                   </p>

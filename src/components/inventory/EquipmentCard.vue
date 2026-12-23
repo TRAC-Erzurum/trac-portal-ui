@@ -104,23 +104,23 @@ const categoryPathParts = computed(() => {
           :key="idx"
           :src="url"
           :alt="`${title || categoryName} (${idx + 1})`"
-          class="h-10 w-10 rounded-md object-cover border"
+          class="size-10 rounded-md object-cover border"
         />
       </div>
       <img
         v-else-if="resolvedThumbnail"
         :src="resolvedThumbnail"
         :alt="title || categoryName"
-        class="h-10 w-10 rounded-md object-cover shrink-0"
+        class="size-10 rounded-md object-cover shrink-0"
       />
       <div
         v-else-if="resolvedCategoryPhoto"
-        class="h-10 w-10 rounded-md overflow-hidden shrink-0"
+        class="size-10 rounded-md overflow-hidden shrink-0"
       >
         <img
           :src="resolvedCategoryPhoto"
           :alt="categoryName"
-          class="h-full w-full object-cover opacity-50"
+          class="size-full object-cover opacity-50"
         />
       </div>
     </div>
@@ -128,7 +128,7 @@ const categoryPathParts = computed(() => {
     <!-- Durum: özelliklerin olduğu yerde -->
     <div class="flex items-center gap-2 min-w-0 flex-wrap">
       <span
-        class="h-2 w-2 rounded-full inline-block shrink-0"
+        class="size-2 rounded-full inline-block shrink-0"
         :style="{ backgroundColor: statusColor || 'var(--muted-foreground)' }"
       />
       <span class="text-xs font-medium truncate">{{ statusName }}</span>
@@ -150,14 +150,14 @@ const categoryPathParts = computed(() => {
           class="h-7 px-2 text-3xs"
           @click.stop="goToOperator"
         >
-          <User class="h-3.5 w-3.5" />
+          <User class="size-3.5" />
           <span class="font-mono">{{ ownerCallSign }}</span>
         </Button>
         <span
           v-else-if="ownerCallSign"
           class="text-xs text-muted-foreground inline-flex items-center gap-1"
         >
-          <User class="h-3.5 w-3.5 shrink-0" />
+          <User class="size-3.5 shrink-0" />
           <span class="font-mono font-medium">{{ ownerCallSign }}</span>
         </span>
       </div>

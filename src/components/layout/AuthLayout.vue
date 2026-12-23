@@ -37,7 +37,7 @@ const logoLoaded = ref(false)
         aria-hidden="true"
         @load="logoLoaded = true"
         @error="logoLoaded = false"
-        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] max-w-[400px] object-contain opacity-[0.03] pointer-events-none select-none"
+        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] max-w-100 object-contain opacity-[0.03] pointer-events-none select-none"
       />
       <div class="lg:hidden flex items-center justify-end p-4 gap-1 flex-shrink-0 relative z-10">
         <ThemeToggle />

@@ -256,7 +256,7 @@ watch(desktopPanelOpen, () => {
 function createPointIcon(letter: string, color: string): L.DivIcon {
   return L.divIcon({
     className: 'measurement-marker-icon',
-    html: `<div class="flex items-center justify-center w-7 h-7 rounded-full border-2 shadow-md text-xs font-bold" style="background-color:${color};border-color:white;color:white">${letter}</div>`,
+    html: `<div class="flex items-center justify-center size-7 rounded-full border-2 shadow-md text-xs font-bold" style="background-color:${color};border-color:white;color:white">${letter}</div>`,
     iconSize: [28, 28],
     iconAnchor: [14, 14],
   })
@@ -385,7 +385,7 @@ function buildChannelPopupHtml(ch: CommunicationChannel): string {
   const location = ch.location ? `<span class="block mt-0.5">${escapeHtml(ch.location)}</span>` : ''
   const tutorial = getChannelTutorial(ch)
   const howTo = escapeHtml(t('communicationChannels.howToConnect'))
-  return `<div class="channel-popup min-w-[16rem] max-w-[20rem] rounded-md border bg-background py-2 px-3 shadow-sm">
+  return `<div class="channel-popup min-w-[16rem] max-w-[20rem] rounded-md border bg-background py-2 px-3 shadow-md">
     <div class="font-medium text-sm mb-1">${name}</div>
     <div class="text-xs text-muted-foreground mb-2">${typeName}${location}</div>
     <hr class="my-2" />
@@ -841,7 +841,7 @@ watch(selectedLatLng, (latlng) => {
         class="shrink-0"
         @click="goBack"
       >
-        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+        <ArrowLeft class="size-4" aria-hidden="true" />
         {{ t('common.back') }}
       </Button>
       <span class="text-sm font-medium text-muted-foreground truncate">
@@ -852,7 +852,7 @@ watch(selectedLatLng, (latlng) => {
           :label="mapBaseLayerLabel"
           @click="cycleMapBaseLayer"
         >
-          <Layers class="h-4 w-4" aria-hidden="true" />
+          <Layers class="size-4" aria-hidden="true" />
         </IconButton>
       </div>
     </div>
@@ -873,7 +873,7 @@ watch(selectedLatLng, (latlng) => {
         >
           <div class="absolute top-2 right-2 z-10">
             <IconButton :label="t('common.close')" @click="desktopPanelOpen = false">
-              <X class="h-4 w-4" />
+              <X class="size-4" />
             </IconButton>
           </div>
           <MapSearchPanel
@@ -888,10 +888,10 @@ watch(selectedLatLng, (latlng) => {
       <IconButton
         v-if="!desktopPanelOpen && !mobileSheetOpen"
         :label="t('mapSearch.openSearch')"
-        class="absolute top-3 left-3 z-[500] bg-background/90 border shadow-sm"
+        class="absolute top-3 left-3 z-[500] bg-background/90 border shadow-md"
         @click="openSearchPanel"
       >
-        <Search class="h-4 w-4" />
+        <Search class="size-4" />
       </IconButton>
       <!-- A/B nokta seçim banner'ı (haritanın üstünde, header'ın altında) -->
       <div
@@ -910,7 +910,7 @@ watch(selectedLatLng, (latlng) => {
       >
         <div
           v-if="mousePositionDisplay"
-          class="hidden md:block shrink-0 px-3 py-1.5 rounded-md bg-background/90 border shadow-sm pointer-events-none"
+          class="hidden md:block shrink-0 px-3 py-1.5 rounded-md bg-background/90 border shadow-md pointer-events-none"
           aria-live="polite"
         >
           <span class="text-xs text-muted-foreground font-mono tabular-nums whitespace-nowrap">
@@ -921,7 +921,7 @@ watch(selectedLatLng, (latlng) => {
         </div>
         <div class="relative w-full max-w-xs">
           <Search
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
@@ -931,7 +931,7 @@ watch(selectedLatLng, (latlng) => {
             :placeholder="t('map.searchPlaceholder')"
             :maxlength="LOCATOR_SEARCH_MAX_LEN"
             :class="[
-              'pl-9 w-full bg-background/90 border shadow-sm font-mono text-sm placeholder:text-muted-foreground/50',
+              'pl-9 w-full bg-background/90 border shadow-md font-mono text-sm placeholder:text-muted-foreground/50',
               locatorSearchQuery ? 'pr-9' : ''
             ]"
             :aria-label="t('map.searchPlaceholder')"
@@ -943,7 +943,7 @@ watch(selectedLatLng, (latlng) => {
             class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             @click="clearSelection"
           >
-            <X class="h-4 w-4" aria-hidden="true" />
+            <X class="size-4" aria-hidden="true" />
           </IconButton>
         </div>
       </div>
@@ -952,7 +952,7 @@ watch(selectedLatLng, (latlng) => {
         :use-global-leaflet="true"
         :center="center"
         :zoom="zoom"
-        class="h-full w-full"
+        class="size-full"
         :options="{ zoomControl: false }"
         @update:zoom="(z) => (zoom = z)"
         @ready="onMapReady"
@@ -977,39 +977,39 @@ watch(selectedLatLng, (latlng) => {
         >
           <LPopup :options="{ closeButton: false, autoPan: true, autoPanPadding: [40, 40], className: 'compact-popup' }">
             <!-- Desktop popup -->
-            <div class="hidden md:block w-[15rem] rounded-md border bg-background py-1.5 px-2.5 shadow-sm">
+            <div class="hidden md:block w-[15rem] rounded-md border bg-background py-1.5 px-2.5 shadow-md">
               <!-- QTH locator + copy -->
               <div class="flex items-center gap-1.5">
-                <Crosshair class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Crosshair class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="font-mono text-xs font-medium min-w-0 flex-1 truncate">{{ selectedLocator }}</span>
                 <IconButton :label="t('map.copyLocatorA11y')" size="icon-xs" @click="copyLocator">
-                  <Copy class="h-3 w-3" aria-hidden="true" />
+                  <Copy class="size-3.5" aria-hidden="true" />
                 </IconButton>
               </div>
               <!-- Adres -->
               <div class="flex items-center gap-1.5 mt-1 text-2xs leading-tight">
-                <Globe class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Globe class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span v-if="addressLoading" class="text-muted-foreground">{{ t('common.loading') }}</span>
                 <span v-else-if="popupAddressDisplay" class="font-medium min-w-0 flex-1 truncate" :title="addressPlace?.displayName">{{ popupAddressDisplay }}</span>
                 <span v-else class="text-muted-foreground">—</span>
               </div>
               <!-- Koordinat (tıkla → decimal/DMS geçişi) + kopyala -->
               <div class="flex items-center gap-1.5 mt-1 cursor-pointer" @click="toggleCoordMode">
-                <MapPin v-if="!coordModeDMS" class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <Compass v-else class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <MapPin v-if="!coordModeDMS" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Compass v-else class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="text-xs font-medium tabular-nums min-w-0 flex-1 truncate">{{ coordModeDMS ? popupDMS : popupDecimalDisplay }}</span>
                 <IconButton :label="t('map.copyCoordA11y')" size="icon-xs" @click.stop="copyActiveCoord">
-                  <Copy class="h-3 w-3" aria-hidden="true" />
+                  <Copy class="size-3.5" aria-hidden="true" />
                 </IconButton>
               </div>
               <!-- Timezone + Yükseklik aynı satır -->
               <div class="flex items-center gap-3 mt-1 text-2xs leading-tight">
                 <div v-if="popupUtcOffset" class="flex items-center gap-1">
-                  <Clock class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <Clock class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span class="font-medium">{{ popupUtcOffset }}</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <Mountain class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <Mountain class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span v-if="elevationLoading" class="text-muted-foreground">…</span>
                   <span v-else-if="popupElevationDisplay" class="font-medium tabular-nums">{{ popupElevationDisplay }}</span>
                   <span v-else class="text-muted-foreground">—</span>
@@ -1020,43 +1020,43 @@ watch(selectedLatLng, (latlng) => {
               <div class="flex justify-between items-center">
                 <div class="flex items-center gap-1">
                   <IconButton :label="t('map.measureFromHere')" size="icon-xs" @click="startMeasureFromPopup">
-                    <Ruler class="h-3.5 w-3.5" aria-hidden="true" />
+                    <Ruler class="size-3.5" aria-hidden="true" />
                   </IconButton>
                   <IconButton :label="t('map.shareMapA11y')" size="icon-xs" @click="shareMapLink">
-                    <Share2 class="h-3.5 w-3.5" aria-hidden="true" />
+                    <Share2 class="size-3.5" aria-hidden="true" />
                   </IconButton>
                 </div>
                 <IconButton :label="t('common.close')" variant="destructive" size="icon-xs" @click="clearSelection">
-                  <X class="h-3.5 w-3.5" aria-hidden="true" />
+                  <X class="size-3.5" aria-hidden="true" />
                 </IconButton>
               </div>
             </div>
             <!-- Mobile popup -->
-            <div class="md:hidden w-[13rem] rounded-md border bg-background py-1.5 px-2 shadow-sm">
+            <div class="md:hidden w-[13rem] rounded-md border bg-background py-1.5 px-2 shadow-md">
               <!-- QTH locator -->
               <div class="flex items-center gap-1.5">
-                <Crosshair class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Crosshair class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="font-mono text-2xs font-medium min-w-0 flex-1 truncate">{{ selectedLocator }}</span>
               </div>
               <!-- Adres -->
               <div v-if="popupAddressDisplay" class="flex items-center gap-1.5 mt-0.5">
-                <Globe class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Globe class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="text-2xs text-muted-foreground min-w-0 flex-1 truncate">{{ popupAddressDisplay }}</span>
               </div>
               <!-- Koordinat (tıkla → geçiş) -->
               <div class="flex items-center gap-1.5 mt-0.5 cursor-pointer" @click="toggleCoordMode">
-                <MapPin v-if="!coordModeDMS" class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <Compass v-else class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <MapPin v-if="!coordModeDMS" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <Compass v-else class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="text-2xs font-mono tabular-nums min-w-0 flex-1 truncate">{{ coordModeDMS ? popupDMS : popupDecimalDisplay }}</span>
               </div>
               <!-- Timezone + Yükseklik aynı satır -->
               <div class="flex items-center gap-2 mt-0.5 text-3xs leading-tight">
                 <div v-if="popupUtcOffset" class="flex items-center gap-0.5">
-                  <Clock class="h-2.5 w-2.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <Clock class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span class="font-medium">{{ popupUtcOffset }}</span>
                 </div>
                 <div class="flex items-center gap-0.5">
-                  <Mountain class="h-2.5 w-2.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <Mountain class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                   <span v-if="elevationLoading" class="text-muted-foreground">…</span>
                   <span v-else-if="popupElevationDisplay" class="font-medium tabular-nums">{{ popupElevationDisplay }}</span>
                   <span v-else class="text-muted-foreground">—</span>
@@ -1067,17 +1067,17 @@ watch(selectedLatLng, (latlng) => {
               <div class="flex justify-between items-center">
                 <div class="flex items-center gap-0.5">
                   <IconButton :label="t('map.measureFromHere')" size="icon-xs" @click="startMeasureFromPopup">
-                    <Ruler class="h-3 w-3" aria-hidden="true" />
+                    <Ruler class="size-3.5" aria-hidden="true" />
                   </IconButton>
                   <IconButton :label="t('map.copyLocatorA11y')" size="icon-xs" @click="copyLocator">
-                    <Copy class="h-3 w-3" aria-hidden="true" />
+                    <Copy class="size-3.5" aria-hidden="true" />
                   </IconButton>
                   <IconButton :label="t('map.shareMapA11y')" size="icon-xs" @click="shareMapLink">
-                    <Share2 class="h-3 w-3" aria-hidden="true" />
+                    <Share2 class="size-3.5" aria-hidden="true" />
                   </IconButton>
                 </div>
                 <IconButton :label="t('common.close')" variant="destructive" size="icon-xs" @click="clearSelection">
-                  <X class="h-3 w-3" aria-hidden="true" />
+                  <X class="size-3.5" aria-hidden="true" />
                 </IconButton>
               </div>
             </div>

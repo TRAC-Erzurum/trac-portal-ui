@@ -111,7 +111,7 @@ const {
 
     <template v-if="showLocationFields">
       <div class="space-y-4">
-        <SectionHeader as="h4" :title="t('communicationChannels.locationSection')" />
+        <SectionHeader size="sm" as="h4" :title="t('communicationChannels.locationSection')" />
 
         <FormField group :label="t('communicationChannels.selectLocationOnMap')">
           <LocationField
@@ -161,7 +161,7 @@ const {
 
       <template v-if="showDmrFields">
         <div class="space-y-4">
-          <SectionHeader as="h4" :title="t('communicationChannels.dmrSection')" />
+          <SectionHeader size="sm" as="h4" :title="t('communicationChannels.dmrSection')" />
 
           <div class="grid grid-cols-2 gap-4">
             <FormField v-slot="{ field }" :label="t('communicationChannels.dmrColorCode')">
@@ -198,10 +198,10 @@ const {
           <Separator />
 
           <div class="space-y-3">
-            <SectionHeader as="h4" class="mb-3" :title="t('communicationChannels.talkgroups')">
+            <SectionHeader size="sm" as="h4" class="mb-3" :title="t('communicationChannels.talkgroups')">
               <template #actions>
                 <Button type="button" variant="outline" size="sm" @click="addTalkgroup">
-                  <Plus class="h-3 w-3" />
+                  <Plus class="size-3.5" />
                   {{ t('common.add') }}
                 </Button>
               </template>
@@ -248,7 +248,7 @@ const {
                 :label="t('common.delete')"
                 @click="removeTalkgroup(index)"
               >
-                <X class="h-3 w-3" />
+                <X class="size-3.5" />
               </IconButton>
             </div>
           </div>
@@ -262,8 +262,8 @@ const {
           <!-- TX Card -->
           <div class="space-y-4 rounded-lg border bg-muted/20 p-4">
             <div class="flex items-center gap-2">
-              <div class="rounded bg-muted p-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              <div class="rounded-md bg-muted p-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4 text-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
               </div>
               <h4 class="text-sm font-semibold">TX</h4>
               <span class="text-xs text-muted-foreground">{{ t('communicationChannels.txLabel') }}</span>
@@ -345,8 +345,8 @@ const {
             :class="{ 'opacity-50': !hasTxFrequency }"
           >
             <div class="flex items-center gap-2">
-              <div class="rounded bg-muted p-1.5">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+              <div class="rounded-md bg-muted p-1.5">
+                <svg xmlns="http://www.w3.org/2000/svg" class="size-4 text-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
               </div>
               <h4 class="text-sm font-semibold">RX</h4>
               <span class="text-xs text-muted-foreground">{{ t('communicationChannels.rxLabel') }}</span>
@@ -450,7 +450,7 @@ const {
     </template>
 
     <div v-if="showEcholinkFields" class="space-y-4">
-      <SectionHeader as="h4" :title="t('communicationChannels.echolinkSection')" />
+      <SectionHeader size="sm" as="h4" :title="t('communicationChannels.echolinkSection')" />
 
       <div class="grid grid-cols-2 gap-4">
         <FormField v-slot="{ field }" :label="t('communicationChannels.echolinkNode')">
@@ -463,7 +463,7 @@ const {
     </div>
 
     <div v-if="showAprsFields" class="space-y-4">
-      <SectionHeader as="h4" :title="t('communicationChannels.aprsSection')" />
+      <SectionHeader size="sm" as="h4" :title="t('communicationChannels.aprsSection')" />
 
       <FormField v-slot="{ field }" :label="t('communicationChannels.aprsFrequency')">
         <Input

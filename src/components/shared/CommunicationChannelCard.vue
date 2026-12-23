@@ -246,7 +246,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         :class="iconBgClasses"
         aria-hidden="true"
       >
-        <component :is="typeIcon" class="h-4 w-4" />
+        <component :is="typeIcon" class="size-4" />
       </div>
 
       <div class="flex-1 min-w-0 flex flex-col gap-2 min-h-0 overflow-hidden">
@@ -261,7 +261,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
               class="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground/90"
               :title="t('communicationChannels.brand')"
             >
-              <Tag class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Tag class="size-3.5 shrink-0" aria-hidden="true" />
               <span>{{ c.brand.trim() }}</span>
             </span>
           </p>
@@ -333,7 +333,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         </div>
 
         <!-- 2) Description (separator before section) -->
-        <Separator v-if="displayDescription" class="my-1 h-px bg-border/50" />
+        <Separator v-if="displayDescription" class="my-1" />
         <p
           v-if="displayDescription"
           class="text-xs text-muted-foreground leading-relaxed break-words whitespace-pre-wrap"
@@ -343,7 +343,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
 
         <!-- 3) Location – block (separator + content) at bottom; space grows before it -->
         <div v-if="hasLocation" class="mt-auto flex flex-col pb-0.5">
-          <Separator class="my-1 h-px bg-border/50" />
+          <Separator class="my-1" />
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <template v-if="locationParts.length > 0">
               <Button
@@ -353,11 +353,11 @@ const showActions = computed(() => c.value.isActive || props.canManage)
                 class="gap-1 whitespace-normal text-left text-xs font-normal"
                 @click.stop="openMap"
               >
-                <MapPin class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{{ locationParts.join(', ') }}</span>
               </Button>
               <span v-else class="inline-flex items-center gap-1">
-                <MapPin class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{{ locationParts.join(', ') }}</span>
               </span>
             </template>
@@ -365,7 +365,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
               v-if="c.altitude != null"
               class="inline-flex items-center gap-1"
             >
-              <Mountain class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Mountain class="size-3.5 shrink-0" aria-hidden="true" />
               <span>{{ c.altitude }} m</span>
             </span>
           </div>
@@ -379,7 +379,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         :label="t('communicationChannels.howToConnect')"
         @click.stop="emit('openTutorial', c)"
       >
-        <BookOpen class="h-3.5 w-3.5" aria-hidden="true" />
+        <BookOpen class="size-3.5" aria-hidden="true" />
       </IconButton>
       <div v-else class="w-7" aria-hidden="true" />
       <ActionMenu v-if="canManage" :actions="cardActions" @click.stop />

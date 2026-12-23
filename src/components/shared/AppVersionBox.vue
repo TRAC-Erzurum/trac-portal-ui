@@ -24,17 +24,17 @@ const versionAriaLabel = computed(() =>
   >
     <template v-if="versionsMatch">
       <span class="flex items-center gap-1">
-        <Tag class="h-3 w-3 shrink-0" aria-hidden="true" />
+        <Tag class="size-3.5 shrink-0" aria-hidden="true" />
         <span class="font-medium tabular-nums">{{ uiVersion }}</span>
       </span>
     </template>
     <template v-else>
       <span class="flex items-center gap-1">
-        <Monitor class="h-3 w-3 shrink-0" aria-hidden="true" />
+        <Monitor class="size-3.5 shrink-0" aria-hidden="true" />
         <span class="font-medium tabular-nums">{{ uiVersion }}</span>
       </span>
       <span class="flex items-center gap-1">
-        <Server class="h-3 w-3 shrink-0" aria-hidden="true" />
+        <Server class="size-3.5 shrink-0" aria-hidden="true" />
         <span class="font-medium tabular-nums">{{ apiVersion }}</span>
       </span>
     </template>

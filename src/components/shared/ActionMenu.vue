@@ -64,13 +64,13 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
       :loading="action.loading"
       @click="action.onSelect()"
     >
-      <component :is="action.icon" v-if="action.icon && !action.loading" class="h-4 w-4" aria-hidden="true" />
+      <component :is="action.icon" v-if="action.icon && !action.loading" class="size-4" aria-hidden="true" />
       {{ action.label }}
     </Button>
     <DropdownMenu v-if="menuItems.length">
       <DropdownMenuTrigger as-child>
         <IconButton :label="t('common.moreActions')" :size="props.size === 'sm' ? 'icon-sm' : 'icon'">
-          <MoreHorizontal class="h-4 w-4" />
+          <MoreHorizontal class="size-4" />
         </IconButton>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -81,7 +81,7 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
           :disabled="action.disabled || action.loading"
           @select="action.onSelect()"
         >
-          <component :is="action.icon" v-if="action.icon" class="h-4 w-4" aria-hidden="true" />
+          <component :is="action.icon" v-if="action.icon" class="size-4" aria-hidden="true" />
           {{ action.label }}
         </DropdownMenuItem>
         <DropdownMenuSeparator v-if="menuRegular.length && menuDestructive.length" />
@@ -92,7 +92,7 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
           :disabled="action.disabled || action.loading"
           @select="action.onSelect()"
         >
-          <component :is="action.icon" v-if="action.icon" class="h-4 w-4" aria-hidden="true" />
+          <component :is="action.icon" v-if="action.icon" class="size-4" aria-hidden="true" />
           {{ action.label }}
         </DropdownMenuItem>
       </DropdownMenuContent>

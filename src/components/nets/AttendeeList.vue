@@ -176,7 +176,7 @@ onUnmounted(() => {
   <div
     v-else-if="useVirtualScroll"
     ref="containerRef"
-    class="max-h-[600px] overflow-y-auto"
+    class="max-h-150 overflow-y-auto"
     @scroll="handleScroll"
   >
     <div :style="{ height: `${totalHeight}px`, position: 'relative' }">
@@ -188,8 +188,8 @@ onUnmounted(() => {
           :style="{ height: `${ITEM_HEIGHT - 4}px` }"
         >
           <div class="relative flex-shrink-0">
-            <UserAvatar :picture="attendee.picture" class="h-8 w-8" />
-            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
+            <UserAvatar :picture="attendee.picture" class="size-8" />
+            <span class="absolute -bottom-1 -right-1 size-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
               {{ getAttendeeNumber(findOriginalIndex(attendee)) }}
             </span>
           </div>
@@ -201,7 +201,7 @@ onUnmounted(() => {
             </div>
             <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5 mt-0.5 text-sm text-muted-foreground">
               <span v-if="attendee.city || attendee.district" class="flex items-center gap-1">
-                <MapPin class="h-3 w-3 flex-shrink-0" />
+                <MapPin class="size-3.5 flex-shrink-0" />
                 {{ [attendee.city, attendee.district].filter(Boolean).join(', ') }}
               </span>
               <span>
@@ -221,14 +221,14 @@ onUnmounted(() => {
                 :label="t('common.profile')"
                 @click="goToProfile(attendee)"
               >
-                <User class="h-4 w-4" />
+                <User class="size-4" />
               </IconButton>
               <IconButton
                 v-if="showCertificateDownloadFor(attendee)"
                 :label="t('certificates.download')"
                 @click="emit('downloadCertificate', attendee)"
               >
-                <Award class="h-4 w-4" />
+                <Award class="size-4" />
               </IconButton>
             </div>
 
@@ -240,14 +240,14 @@ onUnmounted(() => {
                 :label="t('common.edit')"
                 @click="emit('edit', attendee)"
               >
-                <Edit2 class="h-4 w-4" />
+                <Edit2 class="size-4" />
               </IconButton>
               <IconButton
                 :label="t('common.delete')"
                 variant="destructive"
                 @click="emit('delete', attendee)"
               >
-                <Trash2 class="h-4 w-4" />
+                <Trash2 class="size-4" />
               </IconButton>
             </div>
           </div>
@@ -263,8 +263,8 @@ onUnmounted(() => {
       class="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/30 transition-all"
     >
       <div class="relative flex-shrink-0">
-        <UserAvatar :picture="attendee.picture" class="h-8 w-8" />
-        <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
+        <UserAvatar :picture="attendee.picture" class="size-8" />
+        <span class="absolute -bottom-1 -right-1 size-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
           {{ getAttendeeNumber(findOriginalIndex(attendee)) }}
         </span>
       </div>
@@ -276,7 +276,7 @@ onUnmounted(() => {
         </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5 mt-0.5 text-sm text-muted-foreground">
           <span v-if="attendee.city || attendee.district" class="flex items-center gap-1">
-            <MapPin class="h-3 w-3 flex-shrink-0" />
+            <MapPin class="size-3.5 flex-shrink-0" />
             {{ [attendee.city, attendee.district].filter(Boolean).join(', ') }}
           </span>
           <span>
@@ -296,14 +296,14 @@ onUnmounted(() => {
             :label="t('common.profile')"
             @click="goToProfile(attendee)"
           >
-            <User class="h-4 w-4" />
+            <User class="size-4" />
           </IconButton>
           <IconButton
             v-if="showCertificateDownloadFor(attendee)"
             :label="t('certificates.download')"
             @click="emit('downloadCertificate', attendee)"
           >
-            <Award class="h-4 w-4" />
+            <Award class="size-4" />
           </IconButton>
         </div>
 
@@ -315,14 +315,14 @@ onUnmounted(() => {
             :label="t('common.edit')"
             @click="emit('edit', attendee)"
           >
-            <Edit2 class="h-4 w-4" />
+            <Edit2 class="size-4" />
           </IconButton>
           <IconButton
             :label="t('common.delete')"
             variant="destructive"
             @click="emit('delete', attendee)"
           >
-            <Trash2 class="h-4 w-4" />
+            <Trash2 class="size-4" />
           </IconButton>
         </div>
       </div>

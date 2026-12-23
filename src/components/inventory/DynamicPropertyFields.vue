@@ -192,7 +192,7 @@ function rangeHint(prop: PropertyDefinition): string {
               class="absolute right-0.5 top-1/2 -translate-y-1/2 text-muted-foreground"
               @click="removeNumberArrayElement(prop.id, idx)"
             >
-              <X class="h-3.5 w-3.5" />
+              <X class="size-3.5" />
             </IconButton>
           </div>
         </template>
@@ -201,7 +201,7 @@ function rangeHint(prop: PropertyDefinition): string {
           :label="t('common.add')"
           @click="addNumberArrayElement(prop.id, prop.numberArrayMaxLength)"
         >
-          <Plus class="h-4 w-4" />
+          <Plus class="size-4" />
         </IconButton>
       </div>
 

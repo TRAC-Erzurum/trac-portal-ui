@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SectionHeader } from '@/components/shared'
 import { type Component, type PropType } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -34,24 +35,19 @@ defineSlots<{
 
 <template>
   <!-- Header and body draw their own padding, so the card has none. -->
-  <Card class="h-[300px]> gap-0 overflow-hidden p-0">
+  <Card class="h-75> gap-0 overflow-hidden p-0">
     <div class="px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2">
-        <component :is="icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
-        <h3 class="text-sm font-medium text-muted-foreground">
-          {{ title }}
-        </h3>
-      </div>
+      <SectionHeader size="sm" :icon="icon" :title="title" class="mb-0 min-w-0" />
       <div v-if="action" class="shrink-0">
         <RouterLink v-if="action.to" :to="action.to">
           <Button variant="outline" size="sm" class="gap-1.5">
             {{ action.text }}
-            <ChevronRight class="h-4 w-4" aria-hidden="true" />
+            <ChevronRight class="size-4" aria-hidden="true" />
           </Button>
         </RouterLink>
         <Button v-else-if="action.click" variant="outline" size="sm" class="gap-1.5" @click="action.click">
           {{ action.text }}
-          <ChevronRight class="h-4 w-4" aria-hidden="true" />
+          <ChevronRight class="size-4" aria-hidden="true" />
         </Button>
       </div>
     </div>

@@ -22,9 +22,9 @@ const props = withDefaults(defineProps<Props>(), {
     type="button"
     variant="default"
     size="icon"
-    :class="cn('fixed bottom-20 right-4 z-40 h-14 w-14 rounded-full p-0 shadow-lg lg:hidden', props.class)"
+    :class="cn('fixed bottom-20 right-4 z-40 size-14 rounded-full p-0 shadow-md lg:hidden', props.class)"
     :aria-label="props.label"
   >
-    <component :is="props.icon" class="h-6 w-6" aria-hidden="true" />
+    <component :is="props.icon" class="size-6" aria-hidden="true" />
   </Button>
 </template>

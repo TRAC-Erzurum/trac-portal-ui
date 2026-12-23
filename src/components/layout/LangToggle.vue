@@ -29,7 +29,7 @@ const currentLabel = computed(() => t(`locale.${localeStore.mode}`))
 
 <template>
   <IconButton :label="currentLabel" @click="cycleLocale">
-    <Globe v-if="currentLocale?.isSystem" class="h-4 w-4" />
+    <Globe v-if="currentLocale?.isSystem" class="size-4" />
     <span v-else class="text-xs font-semibold" aria-hidden="true">{{ currentLocale?.label }}</span>
   </IconButton>
 </template>

@@ -26,13 +26,13 @@ const detailLink = computed(() => `/disasters/${props.disaster.id}`)
   <Card class="w-full">
     <div class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
-        <Siren class="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+        <Siren class="size-5 text-muted-foreground" aria-hidden="true" />
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
           <RouterLink
             :to="detailLink"
-            class="truncate rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="truncate rounded-md font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :title="disaster.name"
           >
             {{ disaster.name }}
@@ -41,7 +41,7 @@ const detailLink = computed(() => `/disasters/${props.disaster.id}`)
         </div>
         <p class="mt-1 text-sm text-muted-foreground truncate">{{ typeLabel }}</p>
         <p class="mt-2 text-xs text-muted-foreground inline-flex items-center gap-1" :title="t('disaster.createdAt')">
-          <CalendarPlus class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <CalendarPlus class="size-3.5 shrink-0" aria-hidden="true" />
           {{ formatDateTime(disaster.createdAt, locale) }}
         </p>
       </div>
@@ -49,7 +49,7 @@ const detailLink = computed(() => `/disasters/${props.disaster.id}`)
     <div class="mt-auto flex items-center justify-end gap-2 pt-2 border-t">
       <Button as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
-          <ChevronRight class="h-3.5 w-3.5" />
+          <ChevronRight class="size-3.5" />
           {{ t('common.detail') }}
         </RouterLink>
       </Button>

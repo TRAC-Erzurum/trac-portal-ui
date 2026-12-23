@@ -58,7 +58,7 @@ src/
   App.vue, main.ts         app shell and bootstrap
   assets/fonts/            bundled Rajdhani and Orbitron fonts
   components/
-    ui/                    shadcn-vue based primitives with project changes (do not edit in feature work)
+    ui/                    shadcn-vue based primitives with project styling; owns the design system
     shared/                design system components (StatusBadge, FormSheet, ...) and cross-feature cards
     layout/                AppLayout, Sidebar, BottomNav, Breadcrumb, UserMenu, ...
     <feature>/             feature components: admin, branches, certificates, dashboard,
@@ -121,5 +121,5 @@ Deployment is performed manually by product owners. Agents never deploy.
 - Never read, print, or commit `.env*` files or secrets. `.env.example` is the only env template; do not add other env files to git.
 - Never run migrations, seeds, or destructive commands against any database. This repo has no database; those belong to the API repo.
 - Do not upgrade existing dependencies or change tooling beyond the task.
-- Do not edit `src/components/ui/**` (shadcn-vue based, with project changes) unless the task is explicitly about those primitives.
+- `src/components/ui/**` owns the design system: primitives and their project styling. Design-system changes are made there. Feature work does not edit `ui/` and does not override a primitive's look from feature code (colors, borders, shadows, radius, padding); layout classes (width, margin, flex/grid placement) are allowed. See `docs/conventions/components.md`.
 - If the requested scope cannot be completed safely, or must grow beyond the task, stop and report instead of expanding it.

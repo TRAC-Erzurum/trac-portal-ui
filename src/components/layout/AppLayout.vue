@@ -74,7 +74,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
       <PendingApprovalBanner v-if="showPendingBanner" />
       <header
         :class="[
-          'fixed top-0 right-0 z-20 flex items-center justify-between gap-4 px-6 bg-background border-b h-[57px] lg:h-[65px]',
+          'fixed top-0 right-0 z-20 flex items-center justify-between gap-4 px-6 bg-background border-b h-14.25 lg:h-16.25',
           sidebarCollapsed ? 'left-0 lg:left-16' : 'left-0 lg:left-64'
         ]"
         style="line-height: 1"
@@ -86,7 +86,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
             class="lg:hidden"
             @click="mobileSidebarOpen = true"
           >
-            <Menu class="h-4 w-4" />
+            <Menu class="size-4" />
           </IconButton>
           <div class="hidden lg:block min-w-0 flex-1">
             <h1 v-if="title" class="text-2xl lg:text-3xl font-bold truncate">{{ title }}</h1>
@@ -97,7 +97,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
           <Button v-if="showRequestsButton" variant="outline" size="sm"
             class="border-warning/50 bg-warning/5 hover:bg-warning/10 text-warning-strong gap-1.5"
             @click="goToRequests">
-            <ClipboardList class="h-4 w-4" />
+            <ClipboardList class="size-4" />
             <span class="hidden sm:inline">{{ t('admin.pendingRequests') }}</span>
             <span class="tabular-nums">({{ pendingRequestsCount }})</span>
           </Button>
@@ -106,7 +106,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
       </header>
 
       <main
-        class="relative flex flex-col flex-1 min-h-0 overflow-y-auto pt-[57px] lg:pt-[65px] pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
+        class="relative flex flex-col flex-1 min-h-0 overflow-y-auto pt-14.25 lg:pt-16.25 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
       >
         <div class="px-6 lg:px-8 pt-5 flex-1 flex flex-col min-h-0">
           <Breadcrumb :items="breadcrumbItems" :current-label="breadcrumbLabel" class="mb-4 flex-shrink-0" />

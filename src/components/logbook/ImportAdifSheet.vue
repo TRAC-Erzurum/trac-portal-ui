@@ -105,7 +105,7 @@ async function handleImport() {
     />
     <button
       type="button"
-      class="flex w-full items-center gap-3 rounded-lg border border-dashed border-input p-4 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex w-full items-center gap-3 rounded-lg border border-dashed border-input p-4 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
       :class="isDragging ? 'border-primary bg-primary/5' : ''"
       :disabled="isImporting"
       @click="fileInput?.click()"
@@ -113,9 +113,9 @@ async function handleImport() {
       @dragleave="isDragging = false"
       @drop.prevent="handleDrop"
     >
-      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
-        <FileText v-if="selectedFileName" class="h-4 w-4" aria-hidden="true" />
-        <Upload v-else class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">
+        <FileText v-if="selectedFileName" class="size-4" aria-hidden="true" />
+        <Upload v-else class="size-4 text-muted-foreground" aria-hidden="true" />
       </span>
       <span class="min-w-0 flex-1">
         <span class="block truncate text-sm font-medium">{{ selectedFileName || t('logbook.importSelectFile') }}</span>
@@ -125,12 +125,12 @@ async function handleImport() {
     </button>
 
     <div v-if="result" role="status" class="space-y-3">
-      <SectionHeader class="mb-0" :title="t('logbook.importResultTitle')" />
+      <SectionHeader size="sm" class="mb-0" :title="t('logbook.importResultTitle')" />
       <p class="text-sm font-medium">
         {{ t('logbook.importSummary', { imported: result.imported, confirmed: result.confirmed, netVerified: result.netVerified }) }}
       </p>
       <div v-if="result.skipped.length > 0" class="space-y-2">
-        <SectionHeader as="h4" class="mb-0" :title="t('logbook.importSkippedTitle')" />
+        <SectionHeader size="sm" as="h4" class="mb-0" :title="t('logbook.importSkippedTitle')" />
         <div class="max-h-72 overflow-auto border rounded-md">
           <table class="w-full text-xs text-left">
             <thead class="bg-muted sticky top-0">

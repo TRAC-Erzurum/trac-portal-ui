@@ -174,13 +174,13 @@ const setPeriod = (p: Period) => {
   <component :is="props.flat ? 'div' : 'section'" :class="props.flat ? '' : 'rounded-lg border bg-background p-4'">
     <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-4 gap-3">
       <div v-for="i in 4" :key="i" class="p-4 rounded-lg border space-y-2">
-        <div class="h-4 w-16 bg-muted animate-pulse rounded" />
-        <div class="h-8 w-12 bg-muted animate-pulse rounded" />
+        <div class="h-4 w-16 bg-muted animate-pulse rounded-md" />
+        <div class="h-8 w-12 bg-muted animate-pulse rounded-md" />
       </div>
     </div>
 
     <template v-else-if="effectiveBlock">
-      <SectionHeader :icon="TrendingUp" :title="effectiveBlock.title">
+      <SectionHeader size="sm" :icon="TrendingUp" :title="effectiveBlock.title">
         <template v-if="showPeriodFilter" #actions>
           <SegmentedControl
             :model-value="period"
@@ -197,7 +197,7 @@ const setPeriod = (p: Period) => {
           class="text-center group"
         >
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-            <Radio class="h-5 w-5 text-muted-foreground" />
+            <Radio class="size-5 text-muted-foreground" />
             {{ effectiveBlock.completedNets }}
           </div>
           <p class="text-xs text-muted-foreground mt-1 group-hover:text-foreground transition-colors">{{ t('dashboard.totalNets') }}</p>
@@ -206,21 +206,21 @@ const setPeriod = (p: Period) => {
           class="text-center group"
         >
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-            <Users class="h-5 w-5 text-muted-foreground" />
+            <Users class="size-5 text-muted-foreground" />
             {{ effectiveBlock.totalAttendees }}
           </div>
           <p class="text-xs text-muted-foreground mt-1 group-hover:text-foreground transition-colors">{{ t('dashboard.totalParticipants') }}</p>
         </Card>
         <div class="p-4 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-            <Users class="h-5 w-5 text-muted-foreground" />
+            <Users class="size-5 text-muted-foreground" />
             {{ effectiveBlock.uniqueParticipants }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.uniqueParticipantsSummary') }}</p>
         </div>
         <div class="p-4 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-            <BarChart3 class="h-5 w-5 text-muted-foreground" />
+            <BarChart3 class="size-5 text-muted-foreground" />
             {{ effectiveBlock.avgPerNet }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.avgParticipantsPerNet') }}</p>
@@ -230,7 +230,7 @@ const setPeriod = (p: Period) => {
       <div v-if="showLeaderboards" class="flex flex-col lg:flex-row gap-6">
         <div class="flex-1">
           <p class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-3">
-            <Users class="h-4 w-4" />
+            <Users class="size-4" />
             {{ t('dashboard.topParticipants') }}
           </p>
           <div class="space-y-1">
@@ -242,10 +242,10 @@ const setPeriod = (p: Period) => {
               class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span class="w-5 font-bold flex-shrink-0" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
-              <UserAvatar :picture="entry.picture" class="h-6 w-6 flex-shrink-0" />
+              <UserAvatar :picture="entry.picture" class="size-6 flex-shrink-0" />
               <span class="flex-1 truncate font-medium text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
-              <ChevronRight class="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ChevronRight class="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
             </component>
           </div>
         </div>
@@ -253,7 +253,7 @@ const setPeriod = (p: Period) => {
         <div class="lg:hidden h-px bg-border" />
         <div class="flex-1">
           <p class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-3">
-            <Mic2 class="h-4 w-4" />
+            <Mic2 class="size-4" />
             {{ t('dashboard.topNetManagers') }}
           </p>
           <div class="space-y-1">
@@ -265,10 +265,10 @@ const setPeriod = (p: Period) => {
               class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span class="w-5 font-bold flex-shrink-0" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
-              <UserAvatar :picture="entry.picture" class="h-6 w-6 flex-shrink-0" />
+              <UserAvatar :picture="entry.picture" class="size-6 flex-shrink-0" />
               <span class="flex-1 truncate font-medium text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
-              <ChevronRight class="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ChevronRight class="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
             </component>
           </div>
         </div>
@@ -276,7 +276,7 @@ const setPeriod = (p: Period) => {
         <div class="lg:hidden h-px bg-border" />
         <div class="flex-1">
           <p class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-3">
-            <Star class="h-4 w-4" />
+            <Star class="size-4" />
             {{ t('dashboard.topNets') }}
           </p>
           <div class="space-y-1">
@@ -290,7 +290,7 @@ const setPeriod = (p: Period) => {
               <span class="w-5 font-bold" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
               <span class="flex-1 truncate text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
-              <ChevronRight class="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+              <ChevronRight class="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
             </component>
           </div>
         </div>

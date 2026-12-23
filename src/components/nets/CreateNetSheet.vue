@@ -374,11 +374,11 @@ onMounted(() => {
     <FormField group :label="t('nets.createType')" label-class="text-sm font-medium text-muted-foreground">
       <div class="flex flex-row flex-wrap gap-4">
         <label class="flex cursor-pointer items-center gap-2">
-          <input v-model="createMode" type="radio" value="today" class="rounded border-input" />
+          <input v-model="createMode" type="radio" value="today" class="rounded-md border-input" />
           <span>{{ t('nets.createModeToday') }}</span>
         </label>
         <label class="flex cursor-pointer items-center gap-2">
-          <input v-model="createMode" type="radio" value="scheduled" class="rounded border-input" />
+          <input v-model="createMode" type="radio" value="scheduled" class="rounded-md border-input" />
           <span>{{ t('nets.createModeScheduled') }}</span>
         </label>
       </div>
@@ -423,7 +423,7 @@ onMounted(() => {
       </template>
       <template #hint>
         <span class="flex items-center gap-1 text-warning-strong">
-          <AlertTriangle class="h-3 w-3" aria-hidden="true" />
+          <AlertTriangle class="size-3.5" aria-hidden="true" />
           {{ t('nets.branchCannotBeChanged') }}
         </span>
       </template>

@@ -171,7 +171,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
 <template>
   <div class="space-y-4">
     <div>
-      <SectionHeader as="h4" class="mb-1" :title="t('certificates.elementsSection')" />
+      <SectionHeader size="sm" as="h4" class="mb-1" :title="t('certificates.elementsSection')" />
       <p class="text-xs text-muted-foreground">
         {{ t('certificates.elementsHint') }}
       </p>
@@ -187,7 +187,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
       <img
         :src="imageUrl"
         alt=""
-        class="absolute inset-0 w-full h-full object-contain"
+        class="absolute inset-0 size-full object-contain"
         draggable="false"
       />
       <div
@@ -202,7 +202,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
         }"
       >
         <div
-          class="flex h-full w-full items-start whitespace-nowrap overflow-hidden"
+          class="flex size-full items-start whitespace-nowrap overflow-hidden"
           :class="getAlignmentClass(el.textAlign)"
           :style="{
             fontFamily: CERTIFICATE_PREVIEW_FONT_FAMILY,
@@ -223,7 +223,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
         :disabled="disabled || !imagePath"
         @click="addStaticText"
       >
-        <Type class="h-4 w-4" />
+        <Type class="size-4" />
         {{ t('certificates.addStaticText') }}
       </Button>
       <DropdownMenu>
@@ -234,9 +234,9 @@ const CERTIFICATE_BOX_FRAME_CLASS =
             size="sm"
             :disabled="disabled || !imagePath || availablePlaceholderKeys.length === 0"
           >
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('certificates.addPlaceholder') }}
-            <ChevronDown class="h-4 w-4" />
+            <ChevronDown class="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -263,7 +263,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
           class="flex items-center justify-between gap-2 cursor-pointer list-none px-3 py-2.5 text-xs font-medium text-muted-foreground hover:bg-muted/50 rounded-md [&::-webkit-details-marker]:hidden"
         >
           <span class="flex items-center gap-2">
-            <ChevronDown class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 text-muted-foreground" />
+            <ChevronDown class="size-4 shrink-0 transition-transform group-open:rotate-180 text-muted-foreground" />
             {{ elementCardTitle(el) }}
           </span>
           <IconButton
@@ -273,7 +273,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
             :disabled="disabled"
             @click.stop="removeElement(idx)"
           >
-            <Trash2 class="h-4 w-4" />
+            <Trash2 class="size-4" />
           </IconButton>
           <span v-else class="text-xs text-muted-foreground shrink-0" :title="t('certificates.serialNoCannotDelete')">
             {{ t('certificates.serialNoFixed') }}
@@ -374,7 +374,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
               <input
                 type="color"
                 :value="el.color"
-                class="h-9 w-14 rounded border border-input cursor-pointer"
+                class="h-9 w-14 rounded-md border border-input cursor-pointer"
                 :disabled="disabled"
                 @input="(e) => updateElement(idx, { color: (e.target as HTMLInputElement).value })"
               />

@@ -302,7 +302,7 @@ async function handleSubmit() {
         type="text"
         readonly
         disabled
-        class="cursor-not-allowed bg-muted"
+        class="cursor-not-allowed"
       />
     </FormField>
 

@@ -217,13 +217,13 @@ const branchCallSign = computed(
   <Card class="relative w-full">
     <Award
       v-if="scheduler.certificateTemplateId"
-      class="absolute top-2.5 right-2.5 h-3.5 w-3.5 text-warning-strong shrink-0"
+      class="absolute top-2.5 right-2.5 size-3.5 text-warning-strong shrink-0"
       :title="t('certificates.template')"
       aria-hidden
     />
     <div class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
-        <Clock class="h-3 w-3 text-info-strong" aria-hidden="true" />
+        <Clock class="size-3.5 text-info-strong" aria-hidden="true" />
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
@@ -235,7 +235,7 @@ const branchCallSign = computed(
               </StatusBadge>
             </div>
             <div v-if="branchName" class="flex items-center gap-2 mt-1 min-w-0">
-              <Building2 class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <Building2 class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="text-sm font-medium truncate">
                 <template v-if="branchCallSign">
                   <span class="font-mono">{{ branchCallSign }}</span>
@@ -251,14 +251,14 @@ const branchCallSign = computed(
         </p>
         <div class="flex items-center gap-3 mt-2 text-sm text-muted-foreground flex-wrap">
           <span class="flex items-center gap-1">
-            <CalendarRange class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
             {{ scheduledLabel }}
             <template v-if="endDateLabel">
               – {{ endDateLabel }}
             </template>
           </span>
           <span class="flex items-center gap-1">
-            <Repeat class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <Repeat class="size-3.5 shrink-0 text-muted-foreground" />
             {{ recurrenceLabel }}
           </span>
         </div>
@@ -295,7 +295,7 @@ const branchCallSign = computed(
             >
               <p class="font-semibold truncate">{{ item.name }}</p>
               <p class="text-sm text-muted-foreground flex items-center gap-1">
-                <CalendarRange class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
                 {{ formatScheduledAt(item.scheduledAt) }}
               </p>
             </div>

@@ -22,7 +22,7 @@ const router = useRouter()
         size="sm"
         @click="router.push('/account?edit=operator')"
       >
-        <Radio class="h-4 w-4" aria-hidden="true" />
+        <Radio class="size-4" aria-hidden="true" />
         {{ t('dashboard.noOperatorBanner.action') }}
       </Button>
     </template>

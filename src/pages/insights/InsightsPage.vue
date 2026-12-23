@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SectionHeader } from '@/components/shared'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -240,9 +241,7 @@ watch(communityPeriod, fetchCommunityStats)
       </section>
 
       <section aria-labelledby="insights-map" class="space-y-4">
-        <h3 id="insights-map" class="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-          {{ t('dashboard.stats.geography') }}
-        </h3>
+        <SectionHeader heading-id="insights-map" :title="t('dashboard.stats.geography')" class="mb-0" />
         <GeographyWidget :scope="currentScope" :branch-id="currentBranchId" />
       </section>
     </div>

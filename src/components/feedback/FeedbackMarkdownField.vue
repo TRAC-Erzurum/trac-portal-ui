@@ -162,37 +162,37 @@ const hasFooter = computed(() => !!slots.footer)
             :label="t('feedback.toolbarHeading')"
             @click="onToolbar(doHeading)"
           >
-            <Heading2 class="h-3.5 w-3.5" />
+            <Heading2 class="size-3.5" />
           </IconButton>
           <IconButton
             :label="t('feedback.toolbarBold')"
             @click="onToolbar(() => doWrap('**', '**'))"
           >
-            <Bold class="h-3.5 w-3.5" />
+            <Bold class="size-3.5" />
           </IconButton>
           <IconButton
             :label="t('feedback.toolbarItalic')"
             @click="onToolbar(() => doWrap('*', '*'))"
           >
-            <Italic class="h-3.5 w-3.5" />
+            <Italic class="size-3.5" />
           </IconButton>
           <IconButton
             :label="t('feedback.toolbarQuote')"
             @click="onToolbar(() => doBlock(quoteLines))"
           >
-            <Quote class="h-3.5 w-3.5" />
+            <Quote class="size-3.5" />
           </IconButton>
           <IconButton
             :label="t('feedback.toolbarCode')"
             @click="onToolbar(() => doWrap('`', '`'))"
           >
-            <Code class="h-3.5 w-3.5" />
+            <Code class="size-3.5" />
           </IconButton>
           <IconButton
             :label="t('feedback.toolbarLink')"
             @click="onToolbar(doLink)"
           >
-            <Link2 class="h-3.5 w-3.5" />
+            <Link2 class="size-3.5" />
           </IconButton>
 
           <span class="mx-0.5 hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
@@ -201,13 +201,13 @@ const hasFooter = computed(() => !!slots.footer)
             :label="t('feedback.toolbarBulletList')"
             @click="onToolbar(() => doBlock(bulletListLines))"
           >
-            <List class="h-3.5 w-3.5" />
+            <List class="size-3.5" />
           </IconButton>
           <IconButton
             :label="t('feedback.toolbarNumberedList')"
             @click="onToolbar(() => doBlock(numberedListLines))"
           >
-            <ListOrdered class="h-3.5 w-3.5" />
+            <ListOrdered class="size-3.5" />
           </IconButton>
 
           <span class="mx-0.5 hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
@@ -216,7 +216,7 @@ const hasFooter = computed(() => !!slots.footer)
             :label="t('feedback.toolbarDivider')"
             @click="onToolbar(doHorizontalRule)"
           >
-            <Minus class="h-3.5 w-3.5" />
+            <Minus class="size-3.5" />
           </IconButton>
         </div>
       </div>
@@ -233,7 +233,7 @@ const hasFooter = computed(() => !!slots.footer)
             :value="modelValue"
             :placeholder="placeholder"
             :class="cn(
-              'min-h-[140px] sm:min-h-[200px] w-full max-h-full flex-1 resize-none overflow-y-auto border-0 bg-transparent px-3 py-3 text-sm leading-relaxed',
+              'min-h-35 sm:min-h-50 w-full max-h-full flex-1 resize-none overflow-y-auto border-0 bg-transparent px-3 py-3 text-sm leading-relaxed',
               'placeholder:text-muted-foreground',
               'focus-visible:outline-none focus-visible:ring-0',
             )"
@@ -247,7 +247,7 @@ const hasFooter = computed(() => !!slots.footer)
           role="region"
           :aria-label="t('feedback.markdownPreview')"
           :class="cn(
-            'feedback-md-preview min-h-[140px] sm:min-h-[200px] max-h-[min(50vh,420px)] flex-1 overflow-y-auto px-3 py-3 text-sm',
+            'feedback-md-preview min-h-35 sm:min-h-50 max-h-[min(50vh,420px)] flex-1 overflow-y-auto px-3 py-3 text-sm',
           )"
         >
           <p

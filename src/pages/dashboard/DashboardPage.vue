@@ -329,11 +329,11 @@ onMounted(async () => {
             </template>
             <template #default="{ item }">
               <button type="button" @click="openCertificatePreview(item)"
-                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-xl border bg-muted/20 shadow-sm p-0 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary/60">
-                <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.netName" class="w-full h-full object-cover" />
+                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-lg border bg-muted/20 p-0 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary/60">
+                <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.netName" class="size-full object-cover" />
                 <div v-else
-                  class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-gradient-to-br from-primary/10 to-primary/5">
-                  <Award class="h-6 w-6 text-primary/60 shrink-0" aria-hidden="true" />
+                  class="size-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-gradient-to-br from-primary/10 to-primary/5">
+                  <Award class="size-8 text-primary/60 shrink-0" aria-hidden="true" />
                   <p class="text-xs px-2 text-center font-semibold">{{ item.netName }}</p>
                 </div>
               </button>
@@ -349,10 +349,10 @@ onMounted(async () => {
             <template #default="{ item }">
               <div
                 @click="goToEquipmentDetail(item.equipmentId)"
-                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-xl border bg-muted/20 shadow-sm p-0 cursor-pointer transition-colors">
-                <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.alt" class="w-full h-full object-cover" />
+                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-lg border bg-muted/20 p-0 cursor-pointer transition-colors">
+                <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.alt" class="size-full object-cover" />
                 <div v-else
-                  class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-muted/30">
+                  class="size-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-muted/30">
                   <span class="text-xs px-2 text-center">{{ item.alt }}</span>
                 </div>
               </div>
@@ -381,14 +381,14 @@ onMounted(async () => {
           <MapPreviewWidget />
           <template #fallback>
             <div
-              class="rounded-lg border bg-background overflow-hidden min-h-[420px] flex items-center justify-center text-sm text-muted-foreground">
+              class="rounded-lg border bg-background overflow-hidden min-h-105 flex items-center justify-center text-sm text-muted-foreground">
               {{ t('common.loading') }}
             </div>
           </template>
         </Suspense>
       </div>
 
-      <aside class="lg:col-span-1 min-w-0 space-y-4 lg:sticky lg:top-[81px] lg:self-start">
+      <aside class="lg:col-span-1 min-w-0 space-y-4 lg:sticky lg:top-20.25 lg:self-start">
         <div class="hidden lg:block">
           <ProfileCard />
         </div>

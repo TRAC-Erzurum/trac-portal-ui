@@ -89,7 +89,7 @@ const {
         <div class="flex items-center justify-between">
           <Label :id="labelId" as="span">{{ t('branches.callSigns') }}</Label>
           <Button type="button" variant="outline" size="sm" class="h-8" @click="addCallSign">
-            <Plus class="h-3 w-3" />
+            <Plus class="size-3.5" />
             {{ t('branches.addCallSign') }}
           </Button>
         </div>
@@ -106,7 +106,7 @@ const {
               class="absolute right-2 top-1/2 -translate-y-1/2"
               :aria-label="t('branches.defaultCallSign')"
             >
-              <Star class="h-4 w-4 fill-warning text-warning" aria-hidden="true" />
+              <Star class="size-4 fill-warning text-warning" aria-hidden="true" />
             </span>
             <IconButton
               v-else
@@ -115,7 +115,7 @@ const {
               class="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-warning"
               @click="setDefaultCallSign(index)"
             >
-              <Star class="h-4 w-4" />
+              <Star class="size-4" />
             </IconButton>
           </div>
           <IconButton
@@ -123,7 +123,7 @@ const {
             size="icon"
             @click="removeCallSign(index)"
           >
-            <Trash2 class="h-4 w-4" />
+            <Trash2 class="size-4" />
           </IconButton>
         </div>
       </FormField>

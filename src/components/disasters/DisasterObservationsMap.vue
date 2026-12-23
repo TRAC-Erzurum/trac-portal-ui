@@ -92,7 +92,7 @@ function statusText(obs: RankedObservation): string | null {
 
 function buildPopup(obs: RankedObservation): HTMLElement {
   const el = document.createElement('div')
-  el.className = 'w-[190px]'
+  el.className = 'w-47.5'
 
   const title = document.createElement('p')
   title.className = 'flex items-center gap-1.5 pr-5 text-sm font-semibold text-foreground'
@@ -143,7 +143,7 @@ function buildPopup(obs: RankedObservation): HTMLElement {
 
 function buildCreatePopup(latlng: L.LatLng): HTMLElement {
   const el = document.createElement('div')
-  el.className = 'w-[260px] max-w-[80vw]'
+  el.className = 'w-65 max-w-[80vw]'
 
   const title = document.createElement('p')
   title.className = 'mb-2 pr-5 text-sm font-semibold text-foreground'
@@ -323,7 +323,7 @@ const mapOptions = {
       :use-global-leaflet="true"
       :center="mapCenter"
       :zoom="MAP_ZOOM"
-      class="h-full w-full"
+      class="size-full"
       :options="mapOptions"
       @ready="onMapReady"
     >
@@ -360,7 +360,7 @@ const mapOptions = {
   color: var(--popover-foreground);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
 .trac-map-popup .leaflet-popup-content {

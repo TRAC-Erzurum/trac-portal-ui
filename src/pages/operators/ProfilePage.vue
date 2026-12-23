@@ -512,11 +512,11 @@ onMounted(async () => {
     <div class="space-y-6">
       <template v-if="isLoading">
         <div class="animate-pulse flex flex-col sm:flex-row gap-6">
-          <div class="h-24 w-24 rounded-full bg-muted flex-shrink-0 self-center sm:self-start" />
+          <div class="size-24 rounded-full bg-muted flex-shrink-0 self-center sm:self-start" />
           <div class="flex-1 space-y-3">
-            <div class="h-7 w-32 bg-muted rounded mx-auto sm:mx-0" />
-            <div class="h-5 w-48 bg-muted rounded mx-auto sm:mx-0" />
-            <div class="h-4 w-40 bg-muted rounded mx-auto sm:mx-0" />
+            <div class="h-7 w-32 bg-muted rounded-md mx-auto sm:mx-0" />
+            <div class="h-5 w-48 bg-muted rounded-md mx-auto sm:mx-0" />
+            <div class="h-4 w-40 bg-muted rounded-md mx-auto sm:mx-0" />
           </div>
         </div>
       </template>
@@ -525,7 +525,7 @@ onMounted(async () => {
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
             <div class="flex justify-center sm:justify-start shrink-0">
-              <UserAvatar :picture="operator.user?.picture" class="h-24 w-24" />
+              <UserAvatar :picture="operator.user?.picture" class="size-24" />
             </div>
             <div class="min-w-0 flex-1 space-y-3">
               <div class="flex flex-wrap items-start justify-between gap-3">
@@ -544,7 +544,7 @@ onMounted(async () => {
                     :title="t('operators.deleteOperator')"
                     :aria-label="t('operators.deleteOperator')"
                   >
-                    <Trash2 class="h-4 w-4" />
+                    <Trash2 class="size-4" />
                     {{ t('common.delete') }}
                   </Button>
                   <Button
@@ -556,7 +556,7 @@ onMounted(async () => {
                     :title="t('common.edit')"
                     :aria-label="t('common.edit')"
                   >
-                    <Edit class="h-4 w-4" />
+                    <Edit class="size-4" />
                     {{ t('common.edit') }}
                   </Button>
                 </div>
@@ -567,11 +567,11 @@ onMounted(async () => {
               <div class="flex flex-wrap items-start justify-between gap-3 text-sm text-muted-foreground">
                 <div class="flex min-w-0 flex-1 flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1">
                   <span v-if="hasUserAccount && formatMemberSince" class="flex items-center gap-1.5">
-                    <Calendar class="h-4 w-4 shrink-0" />
+                    <Calendar class="size-4 shrink-0" />
                     {{ formatMemberSince }}
                   </span>
                   <span v-if="operator.user?.email" class="flex items-center gap-1.5">
-                    <Mail class="h-4 w-4 shrink-0" />
+                    <Mail class="size-4 shrink-0" />
                     {{ operator.user.email }}
                   </span>
                 </div>
@@ -584,7 +584,7 @@ onMounted(async () => {
                   :title="t('admin.resetPassword')"
                   :aria-label="t('admin.resetPassword')"
                 >
-                  <Key class="h-4 w-4" />
+                  <Key class="size-4" />
                   {{ t('admin.resetPassword') }}
                 </Button>
               </div>
@@ -605,7 +605,7 @@ onMounted(async () => {
                 <div class="flex flex-wrap gap-3">
                   <div v-for="(training, idx) in operator.user.trainings" :key="idx" 
                     class="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-2 py-1 rounded-md border">
-                    <Award class="h-3.5 w-3.5 text-primary/70" />
+                    <Award class="size-3.5 text-primary/70" />
                     <span class="font-medium text-foreground/80">{{ training.title }}</span>
                     <span v-if="training.year" class="opacity-60">• {{ training.year }}</span>
                   </div>
@@ -629,7 +629,7 @@ onMounted(async () => {
                 :title="t('common.edit')"
                 :aria-label="t('common.edit')"
               >
-                <Edit class="h-4 w-4" />
+                <Edit class="size-4" />
                 {{ t('common.edit') }}
               </Button>
             </div>
@@ -656,24 +656,22 @@ onMounted(async () => {
         <section v-if="canViewSensitive" class="space-y-4">
           <button
             type="button"
-            class="w-full flex items-center gap-5 p-6 rounded-xl border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group"
+            class="w-full flex items-center gap-5 p-6 rounded-lg border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group"
             @click="showDetailedInfoSheet = true"
           >
             <div
-              class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/15 transition-colors"
+              class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/15 transition-colors"
             >
-              <UserCircle class="h-8 w-8" />
+              <UserCircle class="size-8" />
             </div>
             <div class="min-w-0 flex-1 text-left">
-              <h3 class="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
-                {{ t('account.detailedInfo') }}
-              </h3>
+              <SectionHeader :title="t('account.detailedInfo')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
               <p class="text-sm text-muted-foreground mt-0.5">
                 {{ t('account.detailedInfoProfileDesc') }}
               </p>
             </div>
             <ChevronRight
-              class="h-5 w-5 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all"
+              class="size-5 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all"
             />
           </button>
         </section>
@@ -685,43 +683,43 @@ onMounted(async () => {
           
           <div v-if="isLoadingStats" class="grid grid-cols-3 sm:grid-cols-5 gap-4">
             <div v-for="i in 5" :key="i" class="text-center">
-              <div class="h-8 w-12 mx-auto bg-muted animate-pulse rounded" />
-              <div class="h-4 w-16 mx-auto mt-1 bg-muted animate-pulse rounded" />
+              <div class="h-8 w-12 mx-auto bg-muted animate-pulse rounded-md" />
+              <div class="h-4 w-16 mx-auto mt-1 bg-muted animate-pulse rounded-md" />
             </div>
           </div>
 
           <div v-else-if="stats" class="grid grid-cols-3 sm:grid-cols-5 gap-4 text-center">
             <div>
               <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Users class="h-5 w-5 text-muted-foreground" />
+                <Users class="size-5 text-muted-foreground" />
                 {{ stats.attendedNets }}
               </div>
               <p class="text-xs text-muted-foreground">{{ t('operators.attended') }}</p>
             </div>
             <div>
               <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Radio class="h-5 w-5 text-muted-foreground" />
+                <Radio class="size-5 text-muted-foreground" />
                 {{ stats.managedNets }}
               </div>
               <p class="text-xs text-muted-foreground">{{ t('operators.managed') }}</p>
             </div>
             <div>
               <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <TrendingUp class="h-5 w-5 text-muted-foreground" />
+                <TrendingUp class="size-5 text-muted-foreground" />
                 {{ stats.streak }}
               </div>
               <p class="text-xs text-muted-foreground">{{ t('operators.streak') }}</p>
             </div>
             <div class="hidden sm:block">
               <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Ear class="h-5 w-5 text-muted-foreground" />
+                <Ear class="size-5 text-muted-foreground" />
                 {{ stats.averageReadability || '—' }}
               </div>
               <p class="text-xs text-muted-foreground">{{ t('operators.readability') }}</p>
             </div>
             <div class="hidden sm:block">
               <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Signal class="h-5 w-5 text-muted-foreground" />
+                <Signal class="size-5 text-muted-foreground" />
                 {{ stats.averageSignal || '—' }}
               </div>
               <p class="text-xs text-muted-foreground">{{ t('operators.signal') }}</p>
@@ -768,8 +766,8 @@ onMounted(async () => {
 
           <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <div v-for="i in 6" :key="i" class="p-4 rounded-lg border space-y-2">
-              <div class="h-5 w-48 bg-muted animate-pulse rounded" />
-              <div class="h-4 w-24 bg-muted animate-pulse rounded" />
+              <div class="h-5 w-48 bg-muted animate-pulse rounded-md" />
+              <div class="h-4 w-24 bg-muted animate-pulse rounded-md" />
             </div>
           </div>
 
@@ -788,19 +786,19 @@ onMounted(async () => {
             >
               <Radio
                 v-if="net.role === 'managed'"
-                class="h-4 w-4 text-primary flex-shrink-0"
+                class="size-4 text-primary flex-shrink-0"
                 :title="t('operators.managed')"
               />
               <Users
                 v-else
-                class="h-4 w-4 text-muted-foreground flex-shrink-0"
+                class="size-4 text-muted-foreground flex-shrink-0"
                 :title="t('operators.attended')"
               />
               <div class="flex-1 min-w-0">
                 <p class="font-medium truncate">{{ net.name }}</p>
                 <p class="text-xs text-muted-foreground">{{ formatNetDate(net.date) }}</p>
               </div>
-              <ChevronRight class="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+              <ChevronRight class="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
             </Card>
           </div>
 
@@ -820,8 +818,8 @@ onMounted(async () => {
           <SectionHeader :icon="Award" :title="t('profile.certificatesTitle')" />
           <div v-if="isLoadingCertificates" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <div v-for="i in 3" :key="i" class="p-4 rounded-lg border space-y-2">
-              <div class="h-5 w-48 bg-muted animate-pulse rounded" />
-              <div class="h-4 w-24 bg-muted animate-pulse rounded" />
+              <div class="h-5 w-48 bg-muted animate-pulse rounded-md" />
+              <div class="h-4 w-24 bg-muted animate-pulse rounded-md" />
             </div>
           </div>
           <EmptyState v-else-if="certificates.length === 0" compact :message="t('profile.certificatesEmpty')" />
@@ -833,7 +831,7 @@ onMounted(async () => {
             >
               <button
                 type="button"
-                class="min-h-[140px] flex items-center justify-center bg-muted/20 w-full cursor-pointer hover:bg-muted/30 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset rounded-t-lg"
+                class="min-h-35 flex items-center justify-center bg-muted/20 w-full cursor-pointer hover:bg-muted/30 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset rounded-t-lg"
                 :aria-label="t('certificates.previewFull')"
                 @click="certificatePreviewDialogCert = cert"
               >
@@ -861,7 +859,7 @@ onMounted(async () => {
                     class="gap-2"
                     @click="goToNet(cert.netId)"
                   >
-                    <ChevronRight class="h-4 w-4" />
+                    <ChevronRight class="size-4" />
                     {{ t('profile.viewNet') }}
                   </Button>
                 </div>
@@ -908,7 +906,7 @@ onMounted(async () => {
             <div v-if="equipmentTotal > 6" class="mt-4">
               <router-link :to="`/operators/${route.params.id}/inventory`" class="text-sm text-primary hover:underline flex items-center gap-1">
                 {{ t('inventory.viewAll') }} ({{ equipmentTotal }})
-                <ChevronRight class="h-4 w-4" />
+                <ChevronRight class="size-4" />
               </router-link>
             </div>
           </section>

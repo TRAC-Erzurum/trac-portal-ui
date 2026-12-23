@@ -157,26 +157,26 @@ onMounted(() => fetchContest())
   <AppLayout :title="contest?.name ?? t('nav.contests')" :breadcrumb-label="contest?.name ?? undefined">
     <div class="space-y-6">
       <div v-if="isLoading" class="space-y-3">
-        <div class="h-6 w-1/3 rounded bg-muted animate-pulse" />
+        <div class="h-6 w-1/3 rounded-md bg-muted animate-pulse" />
         <div class="h-40 rounded-lg bg-muted animate-pulse" />
       </div>
 
       <template v-else-if="contest">
         <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
           <div class="flex justify-center sm:justify-start shrink-0">
-            <div class="h-24 w-24 rounded-lg border bg-muted/30 flex items-center justify-center">
-              <Trophy class="h-12 w-12 text-warning" aria-hidden="true" />
+            <div class="size-24 rounded-lg border bg-muted/30 flex items-center justify-center">
+              <Trophy class="size-12 text-warning" aria-hidden="true" />
             </div>
           </div>
           <div class="flex-1 min-w-0 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
               <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
                 <span class="flex items-center gap-2">
-                  <Building2 class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <Building2 class="size-4 shrink-0" aria-hidden="true" />
                   {{ contest.organizer.isHeadquarters ? t('contests.headquarters') : contest.organizer.name }}
                 </span>
                 <span class="flex items-center gap-2">
-                  <CalendarClock class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <CalendarClock class="size-4 shrink-0" aria-hidden="true" />
                   {{ scheduleSummary }}
                 </span>
                 <StatusBadge v-if="contest.cancelledAt" :tone="CONTEST_PERIOD_STATUS_TONE.CANCELLED">
@@ -185,15 +185,15 @@ onMounted(() => fetchContest())
               </div>
               <div v-if="contest.canManage" class="flex flex-wrap items-center gap-2 shrink-0">
                 <Button variant="outline" size="sm" @click="isEditSheetOpen = true">
-                  <Pencil class="h-4 w-4" />
+                  <Pencil class="size-4" />
                   {{ t('contests.edit') }}
                 </Button>
                 <Button v-if="!contest.cancelledAt" variant="outline" size="sm" @click="showCancelDialog = true">
-                  <XCircle class="h-4 w-4" />
+                  <XCircle class="size-4" />
                   {{ t('contests.cancel') }}
                 </Button>
                 <Button v-if="canDelete" variant="outline" size="sm" class="trac-btn-destructive-outlined" @click="showDeleteDialog = true">
-                  <Trash2 class="h-4 w-4" />
+                  <Trash2 class="size-4" />
                   {{ t('contests.delete') }}
                 </Button>
               </div>
@@ -230,7 +230,7 @@ onMounted(() => fetchContest())
           <SectionHeader :icon="Trophy" :title="t('contests.standings')">
             <template v-if="periods.length > 1" #actions>
               <Select v-model="selectedPeriodKey">
-                <SelectTrigger class="w-auto min-w-[160px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger class="w-auto min-w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
                 </SelectContent>
@@ -248,7 +248,7 @@ onMounted(() => fetchContest())
           <p v-else-if="currentPeriod && (currentPeriod.status === 'OPEN' || currentPeriod.status === 'GRACE')" class="text-xs text-muted-foreground mb-3">{{ t('contests.liveNote') }}</p>
 
           <div v-if="isLoadingStandings" class="space-y-2">
-            <div v-for="i in 4" :key="i" class="h-10 rounded bg-muted animate-pulse" />
+            <div v-for="i in 4" :key="i" class="h-10 rounded-lg bg-muted animate-pulse" />
           </div>
           <div v-else-if="standings && standings.standings.length > 0" class="overflow-x-auto">
             <table class="w-full text-sm">
@@ -299,7 +299,7 @@ onMounted(() => fetchContest())
         <div class="py-4 px-1 space-y-2">
           <p v-if="isLoadingBreakdown" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
           <EmptyState v-else-if="breakdownItems.length === 0" compact :message="t('contests.noBreakdown')" />
-          <div v-for="(item, i) in breakdownItems" :key="i" class="rounded border p-3 text-sm">
+          <div v-for="(item, i) in breakdownItems" :key="i" class="rounded-lg border p-3 text-sm">
             <div class="flex items-center justify-between gap-2">
               <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
               <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>

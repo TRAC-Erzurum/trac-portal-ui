@@ -52,9 +52,9 @@ const close = () => emit('update:open', false)
         </DialogDescription>
       </DialogHeader>
 
-      <div class="overflow-hidden rounded-2xl border bg-muted/20">
-        <div v-if="isLoading" class="flex min-h-[420px] items-center justify-center px-6 py-10 text-center text-sm text-muted-foreground">
-          <Loader2 class="mr-2 h-4 w-4 animate-spin" />
+      <div class="overflow-hidden rounded-lg border bg-muted/20">
+        <div v-if="isLoading" class="flex min-h-105 items-center justify-center px-6 py-10 text-center text-sm text-muted-foreground">
+          <Loader2 class="mr-2 size-4 animate-spin" />
           {{ t('common.loading') }}
         </div>
         <CertificateFilledPreview
@@ -65,9 +65,9 @@ const close = () => emit('update:open', false)
           :max-height="maxPreviewHeight"
           class="w-full"
         />
-        <div v-else class="flex min-h-[420px] items-center justify-center px-6 py-10 text-center">
+        <div v-else class="flex min-h-105 items-center justify-center px-6 py-10 text-center">
           <div>
-            <Award class="mx-auto h-12 w-12 text-primary/70" />
+            <Award class="mx-auto size-12 text-primary/70" />
             <p class="mt-4 text-sm font-medium">{{ title }}</p>
             <p class="mt-2 text-xs text-muted-foreground">{{ t('certificates.previewFull') }}</p>
           </div>

@@ -433,11 +433,11 @@ onUnmounted(() => {
     <div v-if="!selectedEntry" class="space-y-3">
       <div ref="searchContainerRef" class="relative space-y-2">
         <div class="flex items-center gap-3">
-          <Label class="shrink-0 text-sm font-semibold text-foreground whitespace-nowrap">
+          <Label class="shrink-0 text-sm font-semibold whitespace-nowrap">
           {{ t('netDetail.addAttendeeOrderLabel', { order: nextAttendeeOrder }) }}
           </Label>
           <div class="relative flex-1">
-            <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground z-10 pointer-events-none" />
+            <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground z-10 pointer-events-none" />
             <CallSignInput
               v-model="searchQuery"
               :placeholder="t('netDetail.searchOperator')"
@@ -452,13 +452,13 @@ onUnmounted(() => {
               class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground z-10"
               @click="searchQuery = ''"
             >
-              <X class="h-4 w-4" />
+              <X class="size-4" />
             </IconButton>
           </div>
         </div>
         <div
           v-if="showSuggestions && searchQuery.length >= 2 && (suggestions.length > 0 || canAddNew || isSearching)"
-          class="absolute left-0 right-0 top-full mt-1 bg-background border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto"
+          class="absolute left-0 right-0 top-full mt-1 bg-background border rounded-lg shadow-md z-50 max-h-64 overflow-y-auto"
         >
           <div v-if="isSearching" class="p-4 text-center text-muted-foreground">
             {{ t('common.loading') }}
@@ -508,7 +508,7 @@ onUnmounted(() => {
                     </div>
                     <div class="text-sm text-muted-foreground">{{ t('netDetail.alreadyAdded') }}</div>
                   </div>
-                  <Check class="h-4 w-4 flex-shrink-0" />
+                  <Check class="size-4 flex-shrink-0" />
                 </div>
 
                 <button
@@ -521,8 +521,8 @@ onUnmounted(() => {
                     'hover:bg-success/5': selectedIndex !== index
                   }"
                 >
-                  <div class="w-8 h-8 rounded-full bg-success/20 flex items-center justify-center">
-                    <Plus class="h-4 w-4 text-success-strong" />
+                  <div class="size-8 rounded-full bg-success/20 flex items-center justify-center">
+                    <Plus class="size-4 text-success-strong" />
                   </div>
                   <div class="flex-1">
                     <div class="font-semibold text-success-strong">{{ searchQuery.toUpperCase() }}</div>
@@ -549,7 +549,7 @@ onUnmounted(() => {
     >
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <UserAvatar :picture="selectedEntry.picture" class="h-10 w-10" />
+          <UserAvatar :picture="selectedEntry.picture" class="size-10" />
           <div>
             <div class="flex items-center gap-2">
               <div class="font-semibold">{{ selectedEntry.callSign }}</div>
@@ -566,7 +566,7 @@ onUnmounted(() => {
           </div>
         </div>
         <IconButton label="Clear" @click="clearEntry">
-          <X class="h-4 w-4" />
+          <X class="size-4" />
         </IconButton>
       </div>
 
@@ -575,7 +575,7 @@ onUnmounted(() => {
           <Input
             v-bind="field"
             :model-value="selectedEntry.callSign"
-            class="uppercase bg-muted/50"
+            class="uppercase"
             readonly
             disabled
           />
@@ -626,7 +626,7 @@ onUnmounted(() => {
           :disabled="!selectedEntry.callSign || isSubmitting"
           class="gap-2"
         >
-          <Plus class="h-4 w-4" />
+          <Plus class="size-4" />
           {{ t('netDetail.addAttendee') }}
         </Button>
       </div>

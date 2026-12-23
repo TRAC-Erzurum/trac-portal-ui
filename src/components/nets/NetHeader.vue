@@ -168,18 +168,18 @@ const formatDuration = (net: Net) => {
 <template>
   <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
     <div class="flex justify-center sm:justify-start shrink-0">
-      <div class="h-24 w-24 rounded-lg border bg-muted/30 flex items-center justify-center overflow-hidden">
-        <Radio class="h-12 w-12 text-muted-foreground" />
+      <div class="size-24 rounded-lg border bg-muted/30 flex items-center justify-center overflow-hidden">
+        <Radio class="size-12 text-muted-foreground" />
       </div>
     </div>
     <div class="flex-1 min-w-0 space-y-3">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <span v-if="netStatus === 'active'" class="relative flex h-3 w-3 shrink-0" :title="statusLabel">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="statusDotClass" />
-            <span class="relative inline-flex rounded-full h-3 w-3" :class="statusDotClass" />
+          <span v-if="netStatus === 'active'" class="relative flex size-3 shrink-0" :title="statusLabel">
+            <span class="animate-ping absolute inline-flex size-full rounded-full opacity-75" :class="statusDotClass" />
+            <span class="relative inline-flex rounded-full size-3" :class="statusDotClass" />
           </span>
-          <span v-else class="relative flex h-3 w-3 shrink-0 rounded-full" :class="statusDotClass" :title="statusLabel" />
+          <span v-else class="relative flex size-3 shrink-0 rounded-full" :class="statusDotClass" :title="statusLabel" />
           <h1 class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</h1>
           <span class="text-lg text-muted-foreground shrink-0">· {{ statusLabel }}</span>
         </div>
@@ -187,25 +187,25 @@ const formatDuration = (net: Net) => {
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span v-if="dateTimeRange" class="flex items-center gap-2">
-          <Clock class="h-4 w-4 shrink-0" />
+          <Clock class="size-4 shrink-0" />
           {{ dateTimeRange }}
         </span>
         <span class="flex items-center gap-2">
-          <Radio class="h-4 w-4 shrink-0" />
+          <Radio class="size-4 shrink-0" />
           {{ net.operatorCallSign ?? net.operator?.callSign }}
         </span>
         <span class="flex items-center gap-2">
-          <Users class="h-4 w-4 shrink-0" />
+          <Users class="size-4 shrink-0" />
           {{ net.attendeeCount }} {{ t('nets.attendees') }}
         </span>
         <span v-if="net.startedAt" class="flex items-center gap-2">
-          <Clock class="h-4 w-4 shrink-0" />
+          <Clock class="size-4 shrink-0" />
           {{ formatDuration(net) }}
         </span>
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span v-if="net.branch" class="flex items-center gap-2">
-          <Building2 class="h-4 w-4 shrink-0" />
+          <Building2 class="size-4 shrink-0" />
           <span class="font-medium text-foreground">
             <span v-if="net.callSign || net.branchCallSign" class="font-mono text-primary">{{ net.callSign ?? net.branchCallSign?.callSign }}</span>
             <span v-if="net.callSign || net.branchCallSign" class="mx-1.5 text-muted-foreground">·</span>
@@ -213,7 +213,7 @@ const formatDuration = (net: Net) => {
           </span>
         </span>
         <span v-if="net.communicationChannels && net.communicationChannels.length > 0" class="flex items-center gap-2">
-          <TowerControl class="h-4 w-4 shrink-0" />
+          <TowerControl class="size-4 shrink-0" />
           <span class="font-medium text-foreground">
             <template v-for="(channel, idx) in net.communicationChannels" :key="channel.id">
               <template v-if="idx > 0"> · </template>
@@ -222,7 +222,7 @@ const formatDuration = (net: Net) => {
           </span>
         </span>
         <span v-if="net.certificateTemplate" class="flex items-center gap-2" :title="t('certificates.template')">
-          <Award class="h-4 w-4 shrink-0" />
+          <Award class="size-4 shrink-0" />
           <span class="font-medium text-foreground">{{ net.certificateTemplate.name }}</span>
         </span>
       </div>

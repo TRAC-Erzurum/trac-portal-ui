@@ -230,7 +230,7 @@ async function confirmRemove() {
                 :disabled="isUpdatingUserId === member.userId"
                 @update:model-value="(v) => handleRoleChange(member, v as DisasterRole)"
               >
-                <SelectTrigger class="w-[140px] h-8">
+                <SelectTrigger class="w-35 h-8">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -242,7 +242,7 @@ async function confirmRemove() {
                 :label="t('disaster.removeMember')"
                 @click="promptRemove(member)"
               >
-                <Trash2 class="h-4 w-4" />
+                <Trash2 class="size-4" />
               </IconButton>
             </div>
           </li>
@@ -261,7 +261,7 @@ async function confirmRemove() {
             :label="t('disaster.userIdOrEmail')"
           >
             <div class="relative">
-              <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
               <Input
                 v-bind="field"
                 v-model="userSearch"
@@ -272,7 +272,7 @@ async function confirmRemove() {
               />
               <div
                 v-if="showUserDropdown && (userSuggestions.length > 0 || isSearchingUsers)"
-                class="absolute top-full left-0 right-0 mt-1 bg-background border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto"
+                class="absolute top-full left-0 right-0 mt-1 bg-background border rounded-lg z-50 max-h-48 overflow-y-auto"
               >
                 <div v-if="isSearchingUsers" class="p-3 text-center text-sm text-muted-foreground">
                   {{ t('common.loading') }}
@@ -312,7 +312,7 @@ async function confirmRemove() {
           </FormField>
 
           <Button variant="outline" class="w-full" :loading="isAdding" @click="handleAddMember">
-            <UserPlus class="h-4 w-4" />
+            <UserPlus class="size-4" />
             {{ t('disaster.addMember') }}
           </Button>
         </div>

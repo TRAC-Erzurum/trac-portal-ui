@@ -89,7 +89,7 @@ function handlePhotoChange(event: Event) {
             <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
               <div class="flex items-center gap-2">
                 <span
-                  class="h-2 w-2 rounded-full inline-block"
+                  class="size-2 rounded-full inline-block"
                   :style="{ backgroundColor: s.color || '#6b7280' }"
                 />
                 {{ s.name }}
@@ -143,32 +143,32 @@ function handlePhotoChange(event: Event) {
       group
     >
       <div v-if="photoCount > 0" class="flex flex-wrap gap-2">
-        <div v-for="photo in storedPhotos" :key="photo.id" class="relative w-20 h-20">
+        <div v-for="photo in storedPhotos" :key="photo.id" class="relative size-20">
           <img
             :src="getUploadedFileUrl(photo.filePath)"
             alt=""
-            class="w-20 h-20 rounded-md object-cover border"
+            class="size-20 rounded-md object-cover border"
           />
           <IconButton
             :label="t('common.delete')"
-            class="absolute -top-2 -right-2 h-5 w-5 rounded-full"
+            class="absolute -top-2 -right-2 size-5 rounded-full"
             @click="emit('remove-stored-photo', photo.id)"
           >
-            <X class="h-3 w-3" />
+            <X class="size-3.5" />
           </IconButton>
         </div>
-        <div v-for="(_, idx) in newPhotoCount" :key="`new-${idx}`" class="relative w-20 h-20">
+        <div v-for="(_, idx) in newPhotoCount" :key="`new-${idx}`" class="relative size-20">
           <img
             :src="newPhotoUrls[idx]"
             alt=""
-            class="w-20 h-20 rounded-md object-cover border"
+            class="size-20 rounded-md object-cover border"
           />
           <IconButton
             :label="t('common.delete')"
-            class="absolute -top-2 -right-2 h-5 w-5 rounded-full"
+            class="absolute -top-2 -right-2 size-5 rounded-full"
             @click="emit('remove-new-photo', idx)"
           >
-            <X class="h-3 w-3" />
+            <X class="size-3.5" />
           </IconButton>
         </div>
       </div>
@@ -177,7 +177,7 @@ function handlePhotoChange(event: Event) {
         v-if="photoCount < MAX_EQUIPMENT_PHOTOS"
         class="flex items-center gap-2 px-3 py-2 border border-dashed rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
       >
-        <ImagePlus class="h-4 w-4 text-muted-foreground" />
+        <ImagePlus class="size-4 text-muted-foreground" />
         <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>
         <input
           type="file"

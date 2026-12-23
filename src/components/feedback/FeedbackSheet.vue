@@ -112,7 +112,7 @@ async function submit() {
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline ml-1"
           >
-            <GithubMarkIcon class="h-3.5 w-3.5 shrink-0" />
+            <GithubMarkIcon class="size-3.5 shrink-0" />
             {{ t('feedback.openOnGithub') }}
           </a>
         </p>
@@ -139,7 +139,7 @@ async function submit() {
               class="flex items-start gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/40 aria-checked:border-primary aria-checked:bg-primary/5 aria-checked:hover:bg-primary/5"
               @click="feedbackStore.category = item.value"
             >
-              <component :is="item.icon" class="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
+              <component :is="item.icon" class="size-4 mt-0.5 shrink-0 text-muted-foreground" />
               <span class="text-sm">
                 <span class="font-medium block">{{ t(`feedback.categories.${item.value}.title`) }}</span>
                 <span class="text-xs text-muted-foreground block mt-0.5">
@@ -183,9 +183,9 @@ async function submit() {
             <div class="px-3 py-2">
               <label
                 for="fb-files"
-                class="flex cursor-pointer items-center gap-2 rounded-sm text-xs text-muted-foreground transition-colors hover:text-foreground"
+                class="flex cursor-pointer items-center gap-2 rounded-md text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
-                <Paperclip class="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                <Paperclip class="size-3.5 shrink-0 opacity-70" aria-hidden="true" />
                 <span>{{ t('feedback.attachFilesHint') }}</span>
               </label>
               <input

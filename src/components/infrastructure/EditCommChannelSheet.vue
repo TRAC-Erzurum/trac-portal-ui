@@ -309,7 +309,7 @@ async function handleSubmit() {
         <FormField group :label="t('communicationChannels.type')">
           <div v-if="typeOption" class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
             <div class="rounded-md p-2" :class="typeOption.iconActiveClass">
-              <component :is="typeOption.icon" class="h-4 w-4" />
+              <component :is="typeOption.icon" class="size-4" />
             </div>
             <span class="text-sm font-medium">{{ t(`communicationChannels.types.${type}`) }}</span>
           </div>

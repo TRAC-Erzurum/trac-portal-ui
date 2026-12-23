@@ -103,7 +103,6 @@ async function handleSubmit() {
             :model-value="pending.email"
             type="email"
             disabled
-            class="bg-muted"
           />
         </FormField>
 

@@ -188,10 +188,10 @@ const handleOpenChange = (open: boolean) => {
       <div v-if="isSearching" class="space-y-2">
         <div v-for="i in 3" :key="i" class="p-3 rounded-lg border animate-pulse">
           <div class="flex items-center gap-3">
-            <div class="h-10 w-10 rounded-full bg-muted" />
+            <div class="size-10 rounded-full bg-muted" />
             <div class="flex-1 space-y-2">
-              <div class="h-4 w-32 bg-muted rounded" />
-              <div class="h-3 w-24 bg-muted rounded" />
+              <div class="h-4 w-32 bg-muted rounded-md" />
+              <div class="h-3 w-24 bg-muted rounded-md" />
             </div>
           </div>
         </div>
@@ -207,7 +207,7 @@ const handleOpenChange = (open: boolean) => {
           @click="selectResult(result)"
         >
           <div class="flex items-center gap-3">
-            <UserAvatar :picture="result.picture" class="h-10 w-10" />
+            <UserAvatar :picture="result.picture" class="size-10" />
             <div class="flex-1 min-w-0">
               <p class="font-medium truncate">
                 {{
@@ -238,7 +238,7 @@ const handleOpenChange = (open: boolean) => {
     <div v-else class="space-y-4">
       <div class="p-4 rounded-lg border bg-muted/20">
         <div class="flex items-center gap-3 mb-4">
-          <UserAvatar :picture="selected.picture" class="h-12 w-12" />
+          <UserAvatar :picture="selected.picture" class="size-12" />
           <div class="flex-1 min-w-0">
             <p class="font-medium truncate">{{ displayName }}</p>
             <p v-if="selected.email" class="text-sm text-muted-foreground truncate">{{ selected.email }}</p>
@@ -268,11 +268,11 @@ const handleOpenChange = (open: boolean) => {
 
     <template #footer="{ cancel, submitting }">
       <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
-        <X class="h-4 w-4" />
+        <X class="size-4" />
         {{ t('common.cancel') }}
       </Button>
       <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="!selected || submitting">
-        <UserPlus class="h-4 w-4" />
+        <UserPlus class="size-4" />
         {{ t('common.add') }}
       </Button>
     </template>

@@ -212,7 +212,7 @@ const selectionSummary = computed(() => {
     @keydown.enter="interactive ? onMapClick() : undefined"
     @keydown.space.prevent="interactive ? onMapClick() : undefined"
   >
-    <div class="h-[300px] relative">
+    <div class="h-75 relative">
       <div
         class="absolute inset-0 z-0"
         :class="interactive ? 'cursor-pointer' : 'pointer-events-none'"
@@ -222,7 +222,7 @@ const selectionSummary = computed(() => {
           :use-global-leaflet="true"
           :center="mapCenter"
           :zoom="mapZoom"
-          :class="['h-full w-full', standalone ? 'rounded-lg' : 'rounded-b-lg']"
+          :class="['size-full', standalone ? 'rounded-lg' : 'rounded-b-lg']"
           :options="mapOptions"
         >
           <LTileLayer
@@ -247,7 +247,7 @@ const selectionSummary = computed(() => {
               :options="{ closeButton: false, className: 'locator-popup-opaque' }"
             >
               <div
-                class="rounded border bg-background px-2 py-1.5 shadow-sm min-w-0 max-w-[20rem]"
+                class="rounded-lg border bg-background px-2 py-1.5 shadow-md min-w-0 max-w-[20rem]"
                 @click.stop
               >
                 <p class="text-2xs font-medium text-foreground break-words">
@@ -268,7 +268,7 @@ const selectionSummary = computed(() => {
         class="absolute bottom-2 left-2 right-2 z-[39] pointer-events-none"
       >
         <div
-          class="rounded-md border bg-background/95 backdrop-blur-sm px-3 py-2 shadow-sm min-w-0"
+          class="rounded-md border bg-background/95 backdrop-blur-sm px-3 py-2 shadow-md min-w-0"
         >
           <p class="text-xs font-medium text-foreground truncate">
             <span class="font-mono tracking-tight">{{ userGrid }}</span>

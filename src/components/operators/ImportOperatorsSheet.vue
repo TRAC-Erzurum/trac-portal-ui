@@ -190,11 +190,11 @@ function getMappedValue(rowIndex: number, field: string) {
           @change="handleFileSelect"
         />
         <div v-if="!selectedFile" class="flex flex-col items-center gap-2">
-          <Upload class="h-10 w-10 text-muted-foreground" />
+          <Upload class="size-12 text-muted-foreground" />
           <p class="font-medium">{{ t('operators.selectFile') }}</p>
         </div>
         <div v-else class="flex flex-col items-center gap-2 text-primary">
-          <FileType class="h-10 w-10" />
+          <FileType class="size-12" />
           <p class="font-medium">{{ selectedFile.name }}</p>
           <Button type="button" variant="outline" size="sm" class="mt-2" @click.stop="reset">
             {{ t('common.cancel') }}
@@ -208,7 +208,7 @@ function getMappedValue(rowIndex: number, field: string) {
 
     <!-- Mapping -->
     <div v-if="isFileSelected" class="space-y-4">
-      <SectionHeader :icon="CheckCheck" :title="t('operators.columnMapping')" />
+      <SectionHeader size="sm" :icon="CheckCheck" :title="t('operators.columnMapping')" />
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
           v-for="name in fields"
@@ -235,7 +235,7 @@ function getMappedValue(rowIndex: number, field: string) {
 
     <!-- Preview -->
     <div v-if="isFileSelected && previewRows.length > 0" class="space-y-4 pt-4 border-t">
-      <SectionHeader :title="t('operators.preview')" />
+      <SectionHeader size="sm" :title="t('operators.preview')" />
       <div class="overflow-x-auto border rounded-md">
         <table class="w-full text-xs text-left">
           <thead class="bg-muted">
