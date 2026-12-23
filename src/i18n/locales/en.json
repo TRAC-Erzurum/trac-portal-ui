@@ -1342,6 +1342,7 @@
     "addAttendeeOrderLabel": "For attendee #{order}",
     "searchOperator": "Search by call sign...",
     "addAttendee": "Add Attendee",
+    "addAttendeeCallSignRequired": "Enter a call sign to add an attendee.",
     "editAttendee": "Edit Attendee",
     "createNew": "Add as new operator",
     "newOperator": "New operator",

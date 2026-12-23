@@ -1565,13 +1565,14 @@ onMounted(loadPage)
     <ConfirmDialog
       v-model:open="showDeleteChannelDialog"
       :title="t('communicationChannels.deleteConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deleteConfirmDescription')"
       :confirm-label="t('common.delete')"
       destructive
       :loading="isDeletingChannel"
       :confirm-disabled="activeNetsCount > 0"
       @confirm="deleteChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
@@ -1583,11 +1584,12 @@ onMounted(loadPage)
     <ConfirmDialog
       v-model:open="showDeactivateChannelDialog"
       :title="t('communicationChannels.deactivateConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deactivateConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deactivateConfirmDescription')"
       :confirm-label="t('communicationChannels.deactivate')"
       :loading="isDeactivatingChannel"
       @confirm="confirmDeactivateChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"

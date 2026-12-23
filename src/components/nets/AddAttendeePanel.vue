@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Check, Plus, Search, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Label } from '@/components/ui/label'
@@ -460,8 +461,8 @@ onUnmounted(() => {
           v-if="showSuggestions && searchQuery.length >= 2 && (suggestions.length > 0 || canAddNew || isSearching)"
           class="absolute left-0 right-0 top-full mt-1 bg-background border rounded-lg shadow-md z-50 max-h-64 overflow-y-auto"
         >
-          <div v-if="isSearching" class="p-4 text-center text-muted-foreground">
-            {{ t('common.loading') }}
+          <div v-if="isSearching" class="p-3">
+            <Skeleton class="h-4 w-40" />
           </div>
           
           <template v-else>
@@ -616,7 +617,7 @@ onUnmounted(() => {
         </FormField>
       </div>
 
-      <div class="flex justify-end pt-2">
+      <div class="flex flex-col items-end gap-1 pt-2">
         <Button
           variant="outline"
           @click="submitOnClick"
@@ -626,6 +627,9 @@ onUnmounted(() => {
           <Plus class="size-4" />
           {{ t('netDetail.addAttendee') }}
         </Button>
+        <p v-if="!selectedEntry.callSign" class="text-xs text-muted-foreground">
+          {{ t('netDetail.addAttendeeCallSignRequired') }}
+        </p>
       </div>
     </div>
   </div>

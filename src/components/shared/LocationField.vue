@@ -424,8 +424,12 @@ onBeforeUnmount(() => {
             </button>
           </li>
         </ul>
-        <p role="status" class="text-xs text-muted-foreground empty:hidden">
-          {{ searching ? t('common.loading') : searchMessage ? t(searchMessage) : '' }}
+        <div v-if="searching" role="status">
+          <span class="sr-only">{{ t('common.loading') }}</span>
+          <Skeleton class="h-3 w-24" />
+        </div>
+        <p v-else-if="searchMessage" role="status" class="text-xs text-muted-foreground">
+          {{ t(searchMessage) }}
         </p>
       </div>
 

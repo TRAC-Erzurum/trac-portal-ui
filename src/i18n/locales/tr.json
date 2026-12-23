@@ -1342,6 +1342,7 @@
     "addAttendeeOrderLabel": "{order}. sıra",
     "searchOperator": "Çağrı işareti ile ara...",
     "addAttendee": "Katılımcı Ekle",
+    "addAttendeeCallSignRequired": "Eklemek için çağrı işareti girin.",
     "editAttendee": "Katılımcı Düzenle",
     "createNew": "Yeni operatör olarak ekle",
     "newOperator": "Yeni operatör",

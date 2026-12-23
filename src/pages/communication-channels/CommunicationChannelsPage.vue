@@ -24,6 +24,7 @@ import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import type { CommunicationChannel, CommunicationChannelListResponse } from '@/types/communication-channel'
@@ -512,13 +513,14 @@ fetchChannels()
     <ConfirmDialog
       v-model:open="showDeleteDialog"
       :title="t('communicationChannels.deleteConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deleteConfirmDescription')"
       :confirm-label="t('common.delete')"
       destructive
       :loading="isDeleting"
       :confirm-disabled="activeNetsCount > 0"
       @confirm="deleteChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
@@ -530,11 +532,12 @@ fetchChannels()
     <ConfirmDialog
       v-model:open="showDeactivateDialog"
       :title="t('communicationChannels.deactivateConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deactivateConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deactivateConfirmDescription')"
       :confirm-label="t('communicationChannels.deactivate')"
       :loading="isDeactivating"
       @confirm="confirmDeactivateChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
