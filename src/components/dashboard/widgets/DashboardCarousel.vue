@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch, type Component, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { EmptyState } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import DashboardWidget from './DashboardWidget.vue'
 import type { RouteLocationRaw } from 'vue-router'
@@ -243,9 +244,7 @@ onUnmounted(() => {
       <template v-else-if="isEmpty">
         <div class="flex flex-col items-center justify-center py-8 gap-3 text-center">
           <slot name="empty">
-            <p class="text-sm text-muted-foreground">
-              {{ t('common.noData') }}
-            </p>
+            <EmptyState compact class="py-0" :message="t('common.noData')" />
           </slot>
         </div>
       </template>

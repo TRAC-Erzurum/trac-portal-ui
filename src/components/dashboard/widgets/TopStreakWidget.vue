@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import StatCard from '../StatCard.vue'
+import { EmptyState } from '@/components/shared'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
 
@@ -71,8 +72,6 @@ watch([() => props.scope, () => props.branchId], fetchData)
         </button>
       </div>
     </template>
-    <p v-else-if="!loading && !error" class="text-sm text-muted-foreground">
-      {{ t('dashboard.noStats') }}
-    </p>
+    <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

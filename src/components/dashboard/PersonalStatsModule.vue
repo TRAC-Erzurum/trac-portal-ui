@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Radio, TrendingUp, Users } from 'lucide-vue-next'
+import { EmptyState, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 
 interface PersonalStats {
@@ -86,41 +87,38 @@ const displayTriple = computed(() => {
 
 <template>
   <section class="rounded-lg border border-border/50 bg-background p-4">
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-        <TrendingUp class="h-4 w-4" />
-        {{ t('dashboard.yourStats') }}
-      </h3>
-      <div
-        v-if="isBranchAware && hasStats && !isLoading"
-        class="flex items-center gap-1 shrink-0"
-        role="group"
-        :aria-label="t('dashboard.statsScopeGroup')"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 px-2 text-xs"
-          :class="statsScope === 'branch' ? 'border-primary text-primary bg-primary/10' : ''"
-          :aria-pressed="statsScope === 'branch'"
-          @click="statsScope = 'branch'"
+    <SectionHeader :icon="TrendingUp" :title="t('dashboard.yourStats')">
+      <template v-if="isBranchAware && hasStats && !isLoading" #actions>
+        <div
+          class="flex items-center gap-1 shrink-0"
+          role="group"
+          :aria-label="t('dashboard.statsScopeGroup')"
         >
-          {{ scopeBranchLabel }}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 px-2 text-xs"
-          :class="statsScope === 'all' ? 'border-primary text-primary bg-primary/10' : ''"
-          :aria-pressed="statsScope === 'all'"
-          @click="statsScope = 'all'"
-        >
-          {{ t('dashboard.statsScopeAll') }}
-        </Button>
-      </div>
-    </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 px-2 text-xs"
+            :class="statsScope === 'branch' ? 'border-primary text-primary bg-primary/10' : ''"
+            :aria-pressed="statsScope === 'branch'"
+            @click="statsScope = 'branch'"
+          >
+            {{ scopeBranchLabel }}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            class="h-8 px-2 text-xs"
+            :class="statsScope === 'all' ? 'border-primary text-primary bg-primary/10' : ''"
+            :aria-pressed="statsScope === 'all'"
+            @click="statsScope = 'all'"
+          >
+            {{ t('dashboard.statsScopeAll') }}
+          </Button>
+        </div>
+      </template>
+    </SectionHeader>
 
     <div v-if="isLoading" class="grid grid-cols-3 gap-2 sm:gap-3">
       <div v-for="i in 3" :key="i" class="p-3 rounded-lg border border-border/50 bg-background space-y-2">
@@ -155,8 +153,6 @@ const displayTriple = computed(() => {
       </div>
     </template>
 
-    <div v-else class="text-sm text-muted-foreground py-4">
-      {{ t('dashboard.noStats') }}
-    </div>
+    <EmptyState v-else compact :message="t('dashboard.noStats')" />
   </section>
 </template>

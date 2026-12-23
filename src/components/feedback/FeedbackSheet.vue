@@ -5,10 +5,9 @@ import { toast } from 'vue-sonner'
 import { Bug, HelpCircle, Lock, Paperclip, Sparkles, Wrench } from 'lucide-vue-next'
 import Captcha from '@/components/Captcha.vue'
 import FeedbackMarkdownField from '@/components/feedback/FeedbackMarkdownField.vue'
-import { GithubMarkIcon } from '@/components/shared'
+import { AlertBanner, FormField, GithubMarkIcon } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import {
   Sheet,
   SheetContent,
@@ -164,23 +163,21 @@ async function submit() {
           </p>
         </div>
 
-        <div
+        <AlertBanner
           v-if="feedbackStore.category === 'security'"
-          class="text-xs text-amber-700 dark:text-amber-400 border border-amber-500/40 rounded-md p-3 bg-amber-500/5"
-          role="status"
-        >
-          {{ t('feedback.securityWarning') }}
-        </div>
+          tone="warning"
+          size="sm"
+          :message="t('feedback.securityWarning')"
+        />
 
-        <div class="space-y-2">
-          <Label for="fb-summary">{{ t('feedback.summaryLabel') }}</Label>
+        <FormField id="fb-summary" v-slot="{ field }" :label="t('feedback.summaryLabel')">
           <Input
-            id="fb-summary"
+            v-bind="field"
             v-model="feedbackStore.summary"
             maxlength="120"
             :placeholder="t('feedback.summaryPlaceholder')"
           />
-        </div>
+        </FormField>
 
         <FeedbackMarkdownField
           v-model="feedbackStore.body"
