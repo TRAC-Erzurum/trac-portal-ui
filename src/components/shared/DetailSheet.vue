@@ -45,6 +45,11 @@ const emit = defineEmits<{
 const slots = defineSlots<{
   /** Body content */
   default?: () => unknown
+  /**
+   * Actions next to the title, left of the close button, e.g. a "⋯" `ActionMenu` that holds
+   * delete (D11). Omit for a plain header.
+   */
+  'header-actions'?: () => unknown
   /** Footer buttons, placed in `SheetFooter` (right-aligned, direct `Button` children sized). Omit for no footer. */
   footer?: (props: { close: () => void }) => unknown
 }>()
@@ -62,7 +67,16 @@ function close() {
       :size="props.size"
       :class="props.class"
     >
-      <SheetHeader>
+      <SheetHeader v-if="slots['header-actions']" class="flex-row items-start gap-2">
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <SheetTitle>{{ props.title }}</SheetTitle>
+          <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
+        </div>
+        <div class="-mt-1 shrink-0">
+          <slot name="header-actions" />
+        </div>
+      </SheetHeader>
+      <SheetHeader v-else>
         <SheetTitle>{{ props.title }}</SheetTitle>
         <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
       </SheetHeader>

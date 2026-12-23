@@ -4,6 +4,7 @@ import { toast } from 'vue-sonner'
 import { Clock, Download, Package, Pencil, Plus, Radio, Save, Search, Trash2, X } from 'lucide-vue-next'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import {
+  ActionMenu,
   AlertBanner,
   AutocompleteCombobox,
   ConfirmDialog,
@@ -143,19 +144,27 @@ const sheetSize = ref<SheetSize>('md')
 const sheetOpen = ref(false)
 const sheetDestructive = ref(false)
 const customFooterOpen = ref(false)
+const sheetHeaderActions = ref(false)
 const isSubmitting = ref(false)
-function openSheet(size: SheetSize, destructive = false) {
+function openSheet(size: SheetSize, destructive = false, headerActions = false) {
   sheetSize.value = size
   sheetDestructive.value = destructive
+  sheetHeaderActions.value = headerActions
   sheetOpen.value = true
 }
+const SHEET_HEADER_ACTIONS = [
+  { key: 'duplicate', label: 'Kopyala', onSelect: () => toast('Kopyalandı') },
+  { key: 'delete', label: 'Sil', icon: Trash2, destructive: true, onSelect: () => ask(true) },
+]
 
 const detailSize = ref<SheetSize>('md')
 const detailSide = ref<'right' | 'bottom'>('right')
 const detailOpen = ref(false)
-function openDetail(size: SheetSize, side: 'right' | 'bottom' = 'right') {
+const detailHeaderActions = ref(false)
+function openDetail(size: SheetSize, side: 'right' | 'bottom' = 'right', headerActions = false) {
   detailSize.value = size
   detailSide.value = side
+  detailHeaderActions.value = headerActions
   detailOpen.value = true
 }
 function submitSheet() {
@@ -495,6 +504,7 @@ async function askTwice() {
         </Button>
         <Button variant="outline" @click="openSheet('sm', true)">destructive</Button>
         <Button variant="outline" @click="customFooterOpen = true">footer slotu</Button>
+        <Button variant="outline" @click="openSheet('md', false, true)">header-actions</Button>
       </div>
       <FormSheet
         v-model:open="sheetOpen"
@@ -506,6 +516,9 @@ async function askTwice() {
         :submitting="isSubmitting"
         @submit="submitSheet"
       >
+        <template v-if="sheetHeaderActions" #header-actions>
+          <ActionMenu :actions="SHEET_HEADER_ACTIONS" :visible="0" />
+        </template>
         <FormField v-for="n in 12" :key="n" v-slot="{ field }" :label="`Alan ${n}`">
           <Input v-bind="field" />
         </FormField>
@@ -528,6 +541,7 @@ async function askTwice() {
           {{ size }}
         </Button>
         <Button variant="outline" @click="openDetail('md', 'bottom')">bottom</Button>
+        <Button variant="outline" @click="openDetail('md', 'right', true)">header-actions</Button>
       </div>
       <DetailSheet
         v-model:open="detailOpen"
@@ -536,6 +550,9 @@ async function askTwice() {
         :size="detailSize"
         :side="detailSide"
       >
+        <template v-if="detailHeaderActions" #header-actions>
+          <ActionMenu :actions="SHEET_HEADER_ACTIONS" :visible="0" />
+        </template>
         <p v-for="n in 12" :key="n" class="text-sm">
           Satır {{ n }}: ayrıntılar, yardım içeriği, listeler ve birden fazla bağımsız eylem bu sheet'te durur.
         </p>
