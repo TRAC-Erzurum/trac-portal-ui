@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Plus, Trash2 } from 'lucide-vue-next'
-import { FormField, FormSheet, LocationField } from '@/components/shared'
+import { FormField, FormSheet, IconButton, LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -199,16 +199,13 @@ async function handleSubmit() {
             :aria-label="t('account.phone')"
             @input="phoneNumbers[index] = ($event.target as HTMLInputElement).value.replace(/[^\d+()\s-]/g, '')"
           />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            class="trac-btn-icon-destructive shrink-0"
-            :aria-label="t('common.delete')"
+          <IconButton
+            :label="t('common.delete')"
+            variant="destructive"
             @click="removePhone(index)"
           >
             <Trash2 class="w-4 h-4" />
-          </Button>
+          </IconButton>
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed py-6 hover:text-primary hover:border-primary/50 transition-all" @click="addPhone">
@@ -222,16 +219,14 @@ async function handleSubmit() {
     <FormField :label="t('account.addresses')" group label-class="text-base font-semibold" class="space-y-4">
       <div class="space-y-4">
         <div v-for="(addr, index) in addresses" :key="addr.key" class="space-y-4 p-4 border rounded-lg relative bg-muted/20">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            class="absolute top-2 right-2 trac-btn-icon-destructive"
-            :aria-label="t('common.delete')"
+          <IconButton
+            :label="t('common.delete')"
+            variant="destructive"
+            class="absolute top-2 right-2"
             @click="removeAddress(index)"
           >
             <Trash2 class="w-4 h-4" />
-          </Button>
+          </IconButton>
 
           <FormField v-slot="{ field }" :label="t('account.addressType')" required class="pr-8">
             <Select v-model="addr.type" required>

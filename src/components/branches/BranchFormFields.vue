@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { Plus, Star, Trash2 } from 'lucide-vue-next'
-import { FormField, LocationField } from '@/components/shared'
+import { FormField, IconButton, LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
@@ -118,15 +118,13 @@ const {
               <Star class="h-4 w-4" />
             </button>
           </div>
-          <Button
-            type="button"
-            variant="outline"
+          <IconButton
+            :label="t('branches.removeCallSign')"
             size="icon"
-            :aria-label="t('branches.removeCallSign')"
             @click="removeCallSign(index)"
           >
             <Trash2 class="h-4 w-4" />
-          </Button>
+          </IconButton>
         </div>
       </FormField>
     </template>

@@ -21,7 +21,7 @@ import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useDateFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { AlertBanner, LocatorMapPreview, SectionHeader, StatusBadge } from '@/components/shared'
+import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge } from '@/components/shared'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
@@ -355,14 +355,17 @@ watch(
                 <div v-if="isUploadingAvatar"
                   class="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 <template v-else>
-                  <Button variant="ghost" size="icon-sm" @click="triggerFileInput" class="trac-avatar-overlay-btn"
-                    :title="t('profile.changeAvatar')" :aria-label="t('profile.changeAvatar')">
+                  <IconButton :label="t('profile.changeAvatar')" @click="triggerFileInput" class="trac-avatar-overlay-btn">
                     <Camera class="h-4 w-4 text-white" />
-                  </Button>
-                  <Button v-if="profile.picture" variant="ghost" size="icon-sm" @click="deleteAvatar"
-                    class="trac-avatar-overlay-btn-danger" :title="t('profile.deleteAvatar')" :aria-label="t('profile.deleteAvatar')">
+                  </IconButton>
+                  <IconButton
+                    v-if="profile.picture"
+                    :label="t('profile.deleteAvatar')"
+                    @click="deleteAvatar"
+                    class="trac-avatar-overlay-btn-danger"
+                  >
                     <Trash2 class="h-4 w-4 text-white" />
-                  </Button>
+                  </IconButton>
                 </template>
               </div>
               <input ref="fileInputRef" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"

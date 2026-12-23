@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { FormField, LocationField, StatusBadge } from '@/components/shared'
+import { FormField, IconButton, LocationField, StatusBadge } from '@/components/shared'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { api } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -565,9 +565,9 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        <Button variant="ghost" size="icon-sm" @click="clearEntry" :title="'ESC'" aria-label="Clear">
+        <IconButton label="Clear" @click="clearEntry">
           <X class="h-4 w-4" />
-        </Button>
+        </IconButton>
       </div>
 
       <div v-if="selectedEntry.isNew" class="grid grid-cols-1 sm:grid-cols-2 gap-3">

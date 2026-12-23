@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Award, Edit2, MapPin, Search, Trash2, User, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import { EmptyState, SearchInput } from '@/components/shared'
+import { EmptyState, IconButton, SearchInput } from '@/components/shared'
 
 interface Attendee {
   id: string
@@ -216,54 +216,39 @@ onUnmounted(() => {
               v-if="attendee.operatorId || showCertificateDownloadFor(attendee)"
               class="inline-flex items-center rounded-md border border-border/50 p-0.5"
             >
-              <Button
+              <IconButton
                 v-if="attendee.operatorId"
-                variant="outline"
-                size="icon-sm"
-                class="!border-0 shadow-none"
-                :title="t('common.profile')"
-                :aria-label="t('common.profile')"
+                :label="t('common.profile')"
                 @click="goToProfile(attendee)"
               >
                 <User class="h-4 w-4" />
-              </Button>
-              <Button
+              </IconButton>
+              <IconButton
                 v-if="showCertificateDownloadFor(attendee)"
-                variant="outline"
-                size="icon-sm"
-                class="!border-0 shadow-none"
-                :title="t('certificates.download')"
-                :aria-label="t('certificates.download')"
+                :label="t('certificates.download')"
                 @click="emit('downloadCertificate', attendee)"
               >
                 <Award class="h-4 w-4" />
-              </Button>
+              </IconButton>
             </div>
 
             <div
               v-if="canManage"
               class="inline-flex items-center rounded-md border border-border/50 p-0.5"
             >
-              <Button
-                variant="outline"
-                size="icon-sm"
-                class="!border-0 shadow-none"
-                :title="t('common.edit')"
-                :aria-label="t('common.edit')"
+              <IconButton
+                :label="t('common.edit')"
                 @click="emit('edit', attendee)"
               >
                 <Edit2 class="h-4 w-4" />
-              </Button>
-              <Button
-                variant="outline"
-                size="icon-sm"
-                class="trac-btn-icon-destructive !border-0 shadow-none"
-                :title="t('common.delete')"
-                :aria-label="t('common.delete')"
+              </IconButton>
+              <IconButton
+                :label="t('common.delete')"
+                variant="destructive"
                 @click="emit('delete', attendee)"
               >
                 <Trash2 class="h-4 w-4" />
-              </Button>
+              </IconButton>
             </div>
           </div>
         </div>
@@ -306,54 +291,39 @@ onUnmounted(() => {
           v-if="attendee.operatorId || showCertificateDownloadFor(attendee)"
           class="inline-flex items-center rounded-md border border-border/50 p-0.5"
         >
-          <Button
+          <IconButton
             v-if="attendee.operatorId"
-            variant="outline"
-            size="icon-sm"
-            class="!border-0 shadow-none"
-            :title="t('common.profile')"
-            :aria-label="t('common.profile')"
+            :label="t('common.profile')"
             @click="goToProfile(attendee)"
           >
             <User class="h-4 w-4" />
-          </Button>
-          <Button
+          </IconButton>
+          <IconButton
             v-if="showCertificateDownloadFor(attendee)"
-            variant="outline"
-            size="icon-sm"
-            class="!border-0 shadow-none"
-            :title="t('certificates.download')"
-            :aria-label="t('certificates.download')"
+            :label="t('certificates.download')"
             @click="emit('downloadCertificate', attendee)"
           >
             <Award class="h-4 w-4" />
-          </Button>
+          </IconButton>
         </div>
 
         <div
           v-if="canManage"
           class="inline-flex items-center rounded-md border border-border/50 p-0.5"
         >
-          <Button
-            variant="outline"
-            size="icon-sm"
-            class="!border-0 shadow-none"
-            :title="t('common.edit')"
-            :aria-label="t('common.edit')"
+          <IconButton
+            :label="t('common.edit')"
             @click="emit('edit', attendee)"
           >
             <Edit2 class="h-4 w-4" />
-          </Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            class="trac-btn-icon-destructive !border-0 shadow-none"
-            :title="t('common.delete')"
-            :aria-label="t('common.delete')"
+          </IconButton>
+          <IconButton
+            :label="t('common.delete')"
+            variant="destructive"
             @click="emit('delete', attendee)"
           >
             <Trash2 class="h-4 w-4" />
-          </Button>
+          </IconButton>
         </div>
       </div>
     </div>

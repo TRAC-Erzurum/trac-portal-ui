@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import type { Component } from 'vue'
 import { Award, BarChart3, Building2, ClipboardList, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, Trophy, Users } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
+import IconButton from '@/components/shared/IconButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
 
@@ -186,9 +186,14 @@ function openFeedbackSheet() {
         <MessageSquareText class="h-5 w-5 flex-shrink-0" aria-hidden="true" />
         <span v-if="effectiveExpanded" class="truncate">{{ t('feedback.openSheet') }}</span>
       </button>
-      <Button variant="ghost" size="icon" class="w-full h-9" @click="toggleCollapse">
+      <IconButton
+        :label="isMobile ? t('nav.closeMenu') : (collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar'))"
+        size="icon"
+        class="w-full h-9"
+        @click="toggleCollapse"
+      >
         <component :is="isMobile ? PanelLeftClose : (collapsed ? PanelLeft : PanelLeftClose)" class="h-4 w-4" />
-      </Button>
+      </IconButton>
     </div>
   </aside>
 </template>

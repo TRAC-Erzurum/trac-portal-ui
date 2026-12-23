@@ -266,17 +266,15 @@ const CERTIFICATE_BOX_FRAME_CLASS =
             <ChevronDown class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 text-muted-foreground" />
             {{ elementCardTitle(el) }}
           </span>
-          <Button
+          <IconButton
             v-if="!isSerialElement(el)"
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            class="shrink-0 text-muted-foreground hover:text-destructive"
+            :label="t('common.delete')"
+            variant="destructive"
             :disabled="disabled"
             @click.stop="removeElement(idx)"
           >
             <Trash2 class="h-4 w-4" />
-          </Button>
+          </IconButton>
           <span v-else class="text-xs text-muted-foreground shrink-0" :title="t('certificates.serialNoCannotDelete')">
             {{ t('certificates.serialNoFixed') }}
           </span>

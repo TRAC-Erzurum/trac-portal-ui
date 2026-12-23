@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from './IconButton.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BookOpen, Edit, Globe, MapPin, Mountain, Navigation, Power, PowerOff, Tag, TowerControl, Trash2 } from 'lucide-vue-next'
@@ -361,16 +362,15 @@ const showActions = computed(() => c.value.isActive || props.canManage)
     </div>
 
     <div v-if="showActions" class="mt-auto flex items-center justify-between gap-2 flex-wrap pt-1.5 pb-0 border-t border-border/30">
-      <Button
+      <IconButton
         v-if="c.isActive"
-        variant="outline"
+        :label="t('communicationChannels.howToConnect')"
         size="icon"
-        class="h-7 w-7 shrink-0"
-        :title="t('communicationChannels.howToConnect')"
+        class="h-7 w-7"
         @click.stop="emit('openTutorial', c)"
       >
         <BookOpen class="h-3.5 w-3.5" aria-hidden="true" />
-      </Button>
+      </IconButton>
       <div v-else class="w-7" aria-hidden="true" />
       <div v-if="canManage" class="flex items-center justify-end gap-1 flex-wrap">
         <Button variant="outline" size="sm" class="h-7 px-2 text-xs" @click.stop="emit('edit', c)">

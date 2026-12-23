@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { BookOpen, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components/shared'
+import { ConfirmDialog, EmptyState, FilterBar, IconButton, LoadMoreButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -237,12 +237,12 @@ async function handleDelete() {
               </td>
               <td class="px-3 py-2">
                 <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.edit')" @click="openEdit(item)">
+                  <IconButton :label="t('common.edit')" size="icon" class="h-8 w-8" @click="openEdit(item)">
                     <Pencil class="h-4 w-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
+                  </IconButton>
+                  <IconButton :label="t('common.delete')" size="icon" class="h-8 w-8" @click="deletingEntry = item">
                     <Trash2 class="h-4 w-4" />
-                  </Button>
+                  </IconButton>
                 </div>
                 <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="h-4 w-4 text-muted-foreground" aria-hidden="true" /></span>
               </td>
@@ -273,12 +273,12 @@ async function handleDelete() {
               <span v-if="rstDisplay(item)" class="text-xs text-muted-foreground"> · RST {{ rstDisplay(item) }}</span>
             </span>
             <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-              <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.edit')" @click="openEdit(item)">
+              <IconButton :label="t('common.edit')" size="icon" class="h-8 w-8" @click="openEdit(item)">
                 <Pencil class="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
+              </IconButton>
+              <IconButton :label="t('common.delete')" size="icon" class="h-8 w-8" @click="deletingEntry = item">
                 <Trash2 class="h-4 w-4" />
-              </Button>
+              </IconButton>
             </div>
             <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="h-4 w-4 text-muted-foreground" aria-hidden="true" /></span>
           </div>

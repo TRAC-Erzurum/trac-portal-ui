@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Plus, Trash2 } from 'lucide-vue-next'
-import { FormField, FormSheet } from '@/components/shared'
+import { FormField, FormSheet, IconButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { translateError } from '@/i18n'
@@ -80,16 +80,14 @@ async function handleSubmit() {
     <FormField :label="t('account.emergencyContacts')" group label-class="text-base font-semibold" class="space-y-4">
       <div class="space-y-4">
         <div v-for="(contact, index) in emergencyContacts" :key="index" class="space-y-3 p-4 border rounded-lg relative bg-muted/20">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            class="absolute top-2 right-2 trac-btn-icon-destructive"
-            :aria-label="t('common.delete')"
+          <IconButton
+            :label="t('common.delete')"
+            variant="destructive"
+            class="absolute top-2 right-2"
             @click="removeEmergencyContact(index)"
           >
             <Trash2 class="w-4 h-4" />
-          </Button>
+          </IconButton>
           <div class="space-y-4 pr-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <FormField v-slot="{ field }" :label="t('form.fullName')">

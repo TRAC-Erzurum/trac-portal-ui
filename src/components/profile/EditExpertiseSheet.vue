@@ -3,7 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Plus, Trash2, X } from 'lucide-vue-next'
-import { FormField, FormSheet } from '@/components/shared'
+import { FormField, FormSheet, IconButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { translateError } from '@/i18n'
@@ -104,16 +104,13 @@ async function handleSubmit() {
           class="inline-flex items-center rounded-full border text-xs font-semibold bg-secondary text-secondary-foreground gap-1 px-3 py-1"
         >
           {{ area }}
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
+          <IconButton
+            :label="t('common.delete')"
             class="trac-chip-remove-btn"
-            :aria-label="t('common.delete')"
             @click="removeExpertise(idx)"
           >
             <X class="h-3 w-3" />
-          </Button>
+          </IconButton>
         </div>
         <p v-if="!expertiseAreas.length" class="text-sm text-muted-foreground italic px-1">
           {{ t('account.expertiseEmpty') }}
@@ -138,16 +135,14 @@ async function handleSubmit() {
     <FormField :label="t('account.trainings')" group label-class="text-base font-semibold" class="space-y-4">
       <div class="space-y-4">
         <div v-for="(training, index) in trainings" :key="index" class="space-y-3 p-4 border rounded-lg relative bg-muted/20">
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            class="absolute top-2 right-2 trac-btn-icon-destructive"
-            :aria-label="t('common.delete')"
+          <IconButton
+            :label="t('common.delete')"
+            variant="destructive"
+            class="absolute top-2 right-2"
             @click="removeTraining(index)"
           >
             <Trash2 class="w-4 h-4" />
-          </Button>
+          </IconButton>
 
           <div class="space-y-4 pr-8">
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">

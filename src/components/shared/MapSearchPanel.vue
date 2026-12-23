@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import IconButton from './IconButton.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -255,16 +256,14 @@ const elevationDiffDisplay = computed(() => {
                 <LocateFixed class="h-3.5 w-3.5" />
                 {{ selectingPoint === 'A' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
-              <Button
+              <IconButton
                 v-if="pointA"
-                variant="ghost"
-                size="icon-sm"
-                class="h-7 w-7 text-muted-foreground hover:text-destructive"
-                :aria-label="t('common.clear')"
+                :label="t('common.clear')"
+                class="h-7 w-7 text-muted-foreground"
                 @click="clearPoint('A')"
               >
                 <X class="h-3.5 w-3.5" aria-hidden="true" />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <div v-if="pointA" class="space-y-1">
@@ -303,16 +302,14 @@ const elevationDiffDisplay = computed(() => {
                 <LocateFixed class="h-3.5 w-3.5" />
                 {{ selectingPoint === 'B' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
-              <Button
+              <IconButton
                 v-if="pointB"
-                variant="ghost"
-                size="icon-sm"
-                class="h-7 w-7 text-muted-foreground hover:text-destructive"
-                :aria-label="t('common.clear')"
+                :label="t('common.clear')"
+                class="h-7 w-7 text-muted-foreground"
                 @click="clearPoint('B')"
               >
                 <X class="h-3.5 w-3.5" aria-hidden="true" />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <div v-if="pointB" class="space-y-1">

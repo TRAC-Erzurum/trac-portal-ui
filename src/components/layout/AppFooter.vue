@@ -3,8 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import LangToggle from '@/components/layout/LangToggle.vue'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
-import { AppVersionBox, GithubMarkIcon } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { AppVersionBox, GithubMarkIcon, IconButton } from '@/components/shared'
 import { useAppVersion } from '@/composables'
 
 const { t } = useI18n()
@@ -24,22 +23,16 @@ const githubHref = computed(() => (githubRepoUrl.value ?? '').trim() || '')
       <div class="flex shrink-0 items-center gap-2">
         <ThemeToggle />
         <LangToggle class="hidden" />
-        <Button
+        <IconButton
           v-if="githubHref"
-          variant="outline"
-          size="icon-sm"
-          class="shrink-0"
-          as-child
+          as="a"
+          :href="githubHref"
+          target="_blank"
+          rel="noopener noreferrer"
+          :label="t('footer.githubProjectAria')"
         >
-          <a
-            :href="githubHref"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="t('footer.githubProjectAria')"
-          >
-            <GithubMarkIcon class="h-3.5 w-3.5" />
-          </a>
-        </Button>
+          <GithubMarkIcon class="h-3.5 w-3.5" />
+        </IconButton>
         <span>73!</span>
       </div>
     </div>
