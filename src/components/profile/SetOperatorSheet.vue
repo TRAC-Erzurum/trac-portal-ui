@@ -2,13 +2,9 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
+import { FormField, FormSheet, LocationField } from '@/components/shared'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { LocationField } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -82,55 +78,36 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="handleOpenChange">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('profile.setOperator') }}</SheetTitle>
-        <SheetDescription>{{ t('profile.setOperatorDesc') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('profile.setOperator')"
+    :description="t('profile.setOperatorDesc')"
+    body-class="space-y-6"
+    :submitting="isLoading"
+    @update:open="handleOpenChange"
+    @submit="handleSubmit"
+  >
+    <FormField
+      id="setOperatorCallSign"
+      v-slot="{ field }"
+      :label="t('form.callSign')"
+      required
+      :error="callSignError"
+    >
+      <CallSignInput v-bind="field" v-model="callSign" />
+    </FormField>
 
-      <form @submit.prevent="handleSubmit" class="space-y-6 pb-6">
-        <div class="space-y-2">
-          <Label for="setOperatorCallSign">{{ t('form.callSign') }} {{ t('form.required') }}</Label>
-          <CallSignInput
-            id="setOperatorCallSign"
-            v-model="callSign"
-            :class="callSignError ? 'border-destructive' : ''"
-          />
-          <p v-if="callSignError" class="text-xs text-destructive">{{ callSignError }}</p>
-        </div>
+    <FormField
+      id="setOperatorDmrId"
+      v-slot="{ field }"
+      :label="t('profile.dmrId')"
+      :hint="t('profile.dmrIdHint')"
+    >
+      <Input v-bind="field" v-model.number="dmrId" type="number" placeholder="2860001" />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="setOperatorDmrId">{{ t('profile.dmrId') }}</Label>
-          <Input
-            id="setOperatorDmrId"
-            v-model.number="dmrId"
-            type="number"
-            placeholder="2860001"
-          />
-          <p class="text-xs text-muted-foreground">{{ t('profile.dmrIdHint') }}</p>
-        </div>
-
-        <div class="space-y-2">
-          <Label>{{ t('profile.qth') }}</Label>
-          <LocationField
-            v-model="location"
-            id-prefix="setOperatorLocation"
-            :standalone="false"
-          />
-        </div>
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="handleOpenChange(false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :disabled="isLoading">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isLoading ? t('common.loading') : t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <FormField :label="t('profile.qth')" group>
+      <LocationField v-model="location" id-prefix="setOperatorLocation" :standalone="false" />
+    </FormField>
+  </FormSheet>
 </template>

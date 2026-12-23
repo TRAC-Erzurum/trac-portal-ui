@@ -2,11 +2,8 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
+import { FormField, FormSheet } from '@/components/shared'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -77,54 +74,36 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-xl overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('account.personalInfo') }}</SheetTitle>
-        <SheetDescription>{{ t('profile.editPersonalDesc') }}</SheetDescription>
-      </SheetHeader>
-
-      <form @submit.prevent="handleSubmit" class="space-y-6 pb-10">
-        <div class="space-y-2">
-          <Label>{{ t('form.fullName') }}</Label>
-          <Input v-model="fullName" />
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <Label>{{ t('account.profession') }}</Label>
-            <Input v-model="profession" />
-          </div>
-          <div class="space-y-2">
-            <Label>{{ t('account.birthDate') }}</Label>
-            <Input 
-              type="date" 
-              v-model="birthDate" 
-              class="w-full h-10 block"
-            />
-          </div>
-        </div>
-        <div class="space-y-2">
-          <Label>{{ t('account.idNumber') }}</Label>
-          <Input 
-            v-model="idNumber"
-            @input="idNumber = ($event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 11)"
-            maxlength="11"
-            inputmode="numeric"
-            placeholder="12345678901"
-          />
-        </div>
-
-        <div class="trac-sheet-actions border-t bg-background sticky bottom-0 z-10 -mx-4 px-4 pb-2 mt-auto pt-6">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :loading="isLoading">
-            <Check class="h-4 w-4 mr-2" />
-            {{ t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+  <FormSheet
+    :open="open"
+    :title="t('account.personalInfo')"
+    :description="t('profile.editPersonalDesc')"
+    size="xl"
+    body-class="space-y-6"
+    :submitting="isLoading"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <FormField v-slot="{ field }" :label="t('form.fullName')">
+      <Input v-bind="field" v-model="fullName" />
+    </FormField>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <FormField v-slot="{ field }" :label="t('account.profession')">
+        <Input v-bind="field" v-model="profession" />
+      </FormField>
+      <FormField v-slot="{ field }" :label="t('account.birthDate')">
+        <Input v-bind="field" v-model="birthDate" type="date" class="w-full h-10 block" />
+      </FormField>
+    </div>
+    <FormField v-slot="{ field }" :label="t('account.idNumber')">
+      <Input
+        v-bind="field"
+        v-model="idNumber"
+        maxlength="11"
+        inputmode="numeric"
+        placeholder="12345678901"
+        @input="idNumber = ($event.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 11)"
+      />
+    </FormField>
+  </FormSheet>
 </template>
