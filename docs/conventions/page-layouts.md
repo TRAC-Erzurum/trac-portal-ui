@@ -63,3 +63,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 - Mobile: default (below 640px). `sm:` 640px, `md:` 768px, `lg:` 1024px, `xl:` 1280px.
 - Mobile only: `lg:hidden`. Desktop only: `hidden lg:flex`.
+
+## Menü panel
+
+Below `lg`, `MobileMenuPanel` (mounted once in `AppLayout`, state in `useMenuPanel`) is a full-screen panel above the bottom bar, without backdrop. It closes on item pick, browser back and Escape. App sections come from `useNavItems`, shared with `Sidebar`; items the user may not open are hidden. Add a new navigation item there, or to the panel's `adminItems` for super admin pages.

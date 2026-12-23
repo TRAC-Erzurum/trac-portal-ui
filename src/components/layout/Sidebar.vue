@@ -3,28 +3,14 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import type { Component } from 'vue'
-import { Award, BarChart3, Building2, ClipboardList, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, Trophy, Users } from 'lucide-vue-next'
+import { MessageSquareText, PanelLeft, PanelLeftClose } from 'lucide-vue-next'
 import IconButton from '@/components/shared/IconButton.vue'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
+import { useNavItems, type NavChild } from '@/composables/useNavItems'
 
 const MOBILE_HIDDEN_ROUTES = ['/dashboard', '/nets', '/map']
-
-interface NavChild {
-  label: string
-  route: string
-}
-
-interface NavItem {
-  icon: Component
-  label: string
-  route: string
-  restricted: boolean
-  /** Sub-items, listed under the item while the sidebar is expanded. */
-  children?: NavChild[]
-}
 
 const props = defineProps<{
   collapsed: boolean
@@ -60,23 +46,7 @@ const effectiveExpanded = computed(
   () => isMobile.value || !props.collapsed || sidebarHovered.value
 )
 
-const allNavItems = computed(() => {
-  const operatorId = authStore.user?.operator?.id
-
-  const items: NavItem[] = [
-    { icon: BarChart3, label: t('nav.insights'), route: '/insights', restricted: true },
-    { icon: ClipboardList, label: t('nav.inventory'), route: `/operators/${operatorId}/inventory`, restricted: true },
-    { icon: Award, label: t('nav.certificates'), route: '/certificates', restricted: true },
-    { icon: Map, label: t('nav.map'), route: '/map', restricted: false },
-    { icon: Siren, label: t('nav.disasters'), route: '/disasters', restricted: false },
-    { icon: TowerControl, label: t('nav.communicationChannels'), route: '/communication-channels', restricted: false },
-    { icon: Radio, label: t('nav.nets'), route: '/nets', restricted: true },
-    { icon: Trophy, label: t('nav.contests'), route: '/contests', restricted: false },
-    { icon: Building2, label: t('nav.branches'), route: '/branches', restricted: true },
-    { icon: Users, label: t('nav.operators'), route: '/operators', restricted: true },
-  ]
-  return items
-})
+const { navItems: allNavItems } = useNavItems()
 
 const navItems = computed(() => {
   if (!isMobile.value) return allNavItems.value

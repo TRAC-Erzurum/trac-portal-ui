@@ -7,6 +7,7 @@ import { ClipboardList, Menu } from 'lucide-vue-next'
 import AppFooter from './AppFooter.vue'
 import Breadcrumb from './Breadcrumb.vue'
 import BottomNav from './BottomNav.vue'
+import MobileMenuPanel from './MobileMenuPanel.vue'
 import PendingApprovalBanner from './PendingApprovalBanner.vue'
 import Sidebar from './Sidebar.vue'
 import UserMenu from './UserMenu.vue'
@@ -122,6 +123,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
       </main>
     </div>
 
+    <MobileMenuPanel :pending-requests-count="pendingRequestsCount" />
     <BottomNav />
   </div>
 </template>
