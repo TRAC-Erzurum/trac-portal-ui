@@ -255,6 +255,17 @@ const router = createRouter({
       component: () => import('@/pages/ErrorPage.vue'),
       meta: { requiresAuth: false, titleKey: 'error.serverError' }
     },
+    // Component catalog. `import.meta.env.DEV` is false in a production build, which drops the chunk.
+    ...(import.meta.env.DEV
+      ? [
+          {
+            path: '/design-system',
+            name: 'design-system',
+            component: () => import('@/pages/dev/DesignSystemPage.vue'),
+            meta: { requiresAuth: false }
+          }
+        ]
+      : []),
     {
       path: '/:pathMatch(.*)*',
       name: 'not-found',
