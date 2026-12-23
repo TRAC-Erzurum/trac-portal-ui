@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Trophy } from 'lucide-vue-next'
 import { EmptyState, FilterBar, LoadMoreButton, MobileFab, SectionHeader, StatusBadge } from '@/components/shared'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -131,16 +132,17 @@ onMounted(() => {
   <AppLayout :title="t('nav.contests').toLocaleUpperCase(locale)">
     <div class="space-y-4">
       <FilterBar layout="inline">
-        <Button
-          v-for="tab in (['active', 'upcoming', 'past'] as const)"
-          :key="tab"
-          variant="outline"
-          size="sm"
-          :class="statusTab === tab ? 'border-primary text-primary' : ''"
-          @click="statusTab = tab; applyFilter()"
-        >
-          {{ tab === 'active' ? t('contests.tabActive') : tab === 'upcoming' ? t('contests.tabUpcoming') : t('contests.tabPast') }}
-        </Button>
+        <SegmentedControl
+          :model-value="statusTab"
+          :options="[
+            { value: 'active', label: t('contests.tabActive') },
+            { value: 'upcoming', label: t('contests.tabUpcoming') },
+            { value: 'past', label: t('contests.tabPast') },
+          ]"
+          :aria-label="t('contests.tabsAria')"
+          class="w-full sm:w-auto"
+          @update:model-value="(v) => { statusTab = v; applyFilter() }"
+        />
         <Select v-model="organizerFilter" @update:model-value="applyFilter()">
           <SelectTrigger class="w-full sm:w-55">
             <SelectValue :placeholder="t('contests.allOrganizers')" />
