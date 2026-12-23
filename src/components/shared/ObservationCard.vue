@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { getUploadedFileUrl } from '@/composables'
 import { formatDateTime, formatTime } from '@/lib/formatters'
@@ -223,15 +224,16 @@ watch(enlargedPhotoUrl, (url) => {
           </StatusBadge>
         </div>
         <p class="mt-1 text-sm font-medium text-muted-foreground">{{ statusLine }}</p>
-        <button
+        <Button
           type="button"
-          class="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-md"
-          :title="t('disaster.showOnMap')"
+          variant="link"
+          class="mt-1 gap-1 whitespace-normal text-left font-normal text-muted-foreground hover:text-foreground"
+          :aria-label="`${t('disaster.showOnMap')}: ${locationSummary}`"
           @click="emit('showOnMap')"
         >
           <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
-          <span class="text-left">{{ locationSummary }}</span>
-        </button>
+          <span>{{ locationSummary }}</span>
+        </Button>
         <p v-if="observation.description" class="mt-2 text-sm">{{ observation.description }}</p>
       </div>
     </div>
@@ -294,36 +296,32 @@ watch(enlargedPhotoUrl, (url) => {
             </span>
           </div>
           <div v-if="!readOnly" class="mt-1 flex items-center gap-1">
-            <button
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              class="h-7 px-2 text-xs text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary"
               :disabled="!canVoteEntry(entry)"
               :aria-pressed="feedbackFor(entry.id) === 'SUPPORT'"
-              :title="t('disaster.observedToo')"
-              class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors disabled:cursor-default"
-              :class="[
-                feedbackFor(entry.id) === 'SUPPORT' ? 'text-primary' : 'text-muted-foreground',
-                canVoteEntry(entry) ? 'hover:bg-muted hover:text-foreground' : '',
-              ]"
-              @click="canVoteEntry(entry) && emit('support', entry.id)"
+              :aria-label="`${t('disaster.observedToo')} (${entry.supportCount})`"
+              @click="emit('support', entry.id)"
             >
               <ThumbsUp class="size-4" aria-hidden="true" />
               {{ entry.supportCount }}
-            </button>
-            <button
+            </Button>
+            <Button
               type="button"
+              variant="outline"
+              size="sm"
+              class="h-7 px-2 text-xs text-muted-foreground aria-pressed:border-primary aria-pressed:text-primary"
               :disabled="!canVoteEntry(entry)"
               :aria-pressed="feedbackFor(entry.id) === 'CONTRADICT'"
-              :title="t('disaster.observationDifferent')"
-              class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors disabled:cursor-default"
-              :class="[
-                feedbackFor(entry.id) === 'CONTRADICT' ? 'text-primary' : 'text-muted-foreground',
-                canVoteEntry(entry) ? 'hover:bg-muted hover:text-foreground' : '',
-              ]"
-              @click="canVoteEntry(entry) && emit('contradict', entry.id)"
+              :aria-label="`${t('disaster.observationDifferent')} (${entry.contradictCount})`"
+              @click="emit('contradict', entry.id)"
             >
               <ThumbsDown class="size-4" aria-hidden="true" />
               {{ entry.contradictCount }}
-            </button>
+            </Button>
           </div>
           <div v-if="entry.photos.length > 0" class="mt-2 flex flex-wrap gap-2">
             <button

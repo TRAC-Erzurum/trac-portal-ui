@@ -595,6 +595,7 @@
     "selectionBanner": "Haritada {point} noktasını seçin",
     "searchTab": "Ara",
     "measureTab": "Ölçüm",
+    "tabsAria": "Panel görünümü",
     "searchPlaceholder": "İl, ilçe, sokak, yer adı ara...",
     "searchHint": "İl, ilçe, mahalle, sokak veya yer adı ile arama yapabilirsiniz.",
     "noResults": "Sonuç bulunamadı",

@@ -1,23 +1,13 @@
 <script setup lang="ts">
-import IconButton from './IconButton.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  MapPin,
-  Search,
-  X,
-  Ruler,
-  Mountain,
-  Navigation,
-  Loader2,
-  LocateFixed,
-  Trash2,
-  ArrowRight,
-} from 'lucide-vue-next'
+import { MapPin, Search, X, Mountain, Navigation, Loader2, LocateFixed, Trash2, ArrowRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import EmptyState from '@/components/shared/EmptyState.vue'
+import IconButton from './IconButton.vue'
+import SegmentedControl from './SegmentedControl.vue'
 import { api } from '@/lib/api'
 import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasurement'
 
@@ -139,31 +129,15 @@ const elevationDiffDisplay = computed(() => {
 <template>
   <div class="flex flex-col h-full overflow-hidden">
     <!-- Tab bar -->
-    <div class="flex border-b shrink-0">
-      <button
-        :class="[
-          'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors',
-          activeTab === 'search'
-            ? 'border-b-2 border-primary text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
+    <div class="shrink-0 border-b p-2">
+      <SegmentedControl
+        v-model="activeTab"
+        :options="[
+          { value: 'search', label: t('mapSearch.searchTab') },
+          { value: 'measure', label: t('mapSearch.measureTab') },
         ]"
-        @click="activeTab = 'search'"
-      >
-        <Search class="size-4" />
-        {{ t('mapSearch.searchTab') }}
-      </button>
-      <button
-        :class="[
-          'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors',
-          activeTab === 'measure'
-            ? 'border-b-2 border-primary text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
-        ]"
-        @click="activeTab = 'measure'"
-      >
-        <Ruler class="size-4" />
-        {{ t('mapSearch.measureTab') }}
-      </button>
+        :aria-label="t('mapSearch.tabsAria')"
+      />
     </div>
 
     <!-- Search Tab -->
@@ -249,8 +223,8 @@ const elevationDiffDisplay = computed(() => {
                 v-if="!pointA"
                 variant="outline"
                 size="sm"
-                class="h-7 text-xs"
-                :class="selectingPoint === 'A' ? 'border-primary text-primary' : ''"
+                class="h-7 text-xs aria-pressed:border-primary aria-pressed:text-primary"
+                :aria-pressed="selectingPoint === 'A'"
                 @click="startSelectPoint('A')"
               >
                 <LocateFixed class="size-3.5" />
@@ -295,8 +269,8 @@ const elevationDiffDisplay = computed(() => {
                 v-if="!pointB"
                 variant="outline"
                 size="sm"
-                class="h-7 text-xs"
-                :class="selectingPoint === 'B' ? 'border-primary text-primary' : ''"
+                class="h-7 text-xs aria-pressed:border-primary aria-pressed:text-primary"
+                :aria-pressed="selectingPoint === 'B'"
                 @click="startSelectPoint('B')"
               >
                 <LocateFixed class="size-3.5" />
@@ -359,9 +333,9 @@ const elevationDiffDisplay = computed(() => {
         <!-- Clear measurement -->
         <div v-if="pointA || pointB" class="pt-1">
           <Button
-            variant="outline"
+            variant="destructive"
             size="sm"
-            class="w-full trac-btn-destructive-outlined"
+            class="w-full"
             @click="clearMeasurement"
           >
             <Trash2 class="size-4" aria-hidden="true" />

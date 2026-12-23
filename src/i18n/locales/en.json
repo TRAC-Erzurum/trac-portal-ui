@@ -595,6 +595,7 @@
     "selectionBanner": "Select point {point} on the map",
     "searchTab": "Search",
     "measureTab": "Measure",
+    "tabsAria": "Panel view",
     "searchPlaceholder": "Search city, district, street, place...",
     "searchHint": "Search by city, district, neighborhood, street or place name.",
     "noResults": "No results found",

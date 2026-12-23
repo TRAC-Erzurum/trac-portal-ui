@@ -159,7 +159,7 @@ const scheduledLabel = computed(() => {
       <div class="flex items-center gap-1 ml-auto">
         <Button
           as-child
-          variant="ghost"
+          variant="outline"
           size="sm"
           class="h-7 px-2 text-3xs"
         >
