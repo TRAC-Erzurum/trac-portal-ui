@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { BookOpen, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, FilterBar, IconButton, LoadMoreButton, StatusBadge } from '@/components/shared'
+import { ConfirmDialog, EmptyState, FilterBar, IconButton, LoadMoreButton, MobileFab, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -168,11 +168,11 @@ async function handleDelete() {
           </SelectContent>
         </Select>
         <template #actions>
-          <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
+          <Button variant="outline" @click="showImportSheet = true">
             <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
           </Button>
-          <Button variant="outline" class="trac-page-action-btn" @click="openCreate">
+          <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
             <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
@@ -192,11 +192,11 @@ async function handleDelete() {
       <!-- Empty -->
       <EmptyState v-else-if="items.length === 0" :icon="BookOpen" :message="t('logbook.empty')">
         <template #action>
-          <Button variant="outline" class="trac-page-action-btn" @click="openCreate">
+          <Button variant="outline" @click="openCreate">
             <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
-          <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
+          <Button variant="outline" @click="showImportSheet = true">
             <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
           </Button>
@@ -308,5 +308,7 @@ async function handleDelete() {
 
     <LogbookEntrySheet v-model:open="showEntrySheet" :entry="editingEntry" @saved="fetchLogbook(true)" />
     <ImportAdifSheet v-model:open="showImportSheet" @imported="fetchLogbook(true)" />
+
+    <MobileFab :label="t('logbook.addEntry')" @click="openCreate" />
   </AppLayout>
 </template>

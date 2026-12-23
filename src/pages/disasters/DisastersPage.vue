@@ -123,8 +123,8 @@ onMounted(() => {
         <div class="trac-top-actions">
           <Button
             v-if="canCreate"
-            variant="outline"
-            class="trac-page-action-btn hidden lg:flex"
+            variant="default"
+            class="hidden lg:inline-flex"
             @click="showCreateSheet = true"
           >
             <Plus class="size-4" />

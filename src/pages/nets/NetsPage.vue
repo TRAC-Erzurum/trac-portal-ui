@@ -21,6 +21,7 @@ import {
   EmptyState,
   FilterBar,
   LoadMoreButton,
+  MobileFab,
   NetCard,
   NetCardSkeleton,
   SearchInput,
@@ -420,7 +421,7 @@ onMounted(async () => {
           </SelectContent>
         </Select>
         <template #actions>
-          <Button v-if="canCreate" variant="outline" @click="showCreateSheet = true" class="trac-page-action-btn">
+          <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
             <Plus class="size-4" />
             {{ t('nets.createNet') }}
           </Button>
@@ -528,5 +529,7 @@ onMounted(async () => {
       @update:open="(v) => { isEditSchedulerSheetOpen = v; if (!v) handleSchedulerUpdated() }"
       @updated="handleSchedulerUpdated"
     />
+
+    <MobileFab v-if="canCreate" :label="t('nets.createNet')" @click="showCreateSheet = true" />
   </AppLayout>
 </template>

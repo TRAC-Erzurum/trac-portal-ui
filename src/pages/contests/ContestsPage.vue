@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Trophy } from 'lucide-vue-next'
-import { EmptyState, FilterBar, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
+import { EmptyState, FilterBar, LoadMoreButton, MobileFab, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -155,7 +155,7 @@ onMounted(() => {
           </SelectContent>
         </Select>
         <template v-if="canCreateContest" #actions>
-          <Button variant="outline" class="trac-page-action-btn" @click="showCreateSheet = true">
+          <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
             <Plus class="size-4" />
             {{ t('contests.create') }}
           </Button>
@@ -212,5 +212,7 @@ onMounted(() => {
       :contest="null"
       :default-branch-id="organizerFilter !== ALL_ORGANIZERS ? organizerFilter : undefined"
       @update:open="showCreateSheet = $event" @saved="applyFilter()" />
+
+    <MobileFab v-if="canCreateContest" :label="t('contests.create')" @click="showCreateSheet = true" />
   </AppLayout>
 </template>

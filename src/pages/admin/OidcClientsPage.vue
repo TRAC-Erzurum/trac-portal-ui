@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Copy, KeyRound, Plus, Power } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, FormField, FormSheet, IconButton, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, FormSheet, IconButton, MobileFab, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -170,11 +170,11 @@ onMounted(fetchClients)
     </Card>
 
     <div class="flex flex-wrap gap-2 mb-6">
-      <Button @click="openCreate">
+      <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
         <Plus class="size-4" />
         {{ t('oidc.clients.add') }}
       </Button>
-      <Button variant="outline" :disabled="busyId === 'key'" @click="rotateKey">
+      <Button variant="outline" :loading="busyId === 'key'" @click="rotateKey">
         <KeyRound class="size-4" />
         {{ t('oidc.clients.rotateKey') }}
       </Button>
@@ -282,9 +282,11 @@ onMounted(fetchClients)
           </div>
         </div>
         <DialogFooter>
-          <Button @click="revealed = null">{{ t('oidc.clients.done') }}</Button>
+          <Button variant="outline" @click="revealed = null">{{ t('oidc.clients.done') }}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    <MobileFab :label="t('oidc.clients.add')" @click="openCreate" />
   </AppLayout>
 </template>

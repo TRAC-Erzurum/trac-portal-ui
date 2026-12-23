@@ -11,7 +11,10 @@ interface Props extends PrimitiveProps {
   variant?: ButtonVariants["variant"]
   size?: ButtonVariants["size"]
   class?: HTMLAttributes["class"]
-  /** Request in progress: shows a spinner before the label, keeps the label and disables the button. */
+  /**
+   * Request in progress: shows a spinner before the label (in place of a leading icon), keeps the
+   * label, disables the button and sets `aria-busy`.
+   */
   loading?: boolean
   disabled?: boolean
 }
@@ -28,7 +31,12 @@ const props = withDefaults(defineProps<Props>(), {
     data-slot="button"
     :as="as"
     :as-child="asChild"
-    :class="cn(buttonVariants({ variant, size }), props.class)"
+    :class="cn(
+      buttonVariants({ variant, size }),
+      // The spinner takes the place of a leading icon, so the width stays the same.
+      props.loading && '[&>svg:nth-of-type(2)]:hidden',
+      props.class,
+    )"
     :disabled="props.disabled || props.loading || undefined"
     :aria-busy="props.loading || undefined"
   >

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, SearchInput, SectionHeader } from '@/components/shared'
+import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, MobileFab, SearchInput, SectionHeader } from '@/components/shared'
 import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
 import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
@@ -403,8 +403,8 @@ onMounted(() => {
           <template #actions>
             <Button
               v-if="isBranchAdmin"
-              variant="outline"
-              class="trac-page-action-btn"
+              variant="default"
+              class="hidden lg:inline-flex"
               @click="showCreateSheet = true"
             >
               <Plus class="size-4" />
@@ -553,5 +553,7 @@ onMounted(() => {
         @confirm="confirmDelete"
       />
     </div>
+
+    <MobileFab v-if="isBranchAdmin" :label="t('inventory.addEquipment')" @click="showCreateSheet = true" />
   </AppLayout>
 </template>
