@@ -250,12 +250,12 @@ const selectionSummary = computed(() => {
                 class="rounded border border-border bg-background px-2 py-1.5 shadow-sm min-w-0 max-w-[20rem]"
                 @click.stop
               >
-                <p class="text-[11px] font-medium text-foreground break-words">
+                <p class="text-2xs font-medium text-foreground break-words">
                   <span class="font-mono">{{ userGrid }}</span>
                   <span class="text-muted-foreground font-normal"> · </span>
                   <span class="text-muted-foreground">{{ addressLoading ? t('common.loading') : (addressPlace?.province || '—') }}{{ addressPlace?.district ? `, ${addressPlace.district}` : '' }}</span>
                 </p>
-                <p v-if="markerLatLng" class="tabular-nums text-[10px] text-muted-foreground mt-0.5 break-words">
+                <p v-if="markerLatLng" class="tabular-nums text-3xs text-muted-foreground mt-0.5 break-words">
                   {{ popupDecimalDisplay }}
                 </p>
               </div>
@@ -275,7 +275,7 @@ const selectionSummary = computed(() => {
             <span class="text-muted-foreground font-normal"> · </span>
             <span class="text-muted-foreground font-normal">{{ operatorLocationLine }}</span>
           </p>
-          <p class="tabular-nums text-[10px] text-muted-foreground mt-0.5 truncate">
+          <p class="tabular-nums text-3xs text-muted-foreground mt-0.5 truncate">
             {{ popupDecimalDisplay }}
           </p>
         </div>

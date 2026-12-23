@@ -39,7 +39,7 @@ async function handleLogout() {
     <DropdownMenuTrigger class="focus:outline-none">
       <UserAvatar 
         :picture="authStore.user?.picture" 
-        class="h-8 w-8 cursor-pointer ring-2 ring-zinc-300 dark:ring-zinc-600" 
+        class="h-8 w-8 cursor-pointer ring-2 ring-muted-foreground/40" 
       />
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">

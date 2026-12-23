@@ -6,8 +6,8 @@ import 'leaflet/dist/leaflet.css'
 import { Search } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import AutocompleteCombobox from '@/components/shared/AutocompleteCombobox.vue'
+import FormField from '@/components/shared/FormField.vue'
 import MapSelectionSummary from '@/components/shared/MapSelectionSummary.vue'
 import { useAsyncStaleGuard } from '@/composables/useAsyncStaleGuard'
 import {
@@ -465,8 +465,8 @@ onBeforeUnmount(() => {
                   class="w-52 rounded bg-background px-2 py-1.5 shadow-sm"
                   @click.stop
                 >
-                  <p class="text-[11px] font-medium text-foreground">{{ pending?.gridSquare }}</p>
-                  <div role="status" class="text-[11px] text-muted-foreground break-words">
+                  <p class="text-2xs font-medium text-foreground">{{ pending?.gridSquare }}</p>
+                  <div role="status" class="text-2xs text-muted-foreground break-words">
                     <span v-if="pending?.status === 'loading'">{{ t('common.loading') }}</span>
                     <span v-else-if="pending?.status === 'unavailable'" class="text-destructive">
                       {{ t('location.addressUnavailable') }}
@@ -478,20 +478,20 @@ onBeforeUnmount(() => {
                     type="button"
                     variant="outline"
                     size="sm"
-                    class="h-6 w-full mt-1 text-[11px] px-1.5"
+                    class="h-6 w-full mt-1 text-2xs px-1.5"
                     @click="retryPick"
                   >
                     {{ t('location.retry') }}
                   </Button>
                   <div class="flex gap-1 mt-1.5">
-                    <Button type="button" variant="outline" size="sm" class="h-6 flex-1 text-[11px] px-1.5" @click="cancelPending">
+                    <Button type="button" variant="outline" size="sm" class="h-6 flex-1 text-2xs px-1.5" @click="cancelPending">
                       {{ t('common.cancel') }}
                     </Button>
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      class="h-6 flex-1 text-[11px] px-1.5"
+                      class="h-6 flex-1 text-2xs px-1.5"
                       :disabled="pending?.status === 'loading'"
                       @click="confirmPending"
                     >
@@ -525,12 +525,15 @@ onBeforeUnmount(() => {
     </template>
 
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div :class="['space-y-1', showDistrict ? 'sm:col-span-2' : '']">
-        <Label :for="`${baseId}-country`" class="text-xs text-muted-foreground">
-          {{ t('location.country') }}
-        </Label>
+      <FormField
+        v-slot="{ field }"
+        :id="`${baseId}-country`"
+        :label="t('location.country')"
+        label-class="text-xs text-muted-foreground"
+        :class="['space-y-1', showDistrict ? 'sm:col-span-2' : '']"
+      >
         <AutocompleteCombobox
-          :id="`${baseId}-country`"
+          v-bind="field"
           strict
           :model-value="value.country"
           :options="countryNames"
@@ -538,15 +541,19 @@ onBeforeUnmount(() => {
           :disabled="disabled"
           @update:model-value="onCountryChange"
         />
-      </div>
+      </FormField>
 
-      <div class="space-y-1">
-        <Label :for="`${baseId}-city`" class="text-xs text-muted-foreground">
-          {{ t('form.city') }}
-        </Label>
+      <FormField
+        v-slot="{ field }"
+        :id="`${baseId}-city`"
+        :label="t('form.city')"
+        :hint="isTurkey && unlistedCity ? t('location.notInList', { value: unlistedCity }) : undefined"
+        label-class="text-xs text-muted-foreground"
+        class="space-y-1"
+      >
         <AutocompleteCombobox
           v-if="isTurkey"
-          :id="`${baseId}-city`"
+          v-bind="field"
           strict
           :model-value="cityShown"
           :options="cities"
@@ -556,25 +563,27 @@ onBeforeUnmount(() => {
         />
         <Input
           v-else
-          :id="`${baseId}-city`"
+          v-bind="field"
           type="text"
           maxlength="100"
           :model-value="value.city"
           :disabled="disabled"
           @update:model-value="onFreeCity"
         />
-        <p v-if="isTurkey && unlistedCity" class="text-xs text-muted-foreground">
-          {{ t('location.notInList', { value: unlistedCity }) }}
-        </p>
-      </div>
+      </FormField>
 
-      <div v-if="showDistrict" class="space-y-1">
-        <Label :for="`${baseId}-district`" class="text-xs text-muted-foreground">
-          {{ t('form.district') }}
-        </Label>
+      <FormField
+        v-if="showDistrict"
+        v-slot="{ field }"
+        :id="`${baseId}-district`"
+        :label="t('form.district')"
+        :hint="isTurkey && unlistedDistrict ? t('location.notInList', { value: unlistedDistrict }) : undefined"
+        label-class="text-xs text-muted-foreground"
+        class="space-y-1"
+      >
         <AutocompleteCombobox
           v-if="isTurkey"
-          :id="`${baseId}-district`"
+          v-bind="field"
           strict
           :model-value="districtShown"
           :options="districtOptions"
@@ -584,17 +593,14 @@ onBeforeUnmount(() => {
         />
         <Input
           v-else
-          :id="`${baseId}-district`"
+          v-bind="field"
           type="text"
           maxlength="100"
           :model-value="value.district"
           :disabled="disabled"
           @update:model-value="onFreeDistrict"
         />
-        <p v-if="isTurkey && unlistedDistrict" class="text-xs text-muted-foreground">
-          {{ t('location.notInList', { value: unlistedDistrict }) }}
-        </p>
-      </div>
+      </FormField>
     </div>
 
     <button

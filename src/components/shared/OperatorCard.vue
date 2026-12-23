@@ -5,9 +5,10 @@ import { ChevronRight, MapPin, Radio, Trash2, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useI18n } from 'vue-i18n'
+import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { getMapLocatorUrl } from '@/lib/maidenhead'
 import { formatCallSign, type CallSignParts } from '@/lib/formatters'
-import { getRoleBadgeClass } from '@/lib/ui-helpers'
+import { roleTone } from '@/lib/status-tones'
 
 interface Props {
   id: string
@@ -56,6 +57,11 @@ const displayName = computed(() => {
   return props.userFullName || props.fullName || ''
 })
 
+/** Only management roles get a badge on operator cards. */
+const badgeRole = computed(() =>
+  ['super_admin', 'president', 'admin'].find(role => role === props.globalRole),
+)
+
 const qth = computed(() => {
   const parts = [props.district, props.city].filter(Boolean)
   return parts.join(', ')
@@ -75,27 +81,9 @@ const mapLocatorUrl = computed(() => {
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="font-semibold">{{ formattedCallSign }}</span>
-          <span
-            v-if="globalRole === 'super_admin'"
-            class="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
-            :class="getRoleBadgeClass('super_admin')"
-          >
-            {{ t('roles.super_admin') }}
-          </span>
-          <span
-            v-else-if="globalRole === 'president'"
-            class="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
-            :class="getRoleBadgeClass('president')"
-          >
-            {{ t('roles.president') }}
-          </span>
-          <span
-            v-else-if="globalRole === 'admin'"
-            class="text-[10px] px-1.5 py-0.5 rounded-full font-medium"
-            :class="getRoleBadgeClass('admin')"
-          >
-            {{ t('roles.admin') }}
-          </span>
+          <StatusBadge v-if="badgeRole" :tone="roleTone(badgeRole)" size="sm">
+            {{ t(`roles.${badgeRole}`) }}
+          </StatusBadge>
           <span v-if="(attendedCount && attendedCount > 0) || (managedCount && managedCount > 0)" class="flex items-center gap-2 text-xs text-muted-foreground">
             <span v-if="attendedCount && attendedCount > 0" class="flex items-center gap-0.5">
               <Users class="h-3 w-3" />
@@ -125,7 +113,7 @@ const mapLocatorUrl = computed(() => {
         as-child
         variant="outline"
         size="sm"
-        class="h-7 px-2 text-[10px]"
+        class="h-7 px-2 text-3xs"
       >
         <a
           :href="mapLocatorUrl"
@@ -140,14 +128,14 @@ const mapLocatorUrl = computed(() => {
         v-if="showDelete"
         variant="outline"
         size="sm"
-        class="h-7 px-2 text-[10px] trac-btn-destructive-outlined"
+        class="h-7 px-2 text-3xs trac-btn-destructive-outlined"
         :disabled="isDeleting"
         @click.stop="emit('delete', props.id)"
       >
         <Trash2 class="h-3 w-3 mr-1.5" />
         {{ isDeleting ? t('common.loading') : t('common.delete') }}
       </Button>
-      <Button v-if="showChevron" variant="outline" size="sm" class="h-7 px-2 text-[10px]" @click="goToDetail">
+      <Button v-if="showChevron" variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
         <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
         {{ t('common.detail') }}
       </Button>
