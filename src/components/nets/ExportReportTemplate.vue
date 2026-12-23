@@ -144,7 +144,7 @@ const cityListClass = computed(() => ({
 </script>
 
 <template>
-  <div ref="templateRef" class="report-container fixed -left-[9999px] top-0">
+  <div ref="templateRef" class="report-container fixed -left-2500 top-0">
     <div class="report-header">
       <div class="report-top">
         <div class="report-logo-wrap" aria-hidden="true">

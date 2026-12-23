@@ -35,7 +35,7 @@ defineSlots<{
 
 <template>
   <!-- Header and body draw their own padding, so the card has none. -->
-  <Card class="h-75> gap-0 overflow-hidden p-0">
+  <Card class="gap-0 overflow-hidden p-0">
     <div class="px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0">
       <SectionHeader size="sm" :icon="icon" :title="title" class="mb-0 min-w-0" />
       <div v-if="action" class="shrink-0">
