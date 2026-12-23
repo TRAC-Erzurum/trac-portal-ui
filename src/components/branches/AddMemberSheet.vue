@@ -3,10 +3,8 @@ import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { UserPlus, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { SearchInput } from '@/components/shared'
+import { EmptyState, FormField, FormSheet, SearchInput } from '@/components/shared'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useAsyncStaleGuard } from '@/composables'
@@ -172,109 +170,109 @@ const handleOpenChange = (open: boolean) => {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="handleOpenChange">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('branches.addMember') }}</SheetTitle>
-        <SheetDescription>{{ t('branches.addMemberDescription') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('branches.addMember')"
+    :description="t('branches.addMemberDescription')"
+    :submitting="isAdding"
+    :submit-disabled="!selected"
+    @update:open="handleOpenChange"
+    @submit="handleAdd"
+  >
+    <div v-if="!selected" class="space-y-4">
+      <FormField group :label="t('branches.searchOperator')">
+        <SearchInput v-model="searchQuery" :placeholder="t('branches.searchOperatorPlaceholder')" />
+      </FormField>
 
-      <div class="space-y-6 py-6">
-        <div v-if="!selected" class="space-y-4">
-          <div class="space-y-2">
-            <Label>{{ t('branches.searchOperator') }}</Label>
-            <SearchInput v-model="searchQuery" :placeholder="t('branches.searchOperatorPlaceholder')" />
-          </div>
-
-          <div v-if="isSearching" class="space-y-2">
-            <div v-for="i in 3" :key="i" class="p-3 rounded-lg border animate-pulse">
-              <div class="flex items-center gap-3">
-                <div class="h-10 w-10 rounded-full bg-muted" />
-                <div class="flex-1 space-y-2">
-                  <div class="h-4 w-32 bg-muted rounded" />
-                  <div class="h-3 w-24 bg-muted rounded" />
-                </div>
-              </div>
+      <div v-if="isSearching" class="space-y-2">
+        <div v-for="i in 3" :key="i" class="p-3 rounded-lg border animate-pulse">
+          <div class="flex items-center gap-3">
+            <div class="h-10 w-10 rounded-full bg-muted" />
+            <div class="flex-1 space-y-2">
+              <div class="h-4 w-32 bg-muted rounded" />
+              <div class="h-3 w-24 bg-muted rounded" />
             </div>
-          </div>
-
-          <div v-else-if="searchResults.length > 0" class="space-y-2 max-h-64 overflow-y-auto">
-            <button
-              v-for="result in searchResults"
-              :key="result.operatorId"
-              type="button"
-              class="w-full p-3 rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all text-left"
-              @click="selectResult(result)"
-            >
-              <div class="flex items-center gap-3">
-                <UserAvatar :picture="result.picture" class="h-10 w-10" />
-                <div class="flex-1 min-w-0">
-                  <p class="font-medium truncate">
-                    {{
-                      result.callSign
-                        ? formatCallSign({
-                            callSign: result.callSign,
-                            prefix: result.prefix,
-                            suffix: result.suffix
-                          })
-                        : result.fullName || t('common.unknown')
-                    }}
-                  </p>
-                  <p v-if="result.email" class="text-sm text-muted-foreground truncate">{{ result.email }}</p>
-                  <p v-else class="text-xs text-muted-foreground">{{ t('operators.noPortalAccount') }}</p>
-                </div>
-              </div>
-            </button>
-          </div>
-
-          <p v-else-if="searchQuery && !isSearching" class="text-sm text-muted-foreground text-center py-4">
-            {{ t('operators.noResults') }}
-          </p>
-        </div>
-
-        <div v-else class="space-y-4">
-          <div class="p-4 rounded-lg border bg-muted/20">
-            <div class="flex items-center gap-3 mb-4">
-              <UserAvatar :picture="selected.picture" class="h-12 w-12" />
-              <div class="flex-1 min-w-0">
-                <p class="font-medium truncate">{{ displayName }}</p>
-                <p v-if="selected.email" class="text-sm text-muted-foreground truncate">{{ selected.email }}</p>
-                <p v-else class="text-xs text-muted-foreground">{{ t('operators.noPortalAccount') }}</p>
-              </div>
-            </div>
-
-            <Button variant="outline" size="sm" class="w-full" @click="selected = null">
-              {{ t('common.change') }}
-            </Button>
-          </div>
-
-          <div class="space-y-2">
-            <Label>{{ t('branches.role') }}</Label>
-            <Select v-model="selectedRole">
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
-                <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
-                <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
-                <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
-              </SelectContent>
-            </Select>
           </div>
         </div>
       </div>
 
-      <div class="trac-sheet-actions">
-        <Button variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-          <X class="h-4 w-4 mr-2" />
-          {{ t('common.cancel') }}
-        </Button>
-        <Button variant="outline" class="trac-sheet-btn" :disabled="!selected || isAdding" @click="handleAdd">
-          <UserPlus class="h-4 w-4 mr-2" />
-          {{ t('common.add') }}
+      <div v-else-if="searchResults.length > 0" class="space-y-2 max-h-64 overflow-y-auto">
+        <button
+          v-for="result in searchResults"
+          :key="result.operatorId"
+          type="button"
+          class="w-full p-3 rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all text-left"
+          @click="selectResult(result)"
+        >
+          <div class="flex items-center gap-3">
+            <UserAvatar :picture="result.picture" class="h-10 w-10" />
+            <div class="flex-1 min-w-0">
+              <p class="font-medium truncate">
+                {{
+                  result.callSign
+                    ? formatCallSign({
+                        callSign: result.callSign,
+                        prefix: result.prefix,
+                        suffix: result.suffix
+                      })
+                    : result.fullName || t('common.unknown')
+                }}
+              </p>
+              <p v-if="result.email" class="text-sm text-muted-foreground truncate">{{ result.email }}</p>
+              <p v-else class="text-xs text-muted-foreground">{{ t('operators.noPortalAccount') }}</p>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <EmptyState
+        v-else-if="searchQuery && !isSearching"
+        compact
+        class="py-4"
+        :message="t('operators.noResults')"
+      />
+    </div>
+
+    <div v-else class="space-y-4">
+      <div class="p-4 rounded-lg border bg-muted/20">
+        <div class="flex items-center gap-3 mb-4">
+          <UserAvatar :picture="selected.picture" class="h-12 w-12" />
+          <div class="flex-1 min-w-0">
+            <p class="font-medium truncate">{{ displayName }}</p>
+            <p v-if="selected.email" class="text-sm text-muted-foreground truncate">{{ selected.email }}</p>
+            <p v-else class="text-xs text-muted-foreground">{{ t('operators.noPortalAccount') }}</p>
+          </div>
+        </div>
+
+        <Button type="button" variant="outline" size="sm" class="w-full" @click="selected = null">
+          {{ t('common.change') }}
         </Button>
       </div>
-    </SheetContent>
-  </Sheet>
+
+      <FormField v-slot="{ field }" :label="t('branches.role')">
+        <Select v-model="selectedRole">
+          <SelectTrigger v-bind="field">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
+            <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
+            <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
+            <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+    </div>
+
+    <template #footer="{ cancel, submitting }">
+      <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
+        <X class="h-4 w-4 mr-2" />
+        {{ t('common.cancel') }}
+      </Button>
+      <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="!selected || submitting">
+        <UserPlus class="h-4 w-4 mr-2" />
+        {{ t('common.add') }}
+      </Button>
+    </template>
+  </FormSheet>
 </template>
