@@ -445,15 +445,15 @@ onUnmounted(() => {
               @keydown="handleSearchKeyDown"
               @focus="showSuggestions = searchQuery.length >= 2 && !selectedEntry"
             />
-            <button
+            <IconButton
               v-if="searchQuery"
-              type="button"
-              class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring z-10"
-              :aria-label="t('common.clear')"
+              :label="t('common.clear')"
+              size="icon-xs"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground z-10"
               @click="searchQuery = ''"
             >
               <X class="h-4 w-4" />
-            </button>
+            </IconButton>
           </div>
         </div>
         <div

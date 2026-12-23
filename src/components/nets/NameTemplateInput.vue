@@ -2,6 +2,7 @@
 import { ref, watch, computed, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { X } from 'lucide-vue-next'
+import { IconButton } from '@/components/shared'
 
 type Segment = { type: 'text'; value: string } | { type: 'var'; key: string }
 
@@ -211,15 +212,14 @@ function onDrop(e: DragEvent) {
           @keydown="(e: KeyboardEvent) => onVarKeydown(e, i)"
         >
           {{ t(`scheduler.namePlaceholder.${seg.key}`) }}
-          <button
-            type="button"
+          <IconButton
+            :label="t('common.clear')"
+            size="icon-xs"
             tabindex="-1"
-            class="rounded p-0.5 hover:bg-info/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            :aria-label="t('common.clear')"
             @click="removeVar(i)"
           >
             <X class="h-3 w-3" />
-          </button>
+          </IconButton>
         </span>
       </template>
     </div>

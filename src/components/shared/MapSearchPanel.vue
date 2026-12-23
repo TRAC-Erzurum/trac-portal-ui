@@ -181,15 +181,15 @@ const elevationDiffDisplay = computed(() => {
             :placeholder="t('mapSearch.searchPlaceholder')"
             :class="['pl-9 w-full', searchQuery ? 'pr-9' : '']"
           />
-          <button
+          <IconButton
             v-if="searchQuery"
-            type="button"
-            class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-            :aria-label="t('common.clear')"
+            :label="t('common.clear')"
+            size="icon-xs"
+            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             @click="clearSearch"
           >
             <X class="h-4 w-4" />
-          </button>
+          </IconButton>
         </div>
         <p class="mt-2 text-xs text-muted-foreground">
           {{ t('mapSearch.searchHint') }}

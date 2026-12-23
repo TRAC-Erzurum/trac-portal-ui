@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { Search, X } from 'lucide-vue-next'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import IconButton from './IconButton.vue'
 
 const { t } = useI18n()
 
@@ -33,14 +34,14 @@ function clear() {
       :class="cn('pl-9 w-full', modelValue ? 'pr-9' : '', props.class)"
       @update:model-value="emit('update:modelValue', $event as string)"
     />
-    <button
+    <IconButton
       v-if="modelValue"
-      type="button"
-      class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      :aria-label="t('common.clear')"
+      :label="t('common.clear')"
+      size="icon-xs"
+      class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
       @click="clear"
     >
       <X class="h-4 w-4" />
-    </button>
+    </IconButton>
   </div>
 </template>

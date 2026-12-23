@@ -936,15 +936,15 @@ watch(selectedLatLng, (latlng) => {
             ]"
             :aria-label="t('map.searchPlaceholder')"
           />
-          <button
+          <IconButton
             v-if="locatorSearchQuery"
-            type="button"
-            class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            :aria-label="t('common.clear')"
+            :label="t('common.clear')"
+            size="icon-xs"
+            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             @click="clearSelection"
           >
             <X class="h-4 w-4" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
       </div>
 

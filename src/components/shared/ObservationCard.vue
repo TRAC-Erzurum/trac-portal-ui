@@ -25,6 +25,7 @@ import type {
   ObservationType,
   RankedObservation,
 } from '@/types/disaster'
+import IconButton from './IconButton.vue'
 
 type RecordStatusKey = 'OPEN' | 'CLOSED' | 'REFUTED' | 'CLOSURE_REFUTED'
 type NeedStageKey = 'OPEN' | 'DISPATCHED' | 'DELIVERED' | 'FULFILLED'
@@ -366,14 +367,14 @@ watch(enlargedPhotoUrl, (url) => {
       @click.self="enlargedPhotoUrl = null"
       @keydown.escape="enlargedPhotoUrl = null"
     >
-      <button
-        type="button"
-        class="absolute right-4 top-4 rounded-sm p-1 text-white opacity-70 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        :aria-label="t('common.close')"
+      <IconButton
+        :label="t('common.close')"
+        size="icon"
+        class="absolute right-4 top-4 text-white hover:bg-white/20 hover:text-white"
         @click="enlargedPhotoUrl = null"
       >
         <X class="h-5 w-5" />
-      </button>
+      </IconButton>
       <img
         :src="enlargedPhotoUrl"
         :alt="t('disaster.photos')"

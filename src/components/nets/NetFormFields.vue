@@ -2,7 +2,7 @@
 import { nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, Search, X } from 'lucide-vue-next'
-import { FormField } from '@/components/shared'
+import { FormField, IconButton } from '@/components/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -209,15 +209,15 @@ const clearSimplexRow = (index: number) => {
         class="pl-9 pr-9"
         @focus="showOperatorDropdown = operatorSearch.length >= 2"
       />
-      <button
+      <IconButton
         v-if="operatorSearch"
-        type="button"
-        class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        :aria-label="t('common.clear')"
+        :label="t('common.clear')"
+        size="icon-xs"
+        class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
         @click="clearOperator"
       >
         <X class="h-4 w-4" />
-      </button>
+      </IconButton>
 
       <div
         v-if="showOperatorDropdown && (operatorSuggestions.length > 0 || isSearchingOperators)"
@@ -299,15 +299,15 @@ const clearSimplexRow = (index: number) => {
               @focus="setSimplexRowChecked(i, true)"
               @blur="handleSimplexBlur(i)"
             />
-            <button
+            <IconButton
               v-if="row.value"
-              type="button"
-              class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              :aria-label="t('common.clear')"
+              :label="t('common.clear')"
+              size="icon-xs"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground"
               @click.stop="clearSimplexRow(i)"
             >
               <X class="h-3.5 w-3.5" />
-            </button>
+            </IconButton>
           </div>
           <span class="ml-auto shrink-0 text-xs text-muted-foreground">{{ t('nets.simplexLabel') }}</span>
         </div>

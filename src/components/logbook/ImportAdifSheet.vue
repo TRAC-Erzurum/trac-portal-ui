@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { FileText, Upload, X } from 'lucide-vue-next'
+import { FileText, Upload } from 'lucide-vue-next'
 import { FormSheet, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { api, type ApiError } from '@/lib/api'
@@ -154,12 +154,16 @@ async function handleImport() {
 
     <template #footer="{ cancel, submitting }">
       <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
-        <X class="h-4 w-4" />
         {{ t('common.close') }}
       </Button>
-      <Button type="submit" class="trac-sheet-btn" :disabled="!selectedFile || submitting || !!result">
-        <Upload class="h-4 w-4" />
-        {{ submitting ? t('logbook.importing') : t('logbook.importButton') }}
+      <Button
+        type="submit"
+        variant="default"
+        class="trac-sheet-btn"
+        :disabled="!selectedFile || !!result"
+        :loading="submitting"
+      >
+        {{ t('logbook.importButton') }}
       </Button>
     </template>
   </FormSheet>

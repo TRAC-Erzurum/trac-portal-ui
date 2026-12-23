@@ -5,6 +5,7 @@ import { Loader2, MapPin, Search, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { api } from '@/lib/api'
+import IconButton from './IconButton.vue'
 
 /** Floating banner shown while the user picks point A or B on the map. */
 interface Props {
@@ -93,15 +94,15 @@ function pickResult(result: PlaceResult) {
         :aria-label="t('mapSearch.searchOrClickMap')"
         :class="['pl-9 w-full text-sm', query ? 'pr-9' : '']"
       />
-      <button
+      <IconButton
         v-if="query"
-        type="button"
-        class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-        :aria-label="t('common.clear')"
+        :label="t('common.clear')"
+        size="icon-xs"
+        class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
         @click="query = ''; results = []"
       >
         <X class="h-3.5 w-3.5" aria-hidden="true" />
-      </button>
+      </IconButton>
     </div>
 
     <div v-if="loading" class="flex items-center justify-center py-2">

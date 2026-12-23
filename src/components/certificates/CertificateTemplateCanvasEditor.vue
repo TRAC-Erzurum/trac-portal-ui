@@ -9,7 +9,7 @@ import {
   normalizeCertificateTemplateElement,
   type CertificateTemplateElement,
 } from '@/components/certificates/certificate-template-defaults'
-import { FormField, SectionHeader } from '@/components/shared'
+import { FormField, IconButton, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
