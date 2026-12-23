@@ -2229,6 +2229,21 @@
       "showOnMap": "Show on map",
       "addInfo": "Add information",
       "morePhotos": "+{count}"
+    },
+    "p7": {
+      "users": "users",
+      "feedback": "feedback",
+      "operator": "Operator",
+      "role": "Role",
+      "failedCount": "{count} failed",
+      "sort": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "name": "By name"
+      },
+      "place": "Location",
+      "type": "Type",
+      "certificates": "certificates"
     }
   }
 }

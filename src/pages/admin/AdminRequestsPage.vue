@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import { computed, inject, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { Building2, Check, CheckCircle2, ChevronRight, Key, Radio, X } from 'lucide-vue-next'
+import { Building2, Check, CheckCircle2, Key, Radio, X } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, FormField, FormSheet, SectionHeader, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, FormSheet, ListRow, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
@@ -14,7 +13,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useConfirm, useFormat, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { Card } from '@/components/ui/card'
 
 interface PendingMembership {
   id: string
@@ -68,7 +66,6 @@ interface AdminPendingResponse {
 
 const { t } = useI18n()
 const { date } = useFormat()
-const router = useRouter()
 const confirm = useConfirm()
 const refreshPendingRequestsCount = inject<() => Promise<void>>('refreshPendingRequestsCount', () => Promise.resolve())
 const isLoading = ref(true)
@@ -304,16 +301,6 @@ function getMemberLabel(m: PendingMembership): string {
   return m.operator?.fullName || m.operator?.user?.fullName || m.id.slice(0, 8)
 }
 
-function getOperatorProfilePath(m: PendingMembership): string | null {
-  const id = m.operator?.id
-  return id ? `/operators/${id}` : null
-}
-
-function goToOperatorProfile(m: PendingMembership) {
-  const path = getOperatorProfilePath(m)
-  if (path) router.push(path)
-}
-
 const branchesWithMembershipRequests = computed(() =>
   membershipRequests.value.filter((b) => b.pendingMemberships.length > 0)
 )
@@ -374,92 +361,31 @@ onMounted(fetchPending)
         </p>
 
         <div v-if="branchesWithMembershipRequests.length > 0" class="space-y-3">
-          <Card compact
+          <div
             v-for="branch in branchesWithMembershipRequests"
             :key="branch.branchId"
-            class="gap-0 overflow-hidden p-0"
           >
-            <p class="border-b px-3 py-2 text-sm font-medium text-foreground">
-              {{ branch.branchName }}
-            </p>
-            <ul class="divide-y divide-border/50">
-              <li
-                v-for="m in branch.pendingMemberships"
-                :key="m.id"
-                class="px-3 py-3 grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,2fr)] gap-x-4 gap-y-2 items-start"
-              >
-                <!-- Sütun 1 - Satır 1: Operatör etiketi + çağrı işareti + ad + tarih -->
-                <div class="min-w-0 flex flex-col gap-2">
-                  <label class="text-xs text-muted-foreground">{{ t('admin.operator') }}</label>
-                  <div class="min-w-0 text-sm leading-8">
-                    <span class="font-medium font-mono text-foreground">{{ getMemberLabel(m) }}</span>
-                    <template v-if="m.operator?.user?.fullName || m.operator?.fullName">
-                      <span class="text-muted-foreground mx-1">·</span>
-                      <span class="text-xs text-muted-foreground">{{
-                        m.operator?.user?.fullName || m.operator?.fullName
-                      }}</span>
-                    </template>
-                    <span class="text-muted-foreground mx-1">·</span>
-                    <span class="text-xs text-muted-foreground">{{ date(m.createdAt) }}</span>
-                  </div>
-                  <!-- Sütun 1 - Satır 2: Detay butonu -->
-                  <Button
-                    v-if="getOperatorProfilePath(m)"
-                    variant="outline"
-                    size="sm"
-                    class="self-start"
-                    @click="goToOperatorProfile(m)"
-                  >
-                    <ChevronRight class="size-3.5" />
-                    {{ t('common.detail') }}
-                  </Button>
-                  <div v-else class="h-8" />
-                </div>
-                <!-- Sütun 2 - Satır 1: Rol + Select, Satır 2: Onayla -->
-                <div class="flex flex-col gap-1.5 min-w-0">
-                  <label class="text-xs text-muted-foreground">{{ t('memberships.role') }}</label>
-                  <Select
-                    :model-value="approveRole[m.id] ?? ''"
-                    @update:model-value="(v) => (approveRole[m.id] = v ? String(v) : '')"
-                  >
-                    <SelectTrigger class="h-8 w-full">
-                      <SelectValue :placeholder="t('admin.selectRole')" />
-                    </SelectTrigger>
+            <ListRow v-for="m in branch.pendingMemberships" :key="m.id"
+              :title="getMemberLabel(m)"
+              :subtitle="`${m.operator?.user?.fullName || m.operator?.fullName || ''} · ${date(m.createdAt)} · ${branch.branchName}`"
+              :status="[{ label: t('admin.pending'), tone: 'warning' }]"
+            >
+              <template #actions>
+                <div class="relative z-10 flex flex-wrap items-center gap-2">
+                  <Select :model-value="approveRole[m.id] ?? ''" @update:model-value="(v) => (approveRole[m.id] = v ? String(v) : '')">
+                    <SelectTrigger class="h-8 w-32"><SelectValue :placeholder="t('admin.selectRole')" /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
-                      <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
-                      <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
-                      <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
+                      <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem><SelectItem value="member">{{ t('roles.member') }}</SelectItem>
+                      <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem><SelectItem value="president">{{ t('roles.president') }}</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    class="h-8 w-full justify-start"
-                    :disabled="processingMembershipId === m.id || !hasSelectedRole(m.id)"
-                    @click="approveMembership(branch.branchId, m.id)"
-                  >
-                    <Check class="size-4" />
-                    {{ t('admin.approve') }}
-                  </Button>
-                  <p v-if="!hasSelectedRole(m.id)" class="text-xs text-muted-foreground">{{ t('admin.selectRoleToApprove') }}</p>
+                  <Button size="sm" :disabled="processingMembershipId === m.id || !hasSelectedRole(m.id)" @click="approveMembership(branch.branchId, m.id)">{{ t('admin.approve') }}</Button>
+                  <Button variant="destructive" size="sm" :disabled="processingMembershipId === m.id" @click="openRejectSheet({ kind: 'membership', branchId: branch.branchId, membershipId: m.id })">{{ t('admin.reject') }}</Button>
                 </div>
-                <!-- Sütun 3: Reddet (gerekçe FormSheet'te sorulur) -->
-                <div class="flex flex-col gap-1.5 min-w-0 sm:self-end">
-                  <Button
-                    variant="destructive"
-                    size="sm"
-                    class="h-8 w-full justify-start"
-                    :disabled="processingMembershipId === m.id"
-                    @click="openRejectSheet({ kind: 'membership', branchId: branch.branchId, membershipId: m.id })"
-                  >
-                    <X class="size-4" />
-                    {{ t('admin.reject') }}
-                  </Button>
-                </div>
-              </li>
-            </ul>
-          </Card>
+              </template>
+            </ListRow>
+
+          </div>
         </div>
         <EmptyState v-else compact :message="t('admin.noMembershipRequests')" />
       </section>
@@ -475,32 +401,17 @@ onMounted(fetchPending)
         </p>
 
         <div v-if="callSignRequests.length > 0" class="space-y-2">
-          <Card compact
+          <ListRow
             v-for="req in callSignRequests"
             :key="req.id"
-            class="sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+            :title="getCallSignRequestedLabel(req)"
+            :subtitle="`${req.user.fullName} · ${date(req.createdAt)}`"
+            :fields="[{ label: t('list.p7.type'), value: getCallSignTypeLabel(req.type), priority: 1 }]"
+            :status="[{ label: t('admin.pending'), tone: 'warning' }]"
+            :description="[getCallSignDatesLabel(req), req.recordCount ? t('admin.callSignRecordCount', { recordCount: req.recordCount }) : '', req.incomingDmrId ? t('admin.callSignIncomingDmrId', { incomingDmrId: req.incomingDmrId }) : '', isCallSignConflict(req) ? t('admin.callSignConflict') : ''].filter(Boolean).join(' · ')"
           >
-            <div class="min-w-0 flex-1 space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <StatusBadge>{{ getCallSignTypeLabel(req.type) }}</StatusBadge>
-                <span class="text-sm text-foreground">{{ req.user.fullName }}</span>
-                <span class="text-xs text-muted-foreground font-mono">{{ req.currentCallSign }}</span>
-              </div>
-              <p class="font-medium font-mono text-foreground">{{ getCallSignRequestedLabel(req) }}</p>
-              <p v-if="getCallSignDatesLabel(req)" class="text-xs text-muted-foreground">
-                {{ getCallSignDatesLabel(req) }}
-              </p>
-              <p v-if="req.recordCount > 0" class="text-xs text-muted-foreground">
-                {{ t('admin.callSignRecordCount', { recordCount: req.recordCount }) }}
-              </p>
-              <p v-if="req.incomingDmrId" class="text-xs text-muted-foreground">
-                {{ t('admin.callSignIncomingDmrId', { incomingDmrId: req.incomingDmrId }) }}
-              </p>
-              <p v-if="isCallSignConflict(req)" class="text-xs text-destructive">
-                {{ t('admin.callSignConflict') }}
-              </p>
-            </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
+            <template #actions>
+              <div class="relative z-10 flex flex-wrap gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -519,8 +430,9 @@ onMounted(fetchPending)
                 <X class="size-4" />
                 {{ t('admin.reject') }}
               </Button>
-            </div>
-          </Card>
+              </div>
+            </template>
+          </ListRow>
         </div>
         <EmptyState v-else compact :message="t('admin.noCallSignRequests')" />
       </section>
@@ -536,18 +448,15 @@ onMounted(fetchPending)
         </p>
 
         <div v-if="passwordResetRequests.length > 0" class="space-y-2">
-          <Card compact
+          <ListRow
             v-for="req in passwordResetRequests"
             :key="req.id"
-            class="sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+            :title="req.callSign"
+            :subtitle="`${req.operator?.fullName || ''} · ${date(req.createdAt)}`"
+            :status="[{ label: t('admin.pending'), tone: 'warning' }]"
           >
-            <div class="min-w-0 flex-1">
-              <p class="font-medium font-mono text-foreground">{{ req.callSign }}</p>
-              <p v-if="req.operator?.fullName" class="text-xs text-muted-foreground truncate">
-                {{ req.operator.fullName }}
-              </p>
-            </div>
-            <div class="flex flex-wrap gap-2 shrink-0">
+            <template #actions>
+              <div class="relative z-10 flex flex-wrap gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -566,8 +475,9 @@ onMounted(fetchPending)
                 <X class="size-4" />
                 {{ t('admin.reject') }}
               </Button>
-            </div>
-          </Card>
+              </div>
+            </template>
+          </ListRow>
         </div>
         <EmptyState v-else compact :message="t('admin.noPasswordResetRequests')" />
       </section>

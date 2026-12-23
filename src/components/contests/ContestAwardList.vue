@@ -4,9 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { Download } from 'lucide-vue-next'
-import { EmptyState } from '@/components/shared'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { EmptyState, IconButton, ListRow, ListRowSkeleton } from '@/components/shared'
 import { translateError } from '@/i18n'
 import { api, API_BASE } from '@/lib/api'
 import { contestPeriodLabel } from '@/lib/contest-period'
@@ -68,21 +66,22 @@ watch(() => props.operatorId, () => load())
 <template>
   <div class="space-y-2">
     <template v-if="isLoading">
-      <Skeleton v-for="i in 2" :key="i" class="h-16 rounded-lg" />
+      <ListRowSkeleton :count="2" />
     </template>
     <EmptyState v-else-if="loadFailed" compact variant="error" @retry="load" />
     <EmptyState v-else-if="awards.length === 0" compact :message="t('contests.noAwards')" />
-    <div v-for="award in awards" :key="award.id" class="flex items-center justify-between gap-2 rounded-lg border p-3">
-      <div class="min-w-0">
-        <p class="text-sm font-medium truncate">{{ award.contestName }}</p>
-        <p class="text-xs text-muted-foreground mt-0.5">
-          {{ contestPeriodLabel(award.periodKey, t, (d) => monthYear(d, { utc: true })) }} · {{ award.type === 'RANK' ? `${t('contests.awardTypeRank')}: ${award.rank}` : t('contests.awardTypeThreshold') }} · {{ t('contests.score') }}: {{ award.score }} · {{ t('contests.serial') }}: {{ award.serial }}
-        </p>
-      </div>
-      <Button v-if="award.canDownload" variant="outline" size="sm" :disabled="downloadingId === award.id" @click="download(award)">
-        <Download class="size-4" />
-        {{ t('contests.download') }}
-      </Button>
-    </div>
+    <ListRow
+      v-for="award in awards"
+      :key="award.id"
+      :title="`${award.contestName} · ${award.type === 'RANK' ? `${award.rank}. ${t('contests.awardTypeRank')}` : t('contests.awardTypeThreshold')}`"
+      :subtitle="contestPeriodLabel(award.periodKey, t, (d) => monthYear(d, { utc: true }))"
+      :fields="[{ label: t('contests.score'), value: award.score, numeric: true, priority: 2 }]"
+    >
+      <template #actions>
+        <IconButton v-if="award.canDownload" :label="t('contests.download')" :disabled="downloadingId === award.id" @click="download(award)">
+          <Download class="size-4" />
+        </IconButton>
+      </template>
+    </ListRow>
   </div>
 </template>
