@@ -13,16 +13,8 @@ import EditDisasterSheet from '@/components/disasters/EditDisasterSheet.vue'
 import ManageMembersSheet from '@/components/disasters/ManageMembersSheet.vue'
 import PublishingSheet from '@/components/disasters/PublishingSheet.vue'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
-import { ObservationCard } from '@/components/shared'
+import { AlertBanner, ConfirmDialog, EmptyState, ObservationCard, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/stores/auth'
@@ -323,9 +315,7 @@ onMounted(() => {
       <Skeleton class="h-24 w-full" />
     </div>
 
-    <div v-else-if="!disaster" class="py-8 text-center text-sm text-muted-foreground">
-      {{ t('error.notFound') }}
-    </div>
+    <EmptyState v-else-if="!disaster" :message="t('error.notFound')" />
 
     <div v-else class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -334,12 +324,7 @@ onMounted(() => {
           <span class="text-sm font-medium">
             {{ t(`disaster.disasterType.${disaster.type}`) }}
           </span>
-          <span
-            v-if="isArchived"
-            class="text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-muted text-muted-foreground"
-          >
-            {{ t('disaster.archived') }}
-          </span>
+          <StatusBadge v-if="isArchived" size="sm">{{ t('disaster.archived') }}</StatusBadge>
         </div>
 
         <p class="text-xs text-muted-foreground inline-flex items-center gap-1 shrink-0" :title="t('disaster.createdAt')">
@@ -371,9 +356,7 @@ onMounted(() => {
         </Button>
       </div>
 
-      <p v-if="isArchived" class="text-sm text-amber-700 dark:text-amber-400">
-        {{ t('disaster.archivedReadOnly') }}
-      </p>
+      <AlertBanner v-if="isArchived" tone="warning" role="note" :message="t('disaster.archivedReadOnly')" />
 
       <div v-if="disaster.metadata" class="space-y-2">
         <p class="text-sm font-medium text-muted-foreground">{{ t('disaster.metadata') }}</p>
@@ -427,13 +410,12 @@ onMounted(() => {
           <Skeleton v-for="i in 3" :key="i" class="h-32 w-full" />
         </div>
 
-        <div v-else-if="rootObservations.length === 0" class="py-8 text-center">
-          <p class="text-sm text-muted-foreground">{{ t('disaster.observationsEmpty') }}</p>
-        </div>
+        <EmptyState v-else-if="rootObservations.length === 0" :message="t('disaster.observationsEmpty')" />
 
-        <div v-else-if="filteredRootObservations.length === 0" class="py-8 text-center">
-          <p class="text-sm text-muted-foreground">{{ t('disaster.filters.noResults') }}</p>
-        </div>
+        <EmptyState
+          v-else-if="filteredRootObservations.length === 0"
+          :message="t('disaster.filters.noResults')"
+        />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3">
           <ObservationCard
@@ -490,38 +472,23 @@ onMounted(() => {
 
     <PublishingSheet v-model:open="showPublishingSheet" :disaster-id="disasterId" :archived="isArchived" />
 
-    <Dialog v-model:open="showArchiveDialog">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('disaster.archive') }}</DialogTitle>
-          <DialogDescription>{{ t('disaster.archiveConfirm') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter class="gap-2 sm:gap-0">
-          <Button variant="outline" :disabled="isArchiving" @click="showArchiveDialog = false">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="destructive" class="trac-btn-destructive-outlined" :disabled="isArchiving" @click="confirmArchive">
-            {{ isArchiving ? t('common.loading') : t('disaster.archive') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showArchiveDialog"
+      :title="t('disaster.archive')"
+      :description="t('disaster.archiveConfirm')"
+      :confirm-label="t('disaster.archive')"
+      destructive
+      :loading="isArchiving"
+      @confirm="confirmArchive"
+    />
 
-    <Dialog v-model:open="showReactivateDialog">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('disaster.reactivate') }}</DialogTitle>
-          <DialogDescription>{{ t('disaster.reactivateConfirm') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter class="gap-2 sm:gap-0">
-          <Button variant="outline" :disabled="isArchiving" @click="showReactivateDialog = false">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="outline" :disabled="isArchiving" @click="confirmReactivate">
-            {{ isArchiving ? t('common.loading') : t('disaster.reactivate') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showReactivateDialog"
+      :title="t('disaster.reactivate')"
+      :description="t('disaster.reactivateConfirm')"
+      :confirm-label="t('disaster.reactivate')"
+      :loading="isArchiving"
+      @confirm="confirmReactivate"
+    />
   </AppLayout>
 </template>

@@ -2,12 +2,10 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
 import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.vue'
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
-import { LocationField } from '@/components/shared'
+import { FormField, FormSheet, LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import {
   Dialog,
   DialogContent,
@@ -16,6 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import {
   Select,
   SelectContent,
@@ -23,13 +22,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
 import { Textarea } from '@/components/ui/textarea'
 import { useAsyncStaleGuard, usePlaceLookup } from '@/composables'
 import { translateError } from '@/i18n'
@@ -276,82 +268,60 @@ async function handleCreateAnyway() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ sheetTitle }}</SheetTitle>
-        <SheetDescription>{{ t('disaster.createObservationDescription') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="sheetTitle"
+    :description="t('disaster.createObservationDescription')"
+    :submitting="isLoading"
+    :submitting-label="t('common.loading')"
+    @update:open="emit('update:open', $event)"
+    @submit="checkSimilarAndSubmit"
+  >
+    <FormField v-if="!initialType" id="obs-type" v-slot="{ field }" :label="t('disaster.typeLabel')">
+      <Select v-model="type">
+        <SelectTrigger v-bind="field" class="w-full">
+          <SelectValue :placeholder="t('disaster.selectType')" />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem v-for="opt in ROOT_OBSERVATION_TYPES" :key="opt" :value="opt">
+            {{ t(`disaster.observationType.${opt}`) }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FormField>
 
-      <form class="space-y-4 py-4 px-1" @submit.prevent="checkSimilarAndSubmit">
-        <div v-if="!initialType" class="space-y-2">
-          <Label for="obs-type">{{ t('disaster.typeLabel') }}</Label>
-          <Select v-model="type">
-            <SelectTrigger id="obs-type" class="w-full">
-              <SelectValue :placeholder="t('disaster.selectType')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="opt in ROOT_OBSERVATION_TYPES" :key="opt" :value="opt">
-                {{ t(`disaster.observationType.${opt}`) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+    <FormField :label="t('disaster.location')" group>
+      <p v-if="isLocating" role="status" class="text-xs text-muted-foreground">
+        {{ t('common.loading') }}
+      </p>
+      <LocationField
+        ref="locationField"
+        :model-value="location"
+        id-prefix="obs-location"
+        :standalone="false"
+        @update:model-value="onLocationChange"
+      />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label>{{ t('disaster.location') }}</Label>
-          <p v-if="isLocating" role="status" class="text-xs text-muted-foreground">
-            {{ t('common.loading') }}
-          </p>
-          <LocationField
-            ref="locationField"
-            :model-value="location"
-            id-prefix="obs-location"
-            :standalone="false"
-            @update:model-value="onLocationChange"
-          />
-        </div>
+    <FormField id="obs-severity" v-slot="{ labelId }" :label="t('disaster.severity')" group>
+      <SeverityRadioGroup v-model="severity" :label-id="labelId" />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label id="obs-severity-label">{{ t('disaster.severity') }}</Label>
-          <SeverityRadioGroup v-model="severity" label-id="obs-severity-label" />
-        </div>
+    <FormField id="obs-event-time" v-slot="{ field }" :label="t('disaster.eventTime')">
+      <Input v-bind="field" v-model="eventTime" type="datetime-local" />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="obs-event-time">{{ t('disaster.eventTime') }}</Label>
-          <input
-            id="obs-event-time"
-            v-model="eventTime"
-            type="datetime-local"
-            class="border-input flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
-          />
-        </div>
+    <FormField id="obs-description" v-slot="{ field }" :label="t('disaster.description')">
+      <Textarea
+        v-bind="field"
+        v-model="description"
+        :placeholder="t('disaster.descriptionPlaceholder')"
+        rows="3"
+      />
+    </FormField>
 
-        <div class="space-y-2">
-          <Label for="obs-description">{{ t('disaster.description') }}</Label>
-          <Textarea
-            id="obs-description"
-            v-model="description"
-            :placeholder="t('disaster.descriptionPlaceholder')"
-            rows="3"
-          />
-        </div>
-
-        <ObservationPhotoInput v-model="photoFiles" />
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isLoading ? t('common.loading') : t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <ObservationPhotoInput v-model="photoFiles" />
+  </FormSheet>
 
   <Dialog v-model:open="showSimilarDialog">
     <DialogContent>

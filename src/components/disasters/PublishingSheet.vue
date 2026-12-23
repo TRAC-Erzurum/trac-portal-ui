@@ -3,6 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Check, RefreshCw, RotateCcw, X } from 'lucide-vue-next'
+import { EmptyState, FormField, LoadMoreButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -11,6 +12,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
+import { PUBLICATION_STATUS_TONE } from '@/lib/status-tones'
 import type {
   DisasterPublishing,
   DisasterPublishingSync,
@@ -36,6 +38,8 @@ const { t, locale } = useI18n()
 
 const PAGE_SIZE = 20
 const REFRESH_MS = 5000
+/** Not an inline attribute: `//` in a static attribute makes vue-tsc lose the `field` slot prop. */
+const INTAKE_URL_EXAMPLE = 'https://…/api/ingest/observations/1'
 
 const state = ref<DisasterPublishing | null>(null)
 const history = ref<PublicationHistoryItem[]>([])
@@ -211,12 +215,6 @@ function statusLabel(item: PublicationHistoryItem): string {
   if (item.status === 'PENDING') return t('publishing.history.statusWaiting')
   return item.alreadyExisted ? t('publishing.history.statusAlreadyExisted') : t('publishing.history.statusDelivered')
 }
-
-function statusClass(item: PublicationHistoryItem): string {
-  if (item.status === 'FAILED') return 'bg-destructive/10 text-destructive'
-  if (item.status === 'PENDING') return 'bg-muted text-muted-foreground'
-  return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300'
-}
 </script>
 
 <template>
@@ -235,37 +233,40 @@ function statusClass(item: PublicationHistoryItem): string {
         <form class="space-y-5" @submit.prevent="save">
           <h3 class="text-base font-semibold">{{ t('publishing.settings.title') }}</h3>
 
-          <div class="space-y-2">
-            <Label for="publishing-name">{{ t('publishing.settings.name') }}</Label>
-            <Input id="publishing-name" v-model="name" maxlength="200" required />
-          </div>
+          <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')">
+            <Input v-bind="field" v-model="name" maxlength="200" required />
+          </FormField>
 
-          <div class="space-y-2">
-            <Label for="publishing-url">{{ t('publishing.settings.address') }}</Label>
+          <FormField
+            id="publishing-url"
+            v-slot="{ field }"
+            :label="t('publishing.settings.address')"
+            :hint="t('publishing.settings.addressHint')"
+          >
             <Input
-              id="publishing-url"
+              v-bind="field"
               v-model="intakeUrl"
               type="url"
               inputmode="url"
-              placeholder="https://…/api/ingest/observations/1"
+              :placeholder="INTAKE_URL_EXAMPLE"
               required
             />
-            <p class="text-xs text-muted-foreground">{{ t('publishing.settings.addressHint') }}</p>
-          </div>
+          </FormField>
 
-          <div class="space-y-2">
-            <Label for="publishing-key">{{ t('publishing.settings.key') }}</Label>
+          <FormField
+            id="publishing-key"
+            v-slot="{ field }"
+            :label="t('publishing.settings.key')"
+            :hint="hasTarget ? t('publishing.settings.keyKeepHint') : t('publishing.settings.keyHint')"
+          >
             <Input
-              id="publishing-key"
+              v-bind="field"
               v-model="sharedSecret"
               type="password"
               autocomplete="off"
               :required="!hasTarget"
             />
-            <p class="text-xs text-muted-foreground">
-              {{ hasTarget ? t('publishing.settings.keyKeepHint') : t('publishing.settings.keyHint') }}
-            </p>
-          </div>
+          </FormField>
 
           <div class="flex items-start gap-3">
             <Checkbox id="publishing-enabled" v-model="enabled" class="mt-0.5" />
@@ -316,7 +317,7 @@ function statusClass(item: PublicationHistoryItem): string {
             {{ t('publishing.history.alreadyExistedCount', { count: state?.counts.alreadyExisted ?? 0 }) }}
           </p>
 
-          <p v-if="history.length === 0" class="text-sm text-muted-foreground">{{ t('publishing.history.empty') }}</p>
+          <EmptyState v-if="history.length === 0" compact :message="t('publishing.history.empty')" />
           <ul v-else class="space-y-2">
             <li v-for="item in history" :key="item.id" class="rounded-md border border-border p-2 text-sm space-y-1">
               <div class="flex items-center justify-between gap-2">
@@ -325,9 +326,7 @@ function statusClass(item: PublicationHistoryItem): string {
               </div>
               <p v-if="item.description" class="text-xs text-muted-foreground line-clamp-2">{{ item.description }}</p>
               <div class="flex items-center justify-between gap-2">
-                <span class="rounded px-2 py-0.5 text-xs font-medium" :class="statusClass(item)">
-                  {{ statusLabel(item) }}
-                </span>
+                <StatusBadge :tone="PUBLICATION_STATUS_TONE[item.status]">{{ statusLabel(item) }}</StatusBadge>
                 <Button
                   v-if="item.status === 'FAILED'"
                   type="button"
@@ -346,9 +345,12 @@ function statusClass(item: PublicationHistoryItem): string {
             </li>
           </ul>
           <div v-if="hasMore" class="flex justify-center">
-            <Button type="button" variant="outline" size="sm" :disabled="isLoadingMore" @click="loadMore">
-              {{ isLoadingMore ? t('common.loading') : t('publishing.history.loadMore') }}
-            </Button>
+            <LoadMoreButton
+              size="sm"
+              :label="t('publishing.history.loadMore')"
+              :loading="isLoadingMore"
+              @load-more="loadMore"
+            />
           </div>
         </section>
       </div>

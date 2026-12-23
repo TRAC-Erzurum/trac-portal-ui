@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
+import { TONE_BADGE_CLASS, type Tone } from '@/lib/tone'
+import { cn } from '@/lib/utils'
 import type { ObservationSeverity } from '@/types/disaster'
 
 type SeverityValue = ObservationSeverity | 'NONE'
@@ -15,52 +18,36 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 
-const options: {
-  value: SeverityValue
-  labelKey: string
-  colorClass?: string
-  ringClass?: string
-}[] = [
-  { value: 'NONE', labelKey: 'disaster.severityNone', ringClass: 'ring-border' },
-  {
-    value: 'LOW',
-    labelKey: 'disaster.severityLevel.LOW',
-    colorClass: 'bg-blue-500/15 text-blue-700 dark:text-blue-300',
-    ringClass: 'ring-blue-500',
-  },
-  {
-    value: 'MEDIUM',
-    labelKey: 'disaster.severityLevel.MEDIUM',
-    colorClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300',
-    ringClass: 'ring-amber-500',
-  },
-  {
-    value: 'HIGH',
-    labelKey: 'disaster.severityLevel.HIGH',
-    colorClass: 'bg-orange-500/15 text-orange-700 dark:text-orange-300',
-    ringClass: 'ring-orange-500',
-  },
-  {
-    value: 'CRITICAL',
-    labelKey: 'disaster.severityLevel.CRITICAL',
-    colorClass: 'bg-red-500/15 text-red-700 dark:text-red-300',
-    ringClass: 'ring-red-500',
-  },
-]
+const OPTIONS: readonly SeverityValue[] = ['NONE', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
+
+/** Ring of the selected option, in the base color of its tone. */
+const TONE_RING_CLASS: Readonly<Record<Tone, string>> = {
+  neutral: 'ring-border',
+  primary: 'ring-primary',
+  info: 'ring-info',
+  success: 'ring-success',
+  warning: 'ring-warning',
+  high: 'ring-severity-high',
+  danger: 'ring-destructive',
+}
+
+function labelKey(value: SeverityValue): string {
+  return value === 'NONE' ? 'disaster.severityNone' : `disaster.severityLevel.${value}`
+}
 
 function select(value: SeverityValue) {
   emit('update:modelValue', value)
 }
 
-function optionClass(opt: (typeof options)[number]): string {
-  const selected = props.modelValue === opt.value
-  if (selected) {
-    if (opt.colorClass) {
-      return `${opt.colorClass} ring-2 ring-offset-1 ${opt.ringClass}`
-    }
-    return 'bg-muted text-foreground ring-2 ring-offset-1 ring-border'
+function optionClass(value: SeverityValue): string {
+  if (props.modelValue !== value) {
+    return 'border border-border text-muted-foreground hover:bg-muted/50'
   }
-  return 'border border-border text-muted-foreground hover:bg-muted/50'
+  if (value === 'NONE') {
+    return cn('bg-muted text-foreground ring-2 ring-offset-1', TONE_RING_CLASS.neutral)
+  }
+  const tone = OBSERVATION_SEVERITY_TONE[value]
+  return cn(TONE_BADGE_CLASS[tone], 'ring-2 ring-offset-1', TONE_RING_CLASS[tone])
 }
 </script>
 
@@ -71,16 +58,16 @@ function optionClass(opt: (typeof options)[number]): string {
     class="flex flex-wrap gap-2"
   >
     <button
-      v-for="opt in options"
-      :key="opt.value"
+      v-for="value in OPTIONS"
+      :key="value"
       type="button"
       role="radio"
-      :aria-checked="modelValue === opt.value"
+      :aria-checked="modelValue === value"
       class="rounded-full px-3 py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      :class="optionClass(opt)"
-      @click="select(opt.value)"
+      :class="optionClass(value)"
+      @click="select(value)"
     >
-      {{ t(opt.labelKey) }}
+      {{ t(labelKey(value)) }}
     </button>
   </div>
 </template>

@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, Plus, Siren } from 'lucide-vue-next'
+import { Plus, Siren } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import CreateDisasterSheet from '@/components/disasters/CreateDisasterSheet.vue'
 import DisasterCard from '@/components/disasters/DisasterCard.vue'
 import DisasterCardSkeleton from '@/components/disasters/DisasterCardSkeleton.vue'
+import { EmptyState, LoadMoreButton, MobileFab, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useAsyncStaleGuard } from '@/composables'
@@ -135,20 +136,13 @@ onMounted(() => {
       <Separator class="my-8" />
 
       <section aria-labelledby="disasters-list-heading">
-        <div class="mb-4">
-          <h3 id="disasters-list-heading" class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-            <Siren class="h-4 w-4" aria-hidden="true" />
-            {{ t('disaster.title') }}
-          </h3>
-        </div>
+        <SectionHeader heading-id="disasters-list-heading" :icon="Siren" :title="t('disaster.title')" />
 
         <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <DisasterCardSkeleton v-for="i in 6" :key="i" />
         </div>
 
-        <div v-else-if="disasters.length === 0" class="py-8 text-center">
-          <p class="text-sm text-muted-foreground">{{ t('disaster.noResults') }}</p>
-        </div>
+        <EmptyState v-else-if="disasters.length === 0" :message="t('disaster.noResults')" />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <DisasterCard v-for="disaster in disasters" :key="disaster.id" :disaster="disaster" />
@@ -159,29 +153,13 @@ onMounted(() => {
             {{ disasters.length }}/{{ total }}
           </p>
           <div v-if="hasMore" class="order-1 lg:order-2 w-full lg:w-auto">
-            <Button
-              variant="outline"
-              class="trac-load-more-btn w-full lg:w-auto lg:px-8"
-              :disabled="isLoadingMore"
-              @click="loadMore"
-            >
-              <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-              {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-            </Button>
+            <LoadMoreButton class="w-full lg:w-auto lg:px-8" :loading="isLoadingMore" @load-more="loadMore" />
           </div>
         </div>
       </section>
     </div>
 
-    <Button
-      v-if="canCreate"
-      variant="outline"
-      class="fixed bottom-20 right-4 h-14 w-14 rounded-full shadow-lg z-40 bg-background lg:hidden p-0"
-      :aria-label="t('disaster.create')"
-      @click="showCreateSheet = true"
-    >
-      <Plus class="h-6 w-6" />
-    </Button>
+    <MobileFab v-if="canCreate" :label="t('disaster.create')" @click="showCreateSheet = true" />
 
     <CreateDisasterSheet v-model:open="showCreateSheet" @created="handleCreated" />
   </AppLayout>
