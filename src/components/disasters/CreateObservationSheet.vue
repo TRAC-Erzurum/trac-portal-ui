@@ -4,16 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.vue'
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
-import { FormField, FormSheet, LocationField } from '@/components/shared'
+import { AlertBanner, FormField, FormSheet, LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -61,7 +53,9 @@ const openGuard = useAsyncStaleGuard()
 let openToken = 0
 let userChoseLocation = false
 const similarObservations = ref<Observation[]>([])
-const showSimilarDialog = ref(false)
+const showSimilarWarning = ref(false)
+
+const firstSimilar = computed(() => similarObservations.value[0])
 
 const sheetTitle = computed(() =>
   props.initialType && type.value
@@ -140,7 +134,7 @@ watch(() => props.open, (isOpen) => {
     userChoseLocation = false
     isLocating.value = false
     similarObservations.value = []
-    showSimilarDialog.value = false
+    showSimilarWarning.value = false
     if (props.initialLat != null && props.initialLng != null) {
       fillFromPoint(props.initialLat, props.initialLng)
     } else {
@@ -148,6 +142,16 @@ watch(() => props.open, (isOpen) => {
     }
   }
 })
+
+// A new location or type is a new search: the warning no longer applies.
+watch([type, location], () => {
+  showSimilarWarning.value = false
+}, { deep: true })
+
+function formatObservationPlace(obs: Observation): string {
+  if (obs.locationLabel) return obs.locationLabel
+  return obs.lat != null && obs.lng != null ? `${obs.lat.toFixed(4)}, ${obs.lng.toFixed(4)}` : '-'
+}
 
 async function uploadPhotos(observationId: string) {
   if (photoFiles.value.length === 0) return
@@ -227,7 +231,7 @@ async function checkSimilarAndSubmit() {
     )
     if (similar.length > 0) {
       similarObservations.value = similar
-      showSimilarDialog.value = true
+      showSimilarWarning.value = true
       return
     }
     await createObservation(false)
@@ -240,7 +244,7 @@ async function checkSimilarAndSubmit() {
 }
 
 async function handleSimilarSupport(observation: Observation) {
-  showSimilarDialog.value = false
+  showSimilarWarning.value = false
   isLoading.value = true
   try {
     await api.post(`/observation/${observation.id}/feedback`, { type: 'SUPPORT' })
@@ -256,14 +260,19 @@ async function handleSimilarSupport(observation: Observation) {
 }
 
 function handleSimilarAddInformation(observation: Observation) {
-  showSimilarDialog.value = false
+  showSimilarWarning.value = false
   emit('addInformation', observation)
   emit('update:open', false)
 }
 
 async function handleCreateAnyway() {
-  showSimilarDialog.value = false
+  showSimilarWarning.value = false
   await createObservation()
+}
+
+function handleSubmit() {
+  if (showSimilarWarning.value) return handleCreateAnyway()
+  return checkSimilarAndSubmit()
 }
 </script>
 
@@ -274,9 +283,30 @@ async function handleCreateAnyway() {
     :title="sheetTitle"
     :description="t('disaster.createObservationDescription')"
     :submitting="isLoading"
+    :submit-label="showSimilarWarning ? t('disaster.createNewAnyway') : undefined"
     @update:open="emit('update:open', $event)"
-    @submit="checkSimilarAndSubmit"
+    @submit="handleSubmit"
   >
+    <AlertBanner
+      v-if="showSimilarWarning && firstSimilar"
+      tone="warning"
+      size="sm"
+      :title="t('disaster.similarFound')"
+    >
+      <p>{{ t('disaster.similarFoundDescription') }}</p>
+      <p class="mt-1 font-medium">
+        {{ t(`disaster.observationType.${firstSimilar.type}`) }} · {{ formatObservationPlace(firstSimilar) }}
+      </p>
+      <template #action>
+        <Button variant="outline" size="sm" type="button" :disabled="isLoading" @click="handleSimilarSupport(firstSimilar)">
+          {{ t('disaster.observedToo') }}
+        </Button>
+        <Button variant="outline" size="sm" type="button" :disabled="isLoading" @click="handleSimilarAddInformation(firstSimilar)">
+          {{ t('disaster.addInformation') }}
+        </Button>
+      </template>
+    </AlertBanner>
+
     <FormField v-if="!initialType" id="obs-type" v-slot="{ field }" :label="t('disaster.typeLabel')">
       <Select v-model="type">
         <SelectTrigger v-bind="field" class="w-full">
@@ -322,44 +352,4 @@ async function handleCreateAnyway() {
 
     <ObservationPhotoInput v-model="photoFiles" />
   </FormSheet>
-
-  <Dialog v-model:open="showSimilarDialog">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{{ t('disaster.similarFound') }}</DialogTitle>
-        <DialogDescription>{{ t('disaster.similarFoundDescription') }}</DialogDescription>
-      </DialogHeader>
-      <ul class="space-y-2 max-h-48 overflow-y-auto">
-        <li
-          v-for="obs in similarObservations"
-          :key="obs.id"
-          class="p-3 rounded-lg border text-sm"
-        >
-          <p class="font-medium">{{ t(`disaster.observationType.${obs.type}`) }}</p>
-          <p class="text-muted-foreground text-xs mt-1">
-            {{ obs.locationLabel || (obs.lat != null && obs.lng != null ? `${obs.lat.toFixed(4)}, ${obs.lng.toFixed(4)}` : '-') }}
-          </p>
-        </li>
-      </ul>
-      <DialogFooter class="flex-col sm:flex-col gap-2">
-        <Button
-          variant="outline"
-          class="w-full"
-          @click="handleSimilarSupport(similarObservations[0]!)"
-        >
-          {{ t('disaster.observedToo') }}
-        </Button>
-        <Button
-          variant="outline"
-          class="w-full"
-          @click="handleSimilarAddInformation(similarObservations[0]!)"
-        >
-          {{ t('disaster.addInformation') }}
-        </Button>
-        <Button variant="outline" class="w-full" :disabled="isLoading" @click="handleCreateAnyway">
-          {{ t('disaster.createNewAnyway') }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
 </template>

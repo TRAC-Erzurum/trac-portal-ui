@@ -26,6 +26,7 @@ import {
   CommunicationChannelCard,
   CommunicationChannelCardSkeleton,
   ConfirmDialog,
+  DetailSheet,
   EmptyState,
   FilterBar,
   FormField,
@@ -40,7 +41,6 @@ import {
   type ActionMenuItem,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -1542,21 +1542,14 @@ onMounted(() => {
       />
     </ConfirmDialog>
 
-    <Dialog :open="showTutorialDialog" @update:open="showTutorialDialog = $event">
-      <DialogContent class="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader class="pr-8">
-          <DialogTitle class="text-lg font-semibold leading-tight text-foreground">
-            {{ tutorialTitle }}
-          </DialogTitle>
-        </DialogHeader>
-        <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
-        <DialogFooter>
-          <Button variant="outline" @click="showTutorialDialog = false">
-            {{ t('common.close') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <DetailSheet v-model:open="showTutorialDialog" :title="tutorialTitle" size="md">
+      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <template #footer="{ close }">
+        <Button variant="outline" @click="close">
+          {{ t('common.close') }}
+        </Button>
+      </template>
+    </DetailSheet>
 
     <ConfirmDialog
       v-model:open="showRemoveMemberDialog"
