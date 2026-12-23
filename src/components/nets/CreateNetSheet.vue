@@ -434,14 +434,14 @@ onMounted(() => {
         <FormField
           v-if="createMode === 'scheduled'"
           group
-          label="Çevrim adı"
+          :label="t('nets.netName')"
           :error="errorOf('name')"
           :hint="`${t('nets.namePreview')}: ${namePreview}`"
           class="min-w-0 break-words"
         >
           <NameTemplateInput v-model="nameTemplate" :placeholder-keys="SCHEDULER_PLACEHOLDER_KEYS" />
         </FormField>
-        <FormField v-else id="name" v-slot="{ field }" label="Çevrim adı" :error="errorOf('name')">
+        <FormField v-else id="name" v-slot="{ field }" :label="t('nets.netName')" :error="errorOf('name')">
           <Input v-bind="field" v-model="namePlain" type="text" class="w-full" />
         </FormField>
       </template>
