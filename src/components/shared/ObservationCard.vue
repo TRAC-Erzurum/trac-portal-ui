@@ -209,7 +209,7 @@ watch(enlargedPhotoUrl, (url) => {
       <div class="flex-1 min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <h3 class="font-semibold inline-flex items-center gap-1.5">
-            <component :is="getObservationTypeIcon(observation.type)" class="h-4 w-4 text-muted-foreground shrink-0" aria-hidden="true" />
+            <component :is="getObservationTypeIcon(observation.type)" class="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ typeLabel }}
           </h3>
           <StatusBadge v-if="observation.severity" :tone="OBSERVATION_SEVERITY_TONE[observation.severity]" size="sm">
@@ -225,11 +225,11 @@ watch(enlargedPhotoUrl, (url) => {
         <p class="mt-1 text-sm font-medium text-muted-foreground">{{ statusLine }}</p>
         <button
           type="button"
-          class="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-sm"
+          class="mt-1 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 rounded-md"
           :title="t('disaster.showOnMap')"
           @click="emit('showOnMap')"
         >
-          <MapPin class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
           <span class="text-left">{{ locationSummary }}</span>
         </button>
         <p v-if="observation.description" class="mt-2 text-sm">{{ observation.description }}</p>
@@ -241,12 +241,12 @@ watch(enlargedPhotoUrl, (url) => {
       <ol class="relative border-s border-border ms-2 space-y-4">
         <li v-for="(entry, idx) in timeline" :key="idx" class="ms-4">
           <span
-            class="absolute -start-1.5 mt-1.5 h-3 w-3 rounded-full border border-background"
+            class="absolute -start-1.5 mt-1.5 size-3 rounded-full border border-background"
             :class="severityDotClass(entry.severity)"
             :title="entry.severity ? t(`disaster.severityLevel.${entry.severity}`) : undefined"
           />
           <p class="text-sm font-medium inline-flex items-center gap-1.5">
-            <component :is="getObservationTypeIcon(entry.type)" class="h-3.5 w-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
+            <component :is="getObservationTypeIcon(entry.type)" class="size-3.5 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ t(`disaster.observationType.${entry.type}`) }}
             <span v-if="entry.resourceKind" class="text-xs font-normal text-muted-foreground">
               · {{ t(`disaster.resourceKind.${entry.resourceKind}`) }}
@@ -254,7 +254,7 @@ watch(enlargedPhotoUrl, (url) => {
           </p>
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <span class="inline-flex items-center gap-1" :title="t('disaster.lastUpdate')">
-              <Clock class="h-3 w-3 shrink-0" aria-hidden="true" />
+              <Clock class="size-3.5 shrink-0" aria-hidden="true" />
               {{ formatDateTime(entry.eventTime, locale) }}
             </span>
             <span
@@ -262,11 +262,11 @@ watch(enlargedPhotoUrl, (url) => {
               class="inline-flex items-center gap-1 font-medium text-primary"
               :title="t('disaster.reportedBy')"
             >
-              <User class="h-3 w-3 shrink-0" aria-hidden="true" />
+              <User class="size-3.5 shrink-0" aria-hidden="true" />
               {{ t('disaster.yourObservation') }}
             </span>
             <span v-else-if="entry.reporter" class="inline-flex items-center gap-1" :title="t('disaster.reportedBy')">
-              <User class="h-3 w-3 shrink-0" aria-hidden="true" />
+              <User class="size-3.5 shrink-0" aria-hidden="true" />
               {{ entry.reporter }}
             </span>
           </div>
@@ -285,11 +285,11 @@ watch(enlargedPhotoUrl, (url) => {
               {{ t(`disaster.needStage.${entry.stageKey}`) }}
             </span>
             <span v-if="readOnly" class="inline-flex items-center gap-1 text-xs text-muted-foreground" :title="t('disaster.observedToo')">
-              <ThumbsUp class="h-3 w-3" aria-hidden="true" />
+              <ThumbsUp class="size-3.5" aria-hidden="true" />
               {{ entry.supportCount }}
             </span>
             <span v-if="readOnly" class="inline-flex items-center gap-1 text-xs text-muted-foreground" :title="t('disaster.observationDifferent')">
-              <ThumbsDown class="h-3 w-3" aria-hidden="true" />
+              <ThumbsDown class="size-3.5" aria-hidden="true" />
               {{ entry.contradictCount }}
             </span>
           </div>
@@ -306,7 +306,7 @@ watch(enlargedPhotoUrl, (url) => {
               ]"
               @click="canVoteEntry(entry) && emit('support', entry.id)"
             >
-              <ThumbsUp class="h-4 w-4" aria-hidden="true" />
+              <ThumbsUp class="size-4" aria-hidden="true" />
               {{ entry.supportCount }}
             </button>
             <button
@@ -321,7 +321,7 @@ watch(enlargedPhotoUrl, (url) => {
               ]"
               @click="canVoteEntry(entry) && emit('contradict', entry.id)"
             >
-              <ThumbsDown class="h-4 w-4" aria-hidden="true" />
+              <ThumbsDown class="size-4" aria-hidden="true" />
               {{ entry.contradictCount }}
             </button>
           </div>
@@ -330,14 +330,14 @@ watch(enlargedPhotoUrl, (url) => {
               v-for="photo in entry.photos"
               :key="photo.id"
               type="button"
-              class="rounded-md border border-border overflow-hidden h-16 w-16 shrink-0 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              class="rounded-md border border-border overflow-hidden size-16 shrink-0 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               :aria-label="t('disaster.photos')"
               @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
             >
               <img
                 :src="getUploadedFileUrl(photo.filePath)"
                 :alt="t('disaster.photos')"
-                class="h-full w-full object-cover"
+                class="size-full object-cover"
                 loading="lazy"
               />
             </button>
@@ -368,16 +368,16 @@ watch(enlargedPhotoUrl, (url) => {
     >
       <button
         type="button"
-        class="absolute right-4 top-4 rounded-sm p-1 text-white opacity-70 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+        class="absolute right-4 top-4 rounded-md p-1 text-white opacity-70 hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
         :aria-label="t('common.close')"
         @click="enlargedPhotoUrl = null"
       >
-        <X class="h-5 w-5" />
+        <X class="size-5" />
       </button>
       <img
         :src="enlargedPhotoUrl"
         :alt="t('disaster.photos')"
-        class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-lg"
+        class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-md"
         @click.stop
       />
     </div>

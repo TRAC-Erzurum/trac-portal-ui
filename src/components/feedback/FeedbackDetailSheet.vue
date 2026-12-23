@@ -89,14 +89,14 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
 
 <template>
   <Sheet :open="open" @update:open="(value: boolean) => emit('update:open', value)">
-    <SheetContent side="right" class="flex h-full w-full flex-col gap-0 overflow-y-auto px-4 sm:max-w-xl sm:px-6">
+    <SheetContent side="right" class="flex size-full flex-col gap-0 overflow-y-auto px-4 sm:max-w-xl sm:px-6">
       <SheetHeader class="text-left pr-8">
         <SheetTitle>{{ t('feedback.admin.detailTitle') }}</SheetTitle>
         <SheetDescription v-if="record">{{ formatDateTime(record.createdAt, locale) }}</SheetDescription>
       </SheetHeader>
 
       <div v-if="isLoading" class="space-y-4 py-6" aria-busy="true">
-        <div v-for="i in 4" :key="i" class="h-6 rounded bg-muted animate-pulse" />
+        <div v-for="i in 4" :key="i" class="h-6 rounded-md bg-muted animate-pulse" />
       </div>
 
       <div v-else-if="record" class="space-y-6 py-6">
@@ -154,7 +154,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
             :disabled="isForwarding"
             @click="forward"
           >
-            <Send class="h-4 w-4" aria-hidden="true" />
+            <Send class="size-4" aria-hidden="true" />
             {{ isForwarding ? t('feedback.admin.forwarding') : t('feedback.admin.forward') }}
           </Button>
         </div>

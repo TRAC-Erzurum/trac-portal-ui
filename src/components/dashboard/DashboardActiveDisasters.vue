@@ -57,7 +57,7 @@ onMounted(() => {
   >
     <div class="px-3 py-2 border-b border-border/50 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
-        <Siren class="h-4 w-4 shrink-0" aria-hidden="true" />
+        <Siren class="size-4 shrink-0" aria-hidden="true" />
         <h2
           id="dashboard-active-disasters-heading"
           class="text-sm font-medium text-muted-foreground truncate"
@@ -68,7 +68,7 @@ onMounted(() => {
       <RouterLink to="/disasters" class="shrink-0">
         <Button variant="outline" size="sm" class="gap-1.5">
           {{ t('inventory.viewAll') }}
-          <ChevronRight class="h-4 w-4" aria-hidden="true" />
+          <ChevronRight class="size-4" aria-hidden="true" />
         </Button>
       </RouterLink>
     </div>

@@ -320,7 +320,7 @@ onMounted(() => {
     <div v-else class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <div class="flex flex-wrap items-center gap-2 min-w-0">
-          <Siren class="h-5 w-5 text-muted-foreground shrink-0" aria-hidden="true" />
+          <Siren class="size-5 text-muted-foreground shrink-0" aria-hidden="true" />
           <span class="text-sm font-medium">
             {{ t(`disaster.disasterType.${disaster.type}`) }}
           </span>
@@ -328,30 +328,30 @@ onMounted(() => {
         </div>
 
         <p class="text-xs text-muted-foreground inline-flex items-center gap-1 shrink-0" :title="t('disaster.createdAt')">
-          <CalendarPlus class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          <CalendarPlus class="size-3.5 shrink-0" aria-hidden="true" />
           {{ formatDateTime(disaster.createdAt, locale) }}
         </p>
       </div>
 
       <div v-if="isDisasterAdmin" class="flex flex-wrap gap-2">
         <Button v-if="!isArchived" variant="outline" size="sm" @click="showEditSheet = true">
-          <Pencil class="h-4 w-4 mr-2" />
+          <Pencil class="size-4 mr-2" />
           {{ t('disaster.edit') }}
         </Button>
         <Button v-if="!isArchived" variant="outline" size="sm" @click="showArchiveDialog = true">
-          <Archive class="h-4 w-4 mr-2" />
+          <Archive class="size-4 mr-2" />
           {{ t('disaster.archive') }}
         </Button>
         <Button v-if="isArchived" variant="outline" size="sm" @click="showReactivateDialog = true">
-          <RotateCcw class="h-4 w-4 mr-2" />
+          <RotateCcw class="size-4 mr-2" />
           {{ t('disaster.reactivate') }}
         </Button>
         <Button variant="outline" size="sm" @click="showManageMembersSheet = true">
-          <Users class="h-4 w-4 mr-2" />
+          <Users class="size-4 mr-2" />
           {{ t('disaster.manageMembers') }}
         </Button>
         <Button variant="outline" size="sm" @click="showPublishingSheet = true">
-          <Send class="h-4 w-4 mr-2" />
+          <Send class="size-4 mr-2" />
           {{ t('publishing.disaster.title') }}
         </Button>
       </div>

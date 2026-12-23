@@ -210,12 +210,12 @@ async function askTwice() {
         <Button variant="outline" disabled>disabled</Button>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="sm"><Save class="mr-2 h-4 w-4" />sm</Button>
+        <Button variant="outline" size="sm"><Save class="mr-2 size-4" />sm</Button>
         <Button variant="outline">default</Button>
         <Button variant="outline" size="lg">lg</Button>
         <Button variant="outline" size="icon" aria-label="Ekle"><Plus /></Button>
         <Button variant="outline" class="trac-btn-destructive-outlined">
-          <Trash2 class="mr-2 h-4 w-4" />trac-btn-destructive-outlined
+          <Trash2 class="mr-2 size-4" />trac-btn-destructive-outlined
         </Button>
       </div>
     </section>
@@ -421,7 +421,7 @@ async function askTwice() {
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
         <template #actions>
-          <Button variant="outline" class="trac-page-action-btn"><Plus class="h-4 w-4" />Oluştur</Button>
+          <Button variant="outline" class="trac-page-action-btn"><Plus class="size-4" />Oluştur</Button>
         </template>
       </FilterBar>
       <p class="mb-2 text-xs text-muted-foreground">inline</p>

@@ -26,7 +26,7 @@ const handleError = () => {
     <img 
       :src="displayUrl" 
       alt=""
-      class="h-full w-full object-cover"
+      class="size-full object-cover"
       @error="handleError"
     />
   </Avatar>

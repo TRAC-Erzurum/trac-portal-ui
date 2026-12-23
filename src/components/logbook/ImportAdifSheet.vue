@@ -113,9 +113,9 @@ async function handleImport() {
       @dragleave="isDragging = false"
       @drop.prevent="handleDrop"
     >
-      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-muted">
-        <FileText v-if="selectedFileName" class="h-4 w-4" aria-hidden="true" />
-        <Upload v-else class="h-4 w-4 text-muted-foreground" aria-hidden="true" />
+      <span class="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted">
+        <FileText v-if="selectedFileName" class="size-4" aria-hidden="true" />
+        <Upload v-else class="size-4 text-muted-foreground" aria-hidden="true" />
       </span>
       <span class="min-w-0 flex-1">
         <span class="block truncate text-sm font-medium">{{ selectedFileName || t('logbook.importSelectFile') }}</span>
@@ -154,11 +154,11 @@ async function handleImport() {
 
     <template #footer="{ cancel, submitting }">
       <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
-        <X class="h-4 w-4 mr-2" />
+        <X class="size-4 mr-2" />
         {{ t('common.close') }}
       </Button>
       <Button type="submit" class="trac-sheet-btn" :disabled="!selectedFile || submitting || !!result">
-        <Upload class="h-4 w-4 mr-2" />
+        <Upload class="size-4 mr-2" />
         {{ submitting ? t('logbook.importing') : t('logbook.importButton') }}
       </Button>
     </template>

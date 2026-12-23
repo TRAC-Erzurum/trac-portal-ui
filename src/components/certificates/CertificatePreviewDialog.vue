@@ -52,9 +52,9 @@ const close = () => emit('update:open', false)
         </DialogDescription>
       </DialogHeader>
 
-      <div class="overflow-hidden rounded-2xl border border-border/60 bg-muted/20">
+      <div class="overflow-hidden rounded-lg border border-border/60 bg-muted/20">
         <div v-if="isLoading" class="flex min-h-[420px] items-center justify-center px-6 py-10 text-center text-sm text-muted-foreground">
-          <Loader2 class="mr-2 h-4 w-4 animate-spin" />
+          <Loader2 class="mr-2 size-4 animate-spin" />
           {{ t('common.loading') }}
         </div>
         <CertificateFilledPreview
@@ -67,7 +67,7 @@ const close = () => emit('update:open', false)
         />
         <div v-else class="flex min-h-[420px] items-center justify-center px-6 py-10 text-center">
           <div>
-            <Award class="mx-auto h-12 w-12 text-primary/70" />
+            <Award class="mx-auto size-12 text-primary/70" />
             <p class="mt-4 text-sm font-medium">{{ title }}</p>
             <p class="mt-2 text-xs text-muted-foreground">{{ t('certificates.previewFull') }}</p>
           </div>
@@ -81,8 +81,8 @@ const close = () => emit('update:open', false)
           :disabled="!certificate || isDownloading"
           @click="emit('download')"
         >
-          <Loader2 v-if="isDownloading" class="h-4 w-4 animate-spin" />
-          <Download v-else class="h-4 w-4" />
+          <Loader2 v-if="isDownloading" class="size-4 animate-spin" />
+          <Download v-else class="size-4" />
           {{ downloadLabel || t('certificates.download') }}
         </Button>
       </DialogFooter>

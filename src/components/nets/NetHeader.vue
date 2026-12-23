@@ -158,18 +158,18 @@ const formatDuration = (net: Net) => {
 <template>
   <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
     <div class="flex justify-center sm:justify-start shrink-0">
-      <div class="h-24 w-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden">
-        <Radio class="h-12 w-12 text-muted-foreground" />
+      <div class="size-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden">
+        <Radio class="size-12 text-muted-foreground" />
       </div>
     </div>
     <div class="flex-1 min-w-0 space-y-3">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <span v-if="netStatus === 'active'" class="relative flex h-3 w-3 shrink-0" :title="statusLabel">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="statusDotClass" />
-            <span class="relative inline-flex rounded-full h-3 w-3" :class="statusDotClass" />
+          <span v-if="netStatus === 'active'" class="relative flex size-3 shrink-0" :title="statusLabel">
+            <span class="animate-ping absolute inline-flex size-full rounded-full opacity-75" :class="statusDotClass" />
+            <span class="relative inline-flex rounded-full size-3" :class="statusDotClass" />
           </span>
-          <span v-else class="relative flex h-3 w-3 shrink-0 rounded-full" :class="statusDotClass" :title="statusLabel" />
+          <span v-else class="relative flex size-3 shrink-0 rounded-full" :class="statusDotClass" :title="statusLabel" />
           <h1 class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</h1>
           <span class="text-lg text-muted-foreground shrink-0">· {{ statusLabel }}</span>
         </div>
@@ -182,7 +182,7 @@ const formatDuration = (net: Net) => {
             :title="t('common.edit')"
             :aria-label="t('common.edit')"
           >
-            <Settings class="h-4 w-4 mr-2" />
+            <Settings class="size-4 mr-2" />
             {{ t('common.edit') }}
           </Button>
           <Button
@@ -194,24 +194,24 @@ const formatDuration = (net: Net) => {
             :title="t('netDetail.deleteNet')"
             :aria-label="t('netDetail.deleteNet')"
           >
-            <Trash2 class="h-4 w-4 mr-2" />
+            <Trash2 class="size-4 mr-2" />
             {{ t('netDetail.deleteNet') }}
           </Button>
           <DropdownMenu v-if="canManage && netStatus === 'pending' && !net.endedAt">
             <DropdownMenuTrigger as-child>
               <Button variant="outline" size="sm">
-                <Play class="h-4 w-4 mr-2" fill="currentColor" />
+                <Play class="size-4 mr-2" fill="currentColor" />
                 {{ t('netDetail.start') }}
-                <ChevronDown class="h-4 w-4 ml-2 shrink-0 opacity-70" />
+                <ChevronDown class="size-4 ml-2 shrink-0 opacity-70" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', true)">
-                <Play class="h-4 w-4" fill="currentColor" />
+                <Play class="size-4" fill="currentColor" />
                 {{ t('netDetail.startWithOperator') }}
               </DropdownMenuItem>
               <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', false)">
-                <Play class="h-4 w-4" fill="currentColor" />
+                <Play class="size-4" fill="currentColor" />
                 {{ t('netDetail.startWithoutOperator') }}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -224,33 +224,33 @@ const formatDuration = (net: Net) => {
             :title="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
             :aria-label="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
           >
-            <XCircle v-if="netStatus === 'pending'" class="h-4 w-4 mr-2" />
-            <Square v-else class="h-4 w-4 mr-2" fill="currentColor" />
+            <XCircle v-if="netStatus === 'pending'" class="size-4 mr-2" />
+            <Square v-else class="size-4 mr-2" fill="currentColor" />
             {{ netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end') }}
           </Button>
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span v-if="dateTimeRange" class="flex items-center gap-2">
-          <Clock class="h-4 w-4 shrink-0" />
+          <Clock class="size-4 shrink-0" />
           {{ dateTimeRange }}
         </span>
         <span class="flex items-center gap-2">
-          <Radio class="h-4 w-4 shrink-0" />
+          <Radio class="size-4 shrink-0" />
           {{ net.operatorCallSign ?? net.operator?.callSign }}
         </span>
         <span class="flex items-center gap-2">
-          <Users class="h-4 w-4 shrink-0" />
+          <Users class="size-4 shrink-0" />
           {{ net.attendeeCount }} {{ t('nets.attendees') }}
         </span>
         <span v-if="net.startedAt" class="flex items-center gap-2">
-          <Clock class="h-4 w-4 shrink-0" />
+          <Clock class="size-4 shrink-0" />
           {{ formatDuration(net) }}
         </span>
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span v-if="net.branch" class="flex items-center gap-2">
-          <Building2 class="h-4 w-4 shrink-0" />
+          <Building2 class="size-4 shrink-0" />
           <span class="font-medium text-foreground">
             <span v-if="net.callSign || net.branchCallSign" class="font-mono text-primary">{{ net.callSign ?? net.branchCallSign?.callSign }}</span>
             <span v-if="net.callSign || net.branchCallSign" class="mx-1.5 text-muted-foreground">·</span>
@@ -258,7 +258,7 @@ const formatDuration = (net: Net) => {
           </span>
         </span>
         <span v-if="net.communicationChannels && net.communicationChannels.length > 0" class="flex items-center gap-2">
-          <TowerControl class="h-4 w-4 shrink-0" />
+          <TowerControl class="size-4 shrink-0" />
           <span class="font-medium text-foreground">
             <template v-for="(channel, idx) in net.communicationChannels" :key="channel.id">
               <template v-if="idx > 0"> · </template>
@@ -267,7 +267,7 @@ const formatDuration = (net: Net) => {
           </span>
         </span>
         <span v-if="net.certificateTemplate" class="flex items-center gap-2" :title="t('certificates.template')">
-          <Award class="h-4 w-4 shrink-0" />
+          <Award class="size-4 shrink-0" />
           <span class="font-medium text-foreground">{{ net.certificateTemplate.name }}</span>
         </span>
       </div>
@@ -281,7 +281,7 @@ const formatDuration = (net: Net) => {
           :title="t('common.edit')"
           :aria-label="t('common.edit')"
         >
-          <Settings class="h-4 w-4 mr-2" />
+          <Settings class="size-4 mr-2" />
           {{ t('common.edit') }}
         </Button>
         <Button
@@ -293,24 +293,24 @@ const formatDuration = (net: Net) => {
           :title="t('netDetail.deleteNet')"
           :aria-label="t('netDetail.deleteNet')"
         >
-          <Trash2 class="h-4 w-4 mr-2" />
+          <Trash2 class="size-4 mr-2" />
           {{ t('netDetail.deleteNet') }}
         </Button>
         <DropdownMenu v-if="canManage && netStatus === 'pending' && !net.endedAt">
           <DropdownMenuTrigger as-child>
             <Button variant="outline" size="sm">
-              <Play class="h-4 w-4 mr-2" fill="currentColor" />
+              <Play class="size-4 mr-2" fill="currentColor" />
               {{ t('netDetail.start') }}
-              <ChevronDown class="h-4 w-4 ml-2 shrink-0 opacity-70" />
+              <ChevronDown class="size-4 ml-2 shrink-0 opacity-70" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
             <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', true)">
-              <Play class="h-4 w-4" fill="currentColor" />
+              <Play class="size-4" fill="currentColor" />
               {{ t('netDetail.startWithOperator') }}
             </DropdownMenuItem>
             <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', false)">
-              <Play class="h-4 w-4" fill="currentColor" />
+              <Play class="size-4" fill="currentColor" />
               {{ t('netDetail.startWithoutOperator') }}
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -323,8 +323,8 @@ const formatDuration = (net: Net) => {
           :title="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
           :aria-label="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
         >
-          <XCircle v-if="netStatus === 'pending'" class="h-4 w-4 mr-2" />
-          <Square v-else class="h-4 w-4 mr-2" fill="currentColor" />
+          <XCircle v-if="netStatus === 'pending'" class="size-4 mr-2" />
+          <Square v-else class="size-4 mr-2" fill="currentColor" />
           {{ netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end') }}
         </Button>
       </div>

@@ -118,7 +118,7 @@ function handlePhotoChange(event: Event) {
       <SectionHeader as="h4" :icon="Settings2" :title="t('inventory.categoryProperties')">
         <template #actions>
           <Button type="button" variant="outline" size="sm" @click="showAddProperty = true">
-            <Plus class="h-4 w-4 mr-2" />
+            <Plus class="size-4 mr-2" />
             {{ t('inventory.addProperty') }}
           </Button>
         </template>
@@ -163,21 +163,21 @@ function handlePhotoChange(event: Event) {
                 type="button"
                 variant="outline"
                 size="sm"
-                class="h-7 w-7 p-0"
+                class="size-7 p-0"
                 :aria-label="t('inventory.editProperty')"
                 @click="editingPropertyKey = getPropertyKey(prop)"
               >
-                <Edit class="h-3 w-3" />
+                <Edit class="size-3.5" />
               </Button>
               <Button
                 type="button"
                 variant="outline"
                 size="sm"
-                class="h-7 w-7 p-0"
+                class="size-7 p-0"
                 :aria-label="t('inventory.deleteProperty')"
                 @click="handlePropertyDelete(getPropertyKey(prop))"
               >
-                <Trash2 class="h-3 w-3" />
+                <Trash2 class="size-3.5" />
               </Button>
             </div>
           </div>
@@ -195,24 +195,24 @@ function handlePhotoChange(event: Event) {
     <Separator class="my-8" />
 
     <FormField :label="t('inventory.categoryPhoto')" group>
-      <div v-if="photoUrl" class="relative w-32 h-32">
-        <img :src="photoUrl" alt="" class="w-32 h-32 rounded-md object-cover border border-border" />
+      <div v-if="photoUrl" class="relative size-32">
+        <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border border-border" />
         <Button
           type="button"
           variant="outline"
           size="sm"
-          class="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
+          class="absolute -top-2 -right-2 size-6 p-0 rounded-full"
           :aria-label="t('common.delete')"
           @click="emit('photo-removed')"
         >
-          <X class="h-3 w-3" />
+          <X class="size-3.5" />
         </Button>
       </div>
       <label
         v-else
         class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
       >
-        <ImagePlus class="h-4 w-4 text-muted-foreground" />
+        <ImagePlus class="size-4 text-muted-foreground" />
         <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>
         <input
           type="file"

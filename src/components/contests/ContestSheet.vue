@@ -515,12 +515,12 @@ const submit = async () => {
           class="group relative flex flex-col items-start gap-1 rounded-lg border border-input p-3 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent data-[state=checked]:border-primary data-[state=checked]:bg-primary/5 dark:data-[state=checked]:bg-primary/15"
         >
           <span class="flex w-full items-center gap-2 pr-5">
-            <component :is="option.icon" class="h-4 w-4 shrink-0 text-muted-foreground group-data-[state=checked]:text-primary dark:group-data-[state=checked]:text-foreground" aria-hidden="true" />
+            <component :is="option.icon" class="size-4 shrink-0 text-muted-foreground group-data-[state=checked]:text-primary dark:group-data-[state=checked]:text-foreground" aria-hidden="true" />
             <span class="text-sm font-medium leading-tight">{{ t(`contests.scoring.${option.value}.title`) }}</span>
           </span>
           <span class="text-xs leading-snug text-muted-foreground">{{ t(`contests.scoring.${option.value}.rule`) }}</span>
-          <RadioGroupIndicator class="absolute right-2.5 top-3 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <Check class="h-3 w-3" aria-hidden="true" />
+          <RadioGroupIndicator class="absolute right-2.5 top-3 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Check class="size-3.5" aria-hidden="true" />
           </RadioGroupIndicator>
         </RadioGroupItem>
       </RadioGroupRoot>

@@ -148,7 +148,7 @@ const elevationDiffDisplay = computed(() => {
         ]"
         @click="activeTab = 'search'"
       >
-        <Search class="h-4 w-4" />
+        <Search class="size-4" />
         {{ t('mapSearch.searchTab') }}
       </button>
       <button
@@ -160,7 +160,7 @@ const elevationDiffDisplay = computed(() => {
         ]"
         @click="activeTab = 'measure'"
       >
-        <Ruler class="h-4 w-4" />
+        <Ruler class="size-4" />
         {{ t('mapSearch.measureTab') }}
       </button>
     </div>
@@ -171,7 +171,7 @@ const elevationDiffDisplay = computed(() => {
       <div class="p-3">
         <div class="relative">
           <Search
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           />
           <Input
@@ -183,11 +183,11 @@ const elevationDiffDisplay = computed(() => {
           <button
             v-if="searchQuery"
             type="button"
-            class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             :aria-label="t('common.clear')"
             @click="clearSearch"
           >
-            <X class="h-4 w-4" />
+            <X class="size-4" />
           </button>
         </div>
         <p class="mt-2 text-xs text-muted-foreground">
@@ -197,7 +197,7 @@ const elevationDiffDisplay = computed(() => {
 
       <!-- Loading -->
       <div v-if="searchLoading" class="flex items-center justify-center py-6">
-        <Loader2 class="h-5 w-5 animate-spin text-muted-foreground" />
+        <Loader2 class="size-5 animate-spin text-muted-foreground" />
       </div>
 
       <!-- Results -->
@@ -208,14 +208,14 @@ const elevationDiffDisplay = computed(() => {
           class="w-full flex items-start gap-3 px-3 py-2.5 hover:bg-muted/50 transition-colors text-left"
           @click="selectResult(result)"
         >
-          <MapPin class="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
+          <MapPin class="size-4 shrink-0 mt-0.5 text-muted-foreground" />
           <div class="min-w-0 flex-1">
             <p class="text-sm leading-snug break-words">{{ result.displayName }}</p>
             <p class="text-xs text-muted-foreground mt-0.5 font-mono">
               {{ result.lat.toFixed(5) }}, {{ result.lng.toFixed(5) }}
             </p>
           </div>
-          <ArrowRight class="h-4 w-4 shrink-0 mt-0.5 text-muted-foreground" />
+          <ArrowRight class="size-4 shrink-0 mt-0.5 text-muted-foreground" />
         </button>
       </div>
 
@@ -240,7 +240,7 @@ const elevationDiffDisplay = computed(() => {
         <div class="rounded-lg border border-border p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">A</span>
+              <span class="inline-flex items-center justify-center size-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">A</span>
               {{ t('mapSearch.pointA') }}
             </span>
             <div class="flex items-center gap-1">
@@ -252,18 +252,18 @@ const elevationDiffDisplay = computed(() => {
                 :class="selectingPoint === 'A' ? 'border-primary text-primary' : ''"
                 @click="startSelectPoint('A')"
               >
-                <LocateFixed class="h-3.5 w-3.5 mr-1" />
+                <LocateFixed class="size-3.5 mr-1" />
                 {{ selectingPoint === 'A' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
               <Button
                 v-if="pointA"
                 variant="ghost"
                 size="icon-sm"
-                class="h-7 w-7 text-muted-foreground hover:text-destructive"
+                class="size-7 text-muted-foreground hover:text-destructive"
                 :aria-label="t('common.clear')"
                 @click="clearPoint('A')"
               >
-                <X class="h-3.5 w-3.5" aria-hidden="true" />
+                <X class="size-3.5" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -273,8 +273,8 @@ const elevationDiffDisplay = computed(() => {
               {{ pointA.lat.toFixed(5) }}, {{ pointA.lng.toFixed(5) }}
             </p>
             <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Mountain class="h-3.5 w-3.5" aria-hidden="true" />
-              <Loader2 v-if="pointA.elevationLoading" class="h-3 w-3 animate-spin" />
+              <Mountain class="size-3.5" aria-hidden="true" />
+              <Loader2 v-if="pointA.elevationLoading" class="size-3.5 animate-spin" />
               <span v-else-if="pointA.elevation != null">{{ pointA.elevation }} m</span>
               <span v-else>—</span>
             </div>
@@ -288,7 +288,7 @@ const elevationDiffDisplay = computed(() => {
         <div class="rounded-lg border border-border p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">B</span>
+              <span class="inline-flex items-center justify-center size-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">B</span>
               {{ t('mapSearch.pointB') }}
             </span>
             <div class="flex items-center gap-1">
@@ -300,18 +300,18 @@ const elevationDiffDisplay = computed(() => {
                 :class="selectingPoint === 'B' ? 'border-primary text-primary' : ''"
                 @click="startSelectPoint('B')"
               >
-                <LocateFixed class="h-3.5 w-3.5 mr-1" />
+                <LocateFixed class="size-3.5 mr-1" />
                 {{ selectingPoint === 'B' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
               <Button
                 v-if="pointB"
                 variant="ghost"
                 size="icon-sm"
-                class="h-7 w-7 text-muted-foreground hover:text-destructive"
+                class="size-7 text-muted-foreground hover:text-destructive"
                 :aria-label="t('common.clear')"
                 @click="clearPoint('B')"
               >
-                <X class="h-3.5 w-3.5" aria-hidden="true" />
+                <X class="size-3.5" aria-hidden="true" />
               </Button>
             </div>
           </div>
@@ -321,8 +321,8 @@ const elevationDiffDisplay = computed(() => {
               {{ pointB.lat.toFixed(5) }}, {{ pointB.lng.toFixed(5) }}
             </p>
             <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Mountain class="h-3.5 w-3.5" aria-hidden="true" />
-              <Loader2 v-if="pointB.elevationLoading" class="h-3 w-3 animate-spin" />
+              <Mountain class="size-3.5" aria-hidden="true" />
+              <Loader2 v-if="pointB.elevationLoading" class="size-3.5 animate-spin" />
               <span v-else-if="pointB.elevation != null">{{ pointB.elevation }} m</span>
               <span v-else>—</span>
             </div>
@@ -339,7 +339,7 @@ const elevationDiffDisplay = computed(() => {
           <!-- Distance -->
           <div class="rounded-lg bg-muted/50 p-3 space-y-2">
             <div class="flex items-center gap-2">
-              <Navigation class="h-4 w-4 text-primary" aria-hidden="true" />
+              <Navigation class="size-4 text-primary" aria-hidden="true" />
               <span class="text-sm font-medium">{{ t('mapSearch.birdDistance') }}</span>
             </div>
             <p class="text-2xl font-bold tabular-nums">{{ distanceDisplay }}</p>
@@ -348,7 +348,7 @@ const elevationDiffDisplay = computed(() => {
           <!-- Elevation Difference -->
           <div class="rounded-lg bg-muted/50 p-3 space-y-2">
             <div class="flex items-center gap-2">
-              <Mountain class="h-4 w-4 text-primary" aria-hidden="true" />
+              <Mountain class="size-4 text-primary" aria-hidden="true" />
               <span class="text-sm font-medium">{{ t('mapSearch.elevationDiff') }}</span>
             </div>
             <p class="text-2xl font-bold tabular-nums">{{ elevationDiffDisplay }}</p>
@@ -367,7 +367,7 @@ const elevationDiffDisplay = computed(() => {
             class="w-full trac-btn-destructive-outlined"
             @click="clearMeasurement"
           >
-            <Trash2 class="h-4 w-4 mr-2" aria-hidden="true" />
+            <Trash2 class="size-4 mr-2" aria-hidden="true" />
             {{ t('mapSearch.clearMeasurement') }}
           </Button>
         </div>

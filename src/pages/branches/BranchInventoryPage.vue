@@ -407,7 +407,7 @@ onMounted(() => {
               class="trac-page-action-btn"
               @click="showCreateSheet = true"
             >
-              <Plus class="h-4 w-4" />
+              <Plus class="size-4" />
               {{ t('inventory.addEquipment') }}
             </Button>
           </template>

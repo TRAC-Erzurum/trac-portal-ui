@@ -252,7 +252,7 @@ const renderMarkdown = (content: string) => {
     .replace(/^# (.+)$/gm, '<h1 class="text-lg font-bold mt-4 mb-2">$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-xs">$1</code>')
+    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
     .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener" class="text-primary underline">$1</a>')
     .replace(/^- (.+)$/gm, '<li class="ml-4 leading-relaxed">$1</li>')
     .replace(/(<li.*<\/li>\n?)+/g, '<ul class="list-disc my-1 space-y-0">$&</ul>')
@@ -975,10 +975,10 @@ onMounted(() => {
   >
     <div v-if="isLoading" class="space-y-4">
       <div class="animate-pulse flex flex-col sm:flex-row gap-6">
-        <div class="h-24 w-24 rounded-lg bg-muted flex-shrink-0 self-center sm:self-start" />
+        <div class="size-24 rounded-lg bg-muted flex-shrink-0 self-center sm:self-start" />
         <div class="flex-1 space-y-3">
-          <div class="h-7 w-32 bg-muted rounded mx-auto sm:mx-0" />
-          <div class="h-5 w-48 bg-muted rounded mx-auto sm:mx-0" />
+          <div class="h-7 w-32 bg-muted rounded-md mx-auto sm:mx-0" />
+          <div class="h-5 w-48 bg-muted rounded-md mx-auto sm:mx-0" />
         </div>
       </div>
     </div>
@@ -986,8 +986,8 @@ onMounted(() => {
     <div v-else-if="branch" class="space-y-6">
       <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
         <div class="flex justify-center sm:justify-start shrink-0">
-          <div class="h-24 w-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden">
-            <img src="/logo-s.svg" alt="" class="h-14 w-14 object-contain" />
+          <div class="size-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden">
+            <img src="/logo-s.svg" alt="" class="size-14 object-contain" />
           </div>
         </div>
         <div class="flex-1 min-w-0 space-y-3">
@@ -1007,13 +1007,13 @@ onMounted(() => {
             </div>
             <div class="hidden sm:flex items-center gap-2 shrink-0">
               <Button v-if="canJoin && branch.isActive" @click="joinBranch" :disabled="isJoining" variant="outline" size="sm" :title="t('branches.joinBranch')" :aria-label="t('branches.joinBranch')">
-                <Users class="h-4 w-4 mr-2" />
+                <Users class="size-4 mr-2" />
                 {{ t('branches.joinBranch') }}
               </Button>
               <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
               <template v-if="canManage && branch.isActive">
                 <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
-                  <Edit class="h-4 w-4 mr-2" />
+                  <Edit class="size-4 mr-2" />
                   {{ t('branches.edit') }}
                 </Button>
               </template>
@@ -1026,22 +1026,22 @@ onMounted(() => {
                 :title="t('common.delete')"
                 :aria-label="t('common.delete')"
               >
-                <Trash2 class="h-4 w-4 mr-2" />
+                <Trash2 class="size-4 mr-2" />
                 {{ t('common.delete') }}
               </Button>
             </div>
           </div>
           <div v-if="branch.address || branch.phone || branch.email" class="flex flex-col gap-y-1.5 text-sm text-muted-foreground">
             <span v-if="branch.address" class="flex items-center gap-2">
-              <MapPin class="h-4 w-4 shrink-0" />
+              <MapPin class="size-4 shrink-0" />
               {{ branch.address }}
             </span>
             <span v-if="branch.phone" class="flex items-center gap-2">
-              <Phone class="h-4 w-4 shrink-0" />
+              <Phone class="size-4 shrink-0" />
               {{ branch.phone }}
             </span>
             <span v-if="branch.email" class="flex items-center gap-2">
-              <Mail class="h-4 w-4 shrink-0" />
+              <Mail class="size-4 shrink-0" />
               {{ branch.email }}
             </span>
           </div>
@@ -1057,13 +1057,13 @@ onMounted(() => {
           <!-- Mobile action buttons -->
           <div class="flex sm:hidden flex-wrap items-center gap-2">
             <Button v-if="canJoin && branch.isActive" @click="joinBranch" :disabled="isJoining" variant="outline" size="sm" :title="t('branches.joinBranch')" :aria-label="t('branches.joinBranch')">
-              <Users class="h-4 w-4 mr-2" />
+              <Users class="size-4 mr-2" />
               {{ t('branches.joinBranch') }}
             </Button>
             <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending">{{ t('memberships.pending') }}</StatusBadge>
             <template v-if="canManage && branch.isActive">
               <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
-                <Edit class="h-4 w-4 mr-2" />
+                <Edit class="size-4 mr-2" />
                 {{ t('branches.edit') }}
               </Button>
             </template>
@@ -1076,7 +1076,7 @@ onMounted(() => {
               :title="t('common.delete')"
               :aria-label="t('common.delete')"
             >
-              <Trash2 class="h-4 w-4 mr-2" />
+              <Trash2 class="size-4 mr-2" />
               {{ t('common.delete') }}
             </Button>
           </div>
@@ -1109,7 +1109,7 @@ onMounted(() => {
               <router-link :to="`/branches/${route.params.id}/inventory`">
               <Button variant="outline" size="sm" class="trac-page-action-btn">
                 {{ t('inventory.viewInventory') }}
-                <ChevronRight class="h-4 w-4 ml-1" />
+                <ChevronRight class="size-4 ml-1" />
               </Button>
             </router-link>
             </template>
@@ -1141,7 +1141,7 @@ onMounted(() => {
             <div v-if="branchEquipmentTotal > 6" class="mt-4">
               <router-link :to="`/branches/${route.params.id}/inventory`" class="text-sm text-primary hover:underline flex items-center gap-1">
                 {{ t('inventory.viewAll') }} ({{ branchEquipmentTotal }})
-                <ChevronRight class="h-4 w-4" />
+                <ChevronRight class="size-4" />
               </router-link>
             </div>
           </template>
@@ -1182,7 +1182,7 @@ onMounted(() => {
               :title="t('communicationChannels.create')"
               :aria-label="t('communicationChannels.create')"
             >
-              <Plus class="h-4 w-4" />
+              <Plus class="size-4" />
               {{ t('communicationChannels.create') }}
             </Button>
           </template>
@@ -1251,7 +1251,7 @@ onMounted(() => {
                   :title="t('branches.addMember')"
                   :aria-label="t('branches.addMember')"
               >
-                <Plus class="h-4 w-4" />
+                <Plus class="size-4" />
                 {{ t('branches.addMember') }}
               </Button>
             </template>
@@ -1303,7 +1303,7 @@ onMounted(() => {
             :title="t('certificates.create')"
             :aria-label="t('certificates.create')"
           >
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('certificates.create') }}
           </Button>
         </div>
@@ -1401,7 +1401,7 @@ onMounted(() => {
               :title="t('nets.createNet')"
               :aria-label="t('nets.createNet')"
             >
-              <Plus class="h-4 w-4" />
+              <Plus class="size-4" />
               {{ t('nets.createNet') }}
             </Button>
           </template>

@@ -155,7 +155,7 @@ onMounted(() => {
         </Select>
         <template v-if="canCreateContest" #actions>
           <Button variant="outline" class="trac-page-action-btn" @click="showCreateSheet = true">
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('contests.create') }}
           </Button>
         </template>
@@ -182,7 +182,7 @@ onMounted(() => {
               <h3 class="font-medium truncate">{{ c.name }}</h3>
               <p class="text-sm text-muted-foreground mt-1">{{ c.organizerName }}</p>
             </div>
-            <Trophy class="h-5 w-5 text-warning shrink-0" aria-hidden="true" />
+            <Trophy class="size-5 text-warning shrink-0" aria-hidden="true" />
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-muted-foreground">
             <span>{{ t(`contests.scoring.${c.metric}.title`) }}</span>

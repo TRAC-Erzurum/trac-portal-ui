@@ -48,7 +48,7 @@ const previewHtml = computed(() => renderFeedbackMarkdown(props.modelValue))
 const isEmptyPreview = computed(() => !props.modelValue.trim())
 
 const toolBtnClass =
-  'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:pointer-events-none disabled:opacity-50'
+  'inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:pointer-events-none disabled:opacity-50'
 
 function focusTextarea(start: number, end: number) {
   nextTick(() => {
@@ -194,7 +194,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarHeading')"
             @click="onToolbar(doHeading)"
           >
-            <Heading2 class="h-3.5 w-3.5" />
+            <Heading2 class="size-3.5" />
           </button>
           <button
             type="button"
@@ -203,7 +203,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarBold')"
             @click="onToolbar(() => doWrap('**', '**'))"
           >
-            <Bold class="h-3.5 w-3.5" />
+            <Bold class="size-3.5" />
           </button>
           <button
             type="button"
@@ -212,7 +212,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarItalic')"
             @click="onToolbar(() => doWrap('*', '*'))"
           >
-            <Italic class="h-3.5 w-3.5" />
+            <Italic class="size-3.5" />
           </button>
           <button
             type="button"
@@ -221,7 +221,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarQuote')"
             @click="onToolbar(() => doBlock(quoteLines))"
           >
-            <Quote class="h-3.5 w-3.5" />
+            <Quote class="size-3.5" />
           </button>
           <button
             type="button"
@@ -230,7 +230,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarCode')"
             @click="onToolbar(() => doWrap('`', '`'))"
           >
-            <Code class="h-3.5 w-3.5" />
+            <Code class="size-3.5" />
           </button>
           <button
             type="button"
@@ -239,7 +239,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarLink')"
             @click="onToolbar(doLink)"
           >
-            <Link2 class="h-3.5 w-3.5" />
+            <Link2 class="size-3.5" />
           </button>
 
           <span class="mx-0.5 hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
@@ -251,7 +251,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarBulletList')"
             @click="onToolbar(() => doBlock(bulletListLines))"
           >
-            <List class="h-3.5 w-3.5" />
+            <List class="size-3.5" />
           </button>
           <button
             type="button"
@@ -260,7 +260,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarNumberedList')"
             @click="onToolbar(() => doBlock(numberedListLines))"
           >
-            <ListOrdered class="h-3.5 w-3.5" />
+            <ListOrdered class="size-3.5" />
           </button>
 
           <span class="mx-0.5 hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
@@ -272,7 +272,7 @@ const hasFooter = computed(() => !!slots.footer)
             :aria-label="t('feedback.toolbarDivider')"
             @click="onToolbar(doHorizontalRule)"
           >
-            <Minus class="h-3.5 w-3.5" />
+            <Minus class="size-3.5" />
           </button>
         </div>
       </div>

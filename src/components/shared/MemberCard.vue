@@ -86,7 +86,7 @@ const goToDetail = () => {
 <template>
   <div class="w-full p-4 rounded-lg border border-border/50 transition-all flex flex-col">
     <div class="flex items-center gap-3 min-w-0 flex-1">
-      <UserAvatar :picture="user?.picture" class="h-10 w-10 flex-shrink-0" />
+      <UserAvatar :picture="user?.picture" class="size-10 flex-shrink-0" />
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="font-semibold">{{ displayName }}</span>
@@ -120,7 +120,7 @@ const goToDetail = () => {
         class="h-7 px-2 text-xs trac-btn-destructive-outlined"
         @click="handleRemove"
       >
-        <Trash2 class="h-3.5 w-3.5 mr-1.5" />
+        <Trash2 class="size-3.5 mr-1.5" />
         {{ t('branches.removeMember') }}
       </Button>
       <Button
@@ -130,7 +130,7 @@ const goToDetail = () => {
         class="h-7 px-2 text-xs"
         @click="goToDetail"
       >
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+        <ChevronRight class="size-3.5 mr-1.5" />
         {{ t('common.detail') }}
       </Button>
     </div>

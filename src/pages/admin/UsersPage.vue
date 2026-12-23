@@ -187,7 +187,7 @@ onMounted(() => {
             :aria-label="t('admin.resetPassword')"
             @click="openResetPassword(user)"
           >
-            <Key class="h-4 w-4" />
+            <Key class="size-4" />
           </Button>
         </div>
 

@@ -191,11 +191,11 @@ function getMappedValue(rowIndex: number, field: string) {
           @change="handleFileSelect"
         />
         <div v-if="!selectedFile" class="flex flex-col items-center gap-2">
-          <Upload class="h-10 w-10 text-muted-foreground" />
+          <Upload class="size-12 text-muted-foreground" />
           <p class="font-medium">{{ t('operators.selectFile') }}</p>
         </div>
         <div v-else class="flex flex-col items-center gap-2 text-primary">
-          <FileType class="h-10 w-10" />
+          <FileType class="size-12" />
           <p class="font-medium">{{ selectedFile.name }}</p>
           <Button type="button" variant="ghost" size="sm" @click.stop="reset" class="mt-2">
             {{ t('common.cancel') }}

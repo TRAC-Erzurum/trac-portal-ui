@@ -35,7 +35,7 @@ const { t } = useI18n()
     :aria-busy="props.loading || undefined"
     @click="emit('load-more')"
   >
-    <ChevronDown v-if="!props.loading" class="mr-2 h-4 w-4" aria-hidden="true" />
+    <ChevronDown v-if="!props.loading" class="mr-2 size-4" aria-hidden="true" />
     {{ props.loading ? t('common.loading') : (props.label ?? t('common.loadMore')) }}
   </Button>
 </template>

@@ -29,8 +29,8 @@ const goToDetail = () => {
 <template>
   <div class="w-full p-4 rounded-lg border border-border bg-card transition-all flex flex-col text-left">
     <div class="flex items-center gap-3 flex-1 min-w-0">
-      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Building2 class="h-5 w-5" />
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Building2 class="size-5" />
       </div>
       <div class="min-w-0 flex-1">
         <p class="font-medium truncate">{{ branchName }}</p>
@@ -42,7 +42,7 @@ const goToDetail = () => {
     <div class="mt-auto flex items-center justify-end gap-1 pt-1.5 pb-0 border-t border-border/30">
       <slot name="actions" />
       <Button variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+        <ChevronRight class="size-3.5 mr-1.5" />
         {{ t('common.detail') }}
       </Button>
     </div>

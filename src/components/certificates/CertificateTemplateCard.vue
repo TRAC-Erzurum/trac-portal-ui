@@ -63,7 +63,7 @@ const getAlignmentClass = (align: CertificateTemplateElement['textAlign']) => {
 }
 
 const CERTIFICATE_BOX_FRAME_CLASS =
-  'absolute border-2 border-white/85 bg-black/10 ring-1 ring-black/45 shadow-[0_0_0_1px_rgba(0,0,0,0.28),0_2px_6px_rgba(0,0,0,0.35)]'
+  'absolute border-2 border-white/85 bg-black/10 ring-1 ring-black/45 '
 
 const previewRef = ref<Element | null>(null)
 const previewHeight = ref(REFERENCE_HEIGHT)
@@ -85,7 +85,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="flex flex-col rounded-lg border bg-card text-card-foreground shadow-xs overflow-hidden max-w-[240px]"
+    class="flex flex-col rounded-lg border bg-card text-card-foreground overflow-hidden max-w-[240px]"
   >
     <!-- Önizleme: x,y % ile görselle aynı konumda -->
     <div
@@ -96,10 +96,10 @@ onUnmounted(() => {
         v-if="imageUrl"
         :src="imageUrl"
         :alt="template.name"
-        class="absolute inset-0 w-full h-full object-contain object-center"
+        class="absolute inset-0 size-full object-contain object-center"
       />
       <template v-else>
-        <FileImage class="h-8 w-8 text-muted-foreground/50" />
+        <FileImage class="size-8 text-muted-foreground/50" />
       </template>
       <!-- Overlay: x,y % ile; her boyutta görselle aynı konumda -->
       <template v-if="imageUrl && elementsPercent.length > 0">
@@ -116,7 +116,7 @@ onUnmounted(() => {
             }"
           >
             <div
-              class="flex h-full w-full items-start whitespace-nowrap overflow-hidden"
+              class="flex size-full items-start whitespace-nowrap overflow-hidden"
               :class="getAlignmentClass(el.textAlign)"
               :style="{
                 fontFamily: CERTIFICATE_PREVIEW_FONT_FAMILY,
@@ -143,7 +143,7 @@ onUnmounted(() => {
           class="flex-1 h-8 text-xs"
           @click="emit('edit', template)"
         >
-          <Edit class="h-3.5 w-3.5 mr-1.5" />
+          <Edit class="size-3.5 mr-1.5" />
           {{ t('common.edit') }}
         </Button>
         <Button
@@ -152,7 +152,7 @@ onUnmounted(() => {
           class="h-8 text-xs shrink-0 trac-btn-destructive-outlined"
           @click="emit('delete', template)"
         >
-          <Trash2 class="h-3.5 w-3.5 mr-1.5" />
+          <Trash2 class="size-3.5 mr-1.5" />
           {{ t('common.delete') }}
         </Button>
       </div>

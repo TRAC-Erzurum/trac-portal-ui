@@ -77,7 +77,7 @@ const mapLocatorUrl = computed(() => {
 <template>
   <div class="w-full text-left p-4 rounded-lg border border-border/50 transition-all flex flex-col">
     <div class="flex items-center gap-3 min-w-0 flex-1">
-      <UserAvatar :picture="userPicture" class="h-10 w-10 flex-shrink-0" />
+      <UserAvatar :picture="userPicture" class="size-10 flex-shrink-0" />
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="font-semibold">{{ formattedCallSign }}</span>
@@ -86,11 +86,11 @@ const mapLocatorUrl = computed(() => {
           </StatusBadge>
           <span v-if="(attendedCount && attendedCount > 0) || (managedCount && managedCount > 0)" class="flex items-center gap-2 text-xs text-muted-foreground">
             <span v-if="attendedCount && attendedCount > 0" class="flex items-center gap-0.5">
-              <Users class="h-3 w-3" />
+              <Users class="size-3.5" />
               {{ attendedCount }}
             </span>
             <span v-if="managedCount && managedCount > 0" class="flex items-center gap-0.5">
-              <Radio class="h-3 w-3" />
+              <Radio class="size-3.5" />
               {{ managedCount }}
             </span>
           </span>
@@ -120,7 +120,7 @@ const mapLocatorUrl = computed(() => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <MapPin class="h-3.5 w-3.5 mr-1.5" />
+          <MapPin class="size-3.5 mr-1.5" />
           {{ t('map.showOnMap') }}
         </a>
       </Button>
@@ -132,11 +132,11 @@ const mapLocatorUrl = computed(() => {
         :disabled="isDeleting"
         @click.stop="emit('delete', props.id)"
       >
-        <Trash2 class="h-3 w-3 mr-1.5" />
+        <Trash2 class="size-3.5 mr-1.5" />
         {{ isDeleting ? t('common.loading') : t('common.delete') }}
       </Button>
       <Button v-if="showChevron" variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+        <ChevronRight class="size-3.5 mr-1.5" />
         {{ t('common.detail') }}
       </Button>
     </div>

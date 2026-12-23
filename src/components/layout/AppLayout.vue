@@ -86,7 +86,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
             :aria-label="t('nav.menu')"
             @click="mobileSidebarOpen = true"
           >
-            <Menu class="h-4 w-4" />
+            <Menu class="size-4" />
           </Button>
           <div class="hidden lg:block min-w-0 flex-1">
             <h1 v-if="title" class="text-2xl lg:text-3xl font-bold truncate">{{ title }}</h1>
@@ -97,7 +97,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
           <Button v-if="showRequestsButton" variant="outline" size="sm"
             class="border-warning/50 bg-warning/5 hover:bg-warning/10 text-warning-strong gap-1.5"
             @click="goToRequests">
-            <ClipboardList class="h-4 w-4" />
+            <ClipboardList class="size-4" />
             <span class="hidden sm:inline">{{ t('admin.pendingRequests') }}</span>
             <span class="tabular-nums">({{ pendingRequestsCount }})</span>
           </Button>

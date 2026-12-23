@@ -139,14 +139,14 @@ onMounted(fetchStatuses)
     <SectionHeader :icon="Tags" :title="t('inventory.statuses')">
       <template #actions>
         <Button variant="outline" size="sm" @click="openCreateSheet">
-          <Plus class="h-4 w-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('inventory.createStatus') }}
         </Button>
       </template>
     </SectionHeader>
 
     <div v-if="isLoading" class="flex items-center justify-center py-12">
-      <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
+      <Loader2 class="size-6 animate-spin text-muted-foreground" />
     </div>
 
     <EmptyState v-else-if="statuses.length === 0" :icon="Tags" :message="t('common.noData')" />
@@ -158,7 +158,7 @@ onMounted(fetchStatuses)
         class="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent/50 transition-colors group"
       >
         <div
-          class="h-3.5 w-3.5 rounded-full flex-shrink-0 border border-border"
+          class="size-3.5 rounded-full flex-shrink-0 border border-border"
           :style="{ backgroundColor: status.color || '#6b7280' }"
         />
 
@@ -177,20 +177,20 @@ onMounted(fetchStatuses)
           <Button
             variant="outline"
             size="sm"
-            class="h-7 w-7 p-0"
+            class="size-7 p-0"
             @click="openEditSheet(status)"
             :aria-label="t('inventory.editStatus')"
           >
-            <Edit class="h-3 w-3" />
+            <Edit class="size-3.5" />
           </Button>
           <Button
             variant="outline"
             size="sm"
-            class="h-7 w-7 p-0 trac-btn-destructive-outlined"
+            class="size-7 p-0 trac-btn-destructive-outlined"
             @click="openDeleteDialog(status)"
             :aria-label="t('inventory.deleteStatus')"
           >
-            <Trash2 class="h-3 w-3" />
+            <Trash2 class="size-3.5" />
           </Button>
         </div>
       </div>

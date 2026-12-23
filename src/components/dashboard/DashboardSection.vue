@@ -32,7 +32,7 @@ defineProps({
         <RouterLink :to="to">
           <Button variant="outline" size="sm" class="gap-1.5">
             {{ buttonText }}
-            <ChevronRight class="h-4 w-4" aria-hidden="true" />
+            <ChevronRight class="size-4" aria-hidden="true" />
           </Button>
         </RouterLink>
       </template>

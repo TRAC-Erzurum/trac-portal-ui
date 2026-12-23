@@ -256,20 +256,20 @@ async function handleSubmit() {
         class="trac-sheet-btn"
         @click="step = 'callSign'"
       >
-        <ArrowLeft class="h-4 w-4 mr-2" />
+        <ArrowLeft class="size-4 mr-2" />
         {{ t('common.back') }}
       </Button>
       <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">
-        <X class="h-4 w-4 mr-2" />
+        <X class="size-4 mr-2" />
         {{ t('common.cancel') }}
       </Button>
       <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading">
         <template v-if="step === 'callSign'">
-          <ArrowRight class="h-4 w-4 mr-2" />
+          <ArrowRight class="size-4 mr-2" />
           {{ isLoading ? t('common.loading') : t('account.continue') }}
         </template>
         <template v-else>
-          <Check class="h-4 w-4 mr-2" />
+          <Check class="size-4 mr-2" />
           {{ isLoading ? t('common.loading') : t('account.sendRequest') }}
         </template>
       </Button>

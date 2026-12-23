@@ -239,7 +239,7 @@ watch(
     <SectionHeader as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
 
     <div class="relative mb-3">
-      <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+      <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
       <Input
         v-model="searchQuery"
         :placeholder="t('inventory.searchEquipment')"
@@ -250,7 +250,7 @@ watch(
     </div>
 
     <div v-if="canEdit && isLoadingEquipment" class="flex items-center justify-center py-6">
-      <Loader2 class="h-4 w-4 animate-spin text-muted-foreground" />
+      <Loader2 class="size-4 animate-spin text-muted-foreground" />
     </div>
 
     <div v-else-if="hasItemsToShow" class="space-y-1">
@@ -266,7 +266,7 @@ watch(
       >
         <span
           v-if="item.equipment.status?.color"
-          class="h-2.5 w-2.5 rounded-full shrink-0"
+          class="size-2.5 rounded-full shrink-0"
           :style="{ backgroundColor: item.equipment.status.color }"
         />
 
@@ -289,7 +289,7 @@ watch(
           <SelectTrigger class="w-[180px] shrink-0 h-8">
             <Loader2
               v-if="updatingEquipmentId === item.equipment.id"
-              class="h-3 w-3 animate-spin mr-1.5"
+              class="size-3.5 animate-spin mr-1.5"
             />
             <SelectValue />
           </SelectTrigger>

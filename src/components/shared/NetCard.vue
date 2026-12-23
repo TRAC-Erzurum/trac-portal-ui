@@ -101,14 +101,14 @@ const scheduledLabel = computed(() => {
   >
     <Award
       v-if="hasCertificate"
-      class="absolute top-2.5 right-2.5 h-3.5 w-3.5 text-warning-strong shrink-0"
+      class="absolute top-2.5 right-2.5 size-3.5 text-warning-strong shrink-0"
       :title="t('certificates.template')"
       aria-hidden
     />
     <div v-if="compact" class="min-w-0 flex flex-col gap-1 pr-5">
       <p class="truncate font-semibold" :title="name">{{ name }}</p>
       <div class="flex items-center gap-2 min-w-0 text-xs text-muted-foreground">
-        <span class="h-2 w-2 shrink-0 rounded-full" :class="statusDotClass" aria-hidden="true" />
+        <span class="size-2 shrink-0 rounded-full" :class="statusDotClass" aria-hidden="true" />
         <span v-if="branchLabel" class="flex-1 min-w-0 truncate" :title="branchLabel">{{ branchLabel }}</span>
         <span v-else class="flex-1" />
         <span v-if="footerStatusLabel" class="shrink-0 whitespace-nowrap">{{ footerStatusLabel }}</span>
@@ -116,19 +116,19 @@ const scheduledLabel = computed(() => {
     </div>
     <div v-else class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
-        <span v-if="status === 'active'" class="relative flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="statusDotClass" />
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5" :class="statusDotClass" />
+        <span v-if="status === 'active'" class="relative flex size-2.5">
+          <span class="animate-ping absolute inline-flex size-full rounded-full opacity-75" :class="statusDotClass" />
+          <span class="relative inline-flex rounded-full size-2.5" :class="statusDotClass" />
         </span>
-        <CheckCircle2 v-else-if="status === 'completed'" class="h-3 w-3 text-muted-foreground" />
-        <span v-else class="flex h-2.5 w-2.5 rounded-full" :class="statusDotClass" />
+        <CheckCircle2 v-else-if="status === 'completed'" class="size-3.5 text-muted-foreground" />
+        <span v-else class="flex size-2.5 rounded-full" :class="statusDotClass" />
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
           <div class="flex-1 min-w-0">
             <p class="truncate font-semibold" :title="name">{{ name }}</p>
             <div v-if="branchLabel" class="mt-1 flex items-center gap-2 min-w-0">
-              <Building2 class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <Building2 class="size-3.5 shrink-0 text-muted-foreground" />
               <span class="truncate text-sm font-medium text-muted-foreground" :title="branchLabel">
                 {{ branchLabel }}
               </span>
@@ -137,7 +137,7 @@ const scheduledLabel = computed(() => {
         </div>
         <div class="mt-2 flex items-center gap-3 text-xs text-muted-foreground">
           <span v-if="attendeeCount !== undefined" class="flex items-center gap-1" :title="`${attendeeCount} ${t('nets.attendees')}`">
-            <Users class="h-3 w-3" />
+            <Users class="size-3.5" />
             <span>{{ attendeeCount }}</span>
           </span>
           <span v-if="footerStatusLabel" class="truncate" :title="footerStatusLabel">{{ footerStatusLabel }}</span>
@@ -157,7 +157,7 @@ const scheduledLabel = computed(() => {
           class="h-7 px-2 text-3xs"
         >
           <RouterLink :to="netDetailLink" @click="emit('click', props.id)">
-            <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+            <ChevronRight class="size-3.5 mr-1.5" />
             {{ t('common.detail') }}
           </RouterLink>
         </Button>

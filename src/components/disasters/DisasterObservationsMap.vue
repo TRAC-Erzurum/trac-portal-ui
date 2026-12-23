@@ -323,7 +323,7 @@ const mapOptions = {
       :use-global-leaflet="true"
       :center="mapCenter"
       :zoom="MAP_ZOOM"
-      class="h-full w-full"
+      class="size-full"
       :options="mapOptions"
       @ready="onMapReady"
     >
@@ -360,7 +360,7 @@ const mapOptions = {
   color: var(--popover-foreground);
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
 .trac-map-popup .leaflet-popup-content {

@@ -15,13 +15,13 @@ const goHome = () => {
 <template>
   <div class="min-h-screen flex items-center justify-center p-8 bg-background">
     <div class="text-center max-w-md">
-      <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-warning/10 mb-8">
-        <ShieldX class="h-10 w-10 text-warning-strong" />
+      <div class="inline-flex items-center justify-center size-20 rounded-full bg-warning/10 mb-8">
+        <ShieldX class="size-12 text-warning-strong" />
       </div>
       <h1 class="text-3xl font-bold mb-2">{{ t('error.forbidden') }}</h1>
       <p class="text-muted-foreground mb-8">{{ t('error.forbiddenDescription') }}</p>
       <Button variant="outline" @click="goHome">
-        <Home class="h-4 w-4 mr-2" />
+        <Home class="size-4 mr-2" />
         {{ t('common.goHome') }}
       </Button>
     </div>

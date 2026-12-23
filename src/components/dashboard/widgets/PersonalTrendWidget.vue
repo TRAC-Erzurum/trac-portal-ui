@@ -134,7 +134,7 @@ const hasSeries = computed(() => (data.value?.monthlySeries?.length ?? 0) > 0)
     <template v-if="data && hasSeries">
       <div class="w-full min-h-[200px] h-[220px] sm:h-[240px]">
         <VChart
-          class="h-full w-full"
+          class="size-full"
           :option="chartOption"
           autoresize
         />

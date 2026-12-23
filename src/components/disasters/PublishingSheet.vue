@@ -278,11 +278,11 @@ function statusLabel(item: PublicationHistoryItem): string {
 
           <div class="trac-sheet-actions">
             <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-              <X class="h-4 w-4 mr-2" />
+              <X class="size-4 mr-2" />
               {{ t('common.cancel') }}
             </Button>
             <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isSaving">
-              <Check class="h-4 w-4 mr-2" />
+              <Check class="size-4 mr-2" />
               {{ isSaving ? t('common.loading') : t('common.save') }}
             </Button>
           </div>
@@ -292,7 +292,7 @@ function statusLabel(item: PublicationHistoryItem): string {
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-semibold">{{ t('publishing.history.title') }}</h3>
             <Button type="button" variant="outline" size="sm" :disabled="!canSend || isSyncing" @click="syncAll">
-              <RefreshCw class="h-4 w-4 mr-2" :class="{ 'animate-spin': isSyncing }" />
+              <RefreshCw class="size-4 mr-2" :class="{ 'animate-spin': isSyncing }" />
               {{ t('publishing.history.syncAll') }}
             </Button>
           </div>
@@ -335,7 +335,7 @@ function statusLabel(item: PublicationHistoryItem): string {
                   :disabled="!canSend || retryingId === item.id"
                   @click="retryOne(item)"
                 >
-                  <RotateCcw class="h-4 w-4 mr-2" />
+                  <RotateCcw class="size-4 mr-2" />
                   {{ t('publishing.history.retry') }}
                 </Button>
               </div>

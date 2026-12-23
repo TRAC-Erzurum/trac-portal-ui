@@ -200,7 +200,7 @@ const clearSimplexRow = (index: number) => {
     :hint="!error('operator') && operatorSearch && operatorSearch.length < 2 ? t('nets.minSearchChars') : undefined"
   >
     <div class="relative">
-      <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+      <Search class="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
       <Input
         v-bind="field"
         v-model="operatorSearch"
@@ -212,16 +212,16 @@ const clearSimplexRow = (index: number) => {
       <button
         v-if="operatorSearch"
         type="button"
-        class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         :aria-label="t('common.clear')"
         @click="clearOperator"
       >
-        <X class="h-4 w-4" />
+        <X class="size-4" />
       </button>
 
       <div
         v-if="showOperatorDropdown && (operatorSuggestions.length > 0 || isSearchingOperators)"
-        class="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-background shadow-lg"
+        class="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-background shadow-md"
       >
         <div v-if="isSearchingOperators" class="p-3 text-center text-sm text-muted-foreground">
           {{ t('common.loading') }}
@@ -240,7 +240,7 @@ const clearSimplexRow = (index: number) => {
                 {{ op.user?.fullName || op.fullName }}
               </div>
             </div>
-            <Check v-if="selectedOperator?.id === op.id" class="h-4 w-4 flex-shrink-0 text-primary" />
+            <Check v-if="selectedOperator?.id === op.id" class="size-4 flex-shrink-0 text-primary" />
           </button>
         </template>
       </div>
@@ -267,7 +267,7 @@ const clearSimplexRow = (index: number) => {
         <label
           v-for="ch in channels"
           :key="ch.id"
-          class="-mx-2 -my-1.5 flex cursor-pointer items-center gap-2 rounded px-2 py-1.5 hover:bg-muted/50"
+          class="-mx-2 -my-1.5 flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50"
         >
           <Checkbox
             :model-value="selectedChannelIds.includes(ch.id)"
@@ -282,7 +282,7 @@ const clearSimplexRow = (index: number) => {
           v-for="(row, i) in simplexRows"
           :key="i"
           :ref="(el) => setSimplexRowRef(i, el)"
-          class="-mx-2 -my-1 flex items-center gap-2 rounded px-2 py-1 hover:bg-muted/50"
+          class="-mx-2 -my-1 flex items-center gap-2 rounded-md px-2 py-1 hover:bg-muted/50"
         >
           <Checkbox
             :model-value="row.checked"
@@ -293,7 +293,7 @@ const clearSimplexRow = (index: number) => {
             <input
               type="text"
               :value="row.value"
-              class="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 pr-8 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
+              class="h-8 w-full min-w-0 rounded-md border border-input bg-transparent px-3 py-1 pr-8 text-sm outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50"
               :class="{ 'border-destructive': row.checked && !row.value.trim() }"
               @input="(e: Event) => setSimplexRowValue(i, (e.target as HTMLInputElement).value)"
               @focus="setSimplexRowChecked(i, true)"
@@ -302,11 +302,11 @@ const clearSimplexRow = (index: number) => {
             <button
               v-if="row.value"
               type="button"
-              class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               :aria-label="t('common.clear')"
               @click.stop="clearSimplexRow(i)"
             >
-              <X class="h-3.5 w-3.5" />
+              <X class="size-3.5" />
             </button>
           </div>
           <span class="ml-auto shrink-0 text-xs text-muted-foreground">{{ t('nets.simplexLabel') }}</span>

@@ -421,7 +421,7 @@ onMounted(async () => {
         </Select>
         <template #actions>
           <Button v-if="canCreate" variant="outline" @click="showCreateSheet = true" class="trac-page-action-btn">
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('nets.createNet') }}
           </Button>
         </template>

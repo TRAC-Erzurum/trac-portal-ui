@@ -276,7 +276,7 @@ function getPopupContent(a: Attendee): string {
   const profileLabel = String(t('operators.profile'))
   const profileHref = a.operatorId ? `/operators/${encodeURIComponent(a.operatorId)}` : ''
   return `
-    <div class="min-w-[12rem] rounded-md border border-border bg-background py-2 px-3 shadow-sm text-left">
+    <div class="min-w-[12rem] rounded-md border border-border bg-background py-2 px-3 text-left">
       <div class="font-semibold text-sm">${escapeHtml(a.callSign)}</div>
       <div class="text-xs mt-1.5"><span class="text-muted-foreground">${escapeHtml(popupQth)}:</span> ${escapeHtml(qth)}</div>
       <div class="text-xs"><span class="text-muted-foreground">${escapeHtml(popupSignal)}:</span> ${escapeHtml(signal)}</div>
@@ -288,7 +288,7 @@ function getPopupContent(a: Attendee): string {
 function createAttendeeMarkerIcon(callSign: string): L.DivIcon {
   return L.divIcon({
     className: 'net-detail-attendee-marker',
-    html: `<span class="flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-md bg-primary/90 text-primary-foreground text-xs font-medium shadow border border-background/80">${escapeHtml(callSign)}</span>`,
+    html: `<span class="flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-md bg-primary/90 text-primary-foreground text-xs font-medium border border-background/80">${escapeHtml(callSign)}</span>`,
     iconSize: [80, 24],
     iconAnchor: [40, 12]
   })
@@ -989,8 +989,8 @@ const fetchComparePrevious = async () => {
 <template>
   <AppLayout :title="t('nav.nets')" :breadcrumb-label="net?.name ?? '...'">
     <div v-if="isLoading" class="space-y-4">
-      <div class="h-8 w-64 bg-muted rounded animate-pulse" />
-      <div class="h-4 w-48 bg-muted rounded animate-pulse" />
+      <div class="h-8 w-64 bg-muted rounded-md animate-pulse" />
+      <div class="h-4 w-48 bg-muted rounded-md animate-pulse" />
     </div>
 
     <div v-else-if="net" class="space-y-6">
@@ -1019,14 +1019,14 @@ const fetchComparePrevious = async () => {
             <div ref="leftStatsRef" class="flex flex-col gap-3">
               <div class="p-4 rounded-lg border border-border/50 text-center shrink-0">
                 <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-                  <Users class="h-5 w-5 text-muted-foreground" />
+                  <Users class="size-5 text-muted-foreground" />
                   {{ attendees.length }}
                 </div>
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netReport.totalAttendees') }}</p>
               </div>
               <div class="p-4 rounded-lg border border-border/50 text-center shrink-0">
                 <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-                  <Clock class="h-5 w-5 text-muted-foreground" />
+                  <Clock class="size-5 text-muted-foreground" />
                   {{ netDurationFormatted }}
                 </div>
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.duration') }}</p>
@@ -1034,7 +1034,7 @@ const fetchComparePrevious = async () => {
               <div v-if="comparePrevious !== null && !isLoadingCompare"
                 class="p-4 rounded-lg border border-border/50 text-center shrink-0">
                 <div class="flex items-center justify-center gap-1.5 text-xl font-bold flex-wrap">
-                  <TrendingUp class="h-5 w-5 text-muted-foreground shrink-0" />
+                  <TrendingUp class="size-5 text-muted-foreground shrink-0" />
                   <span v-if="comparePrevious.deltaAttendeeCount > 0" class="text-success-strong">+{{
                     comparePrevious.deltaAttendeeCount }}</span>
                   <span v-else-if="comparePrevious.deltaAttendeeCount < 0" class="text-destructive-strong">{{
@@ -1052,7 +1052,7 @@ const fetchComparePrevious = async () => {
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
               </div>
               <div v-else-if="isLoadingCompare" class="p-4 rounded-lg border border-border/50 text-center shrink-0">
-                <div class="h-8 bg-muted animate-pulse rounded mx-auto w-24" />
+                <div class="h-8 bg-muted animate-pulse rounded-md mx-auto w-24" />
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
               </div>
             </div>
@@ -1062,7 +1062,7 @@ const fetchComparePrevious = async () => {
               :class="leftStatsHeight ? 'sm:max-h-[var(--left-stats-height)] sm:h-[var(--left-stats-height)]' : ''">
               <div class="p-4 rounded-lg border border-border/50 flex-1 min-h-0 flex flex-col overflow-hidden">
                 <p class="text-xs text-muted-foreground flex items-center gap-2 mb-2 shrink-0">
-                  <MapPin class="h-4 w-4" />
+                  <MapPin class="size-4" />
                   {{ t('netDetail.geographicSpread') }}
                 </p>
                 <div class="flex gap-1 mb-2 shrink-0">
@@ -1158,7 +1158,7 @@ const fetchComparePrevious = async () => {
               :message="t('netDetail.mapNoLocations')"
             />
             <LMap v-else ref="mapRef" :use-global-leaflet="true" :center="MAP_DEFAULT_CENTER" :zoom="MAP_DEFAULT_ZOOM"
-              class="h-full w-full rounded-lg min-h-[280px] lg:min-h-0" :options="{ zoomControl: true }"
+              class="size-full rounded-lg min-h-[280px] lg:min-h-0" :options="{ zoomControl: true }"
               @ready="onMapReady">
               <LTileLayer :url="tileLayerUrl" :attribution="tileLayerAttribution" />
             </LMap>
@@ -1171,7 +1171,7 @@ const fetchComparePrevious = async () => {
       <div v-if="netStatus !== 'pending' && netStatus !== 'cancelled'" class="border-t border-border/50 pt-6">
         <div class="mb-4">
           <h2 class="text-lg font-semibold flex items-center gap-2">
-            <Users class="h-5 w-5" />
+            <Users class="size-5" />
             {{ t('netDetail.attendees') }}
             <span class="text-muted-foreground font-normal">({{ attendees.length }})</span>
           </h2>
@@ -1194,7 +1194,7 @@ const fetchComparePrevious = async () => {
                 class="w-full gap-2 justify-center sm:w-auto"
                 @click="showAddAttendeeForm = true"
               >
-                <Plus class="h-4 w-4" />
+                <Plus class="size-4" />
                 {{ t('netDetail.addAttendee') }}
               </Button>
             </div>
@@ -1206,7 +1206,7 @@ const fetchComparePrevious = async () => {
                 class="w-full gap-2 justify-center sm:w-auto"
                 @click="isImportSheetOpen = true"
               >
-                <FileUp class="h-4 w-4" />
+                <FileUp class="size-4" />
                 {{ t('netDetail.importFromExcel') }}
               </Button>
             </div>
@@ -1218,7 +1218,7 @@ const fetchComparePrevious = async () => {
                 class="w-full gap-2 justify-center sm:w-auto"
                 @click="downloadCertificate(myAttendee)"
               >
-                <Award class="h-4 w-4" />
+                <Award class="size-4" />
                 {{ t('netDetail.downloadMyCertificate') }}
               </Button>
             </div>
@@ -1234,7 +1234,7 @@ const fetchComparePrevious = async () => {
                   :title="t('netDetail.exportExcelTooltip')"
                   :aria-label="t('netDetail.exportExcelTooltip')"
                 >
-                  <FileSpreadsheet class="h-4 w-4" />
+                  <FileSpreadsheet class="size-4" />
                   Excel
                 </Button>
                 <Button
@@ -1246,7 +1246,7 @@ const fetchComparePrevious = async () => {
                   :title="t('netDetail.exportPdfTooltip')"
                   :aria-label="t('netDetail.exportPdfTooltip')"
                 >
-                  <Printer class="h-4 w-4" />
+                  <Printer class="size-4" />
                   PDF
                 </Button>
                 <Button
@@ -1258,7 +1258,7 @@ const fetchComparePrevious = async () => {
                   :title="t('netDetail.exportPngTooltip')"
                   :aria-label="t('netDetail.exportPngTooltip')"
                 >
-                  <Image class="h-4 w-4" />
+                  <Image class="size-4" />
                   PNG
                 </Button>
                 <Button
@@ -1270,7 +1270,7 @@ const fetchComparePrevious = async () => {
                   :title="t('netDetail.shareReportAsPng')"
                   :aria-label="t('netDetail.shareReportAsPng')"
                 >
-                  <Share2 class="h-4 w-4" />
+                  <Share2 class="size-4" />
                   {{ t('netDetail.share') }}
                 </Button>
               </div>
@@ -1286,7 +1286,7 @@ const fetchComparePrevious = async () => {
                     :title="t('certificates.downloadAll')"
                     :aria-label="t('certificates.downloadAll')"
                   >
-                    <Award class="h-4 w-4" />
+                    <Award class="size-4" />
                     {{ t('certificates.downloadAll') }}
                   </Button>
                 </div>

@@ -112,7 +112,7 @@ async function handleSubmit() {
             :aria-label="t('common.delete')"
             @click="removeExpertise(idx)"
           >
-            <X class="h-3 w-3" />
+            <X class="size-3.5" />
           </Button>
         </div>
         <p v-if="!expertiseAreas.length" class="text-sm text-muted-foreground italic px-1">
@@ -128,7 +128,7 @@ async function handleSubmit() {
           @keyup.enter.prevent="addExpertise"
         />
         <Button type="button" variant="outline" size="sm" @click="addExpertise">
-          <Plus class="h-4 w-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('account.addExpertiseArea') }}
         </Button>
       </div>
@@ -146,7 +146,7 @@ async function handleSubmit() {
             :aria-label="t('common.delete')"
             @click="removeTraining(index)"
           >
-            <Trash2 class="w-4 h-4" />
+            <Trash2 class="size-4" />
           </Button>
 
           <div class="space-y-4 pr-8">
@@ -166,7 +166,7 @@ async function handleSubmit() {
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed" @click="addTraining">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('account.addTraining') }}
         </Button>
       </div>

@@ -110,8 +110,8 @@ watch([() => props.scope, () => props.branchId], fetchData)
           class="w-full flex items-center gap-2 p-2 rounded-lg border border-border/50 bg-background hover:bg-muted/30 text-left"
           @click="goToNet(net.netId ?? net.id)"
         >
-          <Users v-if="listScope === 'attended'" class="h-4 w-4 text-muted-foreground shrink-0" />
-          <Radio v-else class="h-4 w-4 text-muted-foreground shrink-0" />
+          <Users v-if="listScope === 'attended'" class="size-4 text-muted-foreground shrink-0" />
+          <Radio v-else class="size-4 text-muted-foreground shrink-0" />
           <div class="min-w-0 flex-1">
             <p class="font-medium text-sm truncate">{{ net.name }}</p>
             <p class="text-xs text-muted-foreground">{{ formatDateTime(net.date) }}</p>

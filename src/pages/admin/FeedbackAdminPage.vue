@@ -158,7 +158,7 @@ onMounted(() => {
             :disabled="isForwardingPending"
             @click="forwardPending"
           >
-            <Send class="h-4 w-4" aria-hidden="true" />
+            <Send class="size-4" aria-hidden="true" />
             {{ t('feedback.admin.forwardPending') }}
           </Button>
         </template>

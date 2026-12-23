@@ -36,6 +36,6 @@ function openMapOrEdit() {
   <DashboardWidget :icon="MapPin" :title="t('dashboard.mapPreview')"
     :action="{ click: openMapOrEdit, text: userGrid ? t('dashboard.openMap') : t('dashboard.addOrEditQth') }">
     <LocatorMapPreview :grid-square="userGrid" :city="userCity" :district="userDistrict" variant="dashboard"
-      :standalone="false" :interactive="false" class="w-full h-full" />
+      :standalone="false" :interactive="false" class="size-full" />
   </DashboardWidget>
 </template>

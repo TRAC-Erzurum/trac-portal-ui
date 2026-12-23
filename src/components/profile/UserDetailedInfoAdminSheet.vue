@@ -76,24 +76,24 @@ watch(() => props.open, (isOpen) => {
       </SheetHeader>
 
       <div v-if="isLoading" class="py-10 flex justify-center">
-        <div class="h-8 w-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
+        <div class="size-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       </div>
 
       <div v-else-if="profile" class="mt-8 space-y-8 pb-10">
         <!-- Contact Info Section -->
         <div class="space-y-4">
           <h3 class="flex items-center gap-2 font-semibold text-lg">
-            <Phone class="h-5 w-5 text-primary" />
+            <Phone class="size-5 text-primary" />
             {{ t('account.contactInfo') }}
           </h3>
           <div class="space-y-4">
             <div v-if="profile.phoneNumbers?.length" class="space-y-2">
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.phoneNumbers') }}</p>
-              <div v-for="phone in profile.phoneNumbers" :key="phone" class="text-sm border p-2 rounded bg-muted/20">{{ phone }}</div>
+              <div v-for="phone in profile.phoneNumbers" :key="phone" class="text-sm border p-2 rounded-lg bg-muted/20">{{ phone }}</div>
             </div>
             <div v-if="profile.addresses?.length" class="space-y-2">
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.addresses') }}</p>
-              <div v-for="(addr, idx) in profile.addresses" :key="idx" class="border p-3 rounded bg-muted/20 space-y-2">
+              <div v-for="(addr, idx) in profile.addresses" :key="idx" class="border p-3 rounded-lg bg-muted/20 space-y-2">
                 <div class="flex items-center justify-between">
                   <StatusBadge tone="primary" class="uppercase">
                     <template v-if="addr.type === 'home'">{{ t('account.addressHome') }}</template>
@@ -122,28 +122,28 @@ watch(() => props.open, (isOpen) => {
         <!-- Personal Info Section -->
         <div class="space-y-4">
           <h3 class="flex items-center gap-2 font-semibold text-lg">
-            <UserCircle class="h-5 w-5 text-primary" />
+            <UserCircle class="size-5 text-primary" />
             {{ t('account.personalInfo') }}
           </h3>
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div class="space-y-1">
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.profession') }}</p>
               <p class="text-sm font-medium flex items-center gap-2">
-                <Briefcase class="h-4 w-4 text-muted-foreground" />
+                <Briefcase class="size-4 text-muted-foreground" />
                 {{ profile.profession || '-' }}
               </p>
             </div>
             <div class="space-y-1">
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.birthDate') }}</p>
               <p class="text-sm font-medium flex items-center gap-2">
-                <Calendar class="h-4 w-4 text-muted-foreground" />
+                <Calendar class="size-4 text-muted-foreground" />
                 {{ profile.birthDate ? formatDateLong(profile.birthDate) : '-' }}
               </p>
             </div>
             <div class="space-y-1 sm:col-span-2">
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.idNumber') }}</p>
               <p class="text-sm font-medium flex items-center gap-2">
-                <Badge class="h-4 w-4 text-muted-foreground" />
+                <Badge class="size-4 text-muted-foreground" />
                 {{ profile.idNumber || '-' }}
               </p>
             </div>
@@ -155,7 +155,7 @@ watch(() => props.open, (isOpen) => {
         <!-- Emergency Contact Section -->
         <div class="space-y-4">
           <h3 class="flex items-center gap-2 font-semibold text-lg">
-            <HeartPulse class="h-5 w-5 text-destructive" />
+            <HeartPulse class="size-5 text-destructive" />
             {{ t('account.emergencyContacts') }}
           </h3>
           <div v-if="profile.emergencyContacts?.length" class="space-y-3">

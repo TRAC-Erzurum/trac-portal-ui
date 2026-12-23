@@ -24,8 +24,8 @@ const currentLabel = computed(() => t(`theme.${themeStore.mode}`))
 
 <template>
   <Button variant="ghost" size="icon-sm" @click="cycleTheme" :title="currentLabel" :aria-label="currentLabel">
-    <Monitor v-if="themeStore.mode === 'system'" class="h-4 w-4" />
-    <Moon v-else-if="themeStore.mode === 'dark'" class="h-4 w-4" />
-    <Sun v-else class="h-4 w-4" />
+    <Monitor v-if="themeStore.mode === 'system'" class="size-4" />
+    <Moon v-else-if="themeStore.mode === 'dark'" class="size-4" />
+    <Sun v-else class="size-4" />
   </Button>
 </template>

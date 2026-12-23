@@ -27,12 +27,12 @@ function handleAllowNecessary() {
   >
     <div
       v-if="!store.isAccepted"
-      class="fixed bottom-0 left-0 right-0 z-[100] p-4 bg-background/95 backdrop-blur-sm border-t shadow-2xl safe-area-pb"
+      class="fixed bottom-0 left-0 right-0 z-[100] p-4 bg-background/95 backdrop-blur-sm border-t shadow-md safe-area-pb"
     >
       <div class="container max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-4 md:gap-8 justify-between">
         <div class="flex items-start gap-4">
           <div class="p-2 bg-primary/10 rounded-full hidden md:block">
-            <Cookie class="w-6 h-6 text-primary" />
+            <Cookie class="size-6 text-primary" />
           </div>
           <div>
             <h3 class="font-bold text-lg leading-tight mb-1">
