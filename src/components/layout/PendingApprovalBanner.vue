@@ -7,12 +7,12 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <!-- Full-width strip at the top of the layout, so only the bottom border stays. -->
+  <!-- Boxed below `lg`; from `lg` up a full-width strip of the canvas, so only the bottom border stays. -->
   <AlertBanner
     tone="warning"
     :icon="Clock"
     :message="t('auth.pendingApprovalBanner')"
-    class="rounded-none border-x-0 border-t-0 font-medium"
+    class="lg:rounded-none lg:border-x-0 lg:border-t-0 font-medium"
     aria-live="polite"
   />
 </template>
