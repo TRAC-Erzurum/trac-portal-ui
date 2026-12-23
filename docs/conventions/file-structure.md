@@ -21,7 +21,7 @@ Check existing utilities before creating new ones:
 
 - `getAvatarUrl`, `useAvatarUrl` (`@/composables`)
 - `formatDateTime`, `formatDateShort`, `formatCallSign` (`@/lib/formatters`)
-- `roleTone` and the `*_TONE` maps (`@/lib/status-tones`): tone of a status, for `StatusBadge`. `getRoleBadgeClass` is deprecated.
+- `roleTone` and the `*_TONE` maps (`@/lib/status-tones`): tone of a status, for `StatusBadge`.
 - `useConfirm` (`@/composables`): promise-based confirmation
 - `useTokenColor` (`@/composables`): color tokens as `rgb()` strings for ECharts and Leaflet
 - `cn` (`@/lib/utils`): class merging with `clsx` + `tailwind-merge`

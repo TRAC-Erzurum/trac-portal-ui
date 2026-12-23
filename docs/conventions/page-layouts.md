@@ -29,7 +29,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 **Content grid**
 - Loading and loaded grids use the same classes: `grid grid-cols-1 lg:grid-cols-3 gap-3` on list pages. Some pages use `lg:grid-cols-2 xl:grid-cols-3`; prefer `lg:grid-cols-3` for new list pages.
 - Loading: render skeleton cards (`<...CardSkeleton v-for>`), not a spinner.
-- Empty: `EmptyState`.
+- Empty: `EmptyState` in its default size. `compact` is for panels, sheets and widgets.
 
 **Load more**
 - Show only when `hasMore && !isLoading`. Container `pt-4 pb-16 lg:pb-0` (room above the mobile FAB and bottom nav).

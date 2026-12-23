@@ -16,7 +16,7 @@ Run `yarn dev` and open `/design-system` to see every token and shared component
 
 ### Status tokens
 
-| Token | Use for | Replaces |
+| Token | Use for | Not |
 |---|---|---|
 | `success` / `success-strong` | done, active, confirmed | `green-*`, `emerald-*` |
 | `warning` / `warning-strong` | needs attention, waiting | `amber-*`, `yellow-*` |
@@ -25,23 +25,42 @@ Run `yarn dev` and open `/design-system` to see every token and shared component
 | `destructive` / `destructive-strong` | error, critical, delete | `red-*`, `rose-*` |
 
 - The base token (`-500` shades) is for fills: `bg-success` dots, `bg-success/10` or `/15` tints, `border-success/30`.
-- The `-strong` token (`-600` to `-800` shades in light, `-200` to `-400` in dark) is for text and icons: `text-success-strong`. Do not use the base token for text.
+- The `-strong` token (`-600` to `-800` shades in light, `-200` to `-400` in dark) is for text and icons: `text-success-strong`. Do not use the base token for text. Two exceptions: `text-destructive` for form errors, required marks and delete actions on the plain page background, and large decorative icons with `aria-hidden`.
 - `-strong` text is at least 4.5:1 on its own tint up to `/20`, on `background` and `card`, in both themes. Do not put it on a stronger tint.
-- Gray palette classes (`zinc-*`, `slate-*`, ...) become `muted`, `muted-foreground`, `accent` or `border`. Hues with no status meaning (purple, teal, ...) become `primary` or `chart-1` to `chart-5`.
+- For grays use `muted`, `muted-foreground`, `accent` or `border`, not `zinc-*` or `slate-*`. For hues with no status meaning use `primary` or `chart-1` to `chart-5`.
+- Communication channel types reuse status tokens as category colors: repeater `info`, EchoLink `success`, APRS `severity-high` (`commChannelOptions.ts` and `CommunicationChannelCard`).
 
 ### Tones
 
-A tone is the color choice of a status component: `neutral`, `primary`, `info`, `success`, `warning`, `high`, `danger` (`src/lib/tone.ts`). Domain statuses map to tones in one place, `src/lib/status-tones.ts`. Add new statuses there, not in the component. For markup that is not a `StatusBadge` or `AlertBanner`, use `TONE_DOT_CLASS`, `TONE_TEXT_CLASS`, `TONE_BADGE_CLASS` or `TONE_ALERT_CLASS`.
+A tone is the color choice of a status component: `neutral`, `primary`, `info`, `success`, `warning`, `high`, `danger` (`src/lib/tone.ts`). Domain statuses map to tones in one place, `src/lib/status-tones.ts`. Add new statuses there, not in the component. For markup that is not a `StatusBadge` or `AlertBanner`, use `TONE_DOT_CLASS`, `TONE_TEXT_CLASS`, `TONE_BADGE_CLASS`, `TONE_ALERT_CLASS` or `TONE_RING_CLASS` (selected option).
+
+| Status | Map |
+|---|---|
+| Net | `NET_STATUS_TONE` |
+| Net plan | `NET_SCHEDULER_STATUS_TONE` |
+| Branch membership request | `MEMBERSHIP_STATUS_TONE` |
+| User or branch role | `roleTone()` (`ROLE_TONE`) |
+| Contest period | `CONTEST_PERIOD_STATUS_TONE` |
+| Logbook entry | `LOGBOOK_ENTRY_STATUS_TONE` |
+| Observation severity, confidence, open or closed state | `OBSERVATION_SEVERITY_TONE`, `OBSERVATION_CONFIDENCE_TONE`, `OBSERVATION_STATUS_TONE` |
+| Publication of a disaster | `PUBLICATION_STATUS_TONE` |
+| Feedback on GitHub | `FEEDBACK_GITHUB_STATUS_TONE` |
 
 ### Lint rule and exceptions
 
-`better-tailwindcss/no-restricted-classes` warns about raw palette classes and `text-[10px]` / `text-[11px]`, and names the replacement. It becomes an error when the migration is complete.
+`better-tailwindcss/no-restricted-classes` is an error for raw palette classes and `text-[10px]` / `text-[11px]`. The message names the replacement.
 
-Allowed exceptions:
-- Report and certificate output (`src/lib/reportExportStyles.ts`, certificate templates and previews): the exported file must look the same in every theme.
-- Map and chart internals: marker, cluster and popup styles in `src/style.css`, and layer or series colors that must stay distinct from each other.
+Classes that disable the rule, each with an inline `eslint-disable` comment and its reason:
+- Medal colors (gold, silver, bronze) in `CommunityModule.vue`: no token keeps the three apart.
+- The purple "representative" badge in `BranchCard.vue`: a category hue next to `primary` and `info`.
 
-For an exception in a `.vue` or `.ts` file, add an `eslint-disable` comment for this rule with the reason.
+Literal colors that are allowed. They are CSS or hex values, so the rule does not report them:
+- Report and certificate output (`src/lib/reportExportStyles.ts`, `ExportReportTemplate.vue`, the export code in `NetDetailPage.vue` and `ShareReportPage.vue`, certificate templates, editor frames and previews): the exported file must look the same in every theme.
+- Map internals: marker, cluster and popup styles in `src/style.css`, layer and measurement colors in `MapPage.vue`, marker colors in `DisasterObservationsMap.vue`, and the choropleth in `DashboardGeographyMap.vue`. They must stay distinct from each other and readable on map tiles.
+- Inventory status colors: chosen by the user and stored in the API; `#6b7280` is the default.
+- `black` and `white` on photo and dialog overlays (`bg-black/80`, `text-white`): the backdrop is dark in both themes.
+
+For a new exception, use one inline `eslint-disable-next-line` with the reason, and add it to this list. Do not turn the rule off for a file or folder.
 
 The rule sees `class` attributes and bindings (strings, arrays, objects, templates), `*-class` props, `cn()`/`cva()`/`clsx()`, strings and objects in variables, and values returned from arrow functions and `computed`. It does **not** see values returned from a `function` declaration, later assignments to a variable, or CSS (`@apply`, `<style>`). Check those by hand, or use an object map instead of a `switch`.
 

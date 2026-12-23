@@ -16,7 +16,7 @@
 
 ## Which component to use when
 
-All of these come from `@/components/shared`. See them live at `/design-system` (development only).
+These come from `@/components/shared` unless noted. See them live at `/design-system` (development only).
 
 | Need | Use | Not |
 |---|---|---|
@@ -25,13 +25,15 @@ All of these come from `@/components/shared`. See them live at `/design-system` 
 | Short feedback after an action | `toast` (`vue-sonner`) | `AlertBanner` |
 | Nothing to show in a list or section | `EmptyState` (`compact` in panels and sheets) | a centered `div` |
 | Yes/no question before an action | `useConfirm()` (`@/composables`) | native `confirm()` |
-| Confirmation that shows request progress or extra content | `ConfirmDialog` | a hand-built `Dialog` |
+| Confirmation that shows request progress, extra content or a required input | `ConfirmDialog` | a hand-built `Dialog` |
 | Label, hint and error around a control | `FormField` | separate `Label` and error `p` |
 | Create or edit form | `FormSheet` | `Sheet` with a hand-built footer |
+| Details, or several independent forms in one panel | `Sheet` | `FormSheet` |
 | Title row of a section | `SectionHeader` | an `h3` with repeated classes |
 | Next page of a list | `LoadMoreButton` | a hand-built button |
 | Create action on mobile | `MobileFab` | a fixed `Button` |
 | Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |
+| One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
 
 ```vue
 <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[period.status]">{{ label }}</StatusBadge>
@@ -49,10 +51,15 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 ```
 
 `FormField` notes:
-- Bind `field` to the focusable control: `Input`, `Textarea`, `SelectTrigger`, `Checkbox`, `CallSignInput`, `AutocompleteCombobox`.
+- Bind `field` to the focusable control: `Input`, `Textarea`, `SelectTrigger`, `Checkbox`, `PasswordInput`, `CallSignInput`, `AutocompleteCombobox`.
 - `DateTimePicker` has its own props: use `v-slot="{ id, invalid }"` with `:id` and `:invalid`.
-- `PasswordInput` accepts only `:id`; it does not pass ARIA attributes or the error border to its input yet.
 - For radio cards, toggles and other sets of controls add `group` and pass `labelId` as `aria-labelledby` where the control accepts it.
+- `label` and `hint` also exist as slots for rich content. They may be added or removed while the field is mounted.
+- With a `#label` or `#hint` slot, put the control in `<template #default="{ field }">`.
+
+`ConfirmDialog` notes:
+- `loading` disables both buttons and blocks Escape. `confirmDisabled` blocks only the confirm button, for example until the user types a name.
+- Put extra content (a warning, a field) in the default slot. It does not close on an outside click, and focus starts on Cancel.
 
 ## Buttons
 
@@ -81,7 +88,7 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 
 ## Confirmations and feedback
 
-- Confirmation: `useConfirm()`, or `ConfirmDialog` when the dialog must stay open during a request. Do not add native `confirm()` calls; the remaining ones are being replaced.
+- Confirmation: `useConfirm()`, or `ConfirmDialog` when the dialog must stay open during a request. Never use native `confirm()`.
 - `useConfirm()` resolves to `false` on Cancel, Escape or when another request replaces it. It also works in `onBeforeRouteLeave`, which accepts a promise. It cannot be used in `beforeunload`.
 - Success, info and error feedback: `toast` from `vue-sonner`. Error text goes through `translateError()` (see `i18n.md`).
 - Show loading state with a `ref<boolean>` and `try/catch/finally`; disable the triggering control while busy.
