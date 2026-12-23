@@ -47,6 +47,10 @@
   /* Below text-xs. Registered in src/lib/utils.ts so tailwind-merge reads them as font sizes. */
   --text-2xs: 0.6875rem;
   --text-3xs: 0.625rem;
+  --text-4xs: 0.5625rem;
+  /* Below blur-xs, for subtle overlays. */
+  --blur-2xs: 2px;
+  --blur-3xs: 1px;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);

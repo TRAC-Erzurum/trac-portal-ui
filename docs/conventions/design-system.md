@@ -74,7 +74,7 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
   - Exempt: `PrivacyPage.vue` (legal text), `LandingPage.vue` (public marketing page), `ExportReportTemplate.vue` (export output). Markdown rendered with `v-html` (branch and channel descriptions) cannot use a component; its `##` and `###` get the `md` and `sm` classes.
 - Field label: `text-xs text-muted-foreground`.
 - Field value: `font-medium`.
-- Below `text-xs`: `text-2xs` (11px) and `text-3xs` (10px), for dense cards only. A new font-size name must also be added to `extendTailwindMerge` in `src/lib/utils.ts`, or `cn()` drops it next to a text color.
+- Below `text-xs`: `text-2xs` (11px), `text-3xs` (10px) and `text-4xs` (9px, map legend on mobile), for dense cards only. A new font-size name must also be added to `extendTailwindMerge` in `src/lib/utils.ts`, or `cn()` drops it next to a text color.
 
 ## Shape and depth
 
@@ -102,9 +102,8 @@ Shadow:
 - List page wrapper: `space-y-4`. Detail page wrapper: `space-y-6`.
 - Section separator: `<Separator class="my-8" />`.
 - Grid gap: `gap-3` for card grids, `gap-4 lg:gap-6` on dashboard modules.
-- No arbitrary pixel values (`[Npx]`). Use the Tailwind spacing scale; Tailwind 4 accepts any multiple of 0.25rem: `min-w-[120px]` → `min-w-30`, `w-[180px]` → `w-45`, `p-[3px]` → `p-0.75`, `ring-[3px]` → `ring-3`. `grep -rnE '\-\[[0-9]+px\]' src` should find only the exemptions.
+- No arbitrary pixel values (`[Npx]`). Use the Tailwind spacing scale; Tailwind 4 accepts any multiple of 0.25rem: `min-w-[120px]` → `min-w-30`, `w-[180px]` → `w-45`, `p-[3px]` → `p-0.75`, `ring-[3px]` → `ring-3`. `grep -rnE '\-\[[0-9.]+px\]' src` should find nothing. Below the scale, use the tokens in `src/style.css`: `blur-2xs` (2px), `blur-3xs` (1px).
 - Chart heights come from `StatCard`'s `height` prop: `md` (`h-56 sm:h-60`) for bar and line charts, `lg` (`h-72 sm:h-80`) for heatmaps. Callers do not set chart heights.
-- Exempt: map internals and certificate/report export output (the same files as the lint exceptions above).
 
 ## Icons
 
