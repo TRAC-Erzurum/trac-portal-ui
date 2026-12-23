@@ -8,7 +8,6 @@
     "serverError": "Bir Hata Oluştu",
     "serverErrorDescription": "Beklenmeyen bir hata oluştu. Lütfen daha sonra tekrar deneyin.",
     "somethingWentWrong": "Bir şeyler ters gitti",
-    "tryAgainLater": "Lütfen sayfayı yenileyerek tekrar deneyin.",
     "pleaseWaitForCaptcha": "Lütfen doğrulamayı bekleyin",
     "guestRestriction": "Değerli misafirimiz, bu özelliğe erişim için yöneticilerle iletişime geçin",
     "guestRestrictionNoOperator": "Bu özelliğe erişebilmek için çağrı işareti tanımlamanız gerekiyor.",
@@ -455,7 +454,6 @@
     "backHome": "Ana Sayfaya Dön"
   },
   "dashboard": {
-    "activeNets": "aktif çevrim",
     "nets": "Çevrimler",
     "noNets": "Henüz çevrim yok",
     "yourStats": "İstatistiklerim",
@@ -475,20 +473,6 @@
     "totalNets": "Tamamlanan çevrim",
     "uniqueParticipantsSummary": "Benzersiz katılımcı",
     "avgParticipantsPerNet": "Çevrim başına ortalama katılımcı",
-    "months": {
-      "january": "Ocak",
-      "february": "Şubat",
-      "march": "Mart",
-      "april": "Nisan",
-      "may": "Mayıs",
-      "june": "Haziran",
-      "july": "Temmuz",
-      "august": "Ağustos",
-      "september": "Eylül",
-      "october": "Ekim",
-      "november": "Kasım",
-      "december": "Aralık"
-    },
     "timeNow": "şimdi",
     "timeYesterday": "dün",
     "timeMinutes": "{count} dk önce",
@@ -547,14 +531,12 @@
       "topStreak": "En uzun ardışık seriler",
       "participation": "Katılım",
       "personalTrend": "Trend",
-      "busiestTime": "Yoğun saatler",
       "geography": "Coğrafi dağılım",
       "geographyMapTitle": "Harita",
       "monthlyAndBusiest": "Aylık & yoğun saatler",
       "monthlyNetsTitle": "Aylık tamamlanan çevrimler",
       "monthlyParticipantsTitle": "Aylık benzersiz katılımcı",
       "busiestHeatmapTitle": "Gün-saat yoğunluk haritası",
-      "monthlyTrend": "Aylık",
       "netsAttendeesTrend": "Çevrim katılımcı trendi",
       "completedNets": "Çevrim",
       "uniqueParticipants": "Katılımcı",
@@ -565,7 +547,6 @@
       "thisMonth": "Bu ay",
       "lastMonth": "Geçen ay",
       "participated": "Katıldığım",
-      "byDay": "Gün",
       "days": {
         "0": "Pazar",
         "1": "Pazartesi",
@@ -575,7 +556,6 @@
         "5": "Cuma",
         "6": "Cumartesi"
       },
-      "byHour": "Saat",
       "byHourAxisHint": "0–23 (yerel saat)",
       "countries": "Ülkeler",
       "cities": "İller",
@@ -1298,10 +1278,6 @@
     "removeMemberConfirmDescription": "Bu üyeyi şubeden çıkarmak istediğinize emin misiniz?",
     "memberRemoved": "Üye şubeden çıkarıldı"
   },
-  "branch": {
-    "selectBranch": "Şube Seç",
-    "switchBranchSuccess": "Şube başarıyla değiştirildi"
-  },
   "attendeeImport": {
     "title": "Katılımcıları Excel'den içe aktar",
     "description": "Çağrı işaretlerini içeren bir dosya seçin. Mevcut ve geçersiz satırlar atlanır.",
@@ -1595,10 +1571,7 @@
 
     "photos": "Fotoğraflar",
     "uploadPhoto": "Fotoğraf Yükle",
-    "deletePhoto": "Fotoğrafı Sil",
     "maxPhotosReached": "Maksimum fotoğraf sayısına ulaşıldı",
-    "photoUploaded": "Fotoğraf yüklendi",
-    "photoDeleted": "Fotoğraf silindi",
     "maxPhotosCount": "Maksimum {count} fotoğraf",
 
     "relations": "İlişkiler",
