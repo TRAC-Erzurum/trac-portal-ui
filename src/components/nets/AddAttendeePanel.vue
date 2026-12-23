@@ -91,7 +91,7 @@ const unvettedOperator = ref<Operator | null>(null)
 
 const nextAttendeeOrder = computed(() => props.attendees.length + 1)
 
-const hasPendingEntry = computed(() => !!selectedEntry.value && !isSubmitting.value)
+const hasPendingEntry = computed(() => (!!selectedEntry.value || !!searchQuery.value.trim()) && !isSubmitting.value)
 
 const existingCallSigns = computed(() => 
   new Set(props.attendees.map(a => (a.callSign || '').trim().toUpperCase()))
