@@ -2,37 +2,39 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
-import { Home, Map, Radio } from 'lucide-vue-next'
-import { useAuthStore } from '@/stores/auth'
+import { Home, Map, Menu } from 'lucide-vue-next'
+import { useMenuPanel } from '@/composables/useMenuPanel'
+
+const props = defineProps<{
+  /** Shows a dot on "Menü" (requests are pending for a user who can see /admin/requests). */
+  menuBadge?: boolean
+}>()
 
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
-const authStore = useAuthStore()
+const menuPanel = useMenuPanel()
 
-const navItems = computed(() => [
-  { icon: Home, label: t('nav.dashboard'), route: '/dashboard', restricted: false },
-  { icon: Radio, label: t('nav.nets'), route: '/nets', restricted: true },
-  { icon: Map, label: t('nav.map'), route: '/map', restricted: false },
+const routeItems = computed(() => [
+  { icon: Home, label: t('nav.dashboard'), route: '/dashboard' },
+  { icon: Map, label: t('nav.map'), route: '/map' },
 ])
 
 function isActive(path: string) {
+  if (menuPanel.isOpen.value) return false
   return route.path === path || route.path.startsWith(path + '/')
 }
 
-function isRestricted(item: { restricted: boolean }) {
-  return item.restricted && authStore.isGuest
+function goTo(path: string) {
+  menuPanel.close()
+  router.push(path)
 }
 
-function handleNavClick(item: { route: string; restricted: boolean }, event: Event) {
-  event.preventDefault()
-  if (isRestricted(item)) {
-    toast.error(t(authStore.guestRestrictionKey))
-    return
-  }
-  router.push(item.route)
-}
+const itemClass = (active: boolean) => [
+  'relative flex flex-col items-center justify-center flex-1 h-full transition-colors cursor-pointer',
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+  active ? 'text-primary' : 'text-muted-foreground',
+]
 </script>
 
 <template>
@@ -40,23 +42,34 @@ function handleNavClick(item: { route: string; restricted: boolean }, event: Eve
     class="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom,0px)]"
   >
     <div class="flex h-16 items-center justify-around">
-      <a
-        v-for="item in navItems"
+      <button
+        v-for="item in routeItems"
         :key="item.route"
-        href="#"
-        @click="handleNavClick(item, $event)"
-        :class="[
-          'flex flex-col items-center justify-center flex-1 h-full transition-colors cursor-pointer',
-          isActive(item.route)
-            ? 'text-primary'
-            : isRestricted(item)
-              ? 'text-muted-foreground/50'
-              : 'text-muted-foreground'
-        ]"
+        type="button"
+        :class="itemClass(isActive(item.route))"
+        :aria-current="isActive(item.route) ? 'page' : undefined"
+        @click="goTo(item.route)"
       >
-        <component :is="item.icon" class="size-5" />
+        <component :is="item.icon" class="size-5" aria-hidden="true" />
         <span class="text-xs mt-1">{{ item.label }}</span>
-      </a>
+      </button>
+      <button
+        type="button"
+        :class="itemClass(menuPanel.isOpen.value)"
+        :aria-expanded="menuPanel.isOpen.value"
+        @click="menuPanel.toggle()"
+      >
+        <span class="relative">
+          <Menu class="size-5" aria-hidden="true" />
+          <span
+            v-if="props.menuBadge"
+            class="absolute -top-0.5 -right-1 size-2 rounded-full bg-warning"
+            aria-hidden="true"
+          />
+        </span>
+        <span class="text-xs mt-1">{{ t('nav.menu') }}</span>
+        <span v-if="props.menuBadge" class="sr-only">{{ t('admin.pendingRequests') }}</span>
+      </button>
     </div>
   </nav>
 </template>

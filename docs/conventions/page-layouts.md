@@ -61,5 +61,16 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 ## Breakpoints
 
-- Mobile: default (below 640px). `sm:` 640px, `md:` 768px, `lg:` 1024px, `xl:` 1280px.
-- Mobile only: `lg:hidden`. Desktop only: `hidden lg:flex`.
+- Tailwind defaults: `sm:` 640px, `md:` 768px, `lg:` 1024px, `xl:` 1280px.
+- **Navigation breakpoint is `lg`.** Narrow = below `lg`; wide = `lg` and up. Narrow only: `lg:hidden`. Wide only: `hidden lg:flex`.
+
+## Navigation
+
+- **Narrow** (below `lg`):
+  - `BottomNav` has exactly three items for every user, guests included: "Ana Sayfa" (`/dashboard`), "Harita" (`/map`), "Menü". "Menü" toggles the full-screen menu panel (`useMenuPanel()`); "Ana Sayfa" and "Harita" close it. "Menü" shows active while the panel is open and a `bg-warning` dot when requests are pending for a user who can see `/admin/requests`. Every other page is reached through the menu panel.
+  - The header holds only the page `<h1>`, plus a back button (`IconButton` `size="icon-sm"`, `ArrowLeft`, "Geri") on routes with `meta.parent`. It goes back in history when the previous entry is inside the app, else to the parent route. No user menu or pending-requests button.
+  - `MobileFab` sits above the bottom bar (`bottom-20`).
+- **Wide** (`lg` and up):
+  - `Sidebar` lists the app sections and "Geri bildirim gönder" at its bottom. It is rendered only from `lg` up and has two states: `w-64` expanded and a `w-16` icon rail that expands on hover, switched with the toggle at its bottom.
+  - The header holds the title, the pending-requests button (text always visible) and the user menu (personal items, the Yönetim section for super admins, Çıkış).
+- Permissions: an item the user cannot open is hidden, not greyed and not guarded by a toast. Route guards stay as the authority.
