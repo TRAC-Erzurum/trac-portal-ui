@@ -617,6 +617,7 @@
     "searchNoResults": "No results found.",
     "addressUnavailable": "The address could not be resolved.",
     "retry": "Try again",
+    "useLocation": "Use location",
     "clear": "Clear location",
     "notInList": "The saved value is not in the list: {value}",
     "mapHint": "Click the map or search for a place to select a location"
@@ -1461,6 +1462,7 @@
     "confirm": "Confirm",
     "confirmTitle": "Are you sure?",
     "back": "Back",
+    "leave": "Leave",
     "retry": "Retry",
     "all": "All",
     "success": "Success",

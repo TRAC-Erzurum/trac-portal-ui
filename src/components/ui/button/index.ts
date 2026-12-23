@@ -8,27 +8,32 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default:
-          "border border-primary/40 bg-background text-primary hover:bg-primary/10 hover:border-primary/60",
-        destructive:
+        "default":
+          "bg-primary text-primary-foreground hover:bg-primary/90",
+        "outline":
+          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+        "ghost":
+          "hover:bg-accent hover:text-accent-foreground",
+        "destructive":
           "border border-destructive/50 bg-background text-destructive hover:bg-destructive/10 hover:border-destructive/70 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
-        outline:
-          "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground dark:bg-background dark:border-input dark:hover:bg-accent",
-        secondary:
-          "border border-input bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
-        ghost:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground dark:bg-background dark:border-input dark:hover:bg-accent",
-        link: "border border-primary/40 bg-background text-primary underline-offset-4 hover:underline hover:bg-primary/10 hover:border-primary/60",
+        "destructive-solid":
+          "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+        "link": "text-primary underline-offset-4 hover:underline",
       },
       size: {
         "default": "h-9 px-4 py-2 has-[>svg]:px-3",
         "sm": "h-8 rounded-md gap-1.5 px-3 has-[>svg]:px-2.5",
         "lg": "h-10 rounded-md px-6 has-[>svg]:px-4",
         "icon": "size-9",
+        "icon-xs": "size-6",
         "icon-sm": "size-8",
         "icon-lg": "size-10",
       },
     },
+    compoundVariants: [
+      // A link reads as inline text: no box, whatever the size.
+      { variant: "link", class: "h-auto p-0 has-[>svg]:px-0" },
+    ],
     defaultVariants: {
       variant: "default",
       size: "default",

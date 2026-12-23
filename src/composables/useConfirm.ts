@@ -4,8 +4,8 @@ export interface ConfirmOptions {
   /** Defaults to `common.confirmTitle` */
   title?: string
   description?: string
-  /** Defaults to `common.confirm` */
-  confirmLabel?: string
+  /** A verb naming the action ("Sil", "Kaydet"). Required: there is no generic fallback. */
+  confirmLabel: string
   /** Defaults to `common.cancel` */
   cancelLabel?: string
   destructive?: boolean
@@ -28,7 +28,7 @@ function settle(confirmed: boolean) {
   resolve?.(confirmed)
 }
 
-function confirm(options: ConfirmOptions | string): Promise<boolean> {
+function confirm(options: ConfirmOptions): Promise<boolean> {
   // Only one question at a time: a new one answers the previous one with "no".
   settle(false)
 
@@ -41,18 +41,18 @@ function confirm(options: ConfirmOptions | string): Promise<boolean> {
     settleCurrent = resolve
     request.value = {
       id: nextId++,
-      options: typeof options === 'string' ? { description: options } : options,
+      options,
     }
   })
 }
 
 /**
  * Promise-based replacement for the native `confirm()`:
- * `if (!(await confirm(t('...')))) return`.
+ * `if (!(await confirm({ description: t('...'), confirmLabel: t('common.leave') }))) return`.
  * Resolves to `true` only when the confirm button is pressed; Cancel, Escape and a newer request
  * resolve to `false`. It never rejects.
  */
-export function useConfirm(): (options: ConfirmOptions | string) => Promise<boolean> {
+export function useConfirm(): (options: ConfirmOptions) => Promise<boolean> {
   return confirm
 }
 

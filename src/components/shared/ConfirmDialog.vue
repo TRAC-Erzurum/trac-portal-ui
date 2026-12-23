@@ -23,8 +23,8 @@ interface Props {
   open: boolean
   title: string
   description?: string
-  /** Defaults to `common.confirm` */
-  confirmLabel?: string
+  /** A verb naming the action ("Sil", "Kaydet"). Required: there is no generic fallback. */
+  confirmLabel: string
   /** Defaults to `common.cancel` */
   cancelLabel?: string
   /** Styles the confirm button as a destructive action. */
@@ -38,7 +38,6 @@ interface Props {
 
 const props = withDefaults(defineProps<Props>(), {
   description: undefined,
-  confirmLabel: undefined,
   cancelLabel: undefined,
   destructive: false,
   loading: false,
@@ -92,20 +91,21 @@ function onOpenChange(open: boolean) {
           </AlertDialogDescription>
         </div>
         <slot />
-        <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div class="flex flex-row justify-end gap-2">
           <AlertDialogCancel as-child>
-            <Button type="button" variant="outline" :disabled="props.loading">
+            <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="props.loading">
               {{ props.cancelLabel ?? t('common.cancel') }}
             </Button>
           </AlertDialogCancel>
           <Button
             type="button"
-            :variant="props.destructive ? 'destructive' : 'outline'"
-            :disabled="props.loading || props.confirmDisabled"
-            :aria-busy="props.loading || undefined"
+            :variant="props.destructive ? 'destructive-solid' : 'default'"
+            class="trac-sheet-btn"
+            :disabled="props.confirmDisabled"
+            :loading="props.loading"
             @click="emit('confirm')"
           >
-            {{ props.loading ? t('common.loading') : (props.confirmLabel ?? t('common.confirm')) }}
+            {{ props.confirmLabel }}
           </Button>
         </div>
       </AlertDialogContent>

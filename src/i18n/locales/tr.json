@@ -617,6 +617,7 @@
     "searchNoResults": "Sonuç bulunamadı.",
     "addressUnavailable": "Adres çözülemedi.",
     "retry": "Tekrar dene",
+    "useLocation": "Konumu seç",
     "clear": "Konumu temizle",
     "notInList": "Kayıtlı değer listede yok: {value}",
     "mapHint": "Konum seçmek için haritaya tıklayın veya yer adı arayın"
@@ -1461,6 +1462,7 @@
     "confirm": "Onayla",
     "confirmTitle": "Emin misiniz?",
     "back": "Geri",
+    "leave": "Ayrıl",
     "retry": "Tekrar Dene",
     "all": "Tümü",
     "success": "Başarılı",

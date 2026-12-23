@@ -388,7 +388,7 @@ const handleBeforeUnload = (event: BeforeUnloadEvent) => {
 // The router waits for the promise, so the page stays until the user has answered.
 onBeforeRouteLeave(() => {
   if (!hasPendingEntry.value) return true
-  return confirm(t('netDetail.leaveAddAttendeeConfirm'))
+  return confirm({ description: t('netDetail.leaveAddAttendeeConfirm'), confirmLabel: t('common.leave') })
 })
 
 const handleGlobalEntryHotkeys = (e: KeyboardEvent) => {

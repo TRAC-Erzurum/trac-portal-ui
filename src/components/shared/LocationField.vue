@@ -495,7 +495,7 @@ onBeforeUnmount(() => {
                       :disabled="pending?.status === 'loading'"
                       @click="confirmPending"
                     >
-                      {{ t('common.confirm') }}
+                      {{ t('location.useLocation') }}
                     </Button>
                   </div>
                 </div>

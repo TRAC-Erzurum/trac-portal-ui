@@ -6,7 +6,7 @@ const props = defineProps<{ class?: string }>()
 
 <template>
   <div
-    :class="cn('flex flex-col-reverse sm:flex-row sm:justify-end sm:gap-x-2', props.class)"
+    :class="cn('flex flex-row justify-end gap-2 [&>[data-slot=button]]:min-w-24 [&>[data-slot=button]]:flex-1 lg:[&>[data-slot=button]]:flex-none', props.class)"
   >
     <slot />
   </div>

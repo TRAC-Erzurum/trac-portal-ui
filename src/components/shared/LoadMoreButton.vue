@@ -31,11 +31,10 @@ const { t } = useI18n()
     variant="outline"
     :size="props.size"
     :class="cn('trac-load-more-btn', props.class)"
-    :disabled="props.loading"
-    :aria-busy="props.loading || undefined"
+    :loading="props.loading"
     @click="emit('load-more')"
   >
-    <ChevronDown v-if="!props.loading" class="mr-2 h-4 w-4" aria-hidden="true" />
-    {{ props.loading ? t('common.loading') : (props.label ?? t('common.loadMore')) }}
+    <ChevronDown v-if="!props.loading" class="h-4 w-4" aria-hidden="true" />
+    {{ props.label ?? t('common.loadMore') }}
   </Button>
 </template>
