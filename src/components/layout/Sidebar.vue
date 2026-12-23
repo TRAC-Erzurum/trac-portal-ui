@@ -1,87 +1,35 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
-import type { Component } from 'vue'
-import { Award, BarChart3, Building2, ClipboardList, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, Trophy, Users } from 'lucide-vue-next'
+import { MessageSquareText, PanelLeft, PanelLeftClose } from 'lucide-vue-next'
 import IconButton from '@/components/shared/IconButton.vue'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
-
-const MOBILE_HIDDEN_ROUTES = ['/dashboard', '/nets', '/map']
-
-interface NavChild {
-  label: string
-  route: string
-}
-
-interface NavItem {
-  icon: Component
-  label: string
-  route: string
-  restricted: boolean
-  /** Sub-items, listed under the item while the sidebar is expanded. */
-  children?: NavChild[]
-}
+import { useNavItems, type NavChild } from '@/composables/useNavItems'
 
 const props = defineProps<{
   collapsed: boolean
-  mobileOpen?: boolean
 }>()
 
 const emit = defineEmits<{
   'update:collapsed': [value: boolean]
-  'update:mobileOpen': [value: boolean]
 }>()
 
 const sidebarHovered = ref(false)
-const isMobile = ref(false)
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const feedbackStore = useFeedbackStore()
 
-const mediaQuery = typeof window !== 'undefined' ? window.matchMedia('(max-width: 1023px)') : null
-function updateIsMobile() {
-  isMobile.value = mediaQuery?.matches ?? false
-}
-onMounted(() => {
-  updateIsMobile()
-  mediaQuery?.addEventListener('change', updateIsMobile)
-})
-onUnmounted(() => {
-  mediaQuery?.removeEventListener('change', updateIsMobile)
-})
+const effectiveExpanded = computed(() => !props.collapsed || sidebarHovered.value)
 
-const effectiveExpanded = computed(
-  () => isMobile.value || !props.collapsed || sidebarHovered.value
-)
+const { navItems: allNavItems, canOpen } = useNavItems()
 
-const allNavItems = computed(() => {
-  const operatorId = authStore.user?.operator?.id
-
-  const items: NavItem[] = [
-    { icon: BarChart3, label: t('nav.insights'), route: '/insights', restricted: true },
-    { icon: ClipboardList, label: t('nav.inventory'), route: `/operators/${operatorId}/inventory`, restricted: true },
-    { icon: Award, label: t('nav.certificates'), route: '/certificates', restricted: true },
-    { icon: Map, label: t('nav.map'), route: '/map', restricted: false },
-    { icon: Siren, label: t('nav.disasters'), route: '/disasters', restricted: false },
-    { icon: TowerControl, label: t('nav.communicationChannels'), route: '/communication-channels', restricted: false },
-    { icon: Radio, label: t('nav.nets'), route: '/nets', restricted: true },
-    { icon: Trophy, label: t('nav.contests'), route: '/contests', restricted: false },
-    { icon: Building2, label: t('nav.branches'), route: '/branches', restricted: true },
-    { icon: Users, label: t('nav.operators'), route: '/operators', restricted: true },
-  ]
-  return items
-})
-
-const navItems = computed(() => {
-  if (!isMobile.value) return allNavItems.value
-  return allNavItems.value.filter((item) => !MOBILE_HIDDEN_ROUTES.includes(item.route))
-})
+/** Only the items the current user may open are listed (hidden, not greyed). */
+const navItems = computed(() => allNavItems.value.filter(canOpen))
 
 function isActive(item: { route: string; children?: NavChild[] }) {
   const path = item.route
@@ -89,64 +37,40 @@ function isActive(item: { route: string; children?: NavChild[] }) {
   return route.path === path || route.path.startsWith(path + '/')
 }
 
-function isRestricted(item: { restricted: boolean }) {
-  return item.restricted && authStore.isGuest
-}
-
-function handleNavClick(item: { route: string; restricted: boolean }, event: Event) {
+function handleNavClick(path: string, event: Event) {
   event.preventDefault()
-  if (isRestricted(item)) {
-    toast.error(t(authStore.guestRestrictionKey))
-    return
-  }
-  if (isMobile.value) emit('update:mobileOpen', false)
-  router.push(item.route)
+  router.push(path)
 }
 
 function toggleCollapse() {
-  if (isMobile.value) {
-    emit('update:mobileOpen', false)
-  } else {
-    emit('update:collapsed', !props.collapsed)
-  }
+  emit('update:collapsed', !props.collapsed)
 }
 
 function openFeedbackSheet() {
   feedbackStore.openSheet()
-  if (isMobile.value) emit('update:mobileOpen', false)
 }
 </script>
 
 <template>
-  <!-- Mobile backdrop -->
-  <div
-    v-show="props.mobileOpen && isMobile"
-    class="fixed inset-0 z-40 bg-black/50 transition-opacity lg:hidden"
-    aria-hidden="true"
-    @click="emit('update:mobileOpen', false)"
-  />
   <aside :class="[
-    'flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 fixed top-0 left-0 z-50 lg:z-40',
-    props.mobileOpen ? 'flex lg:flex' : 'hidden lg:flex',
+    'hidden lg:flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 fixed top-0 left-0 z-40',
     effectiveExpanded ? 'w-64' : 'w-16'
   ]" @mouseenter="sidebarHovered = true" @mouseleave="sidebarHovered = false">
-    <div class="h-14.25 lg:h-16.25 flex items-center flex-shrink-0">
+    <div class="h-16.25 flex items-center flex-shrink-0">
       <div :class="['flex items-center gap-3 py-2 text-sm font-medium', effectiveExpanded ? 'px-3' : 'justify-center px-0 w-full']" @click="$router.push('/dashboard')" style="user-select: none; cursor: pointer;">
         <img src="/logo-s.svg" alt="TRAC" class="size-7 flex-shrink-0" />
-        <span v-if="effectiveExpanded" class="text-lg lg:text-xl font-extrabold tracking-wide truncate">TRAC</span>
+        <span v-if="effectiveExpanded" class="text-xl font-extrabold tracking-wide truncate">TRAC</span>
       </div>
     </div>
 
     <nav class="flex-1 p-2 space-y-1 overflow-y-auto">
       <template v-for="item in navItems" :key="item.route">
-        <a href="#" @click="handleNavClick(item, $event)" :class="[
+        <a href="#" @click="handleNavClick(item.route, $event)" :class="[
           'flex items-center gap-3 rounded-md transition-colors cursor-pointer',
           effectiveExpanded ? 'px-3 py-2' : 'justify-center px-2 py-2',
           isActive(item)
             ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-            : isRestricted(item)
-              ? 'text-sidebar-foreground/50 hover:bg-sidebar-accent/30'
-              : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
+            : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
         ]" :title="!effectiveExpanded ? item.label : undefined">
           <component :is="item.icon" class="size-5 flex-shrink-0" />
           <span v-if="effectiveExpanded" class="truncate">{{ item.label }}</span>
@@ -156,7 +80,7 @@ function openFeedbackSheet() {
             v-for="child in item.children ?? []"
             :key="child.route"
             href="#"
-            @click="handleNavClick({ route: child.route, restricted: false }, $event)"
+            @click="handleNavClick(child.route, $event)"
             :class="[
               'flex items-center rounded-md transition-colors cursor-pointer py-1.5 pl-11 pr-3 text-sm',
               isActive(child)
@@ -191,12 +115,12 @@ function openFeedbackSheet() {
         <TooltipContent side="right">{{ t('feedback.openSheet') }}</TooltipContent>
       </Tooltip>
       <IconButton
-        :label="isMobile ? t('nav.closeMenu') : (collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar'))"
+        :label="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
         size="icon"
         class="w-full h-9"
         @click="toggleCollapse"
       >
-        <component :is="isMobile ? PanelLeftClose : (collapsed ? PanelLeft : PanelLeftClose)" class="size-4" />
+        <component :is="collapsed ? PanelLeft : PanelLeftClose" class="size-4" />
       </IconButton>
     </div>
   </aside>
