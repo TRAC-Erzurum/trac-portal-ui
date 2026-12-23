@@ -5,7 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Award, Edit2, MapPin, Search, Trash2, User, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import { SearchInput } from '@/components/shared'
+import { EmptyState, SearchInput } from '@/components/shared'
 
 interface Attendee {
   id: string
@@ -160,15 +160,18 @@ onUnmounted(() => {
     <div v-for="i in 5" :key="i" class="h-16 bg-muted/30 rounded-lg animate-pulse" />
   </div>
 
-  <div v-else-if="filteredAttendees.length === 0" class="text-center py-8 text-muted-foreground border border-dashed rounded-lg bg-muted/10">
-    <Search v-if="localSearchQuery" class="h-8 w-8 mx-auto mb-2 opacity-20" />
-    <Users v-else class="h-8 w-8 mx-auto mb-2 opacity-30" />
-    <p v-if="localSearchQuery" class="text-sm">{{ t('common.noResults') }}</p>
-    <p v-else class="text-sm">{{ t('netDetail.noAttendees') }}</p>
-    <Button v-if="localSearchQuery" variant="link" size="sm" @click="localSearchQuery = ''" class="mt-2">
-      {{ t('common.clearSearch') }}
-    </Button>
-  </div>
+  <EmptyState
+    v-else-if="filteredAttendees.length === 0"
+    :icon="localSearchQuery ? Search : Users"
+    :message="localSearchQuery ? t('common.noResults') : t('netDetail.noAttendees')"
+    class="rounded-lg border border-dashed bg-muted/10"
+  >
+    <template v-if="localSearchQuery" #action>
+      <Button variant="link" size="sm" @click="localSearchQuery = ''">
+        {{ t('common.clearSearch') }}
+      </Button>
+    </template>
+  </EmptyState>
 
   <div
     v-else-if="useVirtualScroll"
@@ -186,7 +189,7 @@ onUnmounted(() => {
         >
           <div class="relative flex-shrink-0">
             <UserAvatar :picture="attendee.picture" class="h-8 w-8" />
-            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-zinc-600 dark:text-zinc-300 ring-2 ring-background">
+            <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
               {{ getAttendeeNumber(findOriginalIndex(attendee)) }}
             </span>
           </div>
@@ -276,7 +279,7 @@ onUnmounted(() => {
     >
       <div class="relative flex-shrink-0">
         <UserAvatar :picture="attendee.picture" class="h-8 w-8" />
-        <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-zinc-100 dark:bg-zinc-800 flex items-center justify-center text-[10px] font-bold text-zinc-600 dark:text-zinc-300 ring-2 ring-background">
+        <span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
           {{ getAttendeeNumber(findOriginalIndex(attendee)) }}
         </span>
       </div>

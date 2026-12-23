@@ -168,7 +168,7 @@ function onDrop(e: DragEvent) {
         v-for="key in availableKeys"
         :key="key"
         type="button"
-        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-blue-500/20 text-blue-700 dark:bg-blue-400/20 dark:text-blue-300 border border-blue-500/30 cursor-grab active:cursor-grabbing select-none"
+        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-info/20 text-info-strong border border-info/30 cursor-grab active:cursor-grabbing select-none"
         :draggable="true"
         @dblclick="addVariable(key)"
         @dragstart="(e: DragEvent) => onDragStart(e, key)"
@@ -207,14 +207,14 @@ function onDrop(e: DragEvent) {
           :ref="(el) => setSegmentRef(i, el)"
           role="button"
           tabindex="0"
-          class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-blue-500/20 text-blue-700 dark:bg-blue-400/20 dark:text-blue-300 border border-blue-500/30 shrink-0 -mx-px cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium bg-info/20 text-info-strong border border-info/30 shrink-0 -mx-px cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           @keydown="(e: KeyboardEvent) => onVarKeydown(e, i)"
         >
           {{ t(`scheduler.namePlaceholder.${seg.key}`) }}
           <button
             type="button"
             tabindex="-1"
-            class="rounded p-0.5 hover:bg-blue-500/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="rounded p-0.5 hover:bg-info/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :aria-label="t('common.clear')"
             @click="removeVar(i)"
           >

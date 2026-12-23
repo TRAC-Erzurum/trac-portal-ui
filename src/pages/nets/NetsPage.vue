@@ -2,7 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { CalendarRange, ChevronDown, Plus, Radio } from 'lucide-vue-next'
+import { CalendarRange, Plus, Radio } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import EditNetSchedulerSheet from '@/components/nets/EditNetSchedulerSheet.vue'
@@ -17,7 +17,15 @@ import {
 } from '@/components/ui/select'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import CreateNetSheet from '@/components/nets/CreateNetSheet.vue'
-import { NetCard, NetCardSkeleton, SearchInput } from '@/components/shared'
+import {
+  EmptyState,
+  FilterBar,
+  LoadMoreButton,
+  NetCard,
+  NetCardSkeleton,
+  SearchInput,
+  SectionHeader,
+} from '@/components/shared'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
@@ -368,61 +376,56 @@ onMounted(async () => {
 <template>
   <AppLayout :title="t('nav.nets').toLocaleUpperCase(locale)">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:w-1/2 lg:min-w-0 flex flex-col gap-2">
-          <SearchInput
-            v-model="search"
-            :placeholder="t('nets.searchPlaceholder')"
-          />
-          <div class="flex flex-wrap items-center gap-2">
-            <Select v-model="statusFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('nets.filterAll') }}</SelectItem>
-                <SelectItem value="active">{{ t('nets.filterActive') }}</SelectItem>
-                <SelectItem value="pending">{{ t('nets.filterPending') }}</SelectItem>
-                <SelectItem value="completed">{{ t('nets.filterCompleted') }}</SelectItem>
-                <SelectItem value="cancelled">{{ t('nets.filterCancelled') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select v-model="dateFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('nets.dateAll') }}</SelectItem>
-                <SelectItem value="week">{{ t('nets.dateWeek') }}</SelectItem>
-                <SelectItem value="month">{{ t('nets.dateMonth') }}</SelectItem>
-                <SelectItem value="3months">{{ t('nets.date3Months') }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <Select v-model="branchFilter" :disabled="isLoadingBranches">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue :placeholder="t('nets.branchFilter')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="my-branches">{{ t('nets.branchFilterMyBranches') }}</SelectItem>
-                <SelectItem value="all">{{ t('nets.branchFilterAll') }}</SelectItem>
-                <SelectItem
-                  v-for="branch in availableBranches"
-                  :key="branch.id"
-                  :value="`branch:${branch.id}`"
-                >
-                  {{ branch.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div class="trac-top-actions">
+      <FilterBar>
+        <template #search>
+          <SearchInput v-model="search" :placeholder="t('nets.searchPlaceholder')" />
+        </template>
+        <Select v-model="statusFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('nets.filterAll') }}</SelectItem>
+            <SelectItem value="active">{{ t('nets.filterActive') }}</SelectItem>
+            <SelectItem value="pending">{{ t('nets.filterPending') }}</SelectItem>
+            <SelectItem value="completed">{{ t('nets.filterCompleted') }}</SelectItem>
+            <SelectItem value="cancelled">{{ t('nets.filterCancelled') }}</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="dateFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('nets.dateAll') }}</SelectItem>
+            <SelectItem value="week">{{ t('nets.dateWeek') }}</SelectItem>
+            <SelectItem value="month">{{ t('nets.dateMonth') }}</SelectItem>
+            <SelectItem value="3months">{{ t('nets.date3Months') }}</SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="branchFilter" :disabled="isLoadingBranches">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue :placeholder="t('nets.branchFilter')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="my-branches">{{ t('nets.branchFilterMyBranches') }}</SelectItem>
+            <SelectItem value="all">{{ t('nets.branchFilterAll') }}</SelectItem>
+            <SelectItem
+              v-for="branch in availableBranches"
+              :key="branch.id"
+              :value="`branch:${branch.id}`"
+            >
+              {{ branch.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <template #actions>
           <Button v-if="canCreate" variant="outline" @click="showCreateSheet = true" class="trac-page-action-btn">
             <Plus class="h-4 w-4" />
             {{ t('nets.createNet') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <template v-if="canCreate">
         <Separator class="my-8" />
@@ -430,18 +433,18 @@ onMounted(async () => {
         <!-- Schedulers first (same order as Branch detail: schedules then nets) -->
         <section aria-labelledby="nets-schedulers-heading">
           <div class="mb-4">
-            <h3 id="nets-schedulers-heading" class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-              <CalendarRange class="h-4 w-4" aria-hidden="true" />
-              {{ t('scheduler.title') }}
-            </h3>
+            <SectionHeader
+              heading-id="nets-schedulers-heading"
+              :icon="CalendarRange"
+              :title="t('scheduler.title')"
+              class="mb-0"
+            />
             <p class="text-xs text-muted-foreground mt-1">{{ t('scheduler.sectionSubtitle') }}</p>
           </div>
           <div v-if="isLoadingSchedulers" class="py-4 text-sm text-muted-foreground">
             {{ t('common.loading') }}
           </div>
-          <div v-else-if="schedulers.length === 0" class="py-4 text-sm text-muted-foreground">
-            {{ t('common.noResults') }}
-          </div>
+          <EmptyState v-else-if="schedulers.length === 0" compact :message="t('common.noResults')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <SchedulerCard
               v-for="s in schedulers"
@@ -457,15 +460,7 @@ onMounted(async () => {
               {{ schedulers.length }}/{{ schedulersTotal }} {{ t('scheduler.name') }}
             </p>
             <div v-if="hasMoreSchedulers && !isLoadingSchedulers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <Button
-                variant="outline"
-                class="trac-load-more-btn"
-                :disabled="isLoadingMoreSchedulers"
-                @click="loadMoreSchedulers"
-              >
-                <ChevronDown v-if="!isLoadingMoreSchedulers" class="h-4 w-4 mr-2" />
-                {{ isLoadingMoreSchedulers ? t('common.loading') : t('common.loadMore') }}
-              </Button>
+              <LoadMoreButton :loading="isLoadingMoreSchedulers" @load-more="loadMoreSchedulers" />
             </div>
           </div>
           <PastSchedulersSection
@@ -483,18 +478,13 @@ onMounted(async () => {
       <!-- Nets (sessions) second -->
       <section aria-labelledby="nets-sessions-heading">
         <div class="mb-4">
-          <h3 id="nets-sessions-heading" class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-            <Radio class="h-4 w-4" aria-hidden="true" />
-            {{ t('nets.nets') }}
-          </h3>
+          <SectionHeader heading-id="nets-sessions-heading" :icon="Radio" :title="t('nets.nets')" class="mb-0" />
           <p class="text-xs text-muted-foreground mt-1">{{ t('nets.sessionsSectionSubtitle') }}</p>
         </div>
         <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <NetCardSkeleton v-for="i in 6" :key="i" />
         </div>
-        <div v-else-if="nets.length === 0" class="py-4 text-center">
-          <p class="text-sm text-muted-foreground">{{ t('nets.noResults') }}</p>
-        </div>
+        <EmptyState v-else-if="nets.length === 0" :message="t('nets.noResults')" />
         <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <NetCard
             v-for="net in nets"
@@ -517,15 +507,7 @@ onMounted(async () => {
             {{ nets.length }}/{{ total }} {{ t('nets.name') }}
           </p>
           <div v-if="hasMore && !isLoading" class="order-1 lg:order-2 w-full lg:w-auto">
-            <Button
-              variant="outline"
-              class="trac-load-more-btn"
-              :disabled="isLoadingMore"
-              @click="loadMore"
-            >
-              <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-              {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-            </Button>
+            <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
           </div>
         </div>
       </section>
