@@ -2,10 +2,8 @@
 import { ref, computed, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { AlertTriangle, Award, CalendarClock, Check, FileText, Target, X } from 'lucide-vue-next'
+import { Award, CalendarClock, Check, FileText, Target } from 'lucide-vue-next'
 import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
@@ -14,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { AlertBanner, FormField, FormSheet, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -92,7 +91,7 @@ const templates = ref<CertificateTemplate[]>([])
 const isLoadingTemplates = ref(false)
 const isLoading = ref(false)
 const isSubmitted = ref(false)
-const formRef = ref<HTMLFormElement | null>(null)
+const formBodyRef = ref<HTMLElement | null>(null)
 
 const isRecurring = computed(() => recurrence.value !== 'ONE_TIME')
 const recurringKind = computed(() => recurrence.value as RecurringRecurrence)
@@ -106,6 +105,11 @@ const fixedOrganizerName = computed(() => {
   if (organizers.value.length === 1) return organizerLabel(organizers.value[0])
   return ''
 })
+
+/** The organizer is a select only when there is more than one branch to choose from. */
+const canPickOrganizer = computed(() =>
+  !isLoadingOrganizers.value && !fixedOrganizerName.value && organizers.value.length > 0,
+)
 
 // --- Options ---------------------------------------------------------------
 
@@ -385,6 +389,9 @@ const { validateForm, getFieldError, shouldShowError, clearErrors } = useFormVal
 )
 
 const showError = (field: string) => shouldShowError(field, isSubmitted.value)
+const fieldError = (field: string) => (showError(field) ? getFieldError(field) : undefined)
+/** Exact start and end of the chosen period; the error message takes its place. */
+const periodHint = (field: string, value: string) => (showError(field) ? undefined : periodBounds(value))
 
 // --- Submit ----------------------------------------------------------------------
 
@@ -392,7 +399,7 @@ const submit = async () => {
   isSubmitted.value = true
   if (!validateForm()) {
     await nextTick()
-    formRef.value?.querySelector('.text-destructive')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    formBodyRef.value?.querySelector('.text-destructive')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
     return
   }
   isLoading.value = true
@@ -434,291 +441,266 @@ const submit = async () => {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ isEdit ? t('contests.editTitle') : t('contests.createTitle') }}</SheetTitle>
-        <SheetDescription>{{ t('contests.formDescription') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="isEdit ? t('contests.editTitle') : t('contests.createTitle')"
+    :description="t('contests.formDescription')"
+    novalidate
+    :submitting="isLoading"
+    :submit-disabled="isLoadingOrganizers"
+    :submit-label="isEdit ? t('common.save') : t('contests.createButton')"
+    :submitting-label="t('common.loading')"
+    @update:open="emit('update:open', $event)"
+    @submit="submit"
+  >
+    <div ref="formBodyRef" class="space-y-4">
+      <AlertBanner v-if="locked" tone="warning" size="sm" role="note" :message="t('contests.lockedHint')" />
 
-      <form ref="formRef" novalidate class="space-y-4 py-4 px-1" @submit.prevent="submit">
-        <p v-if="locked" class="text-xs text-amber-600 dark:text-amber-500 flex items-center gap-1">
-          <AlertTriangle class="h-3 w-3 shrink-0" aria-hidden="true" />
-          {{ t('contests.lockedHint') }}
-        </p>
+      <!-- General -->
+      <SectionHeader :icon="FileText" :title="t('contests.sectionGeneral')" />
 
-        <!-- General -->
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <FileText class="h-4 w-4" aria-hidden="true" />
-          {{ t('contests.sectionGeneral') }}
-        </h3>
+      <FormField
+        id="contest-organizer"
+        v-slot="{ field }"
+        :label="t('contests.organizer')"
+        :group="!canPickOrganizer"
+        :error="fieldError('organizer')"
+      >
+        <Skeleton v-if="isLoadingOrganizers" class="h-9 w-full" />
+        <p v-else-if="fixedOrganizerName" class="flex h-9 items-center text-sm font-medium">{{ fixedOrganizerName }}</p>
+        <p v-else-if="organizers.length === 0" class="text-sm text-muted-foreground">{{ t('contests.noOrganizer') }}</p>
+        <Select v-else v-model="organizerId" :disabled="isLoading">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue :placeholder="t('contests.selectOrganizer')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="b in organizers" :key="b.id" :value="b.id">{{ organizerLabel(b) }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
 
-        <div class="space-y-2">
-          <Label :for="fixedOrganizerName || isLoadingOrganizers ? undefined : 'contest-organizer'">{{ t('contests.organizer') }}</Label>
-          <Skeleton v-if="isLoadingOrganizers" class="h-9 w-full" />
-          <p v-else-if="fixedOrganizerName" class="flex h-9 items-center text-sm font-medium">{{ fixedOrganizerName }}</p>
-          <p v-else-if="organizers.length === 0" class="text-sm text-muted-foreground">{{ t('contests.noOrganizer') }}</p>
-          <Select v-else v-model="organizerId" :disabled="isLoading">
-            <SelectTrigger id="contest-organizer" class="w-full" :class="showError('organizer') ? 'border-destructive' : ''">
-              <SelectValue :placeholder="t('contests.selectOrganizer')" />
+      <FormField id="contest-name" v-slot="{ field }" :label="t('contests.name')" :error="fieldError('name')">
+        <Input
+          v-bind="field"
+          v-model="name"
+          maxlength="150"
+          :placeholder="t('contests.namePlaceholder')"
+        />
+      </FormField>
+
+      <FormField id="contest-desc">
+        <template #label>
+          {{ t('contests.description') }}
+          <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
+        </template>
+        <template #default="{ field }">
+          <Textarea v-bind="field" v-model="description" rows="2" class="min-h-16" />
+        </template>
+      </FormField>
+
+      <Separator />
+
+      <!-- Scoring -->
+      <SectionHeader heading-id="contest-scoring-heading" :icon="Target" :title="t('contests.sectionScoring')" />
+      <RadioGroupRoot
+        v-model="metric"
+        :disabled="locked"
+        aria-labelledby="contest-scoring-heading"
+        class="grid grid-cols-2 gap-2"
+      >
+        <RadioGroupItem
+          v-for="option in CONTEST_SCORING_OPTIONS"
+          :key="option.value"
+          :value="option.value"
+          class="group relative flex flex-col items-start gap-1 rounded-lg border border-input p-3 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent data-[state=checked]:border-primary data-[state=checked]:bg-primary/5 dark:data-[state=checked]:bg-primary/15"
+        >
+          <span class="flex w-full items-center gap-2 pr-5">
+            <component :is="option.icon" class="h-4 w-4 shrink-0 text-muted-foreground group-data-[state=checked]:text-primary dark:group-data-[state=checked]:text-foreground" aria-hidden="true" />
+            <span class="text-sm font-medium leading-tight">{{ t(`contests.scoring.${option.value}.title`) }}</span>
+          </span>
+          <span class="text-xs leading-snug text-muted-foreground">{{ t(`contests.scoring.${option.value}.rule`) }}</span>
+          <RadioGroupIndicator class="absolute right-2.5 top-3 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Check class="h-3 w-3" aria-hidden="true" />
+          </RadioGroupIndicator>
+        </RadioGroupItem>
+      </RadioGroupRoot>
+
+      <Separator />
+
+      <!-- Time -->
+      <SectionHeader :icon="CalendarClock" :title="t('contests.sectionTime')" />
+
+      <FormField id="contest-recurrence" v-slot="{ labelId }" :label="t('contests.recurrence')" group>
+        <SegmentedControl
+          :model-value="recurrence"
+          :options="recurrenceOptions"
+          :disabled="locked"
+          :aria-labelledby="labelId"
+          @update:model-value="setRecurrence"
+        />
+      </FormField>
+
+      <template v-if="!isRecurring">
+        <FormField id="contest-start" v-slot="{ id, invalid }" :label="t('contests.start')" :error="fieldError('start')">
+          <DateTimePicker
+            :id="id"
+            v-model="oneTimeStart"
+            with-time
+            :min-date="locked ? undefined : todayLocal"
+            :disabled="locked"
+            :invalid="invalid"
+          />
+        </FormField>
+        <FormField id="contest-end" v-slot="{ id, invalid }" :label="t('contests.end')" :error="fieldError('end')">
+          <DateTimePicker
+            :id="id"
+            v-model="oneTimeEnd"
+            with-time
+            :min-date="locked ? undefined : (oneTimeStart.slice(0, 10) || todayLocal)"
+            :disabled="locked"
+            :invalid="invalid"
+          />
+        </FormField>
+      </template>
+
+      <template v-else>
+        <FormField
+          id="contest-first-period"
+          v-slot="{ field, id, invalid }"
+          :label="t(`contests.firstPeriod.${recurrence}`)"
+          :error="fieldError('start')"
+          :hint="periodHint('start', firstPeriod)"
+        >
+          <DateTimePicker
+            v-if="recurrence === 'WEEKLY'"
+            :id="id"
+            :model-value="firstPeriod"
+            :min-date="locked ? undefined : weeklyFirstMinDate"
+            :week-starts-on="1"
+            :disabled="locked"
+            :invalid="invalid"
+            @update:model-value="onFirstPeriodChange"
+          />
+          <Select v-else :model-value="firstPeriod" :disabled="locked" @update:model-value="onFirstPeriodChange(String($event))">
+            <SelectTrigger v-bind="field" class="w-full">
+              <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem v-for="b in organizers" :key="b.id" :value="b.id">{{ organizerLabel(b) }}</SelectItem>
+              <SelectItem v-for="o in firstPeriodOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
             </SelectContent>
           </Select>
-          <p v-if="showError('organizer')" class="text-xs text-destructive">{{ getFieldError('organizer') }}</p>
-        </div>
+        </FormField>
 
         <div class="space-y-2">
-          <Label for="contest-name">{{ t('contests.name') }}</Label>
-          <Input
-            id="contest-name"
-            v-model="name"
-            maxlength="150"
-            :placeholder="t('contests.namePlaceholder')"
-            :class="showError('name') ? 'border-destructive' : ''"
-          />
-          <p v-if="showError('name')" class="text-xs text-destructive">{{ getFieldError('name') }}</p>
-        </div>
-
-        <div class="space-y-2">
-          <Label for="contest-desc">
-            {{ t('contests.description') }}
-            <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
-          </Label>
-          <Textarea id="contest-desc" v-model="description" rows="2" class="min-h-16" />
-        </div>
-
-        <Separator />
-
-        <!-- Scoring -->
-        <h3 id="contest-scoring-heading" class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <Target class="h-4 w-4" aria-hidden="true" />
-          {{ t('contests.sectionScoring') }}
-        </h3>
-        <RadioGroupRoot
-          v-model="metric"
-          :disabled="locked"
-          aria-labelledby="contest-scoring-heading"
-          class="grid grid-cols-2 gap-2"
-        >
-          <RadioGroupItem
-            v-for="option in CONTEST_SCORING_OPTIONS"
-            :key="option.value"
-            :value="option.value"
-            class="group relative flex flex-col items-start gap-1 rounded-lg border border-input p-3 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent data-[state=checked]:border-primary data-[state=checked]:bg-primary/5 dark:data-[state=checked]:bg-primary/15"
+          <div class="flex items-center gap-2">
+            <Checkbox id="contest-open-ended" v-model="openEnded" />
+            <Label for="contest-open-ended" class="font-normal">{{ t('contests.openEnded') }}</Label>
+          </div>
+          <FormField
+            v-if="!openEnded"
+            id="contest-last-period"
+            v-slot="{ field, id, invalid }"
+            class="pt-1"
+            :label="t(`contests.lastPeriod.${recurrence}`)"
+            :error="fieldError('end')"
+            :hint="periodHint('end', lastPeriod)"
           >
-            <span class="flex w-full items-center gap-2 pr-5">
-              <component :is="option.icon" class="h-4 w-4 shrink-0 text-muted-foreground group-data-[state=checked]:text-primary dark:group-data-[state=checked]:text-foreground" aria-hidden="true" />
-              <span class="text-sm font-medium leading-tight">{{ t(`contests.scoring.${option.value}.title`) }}</span>
-            </span>
-            <span class="text-xs leading-snug text-muted-foreground">{{ t(`contests.scoring.${option.value}.rule`) }}</span>
-            <RadioGroupIndicator class="absolute right-2.5 top-3 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
-              <Check class="h-3 w-3" aria-hidden="true" />
-            </RadioGroupIndicator>
-          </RadioGroupItem>
-        </RadioGroupRoot>
-
-        <Separator />
-
-        <!-- Time -->
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <CalendarClock class="h-4 w-4" aria-hidden="true" />
-          {{ t('contests.sectionTime') }}
-        </h3>
-
-        <div class="space-y-2">
-          <Label id="contest-recurrence-label">{{ t('contests.recurrence') }}</Label>
-          <SegmentedControl
-            :model-value="recurrence"
-            :options="recurrenceOptions"
-            :disabled="locked"
-            aria-labelledby="contest-recurrence-label"
-            @update:model-value="setRecurrence"
-          />
-        </div>
-
-        <template v-if="!isRecurring">
-          <div class="space-y-2">
-            <Label for="contest-start">{{ t('contests.start') }}</Label>
-            <DateTimePicker
-              id="contest-start"
-              v-model="oneTimeStart"
-              with-time
-              :min-date="locked ? undefined : todayLocal"
-              :disabled="locked"
-              :invalid="showError('start')"
-            />
-            <p v-if="showError('start')" class="text-xs text-destructive">{{ getFieldError('start') }}</p>
-          </div>
-          <div class="space-y-2">
-            <Label for="contest-end">{{ t('contests.end') }}</Label>
-            <DateTimePicker
-              id="contest-end"
-              v-model="oneTimeEnd"
-              with-time
-              :min-date="locked ? undefined : (oneTimeStart.slice(0, 10) || todayLocal)"
-              :disabled="locked"
-              :invalid="showError('end')"
-            />
-            <p v-if="showError('end')" class="text-xs text-destructive">{{ getFieldError('end') }}</p>
-          </div>
-        </template>
-
-        <template v-else>
-          <div class="space-y-2">
-            <Label :for="recurrence === 'WEEKLY' ? 'contest-first-period' : undefined" :id="recurrence === 'WEEKLY' ? undefined : 'contest-first-period-label'">
-              {{ t(`contests.firstPeriod.${recurrence}`) }}
-            </Label>
             <DateTimePicker
               v-if="recurrence === 'WEEKLY'"
-              id="contest-first-period"
-              :model-value="firstPeriod"
-              :min-date="locked ? undefined : weeklyFirstMinDate"
+              :id="id"
+              v-model="lastPeriod"
+              :min-date="weeklyLastMinDate"
               :week-starts-on="1"
-              :disabled="locked"
-              :invalid="showError('start')"
-              @update:model-value="onFirstPeriodChange"
+              :invalid="invalid"
             />
-            <Select v-else :model-value="firstPeriod" :disabled="locked" @update:model-value="onFirstPeriodChange(String($event))">
-              <SelectTrigger class="w-full" aria-labelledby="contest-first-period-label" :class="showError('start') ? 'border-destructive' : ''">
-                <SelectValue />
+            <Select v-else v-model="lastPeriod">
+              <SelectTrigger v-bind="field" class="w-full">
+                <SelectValue :placeholder="t('common.select')" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem v-for="o in firstPeriodOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
+                <SelectItem v-for="o in lastPeriodOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
               </SelectContent>
             </Select>
-            <p v-if="showError('start')" class="text-xs text-destructive">{{ getFieldError('start') }}</p>
-            <p v-else-if="periodBounds(firstPeriod)" class="text-xs text-muted-foreground">{{ periodBounds(firstPeriod) }}</p>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center gap-2">
-              <Checkbox id="contest-open-ended" v-model="openEnded" />
-              <Label for="contest-open-ended" class="font-normal">{{ t('contests.openEnded') }}</Label>
-            </div>
-            <template v-if="!openEnded">
-              <Label :for="recurrence === 'WEEKLY' ? 'contest-last-period' : undefined" :id="recurrence === 'WEEKLY' ? undefined : 'contest-last-period-label'" class="pt-1">
-                {{ t(`contests.lastPeriod.${recurrence}`) }}
-              </Label>
-              <DateTimePicker
-                v-if="recurrence === 'WEEKLY'"
-                id="contest-last-period"
-                v-model="lastPeriod"
-                :min-date="weeklyLastMinDate"
-                :week-starts-on="1"
-                :invalid="showError('end')"
-              />
-              <Select v-else v-model="lastPeriod">
-                <SelectTrigger class="w-full" aria-labelledby="contest-last-period-label" :class="showError('end') ? 'border-destructive' : ''">
-                  <SelectValue :placeholder="t('common.select')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="o in lastPeriodOptions" :key="o.value" :value="o.value">{{ o.label }}</SelectItem>
-                </SelectContent>
-              </Select>
-              <p v-if="showError('end')" class="text-xs text-destructive">{{ getFieldError('end') }}</p>
-              <p v-else-if="periodBounds(lastPeriod)" class="text-xs text-muted-foreground">{{ periodBounds(lastPeriod) }}</p>
-            </template>
-          </div>
-        </template>
-
-        <div class="space-y-2">
-          <Label id="contest-grace-label">{{ t('contests.grace') }}</Label>
-          <SegmentedControl v-model="graceHours" :options="graceOptions" aria-labelledby="contest-grace-label" />
-          <p class="text-xs text-muted-foreground">{{ t('contests.graceHelp') }}</p>
+          </FormField>
         </div>
+      </template>
 
-        <Separator />
+      <FormField id="contest-grace" v-slot="{ labelId }" :label="t('contests.grace')" :hint="t('contests.graceHelp')" group>
+        <SegmentedControl v-model="graceHours" :options="graceOptions" :aria-labelledby="labelId" />
+      </FormField>
 
-        <!-- Certificate -->
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-          <Award class="h-4 w-4" aria-hidden="true" />
-          {{ t('contests.sectionCertificate') }}
-        </h3>
+      <Separator />
 
-        <p v-if="organizerId && !isLoadingTemplates && templates.length === 0" class="text-xs text-amber-600 dark:text-amber-500 flex items-center gap-1">
-          <AlertTriangle class="h-3 w-3 shrink-0" aria-hidden="true" />
-          <span>
-            {{ t('contests.noTemplates') }}
-            <RouterLink :to="`/branches/${organizerId}`" class="underline underline-offset-2 hover:text-foreground">{{ t('contests.addTemplate') }}</RouterLink>
-          </span>
-        </p>
+      <!-- Certificate -->
+      <SectionHeader :icon="Award" :title="t('contests.sectionCertificate')" />
 
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-2 text-sm">
-            <Checkbox id="contest-rank" v-model="rankEnabled" :disabled="locked" :aria-label="t('contests.rankAria')" />
-            <label for="contest-rank" class="cursor-pointer select-none">{{ t('contests.rankBefore') }}</label>
-            <Input
-              v-model.number="rankCount"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              max="10"
-              class="h-8 w-16 text-center"
-              :aria-label="t('contests.rankCountAria')"
-              :disabled="locked || !rankEnabled"
-              :class="showError('rankCount') ? 'border-destructive' : ''"
-            />
-            <label for="contest-rank" class="cursor-pointer select-none">{{ t('contests.rankAfter') }}</label>
-          </div>
-          <p v-if="showError('rankCount')" class="text-xs text-destructive">{{ getFieldError('rankCount') }}</p>
-          <div v-if="rankEnabled" class="space-y-2 pl-6">
-            <Select v-model="rankTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
-              <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('rankTemplate') ? 'border-destructive' : ''">
-                <SelectValue :placeholder="t('contests.selectTemplate')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <p v-if="showError('rankTemplate')" class="text-xs text-destructive">{{ getFieldError('rankTemplate') }}</p>
-            <p class="text-xs text-muted-foreground">{{ t('contests.tieNote') }}</p>
-          </div>
+      <AlertBanner v-if="organizerId && !isLoadingTemplates && templates.length === 0" tone="warning" size="sm">
+        {{ t('contests.noTemplates') }}
+        <RouterLink :to="`/branches/${organizerId}`" class="underline underline-offset-2 hover:text-foreground">{{ t('contests.addTemplate') }}</RouterLink>
+      </AlertBanner>
+
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <Checkbox id="contest-rank" v-model="rankEnabled" :disabled="locked" :aria-label="t('contests.rankAria')" />
+          <label for="contest-rank" class="cursor-pointer select-none">{{ t('contests.rankBefore') }}</label>
+          <Input
+            v-model.number="rankCount"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            max="10"
+            class="h-8 w-16 text-center"
+            :aria-label="t('contests.rankCountAria')"
+            :disabled="locked || !rankEnabled"
+            :class="showError('rankCount') ? 'border-destructive' : ''"
+          />
+          <label for="contest-rank" class="cursor-pointer select-none">{{ t('contests.rankAfter') }}</label>
         </div>
-
-        <div class="space-y-2">
-          <div class="flex flex-wrap items-center gap-2 text-sm">
-            <Checkbox id="contest-threshold" v-model="thresholdEnabled" :disabled="locked" :aria-label="t('contests.thresholdAria')" />
-            <Input
-              v-model.number="thresholdValue"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              class="h-8 w-20 text-center"
-              :aria-label="t('contests.thresholdValueAria')"
-              :disabled="locked || !thresholdEnabled"
-              :class="showError('thresholdValue') ? 'border-destructive' : ''"
-            />
-            <label for="contest-threshold" class="cursor-pointer select-none">{{ t('contests.thresholdAfter') }}</label>
-          </div>
-          <p v-if="showError('thresholdValue')" class="text-xs text-destructive">{{ getFieldError('thresholdValue') }}</p>
-          <div v-if="thresholdEnabled" class="space-y-2 pl-6">
-            <Select v-model="thresholdTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
-              <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('thresholdTemplate') ? 'border-destructive' : ''">
-                <SelectValue :placeholder="t('contests.selectTemplate')" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
-              </SelectContent>
-            </Select>
-            <p v-if="showError('thresholdTemplate')" class="text-xs text-destructive">{{ getFieldError('thresholdTemplate') }}</p>
-          </div>
+        <p v-if="showError('rankCount')" class="text-xs text-destructive">{{ getFieldError('rankCount') }}</p>
+        <div v-if="rankEnabled" class="space-y-2 pl-6">
+          <Select v-model="rankTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
+            <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('rankTemplate') ? 'border-destructive' : ''">
+              <SelectValue :placeholder="t('contests.selectTemplate')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p v-if="showError('rankTemplate')" class="text-xs text-destructive">{{ getFieldError('rankTemplate') }}</p>
+          <p class="text-xs text-muted-foreground">{{ t('contests.tieNote') }}</p>
         </div>
+      </div>
 
-        <p v-if="showError('certificate')" class="text-xs text-destructive">{{ getFieldError('certificate') }}</p>
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :disabled="isLoading || isLoadingOrganizers">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isLoading ? t('common.loading') : isEdit ? t('common.save') : t('contests.createButton') }}
-          </Button>
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center gap-2 text-sm">
+          <Checkbox id="contest-threshold" v-model="thresholdEnabled" :disabled="locked" :aria-label="t('contests.thresholdAria')" />
+          <Input
+            v-model.number="thresholdValue"
+            type="number"
+            inputmode="numeric"
+            min="1"
+            class="h-8 w-20 text-center"
+            :aria-label="t('contests.thresholdValueAria')"
+            :disabled="locked || !thresholdEnabled"
+            :class="showError('thresholdValue') ? 'border-destructive' : ''"
+          />
+          <label for="contest-threshold" class="cursor-pointer select-none">{{ t('contests.thresholdAfter') }}</label>
         </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+        <p v-if="showError('thresholdValue')" class="text-xs text-destructive">{{ getFieldError('thresholdValue') }}</p>
+        <div v-if="thresholdEnabled" class="space-y-2 pl-6">
+          <Select v-model="thresholdTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
+            <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('thresholdTemplate') ? 'border-destructive' : ''">
+              <SelectValue :placeholder="t('contests.selectTemplate')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
+            </SelectContent>
+          </Select>
+          <p v-if="showError('thresholdTemplate')" class="text-xs text-destructive">{{ getFieldError('thresholdTemplate') }}</p>
+        </div>
+      </div>
+
+      <p v-if="showError('certificate')" class="text-xs text-destructive">{{ getFieldError('certificate') }}</p>
+    </div>
+  </FormSheet>
 </template>

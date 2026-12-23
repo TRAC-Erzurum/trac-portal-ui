@@ -2,10 +2,10 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { BookOpen, ChevronDown, FileUp, Lock, Pencil, Plus, Trash2, X } from 'lucide-vue-next'
+import { BookOpen, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { api, type ApiError } from '@/lib/api'
@@ -13,6 +13,7 @@ import { translateError } from '@/i18n'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { formatDateTime } from '@/lib/formatters'
 import { parseLocalInput as localDayStart } from '@/lib/local-date-time'
+import { LOGBOOK_ENTRY_STATUS_TONE } from '@/lib/status-tones'
 import { useAuthStore } from '@/stores/auth'
 import LogbookEntrySheet from '@/components/logbook/LogbookEntrySheet.vue'
 import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
@@ -96,11 +97,6 @@ function statusLabelKey(status: LogbookEntryStatus): string {
   }
 }
 
-function statusBadgeClass(status: LogbookEntryStatus): string {
-  if (status === 'UNCONFIRMED') return 'bg-muted text-muted-foreground'
-  return 'bg-emerald-500/20 text-emerald-700 dark:bg-emerald-400/20 dark:text-emerald-300'
-}
-
 /** "59 / 57", "59 / —", or empty when neither report was logged. */
 function rstDisplay(item: LogbookItem): string {
   if (!item.rstSent && !item.rstRcvd) return ''
@@ -142,39 +138,35 @@ async function handleDelete() {
 <template>
   <AppLayout :title="t('nav.logbook')">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:flex-1 lg:min-w-0 flex flex-col gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <DateTimePicker
-              id="logbook-from"
-              v-model="fromDate"
-              :prefix="t('logbook.from')"
-              class="w-full sm:w-52"
-            />
-            <DateTimePicker
-              id="logbook-to"
-              v-model="toDate"
-              :prefix="t('logbook.to')"
-              :min-date="fromDate || undefined"
-              class="w-full sm:w-52"
-            />
-            <Select v-model="statusFilter">
-              <SelectTrigger class="w-full sm:w-auto sm:min-w-[200px]" :aria-label="t('logbook.statusPrefix')">
-                <span class="flex min-w-0 items-center gap-1.5">
-                  <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
-                  <SelectValue />
-                </span>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">{{ t('logbook.filterAll') }}</SelectItem>
-                <SelectItem value="UNCONFIRMED">{{ t('logbook.filterUnconfirmed') }}</SelectItem>
-                <SelectItem value="CONFIRMED">{{ t('logbook.filterConfirmed') }}</SelectItem>
-                <SelectItem value="NET">{{ t('logbook.filterNet') }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div class="trac-top-actions lg:w-auto lg:shrink-0">
+      <FilterBar layout="inline">
+        <DateTimePicker
+          id="logbook-from"
+          v-model="fromDate"
+          :prefix="t('logbook.from')"
+          class="w-full sm:w-52"
+        />
+        <DateTimePicker
+          id="logbook-to"
+          v-model="toDate"
+          :prefix="t('logbook.to')"
+          :min-date="fromDate || undefined"
+          class="w-full sm:w-52"
+        />
+        <Select v-model="statusFilter">
+          <SelectTrigger class="w-full sm:w-auto sm:min-w-[200px]" :aria-label="t('logbook.statusPrefix')">
+            <span class="flex min-w-0 items-center gap-1.5">
+              <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
+              <SelectValue />
+            </span>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('logbook.filterAll') }}</SelectItem>
+            <SelectItem value="UNCONFIRMED">{{ t('logbook.filterUnconfirmed') }}</SelectItem>
+            <SelectItem value="CONFIRMED">{{ t('logbook.filterConfirmed') }}</SelectItem>
+            <SelectItem value="NET">{{ t('logbook.filterNet') }}</SelectItem>
+          </SelectContent>
+        </Select>
+        <template #actions>
           <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
             <FileUp class="h-4 w-4" />
             {{ t('logbook.importAdif') }}
@@ -183,8 +175,8 @@ async function handleDelete() {
             <Plus class="h-4 w-4" />
             {{ t('logbook.addEntry') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <p v-if="!isLoading && (total > 0 || items.length > 0)" class="text-sm text-muted-foreground">
         {{ items.length }}/{{ total }} {{ t('logbook.nameEntity') }}
@@ -197,10 +189,8 @@ async function handleDelete() {
       </div>
 
       <!-- Empty -->
-      <div v-else-if="items.length === 0" class="py-8 text-center">
-        <BookOpen class="h-10 w-10 mx-auto text-muted-foreground mb-3" aria-hidden="true" />
-        <p class="text-sm text-muted-foreground mb-4">{{ t('logbook.empty') }}</p>
-        <div class="flex items-center justify-center gap-2">
+      <EmptyState v-else-if="items.length === 0" :icon="BookOpen" :message="t('logbook.empty')">
+        <template #action>
           <Button variant="outline" class="trac-page-action-btn" @click="openCreate">
             <Plus class="h-4 w-4" />
             {{ t('logbook.addEntry') }}
@@ -209,8 +199,8 @@ async function handleDelete() {
             <FileUp class="h-4 w-4" />
             {{ t('logbook.importAdif') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </EmptyState>
 
       <!-- Desktop table -->
       <template v-else>
@@ -243,9 +233,7 @@ async function handleDelete() {
               <td class="px-3 py-2">{{ modeDisplay(item) }}</td>
               <td class="px-3 py-2 whitespace-nowrap">{{ rstDisplay(item) || '—' }}</td>
               <td class="px-3 py-2">
-                <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium', statusBadgeClass(item.status)]">
-                  {{ t(statusLabelKey(item.status)) }}
-                </span>
+                <StatusBadge :tone="LOGBOOK_ENTRY_STATUS_TONE[item.status]">{{ t(statusLabelKey(item.status)) }}</StatusBadge>
               </td>
               <td class="px-3 py-2">
                 <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
@@ -271,9 +259,7 @@ async function handleDelete() {
               <div class="font-medium">{{ item.counterpartCallSign }}</div>
               <div class="text-xs text-muted-foreground">{{ formatDateTime(item.qsoAt, locale) }}</div>
             </div>
-            <span :class="['inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium shrink-0', statusBadgeClass(item.status)]">
-              {{ t(statusLabelKey(item.status)) }}
-            </span>
+            <StatusBadge class="shrink-0" :tone="LOGBOOK_ENTRY_STATUS_TONE[item.status]">{{ t(statusLabelKey(item.status)) }}</StatusBadge>
           </div>
           <template v-if="item.netName">
             <router-link v-if="canOpenNet && item.netId" :to="`/nets/${item.netId}`" class="text-xs text-muted-foreground hover:underline block">
@@ -301,34 +287,23 @@ async function handleDelete() {
       </template>
 
       <div v-if="hasMore && !isLoading" class="flex justify-center pt-4">
-        <Button variant="outline" class="trac-load-more-btn" :disabled="isLoadingMore" @click="loadMore">
-          <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-          {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-        </Button>
+        <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
       </div>
 
       <!-- Room above the mobile bottom navigation -->
       <div class="pb-16 lg:pb-0" aria-hidden="true" />
     </div>
 
-    <Dialog :open="deletingEntry !== null" @update:open="(v: boolean) => { if (!v) deletingEntry = null }">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('common.delete') }}</DialogTitle>
-          <DialogDescription>{{ t('logbook.deleteConfirm') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" :disabled="isDeleting" @click="deletingEntry = null">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button variant="outline" class="trac-btn-destructive-outlined" :disabled="isDeleting" @click="handleDelete">
-            <Trash2 class="h-4 w-4" />
-            {{ isDeleting ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      :open="deletingEntry !== null"
+      :title="t('common.delete')"
+      :description="t('logbook.deleteConfirm')"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeleting"
+      @update:open="deletingEntry = null"
+      @confirm="handleDelete"
+    />
 
     <LogbookEntrySheet v-model:open="showEntrySheet" :entry="editingEntry" @saved="fetchLogbook(true)" />
     <ImportAdifSheet v-model:open="showImportSheet" @imported="fetchLogbook(true)" />
