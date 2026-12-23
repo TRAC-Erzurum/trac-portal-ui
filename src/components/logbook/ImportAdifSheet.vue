@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { FileText, Upload } from 'lucide-vue-next'
 import { FormSheet, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import type { LogbookImportResponse } from '@/types/logbook'
@@ -131,23 +132,20 @@ async function handleImport() {
       </p>
       <div v-if="result.skipped.length > 0" class="space-y-2">
         <SectionHeader size="sm" as="h4" class="mb-0" :title="t('logbook.importSkippedTitle')" />
-        <div class="max-h-72 overflow-auto border rounded-md">
-          <table class="w-full text-xs text-left">
-            <thead class="bg-muted sticky top-0">
-              <tr>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('logbook.importColumnRecord') }}</th>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('logbook.importColumnCallSign') }}</th>
-                <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('logbook.importColumnReason') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="item in result.skipped" :key="`${item.record}-${item.callSign}`" class="hover:bg-muted/50 transition-colors">
-                <td class="px-2 py-2 border-b">{{ item.record }}</td>
-                <td class="px-2 py-2 border-b font-medium">{{ item.callSign }}</td>
-                <td class="px-2 py-2 border-b">{{ te(`logbook.importReasons.${item.reason}`) ? t(`logbook.importReasons.${item.reason}`) : t('logbook.importReasons.failed') }}</td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="max-h-72 space-y-2 overflow-y-auto">
+          <Card v-for="item in result.skipped" :key="`${item.record}-${item.callSign}`" compact>
+            <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              <span class="min-w-0 font-medium wrap-anywhere">{{ item.callSign }}</span>
+              <span class="min-w-0 wrap-anywhere">
+                <span class="text-muted-foreground">{{ t('logbook.importColumnRecord') }}:</span>
+                {{ item.record }}
+              </span>
+              <span class="min-w-0 wrap-anywhere">
+                <span class="text-muted-foreground">{{ t('logbook.importColumnReason') }}:</span>
+                {{ te(`logbook.importReasons.${item.reason}`) ? t(`logbook.importReasons.${item.reason}`) : t('logbook.importReasons.failed') }}
+              </span>
+            </div>
+          </Card>
         </div>
       </div>
     </div>

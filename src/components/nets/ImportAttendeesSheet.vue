@@ -13,6 +13,7 @@ import {
   SheetFooter
 } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -294,29 +295,32 @@ function close() {
         <div v-if="hasValidRows && !result" class="space-y-3 pt-4 border-t">
           <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.previewTitle')" />
           <p class="text-sm">{{ t('attendeeImport.rowCount', { count: rows.length }) }}</p>
-          <div class="max-h-72 overflow-auto border rounded-md">
-            <table class="w-full text-xs text-left">
-              <thead class="bg-muted sticky top-0">
-                <tr>
-                  <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.row') }}</th>
-                  <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.callSign') }}</th>
-                  <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.name') }}</th>
-                  <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.city') }}</th>
-                  <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.district') }}</th>
-                  <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.signal') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="item in rows" :key="item.row" class="hover:bg-muted/50 transition-colors">
-                  <td class="px-2 py-2 border-b">{{ item.row }}</td>
-                  <td class="px-2 py-2 border-b font-medium">{{ item.callSign }}</td>
-                  <td class="px-2 py-2 border-b">{{ item.name ?? '-' }}</td>
-                  <td class="px-2 py-2 border-b">{{ item.city ?? '-' }}</td>
-                  <td class="px-2 py-2 border-b">{{ item.district ?? '-' }}</td>
-                  <td class="px-2 py-2 border-b">{{ item.readability }}/{{ item.signalStrength }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="max-h-72 space-y-2 overflow-y-auto">
+            <Card v-for="item in rows" :key="item.row" compact>
+              <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                <span class="min-w-0 font-medium wrap-anywhere">{{ item.callSign }}</span>
+                <span class="min-w-0 wrap-anywhere">
+                  <span class="text-muted-foreground">{{ t('attendeeImport.columns.row') }}:</span>
+                  {{ item.row }}
+                </span>
+                <span class="min-w-0 wrap-anywhere">
+                  <span class="text-muted-foreground">{{ t('attendeeImport.columns.name') }}:</span>
+                  {{ item.name ?? '-' }}
+                </span>
+                <span class="min-w-0 wrap-anywhere">
+                  <span class="text-muted-foreground">{{ t('attendeeImport.columns.city') }}:</span>
+                  {{ item.city ?? '-' }}
+                </span>
+                <span class="min-w-0 wrap-anywhere">
+                  <span class="text-muted-foreground">{{ t('attendeeImport.columns.district') }}:</span>
+                  {{ item.district ?? '-' }}
+                </span>
+                <span class="min-w-0 wrap-anywhere">
+                  <span class="text-muted-foreground">{{ t('attendeeImport.columns.signal') }}:</span>
+                  {{ item.readability }}/{{ item.signalStrength }}
+                </span>
+              </div>
+            </Card>
           </div>
         </div>
 
@@ -328,23 +332,20 @@ function close() {
           </p>
           <div v-if="result.skipped.length > 0" class="space-y-2">
             <SectionHeader size="sm" as="h4" class="mb-0" :title="t('attendeeImport.skippedTitle')" />
-            <div class="max-h-72 overflow-auto border rounded-md">
-              <table class="w-full text-xs text-left">
-                <thead class="bg-muted sticky top-0">
-                  <tr>
-                    <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.row') }}</th>
-                    <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.callSign') }}</th>
-                    <th scope="col" class="px-2 py-2 border-b whitespace-nowrap">{{ t('attendeeImport.columns.reason') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr v-for="item in result.skipped" :key="`${item.row}-${item.callSign}`" class="hover:bg-muted/50 transition-colors">
-                    <td class="px-2 py-2 border-b">{{ item.row }}</td>
-                    <td class="px-2 py-2 border-b font-medium">{{ item.callSign }}</td>
-                    <td class="px-2 py-2 border-b">{{ t(`attendeeImport.skipReasons.${item.reason}`) }}</td>
-                  </tr>
-                </tbody>
-              </table>
+            <div class="max-h-72 space-y-2 overflow-y-auto">
+              <Card v-for="item in result.skipped" :key="`${item.row}-${item.callSign}`" compact>
+                <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                  <span class="min-w-0 font-medium wrap-anywhere">{{ item.callSign }}</span>
+                  <span class="min-w-0 wrap-anywhere">
+                    <span class="text-muted-foreground">{{ t('attendeeImport.columns.row') }}:</span>
+                    {{ item.row }}
+                  </span>
+                  <span class="min-w-0 wrap-anywhere">
+                    <span class="text-muted-foreground">{{ t('attendeeImport.columns.reason') }}:</span>
+                    {{ t(`attendeeImport.skipReasons.${item.reason}`) }}
+                  </span>
+                </div>
+              </Card>
             </div>
           </div>
         </div>

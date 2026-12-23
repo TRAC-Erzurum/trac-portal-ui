@@ -156,7 +156,7 @@ const hasFooter = computed(() => !!slots.footer)
           v-show="panel === 'write'"
           role="toolbar"
           :aria-label="t('feedback.toolbarAria')"
-          class="-mx-1 flex max-w-full flex-nowrap items-center justify-end gap-px overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible"
+          class="flex max-w-full flex-wrap items-center justify-end gap-px"
         >
           <IconButton
             :label="t('feedback.toolbarHeading')"
@@ -312,7 +312,8 @@ const hasFooter = computed(() => !!slots.footer)
   padding: 0.75rem;
   border-radius: 0.375rem;
   background: hsl(var(--muted));
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-size: 0.8125rem;
 }
 .feedback-md-preview-inner :deep(pre code) {

@@ -1549,7 +1549,7 @@ onMounted(() => {
             {{ tutorialTitle }}
           </DialogTitle>
         </DialogHeader>
-        <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+        <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
         <DialogFooter>
           <Button variant="outline" @click="showTutorialDialog = false">
             {{ t('common.close') }}

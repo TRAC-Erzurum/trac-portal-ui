@@ -196,14 +196,14 @@ onBeforeUnmount(() => {
       v-if="showDropdown"
       :id="id ? `${id}-listbox` : undefined"
       role="listbox"
-      class="border-input bg-popover text-popover-foreground absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border py-1 shadow-md"
+      class="border-input bg-popover text-popover-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto overflow-x-hidden rounded-md border py-1 shadow-md"
     >
       <li
         v-for="(opt, idx) in filteredOptions"
         :key="opt"
         role="option"
         :aria-selected="idx === highlightedIndex"
-        class="relative flex cursor-pointer select-none items-center rounded-md px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground"
+        class="relative flex cursor-pointer select-none items-center rounded-md px-3 py-2 text-sm wrap-anywhere outline-none hover:bg-accent hover:text-accent-foreground"
         :class="{ 'bg-accent text-accent-foreground': idx === highlightedIndex }"
         @mousedown.prevent="handleOptionClick(opt)"
       >

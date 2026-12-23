@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import VueTurnstile from 'vue-turnstile'
+import { useMediaQuery } from '@vueuse/core'
 import { useThemeStore } from '@/stores/theme'
 
 const model = defineModel<string>({ default: '' })
@@ -16,16 +17,20 @@ const theme = computed(() => {
   return themeStore.mode
 })
 
+// Turnstile reads its size once at render; the key re-renders it when the breakpoint changes.
+const isSmUp = useMediaQuery('(min-width: 640px)')
+const size = computed(() => (isSmUp.value ? 'normal' : 'compact'))
+
 defineExpose({ isEnabled: !!siteKey })
 </script>
 
 <template>
-  <div v-if="!!siteKey" class="w-full min-w-0 max-w-full overflow-x-auto">
-    <VueTurnstile
-      :site-key="siteKey"
-      v-model="model"
-      :theme="theme"
-      size="flexible"
-    />
-  </div>
+  <VueTurnstile
+    v-if="!!siteKey"
+    :key="size"
+    :site-key="siteKey"
+    v-model="model"
+    :theme="theme"
+    :size="size"
+  />
 </template>
