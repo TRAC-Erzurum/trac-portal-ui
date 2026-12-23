@@ -7,8 +7,8 @@ import { Building2, Check, CheckCircle2, ChevronRight, Key, Radio, X } from 'luc
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { EmptyState, FormField, FormSheet, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useConfirm, useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
@@ -76,12 +76,14 @@ const passwordResetRequests = ref<PasswordResetRequest[]>([])
 const callSignRequests = ref<AdminCallSignRequest[]>([])
 const callSignConflictIds = ref<Record<string, boolean>>({})
 const processingCallSignId = ref<string | null>(null)
-const showRejectCallSignDialog = ref(false)
-const pendingRejectCallSignId = ref<string | null>(null)
-const callSignRejectReason = ref('')
+type RejectTarget =
+  | { kind: 'callSign'; requestId: string }
+  | { kind: 'membership'; branchId: string; membershipId: string }
+const showRejectSheet = ref(false)
+const rejectTarget = ref<RejectTarget | null>(null)
+const rejectReasonText = ref('')
 const processingMembershipId = ref<string | null>(null)
 const processingPasswordResetId = ref<string | null>(null)
-const rejectReason = ref<Record<string, string>>({})
 const approveRole = ref<Record<string, string>>({})
 
 const showApprovePwSheet = ref(false)
@@ -128,14 +130,32 @@ async function approveMembership(branchId: string, membershipId: string) {
   }
 }
 
+function openRejectSheet(target: RejectTarget) {
+  rejectTarget.value = target
+  rejectReasonText.value = ''
+  showRejectSheet.value = true
+}
+
+const rejectSheetTitle = computed(() =>
+  rejectTarget.value?.kind === 'membership' ? t('admin.rejectConfirmTitle') : t('admin.callSignRejectConfirmTitle')
+)
+const rejectSheetDescription = computed(() =>
+  rejectTarget.value?.kind === 'membership'
+    ? t('admin.rejectConfirmDescription')
+    : t('admin.callSignRejectConfirmDescription')
+)
+
+function confirmReject() {
+  const target = rejectTarget.value
+  if (!target) return
+  showRejectSheet.value = false
+  rejectTarget.value = null
+  if (target.kind === 'membership') void rejectMembership(target.branchId, target.membershipId)
+  else void rejectCallSignRequest(target.requestId)
+}
+
 async function rejectMembership(branchId: string, membershipId: string) {
-  const confirmed = await confirm({
-    title: t('admin.rejectConfirmTitle'),
-    description: t('admin.rejectConfirmDescription'),
-    confirmLabel: t('admin.reject'),
-  })
-  if (!confirmed) return
-  const reason = rejectReason.value[membershipId] || undefined
+  const reason = rejectReasonText.value || undefined
   processingMembershipId.value = membershipId
   try {
     await api.patch(`/branches/${branchId}/members/${membershipId}/reject`, { rejectionReason: reason })
@@ -252,18 +272,8 @@ async function approveCallSignRequest(r: AdminCallSignRequest) {
   }
 }
 
-function openRejectCallSignDialog(requestId: string) {
-  pendingRejectCallSignId.value = requestId
-  callSignRejectReason.value = ''
-  showRejectCallSignDialog.value = true
-}
-
-async function confirmRejectCallSignRequest() {
-  const requestId = pendingRejectCallSignId.value
-  if (!requestId) return
-  const reason = callSignRejectReason.value.trim() || undefined
-  showRejectCallSignDialog.value = false
-  pendingRejectCallSignId.value = null
+async function rejectCallSignRequest(requestId: string) {
+  const reason = rejectReasonText.value.trim() || undefined
   processingCallSignId.value = requestId
   try {
     await api.post(`/call-sign-requests/${requestId}/reject`, { reason })
@@ -422,21 +432,14 @@ onMounted(fetchPending)
                     {{ t('admin.approve') }}
                   </Button>
                 </div>
-                <!-- Sütun 3 - Satır 1: Red sebebi + Input, Satır 2: Reddet -->
-                <div class="flex flex-col gap-1.5 min-w-0">
-                  <label :for="`reject-reason-${m.id}`" class="text-xs text-muted-foreground">{{ t('memberships.rejectionReason') }}</label>
-                  <Input
-                    :id="`reject-reason-${m.id}`"
-                    v-model="rejectReason[m.id]"
-                    class="h-8 w-full text-xs"
-                    :aria-label="t('admin.rejectionReasonOptional')"
-                  />
+                <!-- Sütun 3: Reddet (gerekçe FormSheet'te sorulur) -->
+                <div class="flex flex-col gap-1.5 min-w-0 sm:self-end">
                   <Button
                     variant="destructive"
                     size="sm"
                     class="h-8 w-full justify-start"
                     :disabled="processingMembershipId === m.id"
-                    @click="rejectMembership(branch.branchId, m.id)"
+                    @click="openRejectSheet({ kind: 'membership', branchId: branch.branchId, membershipId: m.id })"
                   >
                     <X class="size-4" />
                     {{ t('admin.reject') }}
@@ -499,7 +502,7 @@ onMounted(fetchPending)
                 variant="destructive"
                 size="sm"
                 :disabled="processingCallSignId === req.id"
-                @click="openRejectCallSignDialog(req.id)"
+                @click="openRejectSheet({ kind: 'callSign', requestId: req.id })"
               >
                 <X class="size-4" />
                 {{ t('admin.reject') }}
@@ -558,28 +561,24 @@ onMounted(fetchPending)
       </section>
     </div>
 
-    <!-- Call sign reject: a Dialog, not ConfirmDialog, so focus starts on the reason field -->
-    <Dialog :open="showRejectCallSignDialog" @update:open="showRejectCallSignDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('admin.callSignRejectConfirmTitle') }}</DialogTitle>
-          <DialogDescription>{{ t('admin.callSignRejectConfirmDescription') }}</DialogDescription>
-        </DialogHeader>
-        <FormField id="callSignRejectReason" v-slot="{ field }" :label="t('memberships.rejectionReason')">
-          <Input
-            v-bind="field"
-            v-model="callSignRejectReason"
-            :placeholder="t('admin.rejectionReasonOptional')"
-          />
-        </FormField>
-        <DialogFooter>
-          <Button variant="outline" @click="showRejectCallSignDialog = false">{{ t('common.cancel') }}</Button>
-          <Button variant="destructive-solid" @click="confirmRejectCallSignRequest">
-            {{ t('admin.reject') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <!-- Membership and call sign reject: optional reason -->
+    <FormSheet
+      v-model:open="showRejectSheet"
+      size="sm"
+      :title="rejectSheetTitle"
+      :description="rejectSheetDescription"
+      :submit-label="t('admin.reject')"
+      destructive
+      @submit="confirmReject"
+    >
+      <FormField id="rejectReason" v-slot="{ field }" :label="t('memberships.rejectionReason')">
+        <Textarea
+          v-bind="field"
+          v-model="rejectReasonText"
+          :placeholder="t('admin.rejectionReasonOptional')"
+        />
+      </FormField>
+    </FormSheet>
 
     <!-- Password reset approve: set temporary password -->
     <FormSheet

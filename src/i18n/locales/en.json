@@ -737,7 +737,7 @@
     "pending": "Pending Approval",
     "rejected": "Rejected",
     "rejectedReasonDescription": "Reason for rejection (provided by the branch):",
-    "rejectionReason": "Rejection Reason",
+    "rejectionReason": "Rejection reason",
     "requestSent": "Your application has been sent",
     "searchPlaceholder": "Search branch name..."
   },
