@@ -96,6 +96,7 @@ const hasData = computed(() => monthlyData.value.length > 0)
     :title="t('dashboard.stats.monthlyParticipantsTitle')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
     :icon="Users"
     :height="hasData ? 'md' : undefined"
   >

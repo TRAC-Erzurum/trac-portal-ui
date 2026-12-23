@@ -2,15 +2,16 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Award, Download, Loader2, UserRoundSearch } from 'lucide-vue-next'
+import { Award, Download, UserRoundSearch } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { EmptyState, SearchInput, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useAuthStore } from '@/stores/auth'
-import { api, API_BASE, type ApiError } from '@/lib/api'
+import { api, API_BASE } from '@/lib/api'
 import { debounce } from '@/lib/utils'
 import { formatCallSign } from '@/lib/formatters'
 import { getFilenameFromContentDisposition } from '@/lib/content-disposition'
@@ -54,6 +55,7 @@ const selectedOperator = ref<SelectedOperator | null>(null)
 const certificates = ref<OperatorCertificateItem[]>([])
 const isSearchingOperators = ref(false)
 const isLoadingCertificates = ref(false)
+const certificatesFailed = ref(false)
 const isDownloadingAll = ref(false)
 const certificatePreviewDialogCert = ref<OperatorCertificateItem | null>(null)
 
@@ -83,6 +85,7 @@ const getDisplayName = (op: OperatorSearchResult) => op.fullName?.trim() || ''
 const loadCertificatesForOperator = async (operatorId: string) => {
   const token = certificateListGuard.beginReplace()
   isLoadingCertificates.value = true
+  certificatesFailed.value = false
   resetCertificatePreviews()
   try {
     const items = await api.get<OperatorCertificateItem[]>(`/operator/${operatorId}/certificates`)
@@ -93,8 +96,7 @@ const loadCertificatesForOperator = async (operatorId: string) => {
     if (!certificateListGuard.isCurrent(token)) return
     certificates.value = []
     resetCertificatePreviews()
-    const error = e as ApiError
-    toast.error(translateError(error.message || 'error.serverError'))
+    certificatesFailed.value = true
   } finally {
     if (certificateListGuard.isCurrent(token)) {
       isLoadingCertificates.value = false
@@ -235,7 +237,8 @@ const downloadAllCertificates = async () => {
             size="sm"
             class="self-start whitespace-nowrap lg:self-auto"
             :loading="isDownloadingAll"
-            :disabled="isLoadingCertificates || !certificates.length"
+            v-if="certificates.length"
+            :disabled="isLoadingCertificates"
             @click="downloadAllCertificates"
           >
             <Download class="size-4" />
@@ -250,8 +253,7 @@ const downloadAllCertificates = async () => {
           <div class="flex items-center gap-2 border-b px-4 py-3 text-sm font-medium text-muted-foreground">
             <UserRoundSearch class="size-4" />
             <span>{{ t('certificates.searchResults') }}</span>
-            <span v-if="isSearchingOperators" class="ml-auto inline-flex items-center gap-2 text-xs">
-              <Loader2 class="size-3.5 animate-spin" />
+            <span v-if="isSearchingOperators" class="ml-auto text-xs">
               {{ t('certificates.loadingOperators') }}
             </span>
           </div>
@@ -288,16 +290,22 @@ const downloadAllCertificates = async () => {
           <div
             v-for="i in 6"
             :key="i"
-            class="animate-pulse overflow-hidden rounded-lg border bg-card"
+            class="overflow-hidden rounded-lg border bg-card"
           >
-            <div class="aspect-[4/3] bg-muted/40"></div>
+            <Skeleton class="aspect-[4/3] w-full rounded-none" />
             <div class="space-y-2 p-4">
-              <div class="h-4 w-2/3 rounded-md bg-muted"></div>
-              <div class="h-3 w-1/2 rounded-md bg-muted"></div>
-              <div class="h-10 rounded-lg bg-muted/70"></div>
+              <Skeleton class="h-4 w-2/3" />
+              <Skeleton class="h-3 w-1/2" />
+              <Skeleton class="h-10 rounded-lg" />
             </div>
           </div>
         </div>
+
+        <EmptyState
+          v-else-if="certificatesFailed"
+          variant="error"
+          @retry="selectedOperator && loadCertificatesForOperator(selectedOperator.id)"
+        />
 
         <EmptyState
           v-else-if="certificates.length === 0"

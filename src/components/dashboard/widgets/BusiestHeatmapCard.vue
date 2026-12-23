@@ -147,6 +147,7 @@ const hasData = computed(() => bubbleData.value.total > 0)
     :title="t('dashboard.stats.busiestHeatmapTitle')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
     :icon="Clock"
     :height="hasData ? 'lg' : undefined"
   >

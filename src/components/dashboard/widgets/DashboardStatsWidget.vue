@@ -3,7 +3,9 @@ import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BarChart3, Radio, TrendingUp, Users } from 'lucide-vue-next'
 import DashboardWidget from './DashboardWidget.vue'
+import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
+import EmptyState from '@/components/shared/EmptyState.vue'
 
 interface PersonalStats {
   attendedNets: number
@@ -21,14 +23,17 @@ const { t } = useI18n()
 const isLoading = ref(true)
 const stats = ref<PersonalStats>({ attendedNets: 0, managedNets: 0, streak: 0 })
 
+const loadFailed = ref(false)
+
 async function fetchStats() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const data = await api.get<PersonalStats | PersonalStatsBranchAware>('/dashboard/nets/personal')
     stats.value = 'global' in data ? data.global : data
   } catch (e) {
     console.error('Failed to fetch personal stats:', e)
-    stats.value = { attendedNets: 0, managedNets: 0, streak: 0 }
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -45,10 +50,11 @@ onMounted(() => {
     <div class="h-full flex items-center p-3">
       <div v-if="isLoading" class="w-full grid grid-cols-3 gap-2 sm:gap-3">
         <div v-for="i in 3" :key="i" class="p-3 rounded-lg border bg-background space-y-2">
-          <div class="h-7 w-10 bg-muted animate-pulse rounded-md mx-auto" />
-          <div class="h-3 w-14 bg-muted animate-pulse rounded-md mx-auto" />
+          <Skeleton class="h-7 w-10 mx-auto" />
+          <Skeleton class="h-3 w-14 mx-auto" />
         </div>
       </div>
+      <EmptyState v-else-if="loadFailed" compact variant="error" class="w-full" @retry="fetchStats" />
       <div v-else class="w-full grid grid-cols-3 gap-2 sm:gap-3">
         <div class="p-3 rounded-lg border bg-background text-center">
           <div class="flex items-center justify-center gap-1 text-xl font-bold">

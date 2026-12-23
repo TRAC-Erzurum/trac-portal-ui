@@ -7,6 +7,7 @@ import { SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface LeaderboardEntry {
   rank: number
@@ -174,8 +175,8 @@ const setPeriod = (p: Period) => {
   <component :is="props.flat ? 'div' : 'section'" :class="props.flat ? '' : 'rounded-lg border bg-background p-4'">
     <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-4 gap-3">
       <div v-for="i in 4" :key="i" class="p-4 rounded-lg border space-y-2">
-        <div class="h-4 w-16 bg-muted animate-pulse rounded-md" />
-        <div class="h-8 w-12 bg-muted animate-pulse rounded-md" />
+        <Skeleton class="h-4 w-16" />
+        <Skeleton class="h-8 w-12" />
       </div>
     </div>
 

@@ -272,6 +272,8 @@ const CERTIFICATE_BOX_FRAME_CLASS =
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
+    <p v-if="!imagePath" class="text-xs text-muted-foreground">{{ t('certificates.uploadImageFirst') }}</p>
+    <p v-else-if="availablePlaceholderKeys.length === 0" class="text-xs text-muted-foreground">{{ t('certificates.allPlaceholdersAdded') }}</p>
 
     <!-- Element list -->
     <div v-if="elements.length > 0" class="space-y-3">

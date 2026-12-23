@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner'
 import { RefreshCw, RotateCcw } from 'lucide-vue-next'
 import { DetailSheet, EmptyState, FormField, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -93,8 +94,11 @@ async function refresh() {
   historyTotal.value = res.total
 }
 
+const loadFailed = ref(false)
+
 async function load() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     const view = await api.get<DisasterPublishing>(`/disaster/${props.disasterId}/publishing`)
     state.value = view
@@ -105,8 +109,8 @@ async function load() {
       history.value = []
       historyTotal.value = 0
     }
-  } catch (e) {
-    toast.error(translateError((e as ApiError).message))
+  } catch {
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -224,8 +228,10 @@ function statusLabel(item: PublicationHistoryItem): string {
     :description="t('publishing.disaster.description')"
     @update:open="emit('update:open', $event)"
   >
-    <div v-if="isLoading || !state" class="space-y-3">
-      <div v-for="i in 4" :key="i" class="h-10 rounded-md bg-muted/40 animate-pulse" />
+    <EmptyState v-if="loadFailed" compact variant="error" @retry="load" />
+
+    <div v-else-if="isLoading || !state" class="space-y-3">
+      <Skeleton v-for="i in 4" :key="i" class="h-10" />
     </div>
 
     <div v-else class="space-y-8">

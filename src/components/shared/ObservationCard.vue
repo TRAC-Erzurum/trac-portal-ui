@@ -327,6 +327,7 @@ function openPhoto(photos: ObservationPhoto[], index: number) {
               {{ entry.contradictCount }}
             </Button>
           </div>
+          <p v-if="!readOnly && entry.isOwn" class="mt-1 text-xs text-muted-foreground">{{ t('disaster.cannotVoteOwn') }}</p>
           <div v-if="entry.photos.length > 0" class="mt-2 flex flex-wrap gap-2">
             <button
               v-for="(photo, index) in entry.photos"

@@ -18,7 +18,7 @@ import {
 } from '@/components/shared'
 import ImportOperatorsSheet from '@/components/operators/ImportOperatorsSheet.vue'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
-import { api } from '@/lib/api'
+import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { type UserRole } from '@/lib/ui-helpers'
 import { translateError } from '@/i18n'
@@ -56,6 +56,7 @@ type MembershipFilter = 'all' | 'registered' | 'unregistered'
 const operators = ref<Operator[]>([])
 const total = ref(0)
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const isLoadingMore = ref(false)
 const isImportSheetOpen = ref(false)
 const search = ref('')
@@ -79,6 +80,7 @@ const fetchOperators = async (append = false) => {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -106,7 +108,13 @@ const fetchOperators = async (append = false) => {
     if (!operatorsListGuard.isCurrent(token)) {
       return
     }
-    console.error('Failed to fetch operators:', error)
+    if (append) toast.error(translateError((error as ApiError).message))
+    else {
+      operators.value = []
+      total.value = 0
+      hasMore.value = false
+      loadFailed.value = true
+    }
   } finally {
     if (operatorsListGuard.isCurrent(token)) {
       isLoading.value = false
@@ -211,9 +219,10 @@ onMounted(() => {
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <OperatorCardSkeleton v-for="i in 6" :key="i" />
+        <OperatorCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
 
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchOperators()" />
       <EmptyState v-else-if="operators.length === 0" :message="t('operators.noResults')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -239,7 +248,7 @@ onMounted(() => {
         />
       </div>
 
-      <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
+      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
         <p v-if="!isLoading && (total > 0 || operators.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
           {{ operators.length }}/{{ total }} {{ t('operators.name') }}
         </p>

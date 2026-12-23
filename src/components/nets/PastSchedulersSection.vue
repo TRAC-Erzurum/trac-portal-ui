@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
 import { EmptyState, LoadMoreButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import SchedulerCard from '@/components/nets/SchedulerCard.vue'
 import { useAsyncStaleGuard } from '@/composables'
 import { api } from '@/lib/api'
@@ -79,11 +80,14 @@ const fetchTotal = async () => {
   }
 }
 
+const loadFailed = ref(false)
+
 const fetchList = async (append = false) => {
   const token = append ? listGuard.beginAppend() : listGuard.beginReplace()
   if (append) {
     isLoadingMore.value = true
   } else {
+    loadFailed.value = false
     isLoading.value = true
   }
   try {
@@ -98,7 +102,10 @@ const fetchList = async (append = false) => {
     listLoaded.value = true
   } catch {
     if (!listGuard.isCurrent(token)) return
-    if (!append) items.value = []
+    if (!append) {
+      items.value = []
+      loadFailed.value = true
+    }
     hasMore.value = false
   } finally {
     if (listGuard.isCurrent(token)) {
@@ -144,9 +151,10 @@ watch(
     </Button>
 
     <div v-show="expanded" :id="PANEL_ID" class="mt-3">
-      <div v-if="isLoading" class="py-4 text-sm text-muted-foreground">
-        {{ t('common.loading') }}
+      <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+        <Skeleton v-for="i in 3" :key="i" class="h-32 rounded-lg" />
       </div>
+      <EmptyState v-else-if="loadFailed" compact variant="error" @retry="fetchList()" />
       <EmptyState v-else-if="items.length === 0" compact :message="t('common.noResults')" />
       <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
         <SchedulerCard
@@ -158,7 +166,7 @@ watch(
           @updated="emit('updated')"
         />
       </div>
-      <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-4">
+      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-4">
         <p v-if="items.length > 0" class="text-sm text-muted-foreground order-2 lg:order-1">
           {{ items.length }}/{{ total }} {{ t('scheduler.name') }}
         </p>

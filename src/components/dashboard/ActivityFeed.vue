@@ -3,6 +3,7 @@ import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables'
 import { Radio, UserPlus, Activity as ActivityIcon } from 'lucide-vue-next'
 import { EmptyState, LoadMoreButton, SectionHeader } from '@/components/shared'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface Activity {
   id: string
@@ -20,16 +21,19 @@ interface Props {
   isLoading?: boolean
   hasMore?: boolean
   isLoadingMore?: boolean
+  loadFailed?: boolean
 }
 
 withDefaults(defineProps<Props>(), {
   isLoading: false,
   hasMore: false,
   isLoadingMore: false,
+  loadFailed: false,
 })
 
 const emit = defineEmits<{
   loadMore: []
+  retry: []
 }>()
 
 const { t } = useI18n()
@@ -87,12 +91,14 @@ const getActivityText = (activity: Activity) => {
     
     <div v-if="isLoading" class="space-y-3 shrink-0">
       <div v-for="i in 3" :key="i" class="flex items-center gap-3">
-        <div class="size-2 bg-muted rounded-full" />
-        <div class="h-4 flex-1 bg-muted animate-pulse rounded-md" />
-        <div class="h-4 w-16 bg-muted animate-pulse rounded-md" />
+        <Skeleton class="size-2 rounded-full" />
+        <Skeleton class="h-4 flex-1" />
+        <Skeleton class="h-4 w-16" />
       </div>
     </div>
     
+    <EmptyState v-else-if="loadFailed && activities.length === 0" compact variant="error" class="shrink-0" @retry="emit('retry')" />
+
     <EmptyState v-else-if="activities.length === 0" compact class="shrink-0" :message="t('dashboard.noActivity')" />
     
     <template v-else>
@@ -115,8 +121,8 @@ const getActivityText = (activity: Activity) => {
         </div>
 
         <div v-if="isLoadingMore" class="flex items-center gap-3 py-2">
-          <div class="size-4 bg-muted animate-pulse rounded-md" />
-          <div class="h-4 flex-1 bg-muted animate-pulse rounded-md" />
+          <Skeleton class="size-4" />
+          <Skeleton class="h-4 flex-1" />
         </div>
 
         <LoadMoreButton

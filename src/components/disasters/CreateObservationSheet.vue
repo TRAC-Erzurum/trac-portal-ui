@@ -6,6 +6,7 @@ import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
 import { AlertBanner, FormField, FormSheet, LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -321,9 +322,10 @@ function handleSubmit() {
     </FormField>
 
     <FormField :label="t('disaster.location')" group>
-      <p v-if="isLocating" role="status" class="text-xs text-muted-foreground">
-        {{ t('common.loading') }}
-      </p>
+      <div v-if="isLocating" role="status">
+        <span class="sr-only">{{ t('common.loading') }}</span>
+        <Skeleton class="h-3 w-32" />
+      </div>
       <LocationField
         ref="locationField"
         :model-value="location"

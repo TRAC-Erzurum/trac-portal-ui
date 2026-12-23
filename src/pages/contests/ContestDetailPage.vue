@@ -5,7 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
-import { ActionMenu, ConfirmDialog, DetailSheet, EmptyState, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
+import { ActionMenu, ConfirmDialog, DetailPageSkeleton, DetailSheet, EmptyState, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -14,7 +15,7 @@ import { translateError } from '@/i18n'
 import { contestGraceLabel, contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel } from '@/lib/contest-period'
 import { CONTEST_PERIOD_STATUS_TONE } from '@/lib/status-tones'
-import { api, type ApiError } from '@/lib/api'
+import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestPeriodStatus } from '@/types/contest'
 
@@ -27,12 +28,14 @@ const authStore = useAuthStore()
 const contest = ref<ContestDetail | null>(null)
 const selectedPeriodKey = ref<string>("")
 const standings = ref<StandingsResponse | null>(null)
-const isLoading = ref(false)
+const loadState = ref<LoadState>('loading')
 const isLoadingStandings = ref(false)
+const standingsFailed = ref(false)
 
 const breakdownOperator = ref<StandingRow | null>(null)
 const breakdownItems = ref<BreakdownItem[]>([])
 const isLoadingBreakdown = ref(false)
+const breakdownFailed = ref(false)
 
 const isEditSheetOpen = ref(false)
 const showCancelDialog = ref(false)
@@ -63,27 +66,31 @@ const currentPeriod = computed(() =>
 )
 
 const fetchContest = async () => {
-  isLoading.value = true
   try {
     contest.value = await api.get<ContestDetail>(`/contests/${route.params.id}`)
     if (contest.value.periods.length > 0 && !selectedPeriodKey.value) {
       selectedPeriodKey.value = periods.value.find((p) => p.status === 'OPEN' || p.status === 'GRACE')?.key ?? periods.value[0].key
     }
+    loadState.value = 'ready'
   } catch (e) {
-    toast.error(translateError((e as ApiError).message))
-  } finally {
-    isLoading.value = false
+    loadState.value = loadFailureState(e)
   }
+}
+
+const reloadContest = () => {
+  loadState.value = 'loading'
+  fetchContest()
 }
 
 const fetchStandings = async () => {
   if (!selectedPeriodKey.value) return
   isLoadingStandings.value = true
+  standingsFailed.value = false
   try {
     standings.value = await api.get<StandingsResponse>(`/contests/${route.params.id}/periods/${selectedPeriodKey.value}/standings`)
-  } catch (e) {
+  } catch {
     standings.value = null
-    toast.error(translateError((e as ApiError).message))
+    standingsFailed.value = true
   } finally {
     isLoadingStandings.value = false
   }
@@ -94,11 +101,12 @@ watch(selectedPeriodKey, () => fetchStandings())
 const openBreakdown = async (row: StandingRow) => {
   breakdownOperator.value = row
   isLoadingBreakdown.value = true
+  breakdownFailed.value = false
   try {
     breakdownItems.value = await api.get<BreakdownItem[]>(`/contests/${route.params.id}/periods/${selectedPeriodKey.value}/participants/${row.operatorId}`)
-  } catch (e) {
+  } catch {
     breakdownItems.value = []
-    toast.error(translateError((e as ApiError).message))
+    breakdownFailed.value = true
   } finally {
     isLoadingBreakdown.value = false
   }
@@ -170,12 +178,19 @@ onMounted(() => fetchContest())
 <template>
   <AppLayout :title="contest?.name ?? t('nav.contests')" :breadcrumb-label="contest?.name ?? undefined">
     <div class="space-y-6">
-      <div v-if="isLoading" class="space-y-3">
-        <div class="h-6 w-1/3 rounded-md bg-muted animate-pulse" />
-        <div class="h-40 rounded-lg bg-muted animate-pulse" />
-      </div>
+      <DetailPageSkeleton v-if="loadState === 'loading'" :sections="1" />
 
-      <template v-else-if="contest">
+      <EmptyState v-else-if="loadState === 'notFound'" :message="t('error.notFound')">
+        <template #action>
+          <Button as-child variant="outline" size="sm">
+            <RouterLink to="/contests">{{ t('common.backToList') }}</RouterLink>
+          </Button>
+        </template>
+      </EmptyState>
+
+      <EmptyState v-else-if="loadState === 'error' || !contest" variant="error" @retry="reloadContest" />
+
+      <template v-else>
         <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
           <div class="flex justify-center sm:justify-start shrink-0">
             <div class="size-24 rounded-lg border bg-muted/30 flex items-center justify-center">
@@ -249,8 +264,9 @@ onMounted(() => fetchContest())
           <p v-else-if="currentPeriod && (currentPeriod.status === 'OPEN' || currentPeriod.status === 'GRACE')" class="text-xs text-muted-foreground mb-3">{{ t('contests.liveNote') }}</p>
 
           <div v-if="isLoadingStandings" class="space-y-2">
-            <div v-for="i in 4" :key="i" class="h-10 rounded-lg bg-muted animate-pulse" />
+            <Skeleton v-for="i in 4" :key="i" class="h-10 rounded-lg" />
           </div>
+          <EmptyState v-else-if="standingsFailed" variant="error" @retry="fetchStandings" />
           <div v-else-if="standings && standings.standings.length > 0">
             <table class="w-full text-sm">
               <thead>
@@ -300,7 +316,15 @@ onMounted(() => fetchContest())
       body-class="space-y-2"
       @update:open="breakdownOperator = null"
     >
-      <p v-if="isLoadingBreakdown" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
+      <template v-if="isLoadingBreakdown">
+        <Skeleton v-for="i in 3" :key="i" class="h-16 rounded-lg" />
+      </template>
+      <EmptyState
+        v-else-if="breakdownFailed"
+        compact
+        variant="error"
+        @retry="breakdownOperator && openBreakdown(breakdownOperator)"
+      />
       <EmptyState v-else-if="breakdownItems.length === 0" compact :message="t('contests.noBreakdown')" />
       <div v-for="(item, i) in breakdownItems" :key="i" class="rounded-lg border p-3 text-sm">
         <div class="flex items-center justify-between gap-2">

@@ -67,6 +67,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
     :title="t('dashboard.stats.lastNetsTitle')"
     :loading="loading"
     :error="error"
+    @retry="fetchData"
   >
     <template #actions>
       <SegmentedControl

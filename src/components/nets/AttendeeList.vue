@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { Award, Edit2, MapPin, Search, Trash2, User, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { EmptyState, IconButton, SearchInput } from '@/components/shared'
 
@@ -157,7 +158,7 @@ onUnmounted(() => {
   </div>
 
   <div v-if="isLoading" class="space-y-2">
-    <div v-for="i in 5" :key="i" class="h-16 bg-muted/30 rounded-lg animate-pulse" />
+    <Skeleton v-for="i in 5" :key="i" class="h-16 rounded-lg" />
   </div>
 
   <EmptyState

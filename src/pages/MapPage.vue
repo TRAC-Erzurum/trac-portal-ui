@@ -30,6 +30,7 @@ import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasureme
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useCookieConsentStore } from '@/stores/cookieConsent'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
@@ -985,7 +986,7 @@ watch(selectedLatLng, (latlng) => {
               <!-- Adres -->
               <div class="flex items-center gap-1.5 mt-1 text-2xs leading-tight">
                 <Globe class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                <span v-if="addressLoading" class="text-muted-foreground">{{ t('common.loading') }}</span>
+                <Skeleton v-if="addressLoading" class="h-4 w-32" />
                 <span v-else-if="popupAddressDisplay" class="font-medium min-w-0 flex-1 truncate" :title="addressPlace?.displayName">{{ popupAddressDisplay }}</span>
                 <span v-else class="text-muted-foreground">—</span>
               </div>

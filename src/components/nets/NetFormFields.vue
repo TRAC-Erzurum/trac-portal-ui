@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import {
   CALL_SIGN_MANUAL,
@@ -145,7 +146,8 @@ const clearSimplexRow = (index: number) => {
       :disabled="callSignLocked"
       @update:model-value="manualCallSign = String($event).toUpperCase()"
     />
-    <p v-if="callSignLocked" class="text-xs text-warning-strong">
+    <p v-if="!hasBranch && !callSignLocked" class="text-xs text-muted-foreground">{{ t('nets.selectBranchFirst') }}</p>
+      <p v-if="callSignLocked" class="text-xs text-warning-strong">
       {{ t('nets.callSignLockedHint') }}
     </p>
   </FormField>
@@ -223,8 +225,8 @@ const clearSimplexRow = (index: number) => {
         v-if="showOperatorDropdown && (operatorSuggestions.length > 0 || isSearchingOperators)"
         class="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border bg-background shadow-md"
       >
-        <div v-if="isSearchingOperators" class="p-3 text-center text-sm text-muted-foreground">
-          {{ t('common.loading') }}
+        <div v-if="isSearchingOperators" class="p-3">
+          <Skeleton class="h-4 w-40" />
         </div>
         <template v-else>
           <button
@@ -256,8 +258,11 @@ const clearSimplexRow = (index: number) => {
     :label="t('nets.communicationChannelSection')"
     :error="error('channels')"
   >
-    <div v-if="isLoadingChannels" class="py-2 text-sm text-muted-foreground">
-      {{ t('common.loading') }}
+    <div v-if="isLoadingChannels" class="space-y-3 py-2">
+      <div v-for="n in 3" :key="n" class="flex items-center gap-2">
+        <Skeleton class="size-4 rounded-sm" />
+        <Skeleton class="h-4 w-48" />
+      </div>
     </div>
     <template v-else>
       <p v-if="channels.length === 0 && hasBranch" class="-mx-2 py-1 text-sm text-muted-foreground">

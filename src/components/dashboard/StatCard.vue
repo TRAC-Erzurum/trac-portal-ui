@@ -2,6 +2,8 @@
 import type { Component } from 'vue'
 import { SectionHeader } from '@/components/shared'
 import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
+import EmptyState from '@/components/shared/EmptyState.vue'
 
 interface Props {
   title: string
@@ -18,6 +20,8 @@ withDefaults(defineProps<Props>(), {
   height: undefined,
 })
 
+defineEmits<{ retry: [] }>()
+
 const HEIGHT_CLASS = {
   md: 'h-56 sm:h-60',
   lg: 'h-72 sm:h-80',
@@ -31,13 +35,11 @@ const HEIGHT_CLASS = {
         <slot name="actions" />
       </template>
     </SectionHeader>
-    <div v-if="loading" class="animate-pulse space-y-2">
-      <div class="h-8 w-3/4 rounded-md bg-muted" />
-      <div class="h-4 w-1/2 rounded-md bg-muted" />
+    <div v-if="loading" class="space-y-2">
+      <Skeleton class="h-8 w-3/4" />
+      <Skeleton class="h-4 w-1/2" />
     </div>
-    <div v-else-if="error" class="text-sm text-muted-foreground py-2">
-      {{ $t('common.error') }}
-    </div>
+    <EmptyState v-else-if="error" compact variant="error" @retry="$emit('retry')" />
     <div v-else-if="height" :class="['w-full', HEIGHT_CLASS[height]]">
       <slot />
     </div>

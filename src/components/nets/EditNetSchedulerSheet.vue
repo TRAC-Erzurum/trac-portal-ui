@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FormField, FormSheet } from '@/components/shared'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import NameTemplateInput from '@/components/nets/NameTemplateInput.vue'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { translateError } from '@/i18n'
@@ -299,8 +300,10 @@ async function handleSubmit() {
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >
-    <div v-if="isLoadingDetail" class="py-2 text-sm text-muted-foreground">
-      {{ t('common.loading') }}
+    <div v-if="isLoadingDetail" class="space-y-4 py-2">
+      <Skeleton class="h-9 w-full" />
+      <Skeleton class="h-9 w-full" />
+      <Skeleton class="h-9 w-full" />
     </div>
 
     <template v-else-if="scheduler">

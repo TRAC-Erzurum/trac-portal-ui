@@ -1100,7 +1100,8 @@
     "startedAtTime": "Başlama saati",
     "endedAtDate": "Bitiş tarihi",
     "endedAtTime": "Bitiş saati",
-    "estimatedDuration": "Tahmini süre"
+    "estimatedDuration": "Tahmini süre",
+    "selectBranchFirst": "Önce şube seçin"
   },
   "certificates": {
     "pageTitle": "Sertifikalar",
@@ -1177,7 +1178,9 @@
       "award_rank": "Derece",
       "award_score": "Puan",
       "award_type": "Ödül türü"
-    }
+    },
+    "uploadImageFirst": "Önce arka plan görselini yükleyin",
+    "allPlaceholdersAdded": "Tüm alanlar eklendi"
   },
   "scheduler": {
     "title": "Çevrim Planı",
@@ -1280,7 +1283,8 @@
     "role": "Rol",
     "removeMemberConfirmTitle": "Üyeyi Çıkar",
     "removeMemberConfirmDescription": "Bu üyeyi şubeden çıkarmak istediğinize emin misiniz?",
-    "memberRemoved": "Üye şubeden çıkarıldı"
+    "memberRemoved": "Üye şubeden çıkarıldı",
+    "headquartersNameFixed": "Genel merkezin adı değiştirilemez"
   },
   "attendeeImport": {
     "title": "Katılımcıları Excel'den içe aktar",
@@ -1334,6 +1338,7 @@
     "addAttendeeOrderLabel": "{order}. sıra",
     "searchOperator": "Çağrı işareti ile ara...",
     "addAttendee": "Katılımcı Ekle",
+    "addAttendeeCallSignRequired": "Eklemek için çağrı işareti girin.",
     "editAttendee": "Katılımcı Düzenle",
     "createNew": "Yeni operatör olarak ekle",
     "newOperator": "Yeni operatör",
@@ -1447,7 +1452,8 @@
     "rejectPasswordResetConfirmTitle": "Parola sıfırlamayı reddet?",
     "rejectPasswordResetConfirmDescription": "Talep iptal edilecek.",
     "membershipRejected": "Üyelik talebi reddedildi",
-    "passwordResetRejected": "Talep reddedildi"
+    "passwordResetRejected": "Talep reddedildi",
+    "selectRoleToApprove": "Onaylamak için rol seçin"
   },
   "common": {
     "loadMore": "Daha fazla yükle",
@@ -1474,10 +1480,11 @@
     "confirm": "Onayla",
     "confirmTitle": "Emin misiniz?",
     "back": "Geri",
+    "backToList": "Listeye dön",
     "leave": "Ayrıl",
     "showPassword": "Parolayı göster",
     "hidePassword": "Parolayı gizle",
-    "retry": "Tekrar Dene",
+    "retry": "Tekrar dene",
     "all": "Tümü",
     "success": "Başarılı",
     "goHome": "Ana Sayfaya Dön",
@@ -1498,7 +1505,9 @@
     "appVersionAriaSingle": "Uygulama sürümü {version}",
     "appVersionAriaSplit": "Arayüz sürümü {ui}, API sürümü {api}",
     "previousMonth": "Önceki ay",
-    "nextMonth": "Sonraki ay"
+    "nextMonth": "Sonraki ay",
+    "selectFileFirst": "Önce bir dosya seçin",
+    "noImportableRows": "İçe aktarılacak geçerli satır yok"
   },
   "inventory": {
     "title": "Envanter",
@@ -1507,7 +1516,6 @@
     "branchInventory": "Şube Envanteri",
     "memberEquipment": "Üye Envanteri",
     "operatorInventory": "Operatör Envanteri",
-
     "categories": "Kategoriler",
     "category": "Kategori",
     "categoryName": "Kategori Adı",
@@ -1543,7 +1551,6 @@
     "propertyCreated": "Özellik oluşturuldu",
     "propertyUpdated": "Özellik güncellendi",
     "propertyDeleted": "Özellik silindi",
-
     "propertyTypes": {
       "enum": "Seçenek Listesi",
       "multi_select": "Çoklu Seçim",
@@ -1553,7 +1560,6 @@
       "boolean": "Evet / Hayır",
       "date": "Tarih"
     },
-
     "statuses": "Durumlar",
     "status": "Durum",
     "statusName": "Durum Adı",
@@ -1566,7 +1572,6 @@
     "statusCreated": "Durum oluşturuldu",
     "statusUpdated": "Durum güncellendi",
     "statusDeleted": "Durum silindi",
-
     "equipment": "Ekipman",
     "quantity": "Adet",
     "equipmentLabel": "Ekipman Etiketi",
@@ -1582,12 +1587,10 @@
     "equipmentUpdated": "Ekipman güncellendi",
     "equipmentDeleted": "Ekipman silindi",
     "noEquipmentYet": "Henüz ekipman yok",
-
     "photos": "Fotoğraflar",
     "uploadPhoto": "Fotoğraf Yükle",
     "maxPhotosReached": "Maksimum fotoğraf sayısına ulaşıldı",
     "maxPhotosCount": "Maksimum {count} fotoğraf",
-
     "relations": "İlişkiler",
     "addRelation": "İlişki Ekle",
     "removeRelation": "İlişkiyi Kaldır",
@@ -1604,27 +1607,23 @@
       "used_together": "Birlikte Kullanılır"
     },
     "relationTypeLabel": "İlişki türü",
-
     "equipmentStatus": {
       "working": "Çalışıyor",
       "broken": "Arızalı",
       "maintenance": "Bakımda",
       "unknown": "Bilinmiyor"
     },
-
     "searchEquipment": "Ekipman ara...",
     "allCategories": "Tüm Kategoriler",
     "allStatuses": "Tüm Durumlar",
     "filterByCategory": "Kategoriye Göre",
     "filterByStatus": "Duruma Göre",
-
     "viewAll": "Tümünü Gör",
     "viewInventory": "Envanteri Görüntüle",
     "loadMore": "Daha Fazla Yükle",
     "showing": "Gösteriliyor: {count} / {total}",
     "emptyState": "Görüntülenecek ekipman bulunamadı",
     "operator": "Operatör",
-
     "validation": {
       "requiredProperty": "'{name}' alanı zorunludur",
       "invalidNumber": "Geçersiz sayı değeri",
@@ -1972,7 +1971,8 @@
       "reset": "Filtreleri temizle",
       "noResults": "Filtrelere uyan kayıt yok"
     },
-    "openReports": "{n} açık bildirim"
+    "openReports": "{n} açık bildirim",
+    "cannotVoteOwn": "Kendi gözleminizi oylayamazsınız"
   },
   "oidc": {
     "consent": {

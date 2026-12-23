@@ -53,6 +53,7 @@ const {
         :disabled="props.headquarters"
         required
       />
+      <p v-if="props.headquarters" class="text-xs text-muted-foreground">{{ t('branches.headquartersNameFixed') }}</p>
     </FormField>
 
     <template v-if="!props.headquarters">

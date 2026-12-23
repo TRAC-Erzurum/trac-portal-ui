@@ -18,6 +18,7 @@ import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { roleShowsShield, roleTone } from '@/lib/status-tones'
 import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 
 interface UserListItem {
   id: string
@@ -45,6 +46,7 @@ const users = ref<UserListItem[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const search = ref('')
 const operatorFilter = ref<OperatorFilter>('all')
 const offset = ref(0)
@@ -70,6 +72,7 @@ async function fetchUsers(append = false) {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -95,10 +98,15 @@ async function fetchUsers(append = false) {
   } catch (e) {
     if (!usersListGuard.isCurrent(token)) return
     const error = e as ApiError
+    if (append) {
+      offset.value -= pageSize
     toast.error(translateError(error.message))
+      return
+    }
     users.value = []
     total.value = 0
     hasMore.value = false
+    loadFailed.value = true
   } finally {
     if (usersListGuard.isCurrent(token)) {
       isLoading.value = false
@@ -163,9 +171,10 @@ onMounted(() => {
     </FilterBar>
 
     <div v-if="isLoading" class="space-y-3">
-      <div v-for="i in 6" :key="i" class="h-24 rounded-lg border bg-muted/30 animate-pulse" />
+      <Skeleton v-for="i in 6" :key="i" class="h-24 rounded-lg" />
     </div>
 
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchUsers()" />
     <EmptyState v-else-if="users.length === 0" :message="t('userManagement.empty')" />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">

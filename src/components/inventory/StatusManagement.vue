@@ -2,7 +2,7 @@
 import { onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, Edit, Loader2, Plus, Tags, Trash2 } from 'lucide-vue-next'
+import { Check, Edit, Plus, Tags, Trash2 } from 'lucide-vue-next'
 import {
   ConfirmDialog,
   EmptyState,
@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -33,6 +34,7 @@ const defaultFieldId = useId()
 
 const statuses = ref<EquipmentStatus[]>([])
 const isLoading = ref(true)
+const loadFailed = ref(false)
 const isSheetOpen = ref(false)
 const isEditing = ref(false)
 const editingStatus = ref<EquipmentStatus | null>(null)
@@ -48,12 +50,12 @@ const formIsDefault = ref(false)
 
 async function fetchStatuses() {
   isLoading.value = true
+  loadFailed.value = false
   try {
     statuses.value = await api.get<EquipmentStatus[]>('/equipment-statuses')
-  } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+  } catch {
     statuses.value = []
+    loadFailed.value = true
   } finally {
     isLoading.value = false
   }
@@ -146,9 +148,11 @@ onMounted(fetchStatuses)
       </template>
     </SectionHeader>
 
-    <div v-if="isLoading" class="flex items-center justify-center py-12">
-      <Loader2 class="size-6 animate-spin text-muted-foreground" />
+    <div v-if="isLoading" class="space-y-1">
+      <Skeleton v-for="i in 3" :key="i" class="h-12 rounded-lg" />
     </div>
+
+    <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchStatuses" />
 
     <EmptyState v-else-if="statuses.length === 0" :icon="Tags" :message="t('common.noData')" />
 

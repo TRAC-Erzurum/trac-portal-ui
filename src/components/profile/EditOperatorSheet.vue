@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FormField, FormSheet, LocationField } from '@/components/shared'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -136,9 +137,10 @@ async function handleSubmit() {
         id-prefix="editOperatorLocation"
         :standalone="false"
       />
-      <p v-else-if="isInitializing" role="status" class="text-xs text-muted-foreground">
-        {{ t('common.loading') }}
-      </p>
+      <div v-else-if="isInitializing" role="status">
+        <span class="sr-only">{{ t('common.loading') }}</span>
+        <Skeleton class="h-9 w-full" />
+      </div>
     </FormField>
   </FormSheet>
 </template>

@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { CalendarRange, Plus, Radio } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import EditNetSchedulerSheet from '@/components/nets/EditNetSchedulerSheet.vue'
 import SchedulerCard from '@/components/nets/SchedulerCard.vue'
 import PastSchedulersSection from '@/components/nets/PastSchedulersSection.vue'
@@ -28,7 +29,9 @@ import {
   SectionHeader,
 } from '@/components/shared'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
-import { api } from '@/lib/api'
+import { api, type ApiError } from '@/lib/api'
+import { translateError } from '@/i18n'
+import { toast } from 'vue-sonner'
 import { useAuthStore } from '@/stores/auth'
 
 interface Net {
@@ -81,6 +84,7 @@ const nets = ref<Net[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const search = ref('')
 const statusFilter = ref<NetStatus>('all')
 const dateFilter = ref<DateFilter>('all')
@@ -95,6 +99,7 @@ const schedulers = ref<{ id: string; name: string; startDate: string; recurrence
 const schedulersTotal = ref(0)
 const isLoadingSchedulers = ref(false)
 const isLoadingMoreSchedulers = ref(false)
+const schedulersFailed = ref(false)
 const hasMoreSchedulers = ref(false)
 const schedulerPageSize = 6
 const selectedSchedulerId = ref<string | null>(null)
@@ -139,6 +144,7 @@ const fetchSchedulers = async (append = false) => {
     isLoadingMoreSchedulers.value = true
   } else {
     isLoadingSchedulers.value = true
+    schedulersFailed.value = false
     appliedSchedulerQuery.value = schedulerFilterQuery.value
   }
   try {
@@ -169,9 +175,14 @@ const fetchSchedulers = async (append = false) => {
     if (!schedulersListGuard.isCurrent(token)) {
       return
     }
-    if (!append) schedulers.value = []
+    if (append) {
+      toast.error(t('common.error'))
+      return
+    }
+    schedulers.value = []
     schedulersTotal.value = 0
     hasMoreSchedulers.value = false
+    schedulersFailed.value = true
   } finally {
     if (schedulersListGuard.isCurrent(token)) {
       isLoadingSchedulers.value = false
@@ -228,6 +239,7 @@ const fetchNets = async (append = false) => {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -270,7 +282,13 @@ const fetchNets = async (append = false) => {
     if (!netsListGuard.isCurrent(token)) {
       return
     }
-    console.error('Failed to fetch nets:', error)
+    if (append) toast.error(translateError((error as ApiError).message))
+    else {
+      nets.value = []
+      total.value = 0
+      hasMore.value = false
+      loadFailed.value = true
+    }
   } finally {
     if (netsListGuard.isCurrent(token)) {
       isLoading.value = false
@@ -442,9 +460,10 @@ onMounted(async () => {
             />
             <p class="text-xs text-muted-foreground mt-1">{{ t('scheduler.sectionSubtitle') }}</p>
           </div>
-          <div v-if="isLoadingSchedulers" class="py-4 text-sm text-muted-foreground">
-            {{ t('common.loading') }}
+          <div v-if="isLoadingSchedulers" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
+            <Skeleton v-for="i in 3" :key="i" class="h-32 rounded-lg" />
           </div>
+          <EmptyState v-else-if="schedulersFailed" compact variant="error" @retry="fetchSchedulers()" />
           <EmptyState v-else-if="schedulers.length === 0" compact :message="t('common.noResults')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <SchedulerCard
@@ -483,8 +502,9 @@ onMounted(async () => {
           <p class="text-xs text-muted-foreground mt-1">{{ t('nets.sessionsSectionSubtitle') }}</p>
         </div>
         <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-          <NetCardSkeleton v-for="i in 6" :key="i" />
+          <NetCardSkeleton v-for="i in pageSize" :key="i" />
         </div>
+        <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchNets()" />
         <EmptyState v-else-if="nets.length === 0" :message="t('nets.noResults')" />
         <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
           <NetCard
@@ -503,7 +523,7 @@ onMounted(async () => {
             :has-certificate="!!net.certificateTemplateId"
           />
         </div>
-        <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-4">
+        <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-4">
           <p v-if="total > 0 || nets.length > 0" class="text-sm text-muted-foreground order-2 lg:order-1">
             {{ nets.length }}/{{ total }} {{ t('nets.name') }}
           </p>

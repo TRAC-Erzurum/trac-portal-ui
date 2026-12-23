@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { Search, Trash2, UserPlus } from 'lucide-vue-next'
 import { ConfirmDialog, DetailSheet, EmptyState, FormField, IconButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import {
   Select,
@@ -267,8 +268,8 @@ async function confirmRemove() {
             v-if="showUserDropdown && (userSuggestions.length > 0 || isSearchingUsers)"
             class="absolute top-full left-0 right-0 mt-1 bg-background border rounded-lg z-50 max-h-48 overflow-y-auto"
           >
-            <div v-if="isSearchingUsers" class="p-3 text-center text-sm text-muted-foreground">
-              {{ t('common.loading') }}
+                <div v-if="isSearchingUsers" class="p-3">
+                  <Skeleton class="h-4 w-40" />
             </div>
             <button
               v-for="user in userSuggestions"

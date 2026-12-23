@@ -169,7 +169,6 @@ function handleSave() {
           <IconButton
             :label="t('common.add')"
             @click="addEnumValue"
-            :disabled="!newEnumValue.trim()"
           >
             <Plus class="size-3.5" />
           </IconButton>
@@ -224,7 +223,6 @@ function handleSave() {
         size="sm"
         class="h-7"
         @click="handleSave"
-        :disabled="!name.trim()"
       >
         <Save class="size-3.5" />
         {{ t('common.save') }}

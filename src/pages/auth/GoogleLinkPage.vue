@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { PasswordInput } from '@/components/ui/password-input'
 import { FormField, SectionHeader } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
@@ -199,9 +200,12 @@ async function setNewPassword() {
         </form>
       </template>
 
-      <p v-else class="text-muted-foreground text-center">
-        {{ t('common.loading') }}
-      </p>
+      <div v-else role="status" class="space-y-4">
+        <span class="sr-only">{{ t('common.loading') }}</span>
+        <Skeleton class="h-9 w-full" />
+        <Skeleton class="h-9 w-full" />
+        <Skeleton class="h-9 w-full" />
+      </div>
     </div>
   </AuthLayout>
 </template>

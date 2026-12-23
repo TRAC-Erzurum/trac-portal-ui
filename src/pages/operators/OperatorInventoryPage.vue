@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Package, Plus } from 'lucide-vue-next'
@@ -16,7 +16,7 @@ import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vu
 import { useAsyncStaleGuard } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
 import { flattenCategoriesWithLevel } from '@/lib/category-utils'
 
 interface Operator {
@@ -62,7 +62,6 @@ interface Equipment {
 
 const { t } = useI18n()
 const route = useRoute()
-const router = useRouter()
 const authStore = useAuthStore()
 const equipmentListGuard = useAsyncStaleGuard()
 
@@ -70,12 +69,13 @@ const operatorId = computed(() => route.params.id as string)
 const isOwner = computed(() => authStore.user?.operator?.id === operatorId.value)
 
 const operator = ref<Operator | null>(null)
-const isLoadingOperator = ref(true)
+const operatorState = ref<LoadState>('loading')
 
 const equipment = ref<Equipment[]>([])
 const equipmentTotal = ref(0)
 const isLoadingEquipment = ref(true)
 const isLoadingMore = ref(false)
+const equipmentFailed = ref(false)
 const pageNumber = ref(1)
 const pageSize = 48
 const hasMore = computed(() => equipment.value.length < equipmentTotal.value)
@@ -108,15 +108,12 @@ function buildCategoryPath(category: Equipment['category']): string {
 }
 
 async function fetchOperator() {
-  isLoadingOperator.value = true
+  operatorState.value = 'loading'
   try {
     operator.value = await api.get<Operator>(`/operator/${operatorId.value}`)
+    operatorState.value = 'ready'
   } catch (e) {
-    const err = e as ApiError
-    toast.error(translateError(err.message))
-    router.push('/operators')
-  } finally {
-    isLoadingOperator.value = false
+    operatorState.value = loadFailureState(e)
   }
 }
 
@@ -126,6 +123,7 @@ async function fetchEquipment(append = false) {
     isLoadingMore.value = true
   } else {
     isLoadingEquipment.value = true
+    equipmentFailed.value = false
     pageNumber.value = 1
   }
 
@@ -155,8 +153,11 @@ async function fetchEquipment(append = false) {
     if (!equipmentListGuard.isCurrent(token)) {
       return
     }
-    const err = e as ApiError
-    toast.error(translateError(err.message))
+    if (append) toast.error(translateError((e as ApiError).message))
+    else {
+      equipment.value = []
+      equipmentFailed.value = true
+    }
   } finally {
     if (equipmentListGuard.isCurrent(token)) {
       isLoadingEquipment.value = false
@@ -259,11 +260,15 @@ watch([categoryFilter, statusFilter], () => {
   fetchEquipment()
 })
 
-onMounted(() => {
+function loadPage() {
   fetchOperator()
   fetchCategories()
   fetchStatuses()
   fetchEquipment()
+}
+
+onMounted(() => {
+  loadPage()
   
   // Check for equipment query param and open details sheet
   const equipmentId = route.query.equipment as string | undefined
@@ -279,7 +284,17 @@ onMounted(() => {
     :title="t('inventory.operatorInventory')"
     :breadcrumb-label="t('inventory.title')"
   >
-    <div class="space-y-4">
+    <EmptyState v-if="operatorState === 'notFound'" :message="t('error.notFound')">
+      <template #action>
+        <Button as-child variant="outline" size="sm">
+          <RouterLink to="/operators">{{ t('common.backToList') }}</RouterLink>
+        </Button>
+      </template>
+    </EmptyState>
+
+    <EmptyState v-else-if="operatorState === 'error'" variant="error" @retry="loadPage" />
+
+    <div v-else class="space-y-4">
       <FilterBar>
         <template #search>
           <SearchInput v-model="search" :placeholder="t('inventory.searchEquipment')" />
@@ -326,6 +341,8 @@ onMounted(() => {
       <div v-if="isLoadingEquipment" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
         <EquipmentCardSkeleton v-for="i in 6" :key="i" />
       </div>
+
+      <EmptyState v-else-if="equipmentFailed" variant="error" @retry="fetchEquipment()" />
 
       <EmptyState
         v-else-if="equipment.length === 0"

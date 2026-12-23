@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
@@ -23,11 +23,12 @@ import {
   StatusBadge,
   type ActionMenuItem,
 } from '@/components/shared'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
 import type {
   Disaster,
@@ -48,11 +49,12 @@ const authStore = useAuthStore()
 const disasterId = computed(() => route.params.id as string)
 
 const disaster = ref<Disaster | null>(null)
-const isLoading = ref(true)
+const loadState = ref<LoadState>('loading')
 const isDisasterAdmin = ref(false)
 const members = ref<DisasterMembership[]>([])
 const allObservations = ref<RankedObservation[]>([])
 const isLoadingObservations = ref(false)
+const observationsFailed = ref(false)
 const userFeedbackMap = ref<Record<string, ObservationFeedbackType | null>>({})
 
 const showEditSheet = ref(false)
@@ -166,15 +168,13 @@ const filteredRootObservations = computed(() =>
 )
 
 async function fetchDisaster() {
-  isLoading.value = true
+  loadState.value = 'loading'
   try {
     disaster.value = await api.get<Disaster>(`/disaster/${disasterId.value}`)
+    loadState.value = 'ready'
   } catch (e) {
-    const error = e as ApiError
-    toast.error(translateError(error.message))
     disaster.value = null
-  } finally {
-    isLoading.value = false
+    loadState.value = loadFailureState(e)
   }
 }
 
@@ -206,14 +206,14 @@ async function fetchMembers() {
 
 async function fetchObservations() {
   isLoadingObservations.value = true
+  observationsFailed.value = false
   try {
     allObservations.value = await api.get<RankedObservation[]>(
       `/disaster/${disasterId.value}/observations?rootOnly=false`,
     )
-  } catch (e) {
-    const error = e as ApiError
-    toast.error(translateError(error.message))
+  } catch {
     allObservations.value = []
+    observationsFailed.value = true
   } finally {
     isLoadingObservations.value = false
   }
@@ -314,17 +314,15 @@ function handleAddInformationFromCreate(observation: Observation) {
   openAddInformation(observation)
 }
 
-watch(disasterId, () => {
+function loadAll() {
   fetchDisaster()
   fetchAdminStatus()
   fetchObservations()
-})
+}
 
-onMounted(() => {
-  fetchDisaster()
-  fetchAdminStatus()
-  fetchObservations()
-})
+watch(disasterId, loadAll)
+
+onMounted(loadAll)
 </script>
 
 <template>
@@ -332,12 +330,20 @@ onMounted(() => {
     :title="disaster?.name ?? t('nav.disasters')"
     :breadcrumb-label="disaster?.name"
   >
-    <div v-if="isLoading" class="space-y-4">
+    <div v-if="loadState === 'loading'" class="space-y-4">
       <Skeleton class="h-8 w-64" />
       <Skeleton class="h-24 w-full" />
     </div>
 
-    <EmptyState v-else-if="!disaster" :message="t('error.notFound')" />
+    <EmptyState v-else-if="loadState === 'notFound'" :message="t('error.notFound')">
+      <template #action>
+        <Button as-child variant="outline" size="sm">
+          <RouterLink to="/disasters">{{ t('common.backToList') }}</RouterLink>
+        </Button>
+      </template>
+    </EmptyState>
+
+    <EmptyState v-else-if="loadState === 'error' || !disaster" variant="error" @retry="loadAll" />
 
     <div v-else class="space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -410,6 +416,8 @@ onMounted(() => {
         <div v-if="isLoadingObservations" class="space-y-3">
           <Skeleton v-for="i in 3" :key="i" class="h-32 w-full" />
         </div>
+
+        <EmptyState v-else-if="observationsFailed" variant="error" @retry="fetchObservations" />
 
         <EmptyState v-else-if="rootObservations.length === 0" :message="t('disaster.observationsEmpty')" />
 

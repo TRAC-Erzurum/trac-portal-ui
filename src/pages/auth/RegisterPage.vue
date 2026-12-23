@@ -9,6 +9,7 @@ import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -252,7 +253,9 @@ function handleGoogleLogin() {
               </PopoverContent>
             </PopoverRoot>
           </div>
-          <div v-if="branchesLoading" class="text-sm text-muted-foreground py-2">{{ t('common.loading') }}</div>
+          <div v-if="branchesLoading" class="border rounded-md p-3 space-y-2">
+            <Skeleton v-for="i in 3" :key="i" class="h-5" />
+          </div>
           <div v-else class="border rounded-md p-3 max-h-48 overflow-y-auto space-y-2">
             <label
               v-for="b in branches"

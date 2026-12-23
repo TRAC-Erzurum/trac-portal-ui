@@ -6,6 +6,7 @@ import 'leaflet/dist/leaflet.css'
 import { Search } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Skeleton } from '@/components/ui/skeleton'
 import AutocompleteCombobox from '@/components/shared/AutocompleteCombobox.vue'
 import FormField from '@/components/shared/FormField.vue'
 import MapSelectionSummary from '@/components/shared/MapSelectionSummary.vue'
@@ -402,7 +403,7 @@ onBeforeUnmount(() => {
             type="button"
             variant="outline"
             :loading="searching"
-            :disabled="disabled || !query.trim()"
+            :disabled="disabled"
             @click="runSearch"
           >
             <Search class="size-4" aria-hidden="true" />
@@ -423,8 +424,12 @@ onBeforeUnmount(() => {
             </button>
           </li>
         </ul>
-        <p role="status" class="text-xs text-muted-foreground empty:hidden">
-          {{ searching ? t('common.loading') : searchMessage ? t(searchMessage) : '' }}
+        <div v-if="searching" role="status">
+          <span class="sr-only">{{ t('common.loading') }}</span>
+          <Skeleton class="h-3 w-24" />
+        </div>
+        <p v-else-if="searchMessage" role="status" class="text-xs text-muted-foreground">
+          {{ t(searchMessage) }}
         </p>
       </div>
 
@@ -468,7 +473,7 @@ onBeforeUnmount(() => {
                 >
                   <p class="text-2xs font-medium text-foreground">{{ pending?.gridSquare }}</p>
                   <div role="status" class="text-2xs text-muted-foreground break-words">
-                    <span v-if="pending?.status === 'loading'">{{ t('common.loading') }}</span>
+                    <Skeleton v-if="pending?.status === 'loading'" class="mt-0.5 h-3 w-32" />
                     <span v-else-if="pending?.status === 'unavailable'" class="text-destructive">
                       {{ t('location.addressUnavailable') }}
                     </span>

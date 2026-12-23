@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { Award, Building2, Calendar, CalendarRange, Clock, Edit, Pause, Play, Repeat, Square, Trash2 } from 'lucide-vue-next'
 import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailSheet, EmptyState, StatusBadge } from '@/components/shared'
 import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -263,8 +264,11 @@ const branchCallSign = computed(
     body-class="space-y-3"
     @update:open="plannedSheetOpen = $event"
   >
-    <div v-if="isLoadingPlanned" class="py-6 text-sm text-muted-foreground">
-      {{ t('common.loading') }}
+    <div v-if="isLoadingPlanned" class="space-y-2">
+      <div v-for="n in 3" :key="n" class="p-4 rounded-lg border bg-background flex flex-col gap-2">
+        <Skeleton class="h-4 w-40" />
+        <Skeleton class="h-3 w-32" />
+      </div>
     </div>
     <template v-else>
       <EmptyState

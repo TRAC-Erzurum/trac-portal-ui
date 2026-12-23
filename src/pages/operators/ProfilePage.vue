@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Building2, Calendar, ChevronRight, Ear, Edit, History, Key, Mail, Package, Radio, Signal, Trash2, TrendingUp, UserCircle, Users } from 'lucide-vue-next'
@@ -12,6 +12,7 @@ import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import BranchMembershipCard from '@/components/shared/BranchMembershipCard.vue'
 import {
   ConfirmDialog,
+  DetailPageSkeleton,
   EmptyState,
   FilterBar,
   LoadMoreButton,
@@ -25,6 +26,7 @@ import {
 import { usePersistedFilters, useFormat } from '@/composables'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
 import EditOperatorAdminSheet from '@/components/operators/EditOperatorAdminSheet.vue'
@@ -34,7 +36,7 @@ import { useAuthStore } from '@/stores/auth'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
-import { api, type ApiError } from '@/lib/api'
+import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
 import { translateError } from '@/i18n'
 import { matchesTurkishSearch } from '@/lib/turkish-search'
@@ -114,7 +116,11 @@ const operator = ref<Operator | null>(null)
 const stats = ref<OperatorStats | null>(null)
 const recentNets = ref<OperatorNetItem[]>([])
 const memberships = ref<UserBranchMembership[]>([])
-const isLoading = ref(true)
+const loadState = ref<LoadState>('loading')
+const statsFailed = ref(false)
+const netsFailed = ref(false)
+const membershipsFailed = ref(false)
+const certificatesFailed = ref(false)
 const isLoadingStats = ref(true)
 const isLoadingNets = ref(true)
 const isLoadingMoreNets = ref(false)
@@ -216,20 +222,19 @@ function onLocatorMapClick() {
 const fetchOperator = async () => {
   try {
     operator.value = await api.get<Operator>(`/operator/${operatorId.value}`)
+    loadState.value = 'ready'
   } catch (error) {
-    console.error('Failed to fetch operator:', error)
-    toast.error(t('error.serverError'))
-    router.push('/operators')
-  } finally {
-    isLoading.value = false
+    loadState.value = loadFailureState(error)
   }
 }
 
 const fetchStats = async () => {
+  isLoadingStats.value = true
+  statsFailed.value = false
   try {
     stats.value = await api.get<OperatorStats>(`/operator/${operatorId.value}/stats`)
-  } catch (error) {
-    console.error('Failed to fetch stats:', error)
+  } catch {
+    statsFailed.value = true
   } finally {
     isLoadingStats.value = false
   }
@@ -237,12 +242,13 @@ const fetchStats = async () => {
 
 const fetchMemberships = async () => {
   isLoadingMemberships.value = true
+  membershipsFailed.value = false
   try {
     memberships.value = await api.get<UserBranchMembership[]>(
       `/operator/${operatorId.value}/memberships`
     )
-  } catch (error) {
-    console.error('Failed to fetch memberships:', error)
+  } catch {
+    membershipsFailed.value = true
   } finally {
     isLoadingMemberships.value = false
   }
@@ -260,6 +266,7 @@ const fetchFormerCallSigns = async () => {
 
 const fetchCertificates = async () => {
   isLoadingCertificates.value = true
+  certificatesFailed.value = false
   resetCertificatePreviews()
   try {
     certificates.value = await api.get<OperatorCertificateItem[]>(
@@ -269,6 +276,7 @@ const fetchCertificates = async () => {
   } catch {
     certificates.value = []
     resetCertificatePreviews()
+    certificatesFailed.value = true
   } finally {
     isLoadingCertificates.value = false
   }
@@ -279,6 +287,7 @@ const fetchRecentNets = async (append = false) => {
     isLoadingMoreNets.value = true
   } else {
     isLoadingNets.value = true
+    netsFailed.value = false
   }
 
   try {
@@ -301,7 +310,11 @@ const fetchRecentNets = async (append = false) => {
 
     hasMoreNets.value = newNets.length === netsPageSize
   } catch (error) {
-    console.error('Failed to fetch recent nets:', error)
+    if (append) toast.error(translateError((error as ApiError).message))
+    else {
+      recentNets.value = []
+      netsFailed.value = true
+    }
   } finally {
     isLoadingNets.value = false
     isLoadingMoreNets.value = false
@@ -503,8 +516,10 @@ const fetchEquipment = async () => {
   }
 }
 
-onMounted(async () => {
+async function loadPage() {
+  loadState.value = 'loading'
   await fetchOperator()
+  if ((loadState.value as LoadState) !== 'ready') return
   fetchStats()
   fetchCertificates()
   fetchFormerCallSigns()
@@ -521,24 +536,37 @@ onMounted(async () => {
     }
   }
   fetchRecentNets()
-})
+}
+
+onMounted(loadPage)
 </script>
 
 <template>
   <AppLayout :title="formattedCallSign || t('operators.profile')" :breadcrumb-label="formattedCallSign || '...'">
     <div class="space-y-6">
-      <template v-if="isLoading">
-        <div class="animate-pulse flex flex-col sm:flex-row gap-6">
-          <div class="size-24 rounded-full bg-muted flex-shrink-0 self-center sm:self-start" />
+      <template v-if="loadState === 'loading'">
+        <div class="flex flex-col sm:flex-row gap-6">
+          <Skeleton class="size-24 rounded-full shrink-0 self-center sm:self-start" />
           <div class="flex-1 space-y-3">
-            <div class="h-7 w-32 bg-muted rounded-md mx-auto sm:mx-0" />
-            <div class="h-5 w-48 bg-muted rounded-md mx-auto sm:mx-0" />
-            <div class="h-4 w-40 bg-muted rounded-md mx-auto sm:mx-0" />
+            <Skeleton class="h-7 w-32 mx-auto sm:mx-0" />
+            <Skeleton class="h-5 w-48 mx-auto sm:mx-0" />
+            <Skeleton class="h-4 w-40 mx-auto sm:mx-0" />
           </div>
         </div>
+        <DetailPageSkeleton :sections="2" />
       </template>
 
-      <template v-else-if="operator">
+      <EmptyState v-else-if="loadState === 'notFound'" :message="t('error.notFound')">
+        <template #action>
+          <Button as-child variant="outline" size="sm">
+            <RouterLink to="/operators">{{ t('common.backToList') }}</RouterLink>
+          </Button>
+        </template>
+      </EmptyState>
+
+      <EmptyState v-else-if="loadState === 'error' || !operator" variant="error" @retry="loadPage" />
+
+      <template v-else>
         <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
             <div class="flex justify-center sm:justify-start shrink-0">
@@ -659,10 +687,12 @@ onMounted(async () => {
           
           <div v-if="isLoadingStats" class="grid grid-cols-3 sm:grid-cols-5 gap-4">
             <div v-for="i in 5" :key="i" class="text-center">
-              <div class="h-8 w-12 mx-auto bg-muted animate-pulse rounded-md" />
-              <div class="h-4 w-16 mx-auto mt-1 bg-muted animate-pulse rounded-md" />
+              <Skeleton class="h-8 w-12 mx-auto" />
+              <Skeleton class="h-4 w-16 mx-auto mt-1" />
             </div>
           </div>
+
+          <EmptyState v-else-if="statsFailed" compact variant="error" @retry="fetchStats" />
 
           <div v-else-if="stats" class="grid grid-cols-3 sm:grid-cols-5 gap-4 text-center">
             <div>
@@ -741,11 +771,13 @@ onMounted(async () => {
           </FilterBar>
 
           <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <div v-for="i in 6" :key="i" class="p-4 rounded-lg border space-y-2">
-              <div class="h-5 w-48 bg-muted animate-pulse rounded-md" />
-              <div class="h-4 w-24 bg-muted animate-pulse rounded-md" />
-            </div>
+            <Card v-for="i in 6" :key="i">
+              <Skeleton class="h-5 w-48 max-w-full" />
+              <Skeleton class="h-4 w-24" />
+            </Card>
           </div>
+
+          <EmptyState v-else-if="netsFailed" compact variant="error" @retry="fetchRecentNets()" />
 
           <EmptyState
             v-else-if="filteredNets.length === 0"
@@ -793,11 +825,12 @@ onMounted(async () => {
         <section>
           <SectionHeader :icon="Award" :title="t('profile.certificatesTitle')" />
           <div v-if="isLoadingCertificates" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <div v-for="i in 3" :key="i" class="p-4 rounded-lg border space-y-2">
-              <div class="h-5 w-48 bg-muted animate-pulse rounded-md" />
-              <div class="h-4 w-24 bg-muted animate-pulse rounded-md" />
-            </div>
+            <Card v-for="i in 3" :key="i">
+              <Skeleton class="h-5 w-48 max-w-full" />
+              <Skeleton class="h-4 w-24" />
+            </Card>
           </div>
+          <EmptyState v-else-if="certificatesFailed" compact variant="error" @retry="fetchCertificates" />
           <EmptyState v-else-if="certificates.length === 0" compact :message="t('profile.certificatesEmpty')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <div
@@ -915,8 +948,10 @@ onMounted(async () => {
           </FilterBar>
 
           <div v-if="isLoadingMemberships" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div v-for="i in 2" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
+            <Skeleton v-for="i in 2" :key="i" class="h-20 rounded-lg" />
           </div>
+
+          <EmptyState v-else-if="membershipsFailed" compact variant="error" @retry="fetchMemberships" />
 
           <EmptyState
             v-else-if="approvedMemberships.length === 0"

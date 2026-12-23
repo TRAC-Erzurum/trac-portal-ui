@@ -205,8 +205,6 @@ async function handleImport() {
     :title="t('attendeeImport.title')"
     :description="t('attendeeImport.description')"
     size="lg"
-    :submit-label="t('attendeeImport.import')"
-    :cancel-label="t('common.close')"
     :submitting="isImporting"
     :submit-disabled="!hasValidRows || !!result"
     body-class="space-y-6"
@@ -227,6 +225,7 @@ async function handleImport() {
         variant="outline"
         class="gap-2"
         :disabled="isImporting"
+            :loading="isParsing"
         @click="fileInput?.click()"
       >
         <Upload class="size-4" aria-hidden="true" />
@@ -236,7 +235,6 @@ async function handleImport() {
         <FileType class="size-4" aria-hidden="true" />
         {{ selectedFileName }}
       </p>
-      <p v-if="isParsing" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
       <p v-if="errorMessage" role="alert" class="text-sm text-destructive">{{ errorMessage }}</p>
     </div>
 
@@ -340,5 +338,15 @@ async function handleImport() {
         </div>
       </div>
     </div>
+
+    <template #footer="{ cancel, submitting }">
+      <p v-if="!hasValidRows" class="w-full text-xs text-muted-foreground">{{ t('common.noImportableRows') }}</p>
+      <Button type="button" variant="outline" :disabled="submitting" @click="cancel">
+        {{ t('common.close') }}
+      </Button>
+      <Button type="submit" :disabled="!hasValidRows || !!result" :loading="submitting">
+        {{ t('attendeeImport.import') }}
+      </Button>
+    </template>
   </FormSheet>
 </template>

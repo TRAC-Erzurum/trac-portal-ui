@@ -24,6 +24,7 @@ import { api, type ApiError } from '@/lib/api'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import type { CommunicationChannel, CommunicationChannelListResponse } from '@/types/communication-channel'
@@ -46,6 +47,7 @@ const allChannels = ref<CommunicationChannel[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const showTutorialDialog = ref(false)
 const searchTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
 const tutorialContent = ref({ title: '', content: '' })
@@ -119,6 +121,7 @@ async function fetchChannels(append = false) {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -148,8 +151,15 @@ async function fetchChannels(append = false) {
     if (!channelsListGuard.isCurrent(token)) {
       return
     }
+    if (append) {
+      toast.error(t('common.error'))
+      return
+    }
     channels.value = []
     allChannels.value = []
+    total.value = 0
+    hasMore.value = false
+    loadFailed.value = true
   } finally {
     if (channelsListGuard.isCurrent(token)) {
       isLoading.value = false
@@ -368,9 +378,10 @@ fetchChannels()
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" />
+        <CommunicationChannelCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
 
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchChannels()" />
       <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -383,7 +394,7 @@ fetchChannels()
         />
       </div>
 
-      <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
+      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
         <p v-if="!isLoading && (total > 0 || filteredChannels.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
@@ -456,9 +467,10 @@ fetchChannels()
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" />
+        <CommunicationChannelCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
 
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchChannels()" />
       <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
@@ -474,7 +486,7 @@ fetchChannels()
         />
       </div>
 
-      <div v-if="!isLoading" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
+      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
         <p v-if="!isLoading && (total > 0 || filteredChannels.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
@@ -496,13 +508,14 @@ fetchChannels()
     <ConfirmDialog
       v-model:open="showDeleteDialog"
       :title="t('communicationChannels.deleteConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deleteConfirmDescription')"
       :confirm-label="t('common.delete')"
       destructive
       :loading="isDeleting"
       :confirm-disabled="activeNetsCount > 0"
       @confirm="deleteChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
@@ -514,11 +527,12 @@ fetchChannels()
     <ConfirmDialog
       v-model:open="showDeactivateDialog"
       :title="t('communicationChannels.deactivateConfirmTitle')"
-      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deactivateConfirmDescription')"
+      :description="isLoadingActiveNets ? undefined : t('communicationChannels.deactivateConfirmDescription')"
       :confirm-label="t('communicationChannels.deactivate')"
       :loading="isDeactivating"
       @confirm="confirmDeactivateChannel"
     >
+      <Skeleton v-if="isLoadingActiveNets" class="h-4 w-3/4" />
       <AlertBanner
         v-if="!isLoadingActiveNets && activeNetsCount > 0"
         tone="warning"
