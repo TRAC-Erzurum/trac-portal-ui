@@ -95,7 +95,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
           <Button v-if="showRequestsButton" variant="outline" size="sm"
-            class="border-amber-500/50 bg-amber-500/5 hover:bg-amber-500/10 text-amber-700 dark:text-amber-400 gap-1.5"
+            class="border-warning/50 bg-warning/5 hover:bg-warning/10 text-warning-strong gap-1.5"
             @click="goToRequests">
             <ClipboardList class="h-4 w-4" />
             <span class="hidden sm:inline">{{ t('admin.pendingRequests') }}</span>
