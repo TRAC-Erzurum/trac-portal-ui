@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import { Award, Building2, CheckCircle2, ChevronRight, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { useDateFormat } from '@/composables'
 import { NET_STATUS_TONE } from '@/lib/status-tones'
 import { TONE_DOT_CLASS } from '@/lib/tone'
@@ -90,13 +91,12 @@ const scheduledLabel = computed(() => {
 </script>
 
 <template>
-  <component
-    :is="compact ? RouterLink : 'div'"
+  <Card
+    :as="compact ? 'RouterLink' : 'div'"
     :to="compact ? netDetailLink : undefined"
-    :class="[
-      'w-full text-left rounded-lg border border-border/50 bg-background transition-all flex flex-col relative',
-      compact ? 'p-3 hover:border-border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring' : 'p-4',
-    ]"
+    :compact="compact"
+    :interactive="compact"
+    class="relative w-full"
     @click="compact && emit('click', props.id)"
   >
     <Award
@@ -126,7 +126,14 @@ const scheduledLabel = computed(() => {
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
           <div class="flex-1 min-w-0">
-            <p class="truncate font-semibold" :title="name">{{ name }}</p>
+            <RouterLink
+              :to="netDetailLink"
+              class="block truncate rounded-md font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              :title="name"
+              @click="emit('click', props.id)"
+            >
+              {{ name }}
+            </RouterLink>
             <div v-if="branchLabel" class="mt-1 flex items-center gap-2 min-w-0">
               <Building2 class="size-3.5 shrink-0 text-muted-foreground" />
               <span class="truncate text-sm font-medium text-muted-foreground" :title="branchLabel">
@@ -146,7 +153,7 @@ const scheduledLabel = computed(() => {
     </div>
     <div
       v-if="!compact"
-      class="mt-auto flex items-center justify-between gap-2 pt-2 border-t border-border/30"
+      class="mt-auto flex items-center justify-between gap-2 pt-2 border-t"
     >
       <slot name="actions" />
       <div class="flex items-center gap-1 ml-auto">
@@ -163,5 +170,5 @@ const scheduledLabel = computed(() => {
         </Button>
       </div>
     </div>
-  </component>
+  </Card>
 </template>

@@ -413,7 +413,7 @@ watch(
         </AlertBanner>
 
         <div v-if="!hasOperator" class="w-full min-w-0">
-          <div class="rounded-lg border border-dashed border-border p-4 sm:p-6 space-y-4">
+          <div class="rounded-lg border border-dashed p-4 sm:p-6 space-y-4">
             <div class="flex items-start gap-4">
               <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Radio class="size-6" />
@@ -688,7 +688,7 @@ watch(
         <section v-if="profileUrl && !authStore.isGuest" class="mt-8 space-y-4">
           <Separator class="mb-8" />
           <RouterLink :to="profileUrl"
-            class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 p-4 sm:p-6 rounded-lg border border-border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group min-w-0">
+            class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 p-4 sm:p-6 rounded-lg border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group min-w-0">
             <div
               class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/15 transition-colors">
               <UserCircle class="size-8" />

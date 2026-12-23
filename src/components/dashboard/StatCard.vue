@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { SectionHeader } from '@/components/shared'
+import { Card } from '@/components/ui/card'
 
 interface Props {
   title: string
@@ -24,7 +25,7 @@ const HEIGHT_CLASS = {
 </script>
 
 <template>
-  <section class="rounded-lg border border-border/50 bg-background p-4">
+  <Card as="section">
     <SectionHeader size="sm" :icon="icon" :title="title">
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
@@ -41,5 +42,5 @@ const HEIGHT_CLASS = {
       <slot />
     </div>
     <slot v-else />
-  </section>
+  </Card>
 </template>

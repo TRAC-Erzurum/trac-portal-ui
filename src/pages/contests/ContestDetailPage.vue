@@ -164,7 +164,7 @@ onMounted(() => fetchContest())
       <template v-else-if="contest">
         <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
           <div class="flex justify-center sm:justify-start shrink-0">
-            <div class="size-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center">
+            <div class="size-24 rounded-lg border bg-muted/30 flex items-center justify-center">
               <Trophy class="size-12 text-warning" aria-hidden="true" />
             </div>
           </div>
@@ -299,7 +299,7 @@ onMounted(() => fetchContest())
         <div class="py-4 px-1 space-y-2">
           <p v-if="isLoadingBreakdown" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
           <EmptyState v-else-if="breakdownItems.length === 0" compact :message="t('contests.noBreakdown')" />
-          <div v-for="(item, i) in breakdownItems" :key="i" class="rounded-lg border border-border/50 p-3 text-sm">
+          <div v-for="(item, i) in breakdownItems" :key="i" class="rounded-lg border p-3 text-sm">
             <div class="flex items-center justify-between gap-2">
               <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
               <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>

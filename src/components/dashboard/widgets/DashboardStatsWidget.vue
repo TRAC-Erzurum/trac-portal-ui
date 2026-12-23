@@ -44,27 +44,27 @@ onMounted(() => {
     :action="{ to: '/insights', text: t('dashboard.statisticsButton') }">
     <div class="h-full flex items-center p-3">
       <div v-if="isLoading" class="w-full grid grid-cols-3 gap-2 sm:gap-3">
-        <div v-for="i in 3" :key="i" class="p-3 rounded-lg border border-border/50 bg-background space-y-2">
+        <div v-for="i in 3" :key="i" class="p-3 rounded-lg border bg-background space-y-2">
           <div class="h-7 w-10 bg-muted animate-pulse rounded-md mx-auto" />
           <div class="h-3 w-14 bg-muted animate-pulse rounded-md mx-auto" />
         </div>
       </div>
       <div v-else class="w-full grid grid-cols-3 gap-2 sm:gap-3">
-        <div class="p-3 rounded-lg border border-border/50 bg-background text-center">
+        <div class="p-3 rounded-lg border bg-background text-center">
           <div class="flex items-center justify-center gap-1 text-xl font-bold">
             <Users class="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ stats.attendedNets }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.attendedNetsLabel') }}</p>
         </div>
-        <div class="p-3 rounded-lg border border-border/50 bg-background text-center">
+        <div class="p-3 rounded-lg border bg-background text-center">
           <div class="flex items-center justify-center gap-1 text-xl font-bold">
             <Radio class="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ stats.managedNets }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.managedNetsLabel') }}</p>
         </div>
-        <div class="p-3 rounded-lg border border-border/50 bg-background text-center">
+        <div class="p-3 rounded-lg border bg-background text-center">
           <div class="flex items-center justify-center gap-1 text-xl font-bold">
             <TrendingUp class="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
             {{ stats.streak }}

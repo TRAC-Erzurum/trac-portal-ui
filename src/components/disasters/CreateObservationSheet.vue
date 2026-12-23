@@ -333,7 +333,7 @@ async function handleCreateAnyway() {
         <li
           v-for="obs in similarObservations"
           :key="obs.id"
-          class="p-3 rounded-lg border border-border/50 text-sm"
+          class="p-3 rounded-lg border text-sm"
         >
           <p class="font-medium">{{ t(`disaster.observationType.${obs.type}`) }}</p>
           <p class="text-muted-foreground text-xs mt-1">

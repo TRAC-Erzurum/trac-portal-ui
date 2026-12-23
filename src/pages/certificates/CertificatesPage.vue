@@ -244,9 +244,9 @@ const downloadAllCertificates = async () => {
 
         <div
           v-if="showSearchResults"
-          class="overflow-hidden rounded-lg border border-border/60 bg-card/90"
+          class="overflow-hidden rounded-lg border bg-card/90"
         >
-          <div class="flex items-center gap-2 border-b border-border/60 px-4 py-3 text-sm font-medium text-muted-foreground">
+          <div class="flex items-center gap-2 border-b px-4 py-3 text-sm font-medium text-muted-foreground">
             <UserRoundSearch class="size-4" />
             <span>{{ t('certificates.searchResults') }}</span>
             <span v-if="isSearchingOperators" class="ml-auto inline-flex items-center gap-2 text-xs">
@@ -287,7 +287,7 @@ const downloadAllCertificates = async () => {
           <div
             v-for="i in 6"
             :key="i"
-            class="animate-pulse overflow-hidden rounded-lg border border-border/60 bg-card"
+            class="animate-pulse overflow-hidden rounded-lg border bg-card"
           >
             <div class="aspect-[4/3] bg-muted/40"></div>
             <div class="space-y-2 p-4">
@@ -302,14 +302,14 @@ const downloadAllCertificates = async () => {
           v-else-if="certificates.length === 0"
           :icon="Award"
           :title="t('certificates.noCertificates')"
-          class="rounded-lg border border-dashed border-border/70 bg-card/60 px-6 py-10"
+          class="rounded-lg border border-dashed bg-card/60 px-6 py-10"
         />
 
         <div v-else class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <article
             v-for="item in certificates"
             :key="item.attendeeId"
-            class="group flex flex-col overflow-hidden rounded-lg border border-border/60 bg-card/90 transition-all hover:-translate-y-0.5"
+            class="group flex flex-col overflow-hidden rounded-lg border bg-card/90 transition-all hover:-translate-y-0.5"
           >
             <button
               type="button"

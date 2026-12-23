@@ -63,7 +63,7 @@ watch(() => props.operatorId, () => load())
   <div class="space-y-2">
     <p v-if="isLoading" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
     <EmptyState v-else-if="awards.length === 0" compact :message="t('contests.noAwards')" />
-    <div v-for="award in awards" :key="award.id" class="flex items-center justify-between gap-2 rounded-lg border border-border/50 p-3">
+    <div v-for="award in awards" :key="award.id" class="flex items-center justify-between gap-2 rounded-lg border p-3">
       <div class="min-w-0">
         <p class="text-sm font-medium truncate">{{ award.contestName }}</p>
         <p class="text-xs text-muted-foreground mt-0.5">

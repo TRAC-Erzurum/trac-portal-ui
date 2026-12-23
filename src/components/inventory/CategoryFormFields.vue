@@ -135,7 +135,7 @@ function handlePhotoChange(event: Event) {
         <div
           v-for="prop in sortedProperties"
           :key="getPropertyKey(prop)"
-          class="border border-border rounded-md p-3"
+          class="border rounded-md p-3"
         >
           <CategoryPropertyEditor
             v-if="editingPropertyKey === getPropertyKey(prop)"
@@ -183,7 +183,7 @@ function handlePhotoChange(event: Event) {
           </div>
         </div>
 
-        <div v-if="showAddProperty" class="border border-border rounded-md p-3">
+        <div v-if="showAddProperty" class="border rounded-md p-3">
           <CategoryPropertyEditor
             @save="(data) => handlePropertySaved(data)"
             @cancel="showAddProperty = false"
@@ -196,7 +196,7 @@ function handlePhotoChange(event: Event) {
 
     <FormField :label="t('inventory.categoryPhoto')" group>
       <div v-if="photoUrl" class="relative size-32">
-        <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border border-border" />
+        <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border" />
         <Button
           type="button"
           variant="outline"
@@ -210,7 +210,7 @@ function handlePhotoChange(event: Event) {
       </div>
       <label
         v-else
-        class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
+        class="flex items-center gap-2 px-3 py-2 border border-dashed rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
       >
         <ImagePlus class="size-4 text-muted-foreground" />
         <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>

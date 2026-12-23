@@ -52,7 +52,7 @@ const close = () => emit('update:open', false)
         </DialogDescription>
       </DialogHeader>
 
-      <div class="overflow-hidden rounded-lg border border-border/60 bg-muted/20">
+      <div class="overflow-hidden rounded-lg border bg-muted/20">
         <div v-if="isLoading" class="flex min-h-105 items-center justify-center px-6 py-10 text-center text-sm text-muted-foreground">
           <Loader2 class="mr-2 size-4 animate-spin" />
           {{ t('common.loading') }}

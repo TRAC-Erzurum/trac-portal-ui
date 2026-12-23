@@ -18,6 +18,7 @@ import {
 } from 'lucide-vue-next'
 import { ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -219,7 +220,7 @@ const branchCallSign = computed(
 </script>
 
 <template>
-  <div class="w-full text-left p-4 rounded-lg border border-border/50 bg-background transition-all flex flex-col relative">
+  <Card class="relative w-full">
     <Award
       v-if="scheduler.certificateTemplateId"
       class="absolute top-2.5 right-2.5 size-3.5 text-warning-strong shrink-0"
@@ -269,7 +270,7 @@ const branchCallSign = computed(
         </div>
       </div>
     </div>
-    <div v-if="showEditButton" class="mt-auto pt-2 pb-0 border-t border-border/30">
+    <div v-if="showEditButton" class="mt-auto pt-2 pb-0 border-t">
       <div class="trac-mobile-action-row">
       <Button
         v-if="status === 'active'"
@@ -325,7 +326,7 @@ const branchCallSign = computed(
       </DropdownMenu>
       </div>
     </div>
-  </div>
+  </Card>
 
   <Sheet :open="plannedSheetOpen" @update:open="plannedSheetOpen = $event">
     <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
@@ -347,7 +348,7 @@ const branchCallSign = computed(
             <div
               v-for="item in displayedNets"
               :key="item.date"
-              class="w-full text-left p-4 rounded-lg border border-border/50 bg-background flex flex-col gap-1"
+              class="w-full text-left p-4 rounded-lg border bg-background flex flex-col gap-1"
             >
               <p class="font-semibold truncate">{{ item.name }}</p>
               <p class="text-sm text-muted-foreground flex items-center gap-1">
@@ -358,7 +359,7 @@ const branchCallSign = computed(
           </div>
           <div
             v-if="hasMoreThanFive"
-            class="w-full rounded-lg border border-dashed border-border/70 bg-background flex items-center justify-center py-3 text-muted-foreground/60"
+            class="w-full rounded-lg border border-dashed bg-background flex items-center justify-center py-3 text-muted-foreground/60"
             :aria-label="t('scheduler.plannedNetsMoreHint')"
           >
             <span class="text-lg tracking-widest" aria-hidden="true">⋯</span>

@@ -18,6 +18,7 @@ import { useAuthStore } from '@/stores/auth'
 import LogbookEntrySheet from '@/components/logbook/LogbookEntrySheet.vue'
 import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
 import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/types/logbook'
+import { Card } from '@/components/ui/card'
 
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
@@ -253,7 +254,7 @@ async function handleDelete() {
 
       <!-- Mobile cards -->
       <div class="space-y-3 md:hidden">
-        <div v-for="item in items" :key="`${item.kind}-${item.id}`" class="rounded-lg border border-border/50 bg-background p-3 space-y-2">
+        <Card compact v-for="item in items" :key="`${item.kind}-${item.id}`">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-medium">{{ item.counterpartCallSign }}</div>
@@ -282,7 +283,7 @@ async function handleDelete() {
             </div>
             <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="size-4 text-muted-foreground" aria-hidden="true" /></span>
           </div>
-        </div>
+        </Card>
       </div>
       </template>
 

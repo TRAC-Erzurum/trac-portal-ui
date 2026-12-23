@@ -127,7 +127,7 @@ function buildPopup(obs: RankedObservation): HTMLElement {
   btn.type = 'button'
   btn.textContent = t('common.detail')
   btn.className =
-    'w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border border-border bg-background text-foreground hover:bg-muted transition-colors text-xs font-medium'
+    'w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border bg-background text-foreground hover:bg-muted transition-colors text-xs font-medium'
   btn.addEventListener('click', () => {
     emit('select', obs.id)
     mapRef.value?.leafletObject.closePopup()
@@ -157,7 +157,7 @@ function buildCreatePopup(latlng: L.LatLng): HTMLElement {
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className =
-      'flex items-center gap-2 px-2.5 py-2 rounded-md border border-border bg-background text-foreground hover:bg-muted transition-colors text-xs font-medium text-left'
+      'flex items-center gap-2 px-2.5 py-2 rounded-md border bg-background text-foreground hover:bg-muted transition-colors text-xs font-medium text-left'
 
     const iconSpan = document.createElement('span')
     iconSpan.className = 'text-muted-foreground shrink-0 inline-flex'
@@ -314,10 +314,10 @@ const mapOptions = {
 <template>
   <EmptyState
     v-if="observations.length === 0 && !allowCreate"
-    class="rounded-lg border border-border/50"
+    class="rounded-lg border"
     :message="t('disaster.mapEmpty')"
   />
-  <div v-else class="h-72 lg:h-[34rem] rounded-lg overflow-hidden border border-border/50">
+  <div v-else class="h-72 lg:h-[34rem] rounded-lg overflow-hidden border">
     <LMap
       ref="mapRef"
       :use-global-leaflet="true"

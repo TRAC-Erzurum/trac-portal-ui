@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Card } from '@/components/ui/card'
+
 interface Props {
   compact?: boolean
 }
@@ -9,7 +11,7 @@ withDefaults(defineProps<Props>(), {
 </script>
 
 <template>
-  <div class="p-4 rounded-lg border border-border/50 space-y-2" :class="{ 'space-y-3': !compact }">
+  <Card :compact="compact">
     <div class="flex items-start gap-3">
       <div class="size-5 bg-muted animate-pulse rounded-md" />
       <div class="flex-1 space-y-2">
@@ -17,5 +19,8 @@ withDefaults(defineProps<Props>(), {
         <div class="h-4 w-32 bg-muted animate-pulse rounded-md" />
       </div>
     </div>
-  </div>
+    <div class="flex items-center justify-end pt-1.5 border-t">
+      <div class="h-7 w-16 bg-muted animate-pulse rounded-md" />
+    </div>
+  </Card>
 </template>

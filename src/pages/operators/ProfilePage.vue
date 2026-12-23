@@ -39,6 +39,7 @@ import { translateError } from '@/i18n'
 import { matchesTurkishSearch } from '@/lib/turkish-search'
 import { useCertificateAssets } from '@/composables/useCertificateAssets'
 import { type CallSignPeriod, formatCallSignPeriod } from '@/types/call-sign'
+import { Card } from '@/components/ui/card'
 
 interface Operator {
   id: string
@@ -603,7 +604,7 @@ onMounted(async () => {
                 <p class="text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.trainings') }}</p>
                 <div class="flex flex-wrap gap-3">
                   <div v-for="(training, idx) in operator.user.trainings" :key="idx" 
-                    class="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-2 py-1 rounded-md border border-border/50">
+                    class="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-2 py-1 rounded-md border">
                     <Award class="size-3.5 text-primary/70" />
                     <span class="font-medium text-foreground/80">{{ training.title }}</span>
                     <span v-if="training.year" class="opacity-60">• {{ training.year }}</span>
@@ -655,7 +656,7 @@ onMounted(async () => {
         <section v-if="canViewSensitive" class="space-y-4">
           <button
             type="button"
-            class="w-full flex items-center gap-5 p-6 rounded-lg border border-border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group"
+            class="w-full flex items-center gap-5 p-6 rounded-lg border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group"
             @click="showDetailedInfoSheet = true"
           >
             <div
@@ -764,7 +765,7 @@ onMounted(async () => {
           </FilterBar>
 
           <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <div v-for="i in 6" :key="i" class="p-4 rounded-lg border border-border/50 space-y-2">
+            <div v-for="i in 6" :key="i" class="p-4 rounded-lg border space-y-2">
               <div class="h-5 w-48 bg-muted animate-pulse rounded-md" />
               <div class="h-4 w-24 bg-muted animate-pulse rounded-md" />
             </div>
@@ -777,11 +778,11 @@ onMounted(async () => {
           />
 
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <button
+            <Card as="RouterLink" interactive
               v-for="net in filteredNets"
               :key="net.id"
-              @click="goToNet(net.id)"
-              class="w-full text-left p-4 rounded-lg border border-border bg-card hover:border-primary/30 hover:bg-muted/30 transition-all group flex items-center gap-3"
+              :to="`/nets/${net.id}`"
+              class="group flex-row items-center gap-3"
             >
               <Radio
                 v-if="net.role === 'managed'"
@@ -798,7 +799,7 @@ onMounted(async () => {
                 <p class="text-xs text-muted-foreground">{{ formatNetDate(net.date) }}</p>
               </div>
               <ChevronRight class="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
-            </button>
+            </Card>
           </div>
 
           <div v-if="!isLoadingNets" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
@@ -816,7 +817,7 @@ onMounted(async () => {
         <section>
           <SectionHeader :icon="Award" :title="t('profile.certificatesTitle')" />
           <div v-if="isLoadingCertificates" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <div v-for="i in 3" :key="i" class="p-4 rounded-lg border border-border/50 space-y-2">
+            <div v-for="i in 3" :key="i" class="p-4 rounded-lg border space-y-2">
               <div class="h-5 w-48 bg-muted animate-pulse rounded-md" />
               <div class="h-4 w-24 bg-muted animate-pulse rounded-md" />
             </div>
@@ -826,7 +827,7 @@ onMounted(async () => {
             <div
               v-for="cert in certificates"
               :key="cert.attendeeId"
-              class="flex flex-col rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all overflow-hidden"
+              class="flex flex-col rounded-lg border hover:bg-muted/30 transition-all overflow-hidden"
             >
               <button
                 type="button"

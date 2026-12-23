@@ -11,6 +11,7 @@ import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
+import { Card } from '@/components/ui/card'
 
 interface Props {
   open: boolean
@@ -197,11 +198,12 @@ const handleOpenChange = (open: boolean) => {
       </div>
 
       <div v-else-if="searchResults.length > 0" class="space-y-2 max-h-64 overflow-y-auto">
-        <button
+        <Card
+          as="button"
+          compact
+          interactive
           v-for="result in searchResults"
           :key="result.operatorId"
-          type="button"
-          class="w-full p-3 rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all text-left"
           @click="selectResult(result)"
         >
           <div class="flex items-center gap-3">
@@ -222,7 +224,7 @@ const handleOpenChange = (open: boolean) => {
               <p v-else class="text-xs text-muted-foreground">{{ t('operators.noPortalAccount') }}</p>
             </div>
           </div>
-        </button>
+        </Card>
       </div>
 
       <EmptyState

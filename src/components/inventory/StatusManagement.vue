@@ -158,7 +158,7 @@ onMounted(fetchStatuses)
         class="flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-accent/50 transition-colors group"
       >
         <div
-          class="size-3.5 rounded-full flex-shrink-0 border border-border"
+          class="size-3.5 rounded-full flex-shrink-0 border"
           :style="{ backgroundColor: status.color || '#6b7280' }"
         />
 
@@ -215,7 +215,7 @@ onMounted(fetchStatuses)
             v-model="formColor"
             type="color"
             :aria-labelledby="labelId"
-            class="h-9 w-12 rounded-md border border-border cursor-pointer bg-transparent"
+            class="h-9 w-12 rounded-md border cursor-pointer bg-transparent"
           />
           <Input
             v-bind="field"

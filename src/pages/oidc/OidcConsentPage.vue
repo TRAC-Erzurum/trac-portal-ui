@@ -99,7 +99,7 @@ onMounted(loadContext)
 
         <div class="space-y-2">
           <p class="text-sm font-medium">{{ t('oidc.consent.sharedFields') }}</p>
-          <ul class="rounded-lg border border-border divide-y divide-border text-sm">
+          <ul class="rounded-lg border divide-y divide-border text-sm">
             <li v-for="claim in claims" :key="claim" class="px-3 py-2">
               {{ t(`oidc.consent.claims.${claim}`) }}
             </li>

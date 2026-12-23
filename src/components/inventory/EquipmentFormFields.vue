@@ -148,7 +148,7 @@ function handlePhotoChange(event: Event) {
           <img
             :src="getUploadedFileUrl(photo.filePath)"
             alt=""
-            class="size-20 rounded-md object-cover border border-border"
+            class="size-20 rounded-md object-cover border"
           />
           <Button
             type="button"
@@ -165,7 +165,7 @@ function handlePhotoChange(event: Event) {
           <img
             :src="newPhotoUrls[idx]"
             alt=""
-            class="size-20 rounded-md object-cover border border-border"
+            class="size-20 rounded-md object-cover border"
           />
           <Button
             type="button"
@@ -182,7 +182,7 @@ function handlePhotoChange(event: Event) {
 
       <label
         v-if="photoCount < MAX_EQUIPMENT_PHOTOS"
-        class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
+        class="flex items-center gap-2 px-3 py-2 border border-dashed rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
       >
         <ImagePlus class="size-4 text-muted-foreground" />
         <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>

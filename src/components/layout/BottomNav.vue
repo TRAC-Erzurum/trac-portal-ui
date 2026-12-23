@@ -37,7 +37,7 @@ function handleNavClick(item: { route: string; restricted: boolean }, event: Eve
 
 <template>
   <nav
-    class="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-background pb-[env(safe-area-inset-bottom,0px)]"
+    class="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t bg-background pb-[env(safe-area-inset-bottom,0px)]"
   >
     <div class="flex h-16 items-center justify-around">
       <a

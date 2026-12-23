@@ -89,6 +89,14 @@ Shadow:
 - Nothing else has a shadow: not inputs, selects, textareas, `SegmentedControl` or buttons, and not cards, tabs, thumbnails or page boxes. Separate content with borders and `Separator`.
 - Exempt: certificate and report export output, and map marker styles (map internals listed under the lint exceptions).
 
+### Cards
+
+- One box style for every repeated item: the `Card` primitive (`rounded-lg border bg-card p-4`, `compact` is `p-3`). Props and root element rules: `components.md`, Lists.
+- Border color always comes from the base style: `style.css` applies `border-border` to every element. Do not write `border-border` or `border-border/NN` anywhere in `src/`. Colored borders with a meaning stay (`border-primary`, `border-destructive/50`, `border-success/30`, `border-dashed` drop zones).
+- A card root has no background class other than `Card`'s `bg-card`: no `bg-background`, `bg-transparent` or `bg-muted/*`. A sub-panel inside a card (a stats box, a code box) may use `bg-muted/30`. A state tint on the root (deleted, headquarters) uses its tone (`bg-destructive/5`, `bg-primary/5`).
+- Cards have no shadow.
+- Hover only on `interactive` cards: `hover:bg-accent/50`. `selected` is `border-primary bg-primary/5`.
+
 ## Spacing
 
 - List page wrapper: `space-y-4`. Detail page wrapper: `space-y-6`.

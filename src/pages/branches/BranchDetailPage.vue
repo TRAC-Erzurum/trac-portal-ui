@@ -986,7 +986,7 @@ onMounted(() => {
     <div v-else-if="branch" class="space-y-6">
       <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
         <div class="flex justify-center sm:justify-start shrink-0">
-          <div class="size-24 rounded-lg border border-border bg-muted/30 flex items-center justify-center overflow-hidden">
+          <div class="size-24 rounded-lg border bg-muted/30 flex items-center justify-center overflow-hidden">
             <img src="/logo-s.svg" alt="" class="size-14 object-contain" />
           </div>
         </div>

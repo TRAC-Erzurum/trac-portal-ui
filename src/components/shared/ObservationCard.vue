@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import { Card } from '@/components/ui/card'
 import { getUploadedFileUrl } from '@/composables'
 import { formatDateTime, formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
@@ -198,11 +199,11 @@ watch(enlargedPhotoUrl, (url) => {
 </script>
 
 <template>
-  <article
+  <Card
     :id="`observation-${observation.id}`"
-    class="p-4 rounded-lg border bg-background transition-all"
+    as="article"
     :class="[
-      highlighted ? 'border-primary ring-1 ring-primary/30' : 'border-border/50',
+      highlighted ? 'border-primary ring-1 ring-primary/30' : '',
       groupBadgeKey ? 'opacity-60' : '',
     ]"
   >
@@ -234,9 +235,9 @@ watch(enlargedPhotoUrl, (url) => {
       </div>
     </div>
 
-    <div v-if="timeline.length > 0" class="mt-4">
+    <div v-if="timeline.length > 0">
       <p class="text-sm font-medium text-muted-foreground mb-3">{{ t('disaster.timeline') }}</p>
-      <ol class="relative border-s border-border ms-2 space-y-4">
+      <ol class="relative border-s ms-2 space-y-4">
         <li v-for="(entry, idx) in timeline" :key="idx" class="ms-4">
           <span
             class="absolute -start-1.5 mt-1.5 size-3 rounded-full border border-background"
@@ -328,7 +329,7 @@ watch(enlargedPhotoUrl, (url) => {
               v-for="photo in entry.photos"
               :key="photo.id"
               type="button"
-              class="rounded-md border border-border overflow-hidden size-16 shrink-0 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
+              class="rounded-md border overflow-hidden size-16 shrink-0 hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60"
               :aria-label="t('disaster.photos')"
               @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
             >
@@ -344,14 +345,14 @@ watch(enlargedPhotoUrl, (url) => {
       </ol>
     </div>
 
-    <div v-if="showActionRow" class="mt-4 flex flex-col gap-3 pt-3 border-t border-border/30">
+    <div v-if="showActionRow" class="flex flex-col gap-3 pt-3 border-t">
       <ObservationTypeButtons
         :types="allowedChildTypes"
         :label="t('disaster.addInformationPrompt')"
         @select="emit('addInformation', $event)"
       />
     </div>
-  </article>
+  </Card>
 
   <Teleport to="body">
     <div

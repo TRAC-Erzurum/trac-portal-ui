@@ -301,15 +301,15 @@ function statusLabel(item: PublicationHistoryItem): string {
           <p v-if="!canSend" class="text-xs text-muted-foreground">{{ t('publishing.history.needsEnabled') }}</p>
 
           <dl class="grid grid-cols-3 gap-2 text-center">
-            <div class="rounded-md border border-border p-2">
+            <div class="rounded-md border p-2">
               <dd class="text-lg font-semibold">{{ state?.counts.delivered }}</dd>
               <dt class="text-xs text-muted-foreground">{{ t('publishing.history.statusDelivered') }}</dt>
             </div>
-            <div class="rounded-md border border-border p-2">
+            <div class="rounded-md border p-2">
               <dd class="text-lg font-semibold">{{ state?.counts.failed }}</dd>
               <dt class="text-xs text-muted-foreground">{{ t('publishing.history.statusFailed') }}</dt>
             </div>
-            <div class="rounded-md border border-border p-2">
+            <div class="rounded-md border p-2">
               <dd class="text-lg font-semibold">{{ (state?.notSent ?? 0) + (state?.counts.waiting ?? 0) }}</dd>
               <dt class="text-xs text-muted-foreground">{{ t('publishing.history.notSent') }}</dt>
             </div>
@@ -320,7 +320,7 @@ function statusLabel(item: PublicationHistoryItem): string {
 
           <EmptyState v-if="history.length === 0" compact :message="t('publishing.history.empty')" />
           <ul v-else class="space-y-2">
-            <li v-for="item in history" :key="item.id" class="rounded-md border border-border p-2 text-sm space-y-1">
+            <li v-for="item in history" :key="item.id" class="rounded-md border p-2 text-sm space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-medium">{{ typeLabel(item) }}</span>
                 <span class="text-xs text-muted-foreground">{{ formatDateTime(item.observedAt, locale) }}</span>

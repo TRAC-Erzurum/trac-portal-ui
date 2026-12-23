@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 </script>
 
 <template>
-  <div class="w-full p-4 rounded-lg border border-border/50">
+  <Card compact class="w-full">
     <div class="flex items-start gap-3">
       <Skeleton class="size-8 rounded-lg flex-shrink-0" />
 
@@ -16,5 +17,5 @@ import { Skeleton } from '@/components/ui/skeleton'
         <Skeleton class="h-3 w-24" />
       </div>
     </div>
-  </div>
+  </Card>
 </template>

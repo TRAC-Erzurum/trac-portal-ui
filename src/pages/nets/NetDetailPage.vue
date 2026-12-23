@@ -44,6 +44,7 @@ import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
 import QRCode from 'qrcode'
 import type { Map as LeafletMap } from 'leaflet'
+import { Card } from '@/components/ui/card'
 
 // Extend Leaflet with MarkerClusterGroup (side effect)
 import 'leaflet.markercluster'
@@ -276,7 +277,7 @@ function getPopupContent(a: Attendee): string {
   const profileLabel = String(t('operators.profile'))
   const profileHref = a.operatorId ? `/operators/${encodeURIComponent(a.operatorId)}` : ''
   return `
-    <div class="min-w-[12rem] rounded-md border border-border bg-background py-2 px-3 text-left">
+    <div class="min-w-[12rem] rounded-md border bg-background py-2 px-3 text-left">
       <div class="font-semibold text-sm">${escapeHtml(a.callSign)}</div>
       <div class="text-xs mt-1.5"><span class="text-muted-foreground">${escapeHtml(popupQth)}:</span> ${escapeHtml(qth)}</div>
       <div class="text-xs"><span class="text-muted-foreground">${escapeHtml(popupSignal)}:</span> ${escapeHtml(signal)}</div>
@@ -1001,7 +1002,7 @@ const fetchComparePrevious = async () => {
         @export-png="exportToPng" @export-certificates="exportCertificates" @share-report="openShareFlow">
         <template v-if="net?.certificateTemplate && (certificatePreviewImageUrl || isLoadingCertificatePreview)"
           #certificate>
-          <div class="rounded-lg border border-border/50 bg-muted/30 overflow-hidden">
+          <div class="rounded-lg border bg-muted/30 overflow-hidden">
             <div v-if="isLoadingCertificatePreview" class="aspect-[4/3] max-h-32 flex items-center justify-center">
               <span class="text-xs text-muted-foreground">{{ t('common.loading') }}</span>
             </div>
@@ -1012,19 +1013,19 @@ const fetchComparePrevious = async () => {
       </NetHeader>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch lg:grid-rows-1">
-        <section v-if="isCompleted" class="rounded-lg border border-border/50 bg-background p-4 w-full min-w-0">
+        <Card as="section" v-if="isCompleted" class="min-w-0">
           <SectionHeader size="sm" :icon="TrendingUp" :title="t('netDetail.statsTitle')" />
           <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:items-start">
             <!-- Sol sütun: toplam katılımcı, süre, trend (desktop) / mobilde aynı sıra alt alta -->
             <div ref="leftStatsRef" class="flex flex-col gap-3">
-              <div class="p-4 rounded-lg border border-border/50 text-center shrink-0">
+              <div class="p-4 rounded-lg border text-center shrink-0">
                 <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
                   <Users class="size-5 text-muted-foreground" />
                   {{ attendees.length }}
                 </div>
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netReport.totalAttendees') }}</p>
               </div>
-              <div class="p-4 rounded-lg border border-border/50 text-center shrink-0">
+              <div class="p-4 rounded-lg border text-center shrink-0">
                 <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
                   <Clock class="size-5 text-muted-foreground" />
                   {{ netDurationFormatted }}
@@ -1032,7 +1033,7 @@ const fetchComparePrevious = async () => {
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.duration') }}</p>
               </div>
               <div v-if="comparePrevious !== null && !isLoadingCompare"
-                class="p-4 rounded-lg border border-border/50 text-center shrink-0">
+                class="p-4 rounded-lg border text-center shrink-0">
                 <div class="flex items-center justify-center gap-1.5 text-xl font-bold flex-wrap">
                   <TrendingUp class="size-5 text-muted-foreground shrink-0" />
                   <span v-if="comparePrevious.deltaAttendeeCount > 0" class="text-success-strong">+{{
@@ -1051,7 +1052,7 @@ const fetchComparePrevious = async () => {
                 </div>
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
               </div>
-              <div v-else-if="isLoadingCompare" class="p-4 rounded-lg border border-border/50 text-center shrink-0">
+              <div v-else-if="isLoadingCompare" class="p-4 rounded-lg border text-center shrink-0">
                 <div class="h-8 bg-muted animate-pulse rounded-md mx-auto w-24" />
                 <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
               </div>
@@ -1060,24 +1061,24 @@ const fetchComparePrevious = async () => {
             <div class="min-h-0 flex flex-col lg:overflow-hidden"
               :style="leftStatsHeight ? { '--left-stats-height': leftStatsHeight + 'px' } as Record<string, string> : undefined"
               :class="leftStatsHeight ? 'sm:max-h-[var(--left-stats-height)] sm:h-[var(--left-stats-height)]' : ''">
-              <div class="p-4 rounded-lg border border-border/50 flex-1 min-h-0 flex flex-col overflow-hidden">
+              <div class="p-4 rounded-lg border flex-1 min-h-0 flex flex-col overflow-hidden">
                 <p class="text-xs text-muted-foreground flex items-center gap-2 mb-2 shrink-0">
                   <MapPin class="size-4" />
                   {{ t('netDetail.geographicSpread') }}
                 </p>
                 <div class="flex gap-1 mb-2 shrink-0">
                   <button type="button" class="px-2 py-1 text-xs rounded-md border transition-colors"
-                    :class="geographicTab === 'country' ? 'border-primary text-primary' : 'border-border hover:bg-muted/30'"
+                    :class="geographicTab === 'country' ? 'border-primary text-primary' : 'hover:bg-muted/30'"
                     @click="geographicTab = 'country'">
                     {{ t('dashboard.stats.countries') }}
                   </button>
                   <button type="button" class="px-2 py-1 text-xs rounded-md border transition-colors"
-                    :class="geographicTab === 'city' ? 'border-primary text-primary' : 'border-border hover:bg-muted/30'"
+                    :class="geographicTab === 'city' ? 'border-primary text-primary' : 'hover:bg-muted/30'"
                     @click="geographicTab = 'city'">
                     {{ t('dashboard.stats.cities') }}
                   </button>
                   <button type="button" class="px-2 py-1 text-xs rounded-md border transition-colors"
-                    :class="geographicTab === 'district' ? 'border-primary text-primary' : 'border-border hover:bg-muted/30'"
+                    :class="geographicTab === 'district' ? 'border-primary text-primary' : 'hover:bg-muted/30'"
                     @click="geographicTab = 'district'">
                     {{ t('dashboard.stats.districts') }}
                   </button>
@@ -1139,15 +1140,15 @@ const fetchComparePrevious = async () => {
               </div>
             </div>
           </div>
-        </section>
+        </Card>
 
-        <section v-if="showMapSection"
-          class="rounded-lg border border-border/50 bg-background p-4 w-full min-w-0 flex flex-col">
+        <Card as="section" v-if="showMapSection"
+          class="min-w-0">
           <SectionHeader size="sm" :icon="MapPin" :title="t('netDetail.participantsMap')" class="mb-2" />
           <p class="text-xs text-muted-foreground mb-4">
             {{ t('netDetail.participantsMapDesc') }}
           </p>
-          <div class="rounded-lg overflow-hidden border border-border/50 flex-1 min-h-70 lg:min-h-0 bg-muted/30">
+          <div class="rounded-lg overflow-hidden border flex-1 min-h-70 lg:min-h-0 bg-muted/30">
             <div v-if="mapLoading"
               class="h-full min-h-70 flex items-center justify-center text-sm text-muted-foreground">
               {{ t('netDetail.mapLoading') }}
@@ -1163,12 +1164,12 @@ const fetchComparePrevious = async () => {
               <LTileLayer :url="tileLayerUrl" :attribution="tileLayerAttribution" />
             </LMap>
           </div>
-        </section>
+        </Card>
       </div>
 
       <Separator class="my-8" />
 
-      <div v-if="netStatus !== 'pending' && netStatus !== 'cancelled'" class="border-t border-border/50 pt-6">
+      <div v-if="netStatus !== 'pending' && netStatus !== 'cancelled'" class="border-t pt-6">
         <SectionHeader as="h2" :icon="Users">
           {{ t('netDetail.attendees') }}
           <span class="text-muted-foreground font-normal">({{ attendees.length }})</span>

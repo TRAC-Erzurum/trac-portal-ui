@@ -22,6 +22,7 @@ import type {
   FeedbackListResponse,
   FeedbackRecord,
 } from '@/types/feedback'
+import { Card } from '@/components/ui/card'
 
 const PAGE_SIZE = 50
 const CATEGORIES: FeedbackCategory[] = ['bug', 'enhancement', 'improvement', 'question', 'security']
@@ -171,16 +172,15 @@ onMounted(() => {
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3" aria-busy="true">
-        <div v-for="i in 6" :key="i" class="h-32 rounded-lg border border-border bg-muted/30 animate-pulse" />
+        <div v-for="i in 6" :key="i" class="h-32 rounded-lg border bg-muted/30 animate-pulse" />
       </div>
 
       <EmptyState v-else-if="items.length === 0" :message="t('feedback.admin.empty')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <div
+        <Card
           v-for="item in items"
           :key="item.id"
-          class="rounded-lg border border-border p-4 space-y-3"
         >
           <button
             type="button"
@@ -205,7 +205,7 @@ onMounted(() => {
               :issue-url="item.githubIssueUrl"
             />
           </div>
-        </div>
+        </Card>
       </div>
 
       <div v-if="hasMore && !isLoading" class="pt-4 pb-16 lg:pb-0">

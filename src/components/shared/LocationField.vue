@@ -410,7 +410,7 @@ onBeforeUnmount(() => {
         </div>
         <ul
           v-if="results.length"
-          class="max-h-40 overflow-y-auto rounded-md border border-border bg-popover text-popover-foreground"
+          class="max-h-40 overflow-y-auto rounded-md border bg-popover text-popover-foreground"
         >
           <li v-for="(result, index) in results" :key="index">
             <button
@@ -429,7 +429,7 @@ onBeforeUnmount(() => {
 
       <div
         :class="[
-          'overflow-hidden rounded-lg border border-border bg-background',
+          'overflow-hidden rounded-lg border bg-background',
           standalone ? '' : 'border-0 rounded-b-lg'
         ]"
       >

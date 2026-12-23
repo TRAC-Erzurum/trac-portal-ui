@@ -197,7 +197,7 @@ async function handleSubmit() {
               :key="opt.value"
               type="button"
               class="flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all"
-              :class="type === opt.value ? opt.activeClass : 'border-border hover:border-muted-foreground/50'"
+              :class="type === opt.value ? opt.activeClass : 'hover:border-muted-foreground/50'"
               @click="type = opt.value"
             >
               <div

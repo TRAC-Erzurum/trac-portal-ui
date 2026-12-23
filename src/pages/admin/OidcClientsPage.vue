@@ -21,6 +21,7 @@ import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
 import type { OidcClientItem, OidcClientWithSecret } from '@/types/oidc'
+import { Card } from '@/components/ui/card'
 
 const { t, locale } = useI18n()
 const confirm = useConfirm()
@@ -163,10 +164,10 @@ onMounted(fetchClients)
   <AppLayout :title="t('oidc.clients.title')">
     <p class="text-muted-foreground mb-4">{{ t('oidc.clients.description') }}</p>
 
-    <div class="rounded-lg border border-border p-3 mb-6 text-sm space-y-1">
+    <Card compact class="mb-6 text-sm">
       <p class="text-muted-foreground">{{ t('oidc.clients.discoveryUrl') }}</p>
       <p class="font-mono break-all select-all">{{ discoveryUrl }}</p>
-    </div>
+    </Card>
 
     <div class="flex flex-wrap gap-2 mb-6">
       <Button @click="openCreate">
@@ -180,16 +181,15 @@ onMounted(fetchClients)
     </div>
 
     <div v-if="isLoading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-28 rounded-lg border border-border bg-muted/30 animate-pulse" />
+      <div v-for="i in 3" :key="i" class="h-28 rounded-lg border bg-muted/30 animate-pulse" />
     </div>
 
     <EmptyState v-else-if="clients.length === 0" :message="t('oidc.clients.empty')" />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-16 lg:pb-0">
-      <div
+      <Card
         v-for="client in clients"
         :key="client.id"
-        class="rounded-lg border border-border p-4 space-y-3"
         :class="client.active ? '' : 'opacity-60'"
       >
         <div class="flex items-start justify-between gap-3">
@@ -223,7 +223,7 @@ onMounted(fetchClients)
             {{ t('oidc.clients.deactivate') }}
           </Button>
         </div>
-      </div>
+      </Card>
     </div>
 
     <FormSheet

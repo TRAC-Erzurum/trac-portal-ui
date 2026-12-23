@@ -75,7 +75,7 @@ function removePhoto(index: number) {
         <img
           :src="previewUrls[idx]"
           alt=""
-          class="size-20 rounded-md object-cover border border-border"
+          class="size-20 rounded-md object-cover border"
         />
         <Button
           variant="outline"
@@ -92,7 +92,7 @@ function removePhoto(index: number) {
 
     <label
       v-if="modelValue.length < MAX_PHOTOS"
-      class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
+      class="flex items-center gap-2 px-3 py-2 border border-dashed rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
     >
       <ImagePlus class="size-4 text-muted-foreground" />
       <span class="text-sm text-muted-foreground">{{ t('disaster.addPhotos') }}</span>

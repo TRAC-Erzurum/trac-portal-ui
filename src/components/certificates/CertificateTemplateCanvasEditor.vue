@@ -281,7 +281,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
             {{ t('certificates.serialNoFixed') }}
           </span>
         </summary>
-        <div class="px-3 pb-3 pt-0 space-y-3 border-t border-border pt-3">
+        <div class="px-3 pb-3 pt-0 space-y-3 border-t pt-3">
           <FormField v-if="el.type === 'static'" v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="t('certificates.elementStatic')">
             <Input
               v-bind="field"

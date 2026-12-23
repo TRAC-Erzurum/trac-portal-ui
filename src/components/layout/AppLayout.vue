@@ -73,7 +73,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
       <PendingApprovalBanner v-if="showPendingBanner" />
       <header
         :class="[
-          'fixed top-0 right-0 z-20 flex items-center justify-between gap-4 px-6 bg-background border-b border-border/50 h-14.25 lg:h-16.25',
+          'fixed top-0 right-0 z-20 flex items-center justify-between gap-4 px-6 bg-background border-b h-14.25 lg:h-16.25',
           sidebarCollapsed ? 'left-0 lg:left-16' : 'left-0 lg:left-64'
         ]"
         style="line-height: 1"

@@ -140,9 +140,9 @@ function handleGoogleLogin() {
       </form>
 
       <div class="relative my-6 flex items-center">
-        <div class="flex-1 border-t border-border"></div>
+        <div class="flex-1 border-t"></div>
         <span class="px-4 text-sm text-muted-foreground">{{ t('auth.or') }}</span>
-        <div class="flex-1 border-t border-border"></div>
+        <div class="flex-1 border-t"></div>
       </div>
 
       <Button variant="outline" class="w-full" @click="handleGoogleLogin">
