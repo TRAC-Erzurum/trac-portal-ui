@@ -11,6 +11,7 @@ import {
   CommunicationChannelCard,
   CommunicationChannelCardSkeleton,
   ConfirmDialog,
+  DetailSheet,
   EmptyState,
   FilterBar,
   LoadMoreButton,
@@ -22,7 +23,6 @@ import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { buildTutorialContent } from '@/lib/tutorial-content'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -393,24 +393,19 @@ fetchChannels()
       </div>
     </div>
 
-    <Dialog :open="showTutorialDialog" @update:open="showTutorialDialog = $event">
-      <DialogContent class="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader class="pr-8">
-          <DialogTitle class="text-lg font-semibold leading-tight text-foreground">
-            {{ tutorialTitle }}
-          </DialogTitle>
-          <DialogDescription class="sr-only">
-            {{ t('communicationChannels.tutorialDescription') }}
-          </DialogDescription>
-        </DialogHeader>
-        <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
-        <DialogFooter>
-          <Button variant="outline" @click="showTutorialDialog = false">
-            {{ t('common.close') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <DetailSheet
+      v-model:open="showTutorialDialog"
+      :title="tutorialTitle"
+      :description="t('communicationChannels.tutorialDescription')"
+      size="md"
+    >
+      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <template #footer="{ close }">
+        <Button variant="outline" @click="close">
+          {{ t('common.close') }}
+        </Button>
+      </template>
+    </DetailSheet>
   </PublicPageLayout>
 
   <AppLayout v-else :title="t('nav.communicationChannels').toLocaleUpperCase(locale)">
@@ -532,23 +527,18 @@ fetchChannels()
       />
     </ConfirmDialog>
 
-    <Dialog :open="showTutorialDialog" @update:open="showTutorialDialog = $event">
-      <DialogContent class="sm:max-w-2xl max-h-[80vh] overflow-y-auto">
-        <DialogHeader class="pr-8">
-          <DialogTitle class="text-lg font-semibold leading-tight text-foreground">
-            {{ tutorialTitle }}
-          </DialogTitle>
-          <DialogDescription class="sr-only">
-            {{ t('communicationChannels.tutorialDescription') }}
-          </DialogDescription>
-        </DialogHeader>
-        <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
-        <DialogFooter>
-          <Button variant="outline" @click="showTutorialDialog = false">
-            {{ t('common.close') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <DetailSheet
+      v-model:open="showTutorialDialog"
+      :title="tutorialTitle"
+      :description="t('communicationChannels.tutorialDescription')"
+      size="md"
+    >
+      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <template #footer="{ close }">
+        <Button variant="outline" @click="close">
+          {{ t('common.close') }}
+        </Button>
+      </template>
+    </DetailSheet>
   </AppLayout>
 </template>
