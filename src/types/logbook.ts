@@ -15,6 +15,8 @@ export interface LogbookItem {
   rstSent?: string | null
   rstRcvd?: string | null
   comment?: string | null
+  /** Station call sign stored on the entry (e.g. "/P" from ADIF import). */
+  stationCallSign?: string | null
   /** Çevrim records only. */
   netId?: string | null
   netName?: string | null

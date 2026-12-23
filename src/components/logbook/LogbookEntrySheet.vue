@@ -232,7 +232,7 @@ async function handleSubmit() {
     @submit="handleSubmit"
   >
     <FormField id="logbook-station" v-slot="{ field }" :label="t('logbook.stationCallSign')">
-      <Input v-bind="field" :model-value="ownCallSign" readonly />
+      <Input v-bind="field" :model-value="props.entry?.stationCallSign || ownCallSign" readonly />
     </FormField>
 
     <FormField
