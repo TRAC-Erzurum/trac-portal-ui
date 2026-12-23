@@ -2,11 +2,8 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
+import { FormField, FormSheet } from '@/components/shared'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { api } from '@/lib/api'
 
 interface Props {
@@ -57,51 +54,35 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <Sheet v-model:open="open">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('admin.resetPassword') }}</SheetTitle>
-        <SheetDescription>
-          {{ t('admin.resetPasswordDescription', { callSign }) }}
-        </SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    v-model:open="open"
+    :title="t('admin.resetPassword')"
+    :description="t('admin.resetPasswordDescription', { callSign })"
+    :submit-label="t('admin.resetPassword')"
+    :submitting-label="t('common.loading')"
+    :submitting="isResetting"
+    :submit-disabled="!newPassword || !confirmPassword"
+    @submit="handleSubmit"
+  >
+    <!-- Enter does not submit: setting someone else's password takes an explicit button press. -->
+    <FormField id="newPassword" v-slot="{ field }" :label="t('admin.newPassword')">
+      <Input
+        v-bind="field"
+        v-model="newPassword"
+        type="password"
+        :placeholder="t('admin.newPasswordPlaceholder')"
+        @keydown.enter.prevent
+      />
+    </FormField>
 
-      <div class="space-y-4 py-6">
-        <div class="space-y-2">
-          <Label for="newPassword">{{ t('admin.newPassword') }}</Label>
-          <Input 
-            id="newPassword" 
-            v-model="newPassword" 
-            type="password" 
-            :placeholder="t('admin.newPasswordPlaceholder')"
-          />
-        </div>
-
-        <div class="space-y-2">
-          <Label for="confirmPassword">{{ t('admin.confirmPassword') }}</Label>
-          <Input 
-            id="confirmPassword" 
-            v-model="confirmPassword" 
-            type="password" 
-            :placeholder="t('admin.confirmPasswordPlaceholder')"
-          />
-        </div>
-      </div>
-
-      <div class="trac-sheet-actions">
-        <Button variant="outline" class="trac-sheet-btn" @click="open = false">
-          <X class="h-4 w-4 mr-2" />
-          {{ t('common.cancel') }}
-        </Button>
-        <Button 
-          class="trac-sheet-btn"
-          @click="handleSubmit" 
-          :disabled="isResetting || !newPassword || !confirmPassword"
-        >
-          <Check class="h-4 w-4 mr-2" />
-          {{ isResetting ? t('common.loading') : t('admin.resetPassword') }}
-        </Button>
-      </div>
-    </SheetContent>
-  </Sheet>
+    <FormField id="confirmPassword" v-slot="{ field }" :label="t('admin.confirmPassword')">
+      <Input
+        v-bind="field"
+        v-model="confirmPassword"
+        type="password"
+        :placeholder="t('admin.confirmPasswordPlaceholder')"
+        @keydown.enter.prevent
+      />
+    </FormField>
+  </FormSheet>
 </template>

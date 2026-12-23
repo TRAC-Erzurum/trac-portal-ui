@@ -5,13 +5,12 @@ import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { Building2, Check, CheckCircle2, ChevronRight, Key, Radio, X } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import { EmptyState, FormField, FormSheet, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useDateFormat } from '@/composables'
+import { useConfirm, useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -68,6 +67,7 @@ interface AdminPendingResponse {
 const { t } = useI18n()
 const router = useRouter()
 const { formatDateSimple } = useDateFormat()
+const confirm = useConfirm()
 const refreshPendingRequestsCount = inject<() => Promise<void>>('refreshPendingRequestsCount', () => Promise.resolve())
 const isLoading = ref(true)
 const membershipRequests = ref<BranchRequests[]>([])
@@ -83,14 +83,8 @@ const processingPasswordResetId = ref<string | null>(null)
 const rejectReason = ref<Record<string, string>>({})
 const approveRole = ref<Record<string, string>>({})
 
-const showApproveDialog = ref(false)
-const showRejectDialog = ref(false)
 const showApprovePwSheet = ref(false)
-const showRejectPwDialog = ref(false)
-const pendingApprove = ref<{ branchId: string; membershipId: string } | null>(null)
-const pendingReject = ref<{ branchId: string; membershipId: string } | null>(null)
 const pendingApprovePwId = ref<string | null>(null)
-const pendingRejectPwId = ref<string | null>(null)
 const approvePwNewPassword = ref('')
 const approvePwConfirmPassword = ref('')
 
@@ -110,24 +104,16 @@ async function fetchPending(options: { silent?: boolean } = {}) {
   }
 }
 
-function openApproveDialog(branchId: string, membershipId: string) {
-  pendingApprove.value = { branchId, membershipId }
-  showApproveDialog.value = true
-}
-
-function openRejectDialog(branchId: string, membershipId: string) {
-  pendingReject.value = { branchId, membershipId }
-  showRejectDialog.value = true
-}
-
-async function confirmApproveMembership() {
-  if (!pendingApprove.value) return
-  const { branchId, membershipId } = pendingApprove.value
+async function approveMembership(branchId: string, membershipId: string) {
   const role = approveRole.value[membershipId]
   if (!role) return
+  const confirmed = await confirm({
+    title: t('admin.approveConfirmTitle'),
+    description: t('admin.approveConfirmDescription'),
+    confirmLabel: t('admin.approve'),
+  })
+  if (!confirmed) return
   processingMembershipId.value = membershipId
-  showApproveDialog.value = false
-  pendingApprove.value = null
   try {
     await api.patch(`/branches/${branchId}/members/${membershipId}/approve`, { role })
     toast.success(t('admin.roleUpdated'))
@@ -141,13 +127,15 @@ async function confirmApproveMembership() {
   }
 }
 
-async function confirmRejectMembership() {
-  if (!pendingReject.value) return
-  const { branchId, membershipId } = pendingReject.value
-  processingMembershipId.value = membershipId
-  showRejectDialog.value = false
+async function rejectMembership(branchId: string, membershipId: string) {
+  const confirmed = await confirm({
+    title: t('admin.rejectConfirmTitle'),
+    description: t('admin.rejectConfirmDescription'),
+    confirmLabel: t('admin.reject'),
+  })
+  if (!confirmed) return
   const reason = rejectReason.value[membershipId] || undefined
-  pendingReject.value = null
+  processingMembershipId.value = membershipId
   try {
     await api.patch(`/branches/${branchId}/members/${membershipId}/reject`, { rejectionReason: reason })
     toast.success(t('admin.membershipRejected'))
@@ -166,11 +154,6 @@ function openApprovePwSheet(requestId: string) {
   approvePwNewPassword.value = ''
   approvePwConfirmPassword.value = ''
   showApprovePwSheet.value = true
-}
-
-function openRejectPwDialog(requestId: string) {
-  pendingRejectPwId.value = requestId
-  showRejectPwDialog.value = true
 }
 
 async function confirmApprovePasswordReset() {
@@ -204,11 +187,13 @@ async function confirmApprovePasswordReset() {
   approvePwConfirmPassword.value = ''
 }
 
-async function confirmRejectPasswordReset() {
-  const requestId = pendingRejectPwId.value
-  if (!requestId) return
-  showRejectPwDialog.value = false
-  pendingRejectPwId.value = null
+async function rejectPasswordReset(requestId: string) {
+  const confirmed = await confirm({
+    title: t('admin.rejectPasswordResetConfirmTitle'),
+    description: t('admin.rejectPasswordResetConfirmDescription'),
+    confirmLabel: t('admin.reject'),
+  })
+  if (!confirmed) return
   processingPasswordResetId.value = requestId
   try {
     await api.post(`/auth/password-reset-requests/${requestId}/reject`)
@@ -352,22 +337,16 @@ onMounted(fetchPending)
     </div>
 
     <!-- Empty -->
-    <div v-else-if="!hasAnyRequests" class="py-8">
-      <p class="text-sm text-muted-foreground flex items-center gap-2">
-        <CheckCircle2 class="h-4 w-4 shrink-0" />
-        {{ t('admin.allCaughtUp') }}
-      </p>
-    </div>
+    <EmptyState v-else-if="!hasAnyRequests" :icon="CheckCircle2" :message="t('admin.allCaughtUp')" />
 
     <!-- Content -->
     <div v-else class="grid grid-cols-1 gap-8 xl:grid-cols-2">
       <!-- Membership -->
       <section>
-        <h2 class="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
-          <Building2 class="h-4 w-4" />
+        <SectionHeader as="h2" :icon="Building2" class="mb-2">
           {{ t('admin.membershipRequests') }}
-          <span v-if="membershipCount > 0" class="font-normal text-muted-foreground/80">({{ membershipCount }})</span>
-        </h2>
+          <span v-if="membershipCount > 0" class="font-normal">({{ membershipCount }})</span>
+        </SectionHeader>
         <p class="text-xs text-muted-foreground mb-4">
           {{ t('admin.membershipRequestsDescription') }}
         </p>
@@ -436,7 +415,7 @@ onMounted(fetchPending)
                     size="sm"
                     class="h-8 w-full justify-start"
                     :disabled="processingMembershipId === m.id || !hasSelectedRole(m.id)"
-                    @click="openApproveDialog(branch.branchId, m.id)"
+                    @click="approveMembership(branch.branchId, m.id)"
                   >
                     <Check class="h-4 w-4 mr-2" />
                     {{ t('admin.approve') }}
@@ -456,7 +435,7 @@ onMounted(fetchPending)
                     size="sm"
                     class="h-8 w-full justify-start"
                     :disabled="processingMembershipId === m.id"
-                    @click="openRejectDialog(branch.branchId, m.id)"
+                    @click="rejectMembership(branch.branchId, m.id)"
                   >
                     <X class="h-4 w-4 mr-2" />
                     {{ t('admin.reject') }}
@@ -466,18 +445,15 @@ onMounted(fetchPending)
             </ul>
           </div>
         </div>
-        <p v-else class="py-6 text-sm text-muted-foreground">
-          {{ t('admin.noMembershipRequests') }}
-        </p>
+        <EmptyState v-else compact :message="t('admin.noMembershipRequests')" />
       </section>
 
       <!-- Call sign -->
       <section>
-        <h2 class="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
-          <Radio class="h-4 w-4" />
+        <SectionHeader as="h2" :icon="Radio" class="mb-2">
           {{ t('admin.callSignRequests') }}
-          <span v-if="callSignRequests.length > 0" class="font-normal text-muted-foreground/80">({{ callSignRequests.length }})</span>
-        </h2>
+          <span v-if="callSignRequests.length > 0" class="font-normal">({{ callSignRequests.length }})</span>
+        </SectionHeader>
         <p class="text-xs text-muted-foreground mb-4">
           {{ t('admin.callSignRequestsDescription') }}
         </p>
@@ -490,9 +466,7 @@ onMounted(fetchPending)
           >
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-foreground">
-                  {{ getCallSignTypeLabel(req.type) }}
-                </span>
+                <StatusBadge>{{ getCallSignTypeLabel(req.type) }}</StatusBadge>
                 <span class="text-sm text-foreground">{{ req.user.fullName }}</span>
                 <span class="text-xs text-muted-foreground font-mono">{{ req.currentCallSign }}</span>
               </div>
@@ -532,18 +506,15 @@ onMounted(fetchPending)
             </div>
           </div>
         </div>
-        <p v-else class="py-6 text-sm text-muted-foreground">
-          {{ t('admin.noCallSignRequests') }}
-        </p>
+        <EmptyState v-else compact :message="t('admin.noCallSignRequests')" />
       </section>
 
       <!-- Password reset -->
       <section>
-        <h2 class="text-sm font-medium text-muted-foreground mb-2 flex items-center gap-2">
-          <Key class="h-4 w-4" />
+        <SectionHeader as="h2" :icon="Key" class="mb-2">
           {{ t('admin.passwordResetRequests') }}
-          <span v-if="passwordResetRequests.length > 0" class="font-normal text-muted-foreground/80">({{ passwordResetRequests.length }})</span>
-        </h2>
+          <span v-if="passwordResetRequests.length > 0" class="font-normal">({{ passwordResetRequests.length }})</span>
+        </SectionHeader>
         <p class="text-xs text-muted-foreground mb-4">
           {{ t('admin.passwordResetRequestsDescription') }}
         </p>
@@ -574,7 +545,7 @@ onMounted(fetchPending)
                 variant="outline"
                 size="sm"
                 :disabled="processingPasswordResetId === req.id"
-                @click="openRejectPwDialog(req.id)"
+                @click="rejectPasswordReset(req.id)"
               >
                 <X class="h-4 w-4 mr-2" />
                 {{ t('admin.reject') }}
@@ -582,59 +553,24 @@ onMounted(fetchPending)
             </div>
           </div>
         </div>
-        <p v-else class="py-6 text-sm text-muted-foreground">
-          {{ t('admin.noPasswordResetRequests') }}
-        </p>
+        <EmptyState v-else compact :message="t('admin.noPasswordResetRequests')" />
       </section>
     </div>
 
-    <!-- Membership approve confirm -->
-    <Dialog :open="showApproveDialog" @update:open="showApproveDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('admin.approveConfirmTitle') }}</DialogTitle>
-          <DialogDescription>{{ t('admin.approveConfirmDescription') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showApproveDialog = false">{{ t('common.cancel') }}</Button>
-          <Button variant="outline" @click="confirmApproveMembership">
-            {{ t('admin.approve') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-
-    <!-- Membership reject confirm -->
-    <Dialog :open="showRejectDialog" @update:open="showRejectDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('admin.rejectConfirmTitle') }}</DialogTitle>
-          <DialogDescription>{{ t('admin.rejectConfirmDescription') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showRejectDialog = false">{{ t('common.cancel') }}</Button>
-          <Button variant="outline" @click="confirmRejectMembership">
-            {{ t('admin.reject') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-
-    <!-- Call sign reject confirm -->
+    <!-- Call sign reject: a Dialog, not ConfirmDialog, so focus starts on the reason field -->
     <Dialog :open="showRejectCallSignDialog" @update:open="showRejectCallSignDialog = $event">
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{{ t('admin.callSignRejectConfirmTitle') }}</DialogTitle>
           <DialogDescription>{{ t('admin.callSignRejectConfirmDescription') }}</DialogDescription>
         </DialogHeader>
-        <div class="space-y-2">
-          <Label for="callSignRejectReason">{{ t('memberships.rejectionReason') }}</Label>
+        <FormField id="callSignRejectReason" v-slot="{ field }" :label="t('memberships.rejectionReason')">
           <Input
-            id="callSignRejectReason"
+            v-bind="field"
             v-model="callSignRejectReason"
             :placeholder="t('admin.rejectionReasonOptional')"
           />
-        </div>
+        </FormField>
         <DialogFooter>
           <Button variant="outline" @click="showRejectCallSignDialog = false">{{ t('common.cancel') }}</Button>
           <Button variant="outline" @click="confirmRejectCallSignRequest">
@@ -645,61 +581,33 @@ onMounted(fetchPending)
     </Dialog>
 
     <!-- Password reset approve: set temporary password -->
-    <Sheet v-model:open="showApprovePwSheet">
-      <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-        <SheetHeader>
-          <SheetTitle>{{ t('admin.approvePasswordResetConfirmTitle') }}</SheetTitle>
-          <SheetDescription>
-            {{ t('admin.approvePasswordResetSheetDescription', { callSign: passwordResetRequests.find(r => r.id === pendingApprovePwId)?.callSign || '' }) }}
-          </SheetDescription>
-        </SheetHeader>
-        <div class="space-y-4 py-6">
-          <div class="space-y-2">
-            <Label for="approvePwNew">{{ t('admin.newPassword') }}</Label>
-            <Input
-              id="approvePwNew"
-              v-model="approvePwNewPassword"
-              type="password"
-              :placeholder="t('admin.newPasswordPlaceholder')"
-            />
-          </div>
-          <div class="space-y-2">
-            <Label for="approvePwConfirm">{{ t('admin.confirmPassword') }}</Label>
-            <Input
-              id="approvePwConfirm"
-              v-model="approvePwConfirmPassword"
-              type="password"
-              :placeholder="t('admin.confirmPasswordPlaceholder')"
-            />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 pt-2">
-          <Button variant="outline" @click="showApprovePwSheet = false">{{ t('common.cancel') }}</Button>
-          <Button
-            variant="outline"
-            :disabled="processingPasswordResetId !== null || !approvePwNewPassword || !approvePwConfirmPassword"
-            @click="confirmApprovePasswordReset"
-          >
-            {{ processingPasswordResetId ? t('common.loading') : t('admin.approve') }}
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
-
-    <!-- Password reset reject confirm -->
-    <Dialog :open="showRejectPwDialog" @update:open="showRejectPwDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('admin.rejectPasswordResetConfirmTitle') }}</DialogTitle>
-          <DialogDescription>{{ t('admin.rejectPasswordResetConfirmDescription') }}</DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showRejectPwDialog = false">{{ t('common.cancel') }}</Button>
-          <Button variant="outline" @click="confirmRejectPasswordReset">
-            {{ t('admin.reject') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <FormSheet
+      v-model:open="showApprovePwSheet"
+      :title="t('admin.approvePasswordResetConfirmTitle')"
+      :description="t('admin.approvePasswordResetSheetDescription', { callSign: passwordResetRequests.find(r => r.id === pendingApprovePwId)?.callSign || '' })"
+      :submit-label="processingPasswordResetId ? t('common.loading') : t('admin.approve')"
+      :submit-disabled="processingPasswordResetId !== null || !approvePwNewPassword || !approvePwConfirmPassword"
+      @submit="confirmApprovePasswordReset"
+    >
+      <!-- Enter does not submit: setting someone else's password takes an explicit button press. -->
+      <FormField id="approvePwNew" v-slot="{ field }" :label="t('admin.newPassword')">
+        <Input
+          v-bind="field"
+          v-model="approvePwNewPassword"
+          type="password"
+          :placeholder="t('admin.newPasswordPlaceholder')"
+          @keydown.enter.prevent
+        />
+      </FormField>
+      <FormField id="approvePwConfirm" v-slot="{ field }" :label="t('admin.confirmPassword')">
+        <Input
+          v-bind="field"
+          v-model="approvePwConfirmPassword"
+          type="password"
+          :placeholder="t('admin.confirmPasswordPlaceholder')"
+          @keydown.enter.prevent
+        />
+      </FormField>
+    </FormSheet>
   </AppLayout>
 </template>

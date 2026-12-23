@@ -4,11 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Copy, KeyRound, Plus, Power } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import { EmptyState, FormField, FormSheet, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import {
   Dialog,
   DialogContent,
@@ -17,12 +16,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
+import { useConfirm } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
 import type { OidcClientItem, OidcClientWithSecret } from '@/types/oidc'
 
 const { t, locale } = useI18n()
+const confirm = useConfirm()
 
 const clients = ref<OidcClientItem[]>([])
 const isLoading = ref(true)
@@ -35,6 +36,9 @@ const isCreating = ref(false)
 
 /** Shown once after create or rotate, then discarded. */
 const revealed = ref<OidcClientWithSecret | null>(null)
+
+// Not inline in the template: vue-tsc loses the FormField slot scope when an attribute contains `//`.
+const REDIRECT_URI_EXAMPLE = 'https://example.org/auth/callback'
 
 const discoveryUrl = `${window.location.origin}/api/oidc/.well-known/openid-configuration`
 
@@ -82,7 +86,13 @@ async function createClient() {
 }
 
 async function rotateSecret(client: OidcClientItem) {
-  if (!confirm(t('oidc.clients.rotateSecretConfirm', { name: client.name }))) return
+  const confirmed = await confirm({
+    title: t('oidc.clients.rotateSecret'),
+    description: t('oidc.clients.rotateSecretConfirm', { name: client.name }),
+    confirmLabel: t('oidc.clients.rotateSecret'),
+    destructive: true,
+  })
+  if (!confirmed) return
   busyId.value = client.id
   try {
     revealed.value = await api.post<OidcClientWithSecret>(`/oidc/admin/clients/${client.id}/rotate-secret`)
@@ -95,7 +105,13 @@ async function rotateSecret(client: OidcClientItem) {
 }
 
 async function deactivate(client: OidcClientItem) {
-  if (!confirm(t('oidc.clients.deactivateConfirm', { name: client.name }))) return
+  const confirmed = await confirm({
+    title: t('oidc.clients.deactivate'),
+    description: t('oidc.clients.deactivateConfirm', { name: client.name }),
+    confirmLabel: t('oidc.clients.deactivate'),
+    destructive: true,
+  })
+  if (!confirmed) return
   busyId.value = client.id
   try {
     await api.post(`/oidc/admin/clients/${client.id}/deactivate`)
@@ -109,7 +125,13 @@ async function deactivate(client: OidcClientItem) {
 }
 
 async function rotateKey() {
-  if (!confirm(t('oidc.clients.rotateKeyConfirm'))) return
+  const confirmed = await confirm({
+    title: t('oidc.clients.rotateKey'),
+    description: t('oidc.clients.rotateKeyConfirm'),
+    confirmLabel: t('oidc.clients.rotateKey'),
+    destructive: true,
+  })
+  if (!confirmed) return
   busyId.value = 'key'
   try {
     await api.post('/oidc/admin/keys/rotate')
@@ -161,9 +183,7 @@ onMounted(fetchClients)
       <div v-for="i in 3" :key="i" class="h-28 rounded-lg border border-border bg-muted/30 animate-pulse" />
     </div>
 
-    <div v-else-if="clients.length === 0" class="py-8 text-center text-muted-foreground">
-      {{ t('oidc.clients.empty') }}
-    </div>
+    <EmptyState v-else-if="clients.length === 0" :message="t('oidc.clients.empty')" />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-16 lg:pb-0">
       <div
@@ -174,12 +194,9 @@ onMounted(fetchClients)
       >
         <div class="flex items-start justify-between gap-3">
           <p class="font-medium break-words min-w-0">{{ client.name }}</p>
-          <span
-            class="shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
-            :class="client.active ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'"
-          >
+          <StatusBadge :tone="client.active ? 'primary' : 'neutral'" class="shrink-0">
             {{ client.active ? t('oidc.clients.active') : t('oidc.clients.inactive') }}
-          </span>
+          </StatusBadge>
         </div>
 
         <div class="text-sm space-y-1">
@@ -209,35 +226,35 @@ onMounted(fetchClients)
       </div>
     </div>
 
-    <Sheet v-model:open="showCreate">
-      <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-        <SheetHeader>
-          <SheetTitle>{{ t('oidc.clients.add') }}</SheetTitle>
-          <SheetDescription>{{ t('oidc.clients.description') }}</SheetDescription>
-        </SheetHeader>
-        <form class="space-y-4 py-6" @submit.prevent="createClient">
-          <div class="space-y-2">
-            <Label for="oidc-client-name">{{ t('oidc.clients.name') }}</Label>
-            <Input id="oidc-client-name" v-model="newName" :placeholder="t('oidc.clients.namePlaceholder')" required />
-          </div>
-          <div class="space-y-2">
-            <Label for="oidc-client-redirects">{{ t('oidc.clients.redirectUris') }}</Label>
-            <Textarea
-              id="oidc-client-redirects"
-              v-model="newRedirectUris"
-              rows="4"
-              class="font-mono text-sm"
-              placeholder="https://example.org/auth/callback"
-              required
-            />
-            <p class="text-xs text-muted-foreground">{{ t('oidc.clients.redirectUrisHint') }}</p>
-          </div>
-          <Button type="submit" class="w-full" :disabled="isCreating">
-            {{ isCreating ? t('oidc.clients.creating') : t('oidc.clients.create') }}
-          </Button>
-        </form>
-      </SheetContent>
-    </Sheet>
+    <FormSheet
+      v-model:open="showCreate"
+      :title="t('oidc.clients.add')"
+      :description="t('oidc.clients.description')"
+      :submit-label="t('oidc.clients.create')"
+      :submitting-label="t('oidc.clients.creating')"
+      :submitting="isCreating"
+      @submit="createClient"
+    >
+      <FormField id="oidc-client-name" v-slot="{ field }" :label="t('oidc.clients.name')" required>
+        <Input v-bind="field" v-model="newName" :placeholder="t('oidc.clients.namePlaceholder')" required />
+      </FormField>
+      <FormField
+        id="oidc-client-redirects"
+        v-slot="{ field }"
+        :label="t('oidc.clients.redirectUris')"
+        :hint="t('oidc.clients.redirectUrisHint')"
+        required
+      >
+        <Textarea
+          v-bind="field"
+          v-model="newRedirectUris"
+          rows="4"
+          class="font-mono text-sm"
+          :placeholder="REDIRECT_URI_EXAMPLE"
+          required
+        />
+      </FormField>
+    </FormSheet>
 
     <Dialog :open="!!revealed" @update:open="closeReveal">
       <DialogContent v-if="revealed" class="sm:max-w-lg">

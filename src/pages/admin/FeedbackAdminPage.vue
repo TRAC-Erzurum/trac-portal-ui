@@ -7,6 +7,7 @@ import { Send } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import FeedbackDetailSheet from '@/components/feedback/FeedbackDetailSheet.vue'
 import FeedbackGithubStatusBadge from '@/components/feedback/FeedbackGithubStatusBadge.vue'
+import { EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -126,33 +127,31 @@ onMounted(() => {
 <template>
   <AppLayout :title="t('nav.feedback')">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:w-1/2 lg:min-w-0 flex flex-wrap items-center gap-2">
-          <Select v-model="categoryFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[140px]" :aria-label="t('feedback.admin.categoryFilter')">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('feedback.admin.all') }}</SelectItem>
-              <SelectItem v-for="category in CATEGORIES" :key="category" :value="category">
-                {{ t(`feedback.categories.${category}.title`) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <Select v-model="statusFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[140px]" :aria-label="t('feedback.admin.statusFilter')">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('feedback.admin.all') }}</SelectItem>
-              <SelectItem v-for="status in GITHUB_STATUSES" :key="status" :value="status">
-                {{ t(`feedback.admin.status.${status}`) }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+      <FilterBar>
+        <Select v-model="categoryFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[140px]" :aria-label="t('feedback.admin.categoryFilter')">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('feedback.admin.all') }}</SelectItem>
+            <SelectItem v-for="category in CATEGORIES" :key="category" :value="category">
+              {{ t(`feedback.categories.${category}.title`) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="statusFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[140px]" :aria-label="t('feedback.admin.statusFilter')">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">{{ t('feedback.admin.all') }}</SelectItem>
+            <SelectItem v-for="status in GITHUB_STATUSES" :key="status" :value="status">
+              {{ t(`feedback.admin.status.${status}`) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
 
-        <div class="trac-top-actions">
+        <template #actions>
           <Button
             variant="outline"
             class="trac-page-action-btn"
@@ -162,8 +161,8 @@ onMounted(() => {
             <Send class="h-4 w-4" aria-hidden="true" />
             {{ t('feedback.admin.forwardPending') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <p v-if="!isLoading" class="text-sm text-muted-foreground">
         {{ items.length }}/{{ total }} {{ t('feedback.admin.countLabel') }}
@@ -175,9 +174,7 @@ onMounted(() => {
         <div v-for="i in 6" :key="i" class="h-32 rounded-lg border border-border bg-muted/30 animate-pulse" />
       </div>
 
-      <div v-else-if="items.length === 0" class="py-8 text-center text-muted-foreground">
-        {{ t('feedback.admin.empty') }}
-      </div>
+      <EmptyState v-else-if="items.length === 0" :message="t('feedback.admin.empty')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <div
@@ -192,9 +189,7 @@ onMounted(() => {
           >
             <div class="flex items-start justify-between gap-3">
               <span class="block font-medium break-words min-w-0">{{ item.summary }}</span>
-              <span class="shrink-0 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-foreground">
-                {{ t(`feedback.categories.${item.category}.title`) }}
-              </span>
+              <StatusBadge class="shrink-0">{{ t(`feedback.categories.${item.category}.title`) }}</StatusBadge>
             </div>
             <span class="block text-xs text-muted-foreground">
               {{ formatDateTime(item.createdAt, locale) }}
@@ -214,14 +209,7 @@ onMounted(() => {
       </div>
 
       <div v-if="hasMore && !isLoading" class="pt-4 pb-16 lg:pb-0">
-        <Button
-          variant="outline"
-          class="w-full lg:w-auto lg:px-8"
-          :disabled="isLoadingMore"
-          @click="fetchFeedback(true)"
-        >
-          {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-        </Button>
+        <LoadMoreButton :loading="isLoadingMore" @load-more="fetchFeedback(true)" />
       </div>
 
       <FeedbackDetailSheet
