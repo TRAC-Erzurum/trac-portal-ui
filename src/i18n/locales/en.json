@@ -8,7 +8,6 @@
     "serverError": "Something Went Wrong",
     "serverErrorDescription": "An unexpected error occurred. Please try again later.",
     "somethingWentWrong": "Something went wrong",
-    "tryAgainLater": "Please refresh the page and try again.",
     "pleaseWaitForCaptcha": "Please wait for verification",
     "guestRestriction": "Dear guest, please contact administrators to access this feature",
     "guestRestrictionNoOperator": "You need to set a call sign to access this feature.",
@@ -455,7 +454,6 @@
     "backHome": "Back to Home"
   },
   "dashboard": {
-    "activeNets": "active nets",
     "nets": "Nets",
     "noNets": "No nets yet",
     "yourStats": "My stats",
@@ -475,20 +473,6 @@
     "totalNets": "Completed nets",
     "uniqueParticipantsSummary": "Unique participants",
     "avgParticipantsPerNet": "Average participants per net",
-    "months": {
-      "january": "Jan",
-      "february": "Feb",
-      "march": "Mar",
-      "april": "Apr",
-      "may": "May",
-      "june": "Jun",
-      "july": "Jul",
-      "august": "Aug",
-      "september": "Sep",
-      "october": "Oct",
-      "november": "Nov",
-      "december": "Dec"
-    },
     "timeNow": "now",
     "timeYesterday": "yesterday",
     "timeMinutes": "{count}m ago",
@@ -547,14 +531,12 @@
       "topStreak": "Longest streaks",
       "participation": "Participation",
       "personalTrend": "Trend",
-      "busiestTime": "Busiest times",
       "geography": "Geographic distribution",
       "geographyMapTitle": "Map",
       "monthlyAndBusiest": "Monthly & busiest times",
       "monthlyNetsTitle": "Completed nets by month",
       "monthlyParticipantsTitle": "Unique participants by month",
       "busiestHeatmapTitle": "Day-hour density heatmap",
-      "monthlyTrend": "Monthly",
       "netsAttendeesTrend": "Net attendees trend",
       "completedNets": "Nets",
       "uniqueParticipants": "Participants",
@@ -565,7 +547,6 @@
       "thisMonth": "This month",
       "lastMonth": "Last month",
       "participated": "Participated",
-      "byDay": "Day",
       "days": {
         "0": "Sunday",
         "1": "Monday",
@@ -575,7 +556,6 @@
         "5": "Friday",
         "6": "Saturday"
       },
-      "byHour": "Hour",
       "byHourAxisHint": "0–23 (local time)",
       "countries": "Countries",
       "cities": "Cities",
@@ -1298,10 +1278,6 @@
     "removeMemberConfirmDescription": "Are you sure you want to remove this member from the branch?",
     "memberRemoved": "Member removed from branch"
   },
-  "branch": {
-    "selectBranch": "Select Branch",
-    "switchBranchSuccess": "Branch switched successfully"
-  },
   "attendeeImport": {
     "title": "Import attendees from Excel",
     "description": "Select a file with call signs. Existing and invalid rows are skipped.",
@@ -1597,10 +1573,7 @@
 
     "photos": "Photos",
     "uploadPhoto": "Upload Photo",
-    "deletePhoto": "Delete Photo",
     "maxPhotosReached": "Maximum number of photos reached",
-    "photoUploaded": "Photo uploaded",
-    "photoDeleted": "Photo deleted",
     "maxPhotosCount": "Maximum {count} photos",
 
     "relations": "Relations",

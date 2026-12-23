@@ -37,7 +37,6 @@ export const useBranchStore = defineStore('branch', () => {
   const isLoading = ref(false)
   const isInitialized = ref(false)
 
-  const hasMultipleBranches = computed(() => userBranches.value.length > 1)
   const approvedBranches = computed(() => 
     userBranches.value.map(m => m.branch).filter(Boolean) as Branch[]
   )
@@ -83,28 +82,6 @@ export const useBranchStore = defineStore('branch', () => {
     }
   }
 
-  async function setCurrentBranch(branchId: string) {
-    isLoading.value = true
-    try {
-      await api.patch('/user/me/current-branch', { branchId })
-      
-      const authStore = useAuthStore()
-      if (authStore.user) {
-        authStore.user.currentBranchId = branchId
-      }
-      
-      const membership = userBranches.value.find(m => m.branchId === branchId)
-      if (membership?.branch) {
-        currentBranch.value = membership.branch
-      }
-    } catch (e) {
-      const err = e as ApiError
-      throw err
-    } finally {
-      isLoading.value = false
-    }
-  }
-
   function initializeFromJWT() {
     const branchId = getCurrentBranchId()
     const defaultBranch = getDefaultBranch(userBranches.value)
@@ -123,10 +100,8 @@ export const useBranchStore = defineStore('branch', () => {
     userBranches,
     isLoading,
     isInitialized,
-    hasMultipleBranches,
     approvedBranches,
     fetchUserBranches,
-    setCurrentBranch,
     initializeFromJWT
   }
 })

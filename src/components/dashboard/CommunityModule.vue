@@ -53,7 +53,7 @@ interface Props {
   /** Şube seçiliyken kart başlığı: "[Şube adı] İstatistikleri" */
   branchName?: string | null
   isLoading?: boolean
-  /** Son 3 ay kartları (MonthlyTrendWidget ile tekrar etmesin diye dashboard'da false) */
+  /** Son 3 ay kartları (varsayılan: kapalı) */
   showMonthlyStats?: boolean
   /** Toplam katılımcı/çevrim butonları (ParticipationWidget ile tekrar etmesin diye dashboard'da false) */
   showTotals?: boolean
