@@ -260,7 +260,7 @@ function close() {
 
           <div class="space-y-3">
             <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.mappingTitle')" />
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid gap-4">
               <FormField
                 v-for="column in ATTENDEE_IMPORT_FIELDS"
                 :id="`attendee-column-${column}`"

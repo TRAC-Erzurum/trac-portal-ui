@@ -160,7 +160,7 @@ const {
         <div class="space-y-4">
           <SectionHeader size="sm" as="h3" :title="t('communicationChannels.dmrSection')" />
 
-          <div class="grid grid-cols-2 gap-4">
+          <div class="grid gap-4">
             <FormField v-slot="{ field }" :label="t('communicationChannels.dmrColorCode')">
               <Select v-model="dmrColorCode">
                 <SelectTrigger v-bind="field" class="w-full">
@@ -253,7 +253,7 @@ const {
       </template>
 
       <template v-if="showAnalogFields">
-        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div class="grid gap-4">
           <!-- TX Card -->
           <div class="space-y-4 rounded-lg border bg-muted/20 p-4">
             <div class="flex items-center gap-2">
@@ -445,7 +445,7 @@ const {
     <div v-if="showEcholinkFields" class="space-y-4">
       <SectionHeader size="sm" as="h3" :title="t('communicationChannels.echolinkSection')" />
 
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid gap-4">
         <FormField v-slot="{ field }" :label="t('communicationChannels.echolinkNode')">
           <Input v-bind="field" v-model="echolinkNode" type="text" placeholder="123456" />
         </FormField>

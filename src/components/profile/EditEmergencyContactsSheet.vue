@@ -89,7 +89,7 @@ async function handleSubmit() {
             <Trash2 class="size-4" />
           </IconButton>
           <div class="space-y-4 pr-8">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid gap-4">
               <FormField v-slot="{ field }" :label="t('form.fullName')">
                 <Input v-bind="field" v-model="contact.name" />
               </FormField>

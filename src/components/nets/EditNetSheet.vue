@@ -307,7 +307,7 @@ async function handleSubmit() {
 
       <template #after-schedule>
         <!-- One error for a date and time pair, so it is not part of either field. -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid gap-4 sm:grid-cols-2">
           <FormField id="startedAtDate" v-slot="{ field }" :label="t('nets.startedAtDate')">
             <Input v-bind="field" v-model="startedAtDate" type="date" class="w-full" />
           </FormField>
@@ -317,7 +317,7 @@ async function handleSubmit() {
         </div>
         <p v-if="errorOf('startedAt')" class="text-xs text-destructive">{{ errorOf('startedAt') }}</p>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid gap-4 sm:grid-cols-2">
           <FormField id="endedAtDate" v-slot="{ field }" :label="t('nets.endedAtDate')">
             <Input v-bind="field" v-model="endedAtDate" type="date" class="w-full" />
           </FormField>

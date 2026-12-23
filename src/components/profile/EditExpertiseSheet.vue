@@ -145,8 +145,8 @@ async function handleSubmit() {
           </IconButton>
 
           <div class="space-y-4 pr-8">
-            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-              <FormField v-slot="{ field }" :label="t('account.trainingTitle')" class="sm:col-span-3">
+            <div class="grid gap-4">
+              <FormField v-slot="{ field }" :label="t('account.trainingTitle')">
                 <Input v-bind="field" v-model="training.title" />
               </FormField>
               <FormField v-slot="{ field }" :label="t('account.trainingYear')">

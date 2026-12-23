@@ -91,6 +91,7 @@ async function handleImport() {
     const response = await api.post<LogbookImportResponse>('/logbook/import', formData)
     result.value = response
     hasImported.value = true
+    toast.success(t('logbook.imported'))
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
   } finally {

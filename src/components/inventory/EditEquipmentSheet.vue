@@ -88,6 +88,7 @@ async function removeStoredPhoto(photoId: string) {
   if (!props.equipmentId) return
   try {
     await api.delete(`/equipment/${props.equipmentId}/photos/${photoId}`)
+    toast.success(t('inventory.photoDeleted'))
     storedPhotos.value = storedPhotos.value.filter((p) => p.id !== photoId)
     if (equipment.value) {
       equipment.value.photos = equipment.value.photos.filter((p) => p.id !== photoId)

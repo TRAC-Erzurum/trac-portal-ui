@@ -578,7 +578,7 @@ onUnmounted(() => {
 
       <p v-if="callSignError" role="alert" class="text-xs text-destructive">{{ callSignError }}</p>
 
-      <div v-if="selectedEntry.isNew" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div v-if="selectedEntry.isNew" class="grid gap-4">
         <FormField v-slot="{ field }" :label="t('form.callSign')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
           <Input
             v-bind="field"
@@ -604,7 +604,7 @@ onUnmounted(() => {
         @update:model-value="onLocationChange"
       />
 
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div class="grid gap-4 sm:grid-cols-2">
         <FormField v-slot="{ field }" :label="t('operators.readability')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
           <Select v-model="selectedEntry.readability">
             <SelectTrigger v-bind="field" class="w-full">

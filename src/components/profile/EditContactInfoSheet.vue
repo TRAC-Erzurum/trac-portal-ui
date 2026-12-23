@@ -266,14 +266,6 @@ async function handleSubmit() {
             </Select>
           </FormField>
 
-          <FormField :label="t('profile.qth')" group>
-            <LocationField
-              v-model="addr.location"
-              :id-prefix="`addressLocation${addr.key}`"
-              :standalone="false"
-            />
-          </FormField>
-
           <FormField v-slot="{ field }" :label="t('account.addressFull')" required
             :error="addr.address.trim() ? undefined : errorOf(`address-${addr.key}`)"
             @blur="touchField(`address-${addr.key}`)">
@@ -283,6 +275,14 @@ async function handleSubmit() {
               :placeholder="t('account.addressFull')"
               class="resize-none"
               :rows="3"
+            />
+          </FormField>
+
+          <FormField :label="t('profile.qth')" group>
+            <LocationField
+              v-model="addr.location"
+              :id-prefix="`addressLocation${addr.key}`"
+              :standalone="false"
             />
           </FormField>
         </div>

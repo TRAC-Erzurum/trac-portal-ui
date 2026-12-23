@@ -777,6 +777,7 @@
     "administration": "Yönetim"
   },
   "logbook": {
+    "imported": "Kayıtlar içe aktarıldı",
     "from": "Başlangıç",
     "to": "Bitiş",
     "filterAll": "Tümü",
@@ -1185,6 +1186,7 @@
     }
   },
   "scheduler": {
+    "updateSuccess": "Plan güncellendi",
     "title": "Çevrim Planı",
     "name": "plan",
     "sectionSubtitle": "Çevrimleri oluşturan tekrarlayan planlar",
@@ -1504,6 +1506,7 @@
     "nextMonth": "Sonraki ay"
   },
   "inventory": {
+    "photoDeleted": "Fotoğraf silindi",
     "title": "Envanter",
     "inventoryManagement": "Envanter Yönetimi",
     "myInventory": "Envanterim",

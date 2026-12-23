@@ -130,7 +130,7 @@ const handleSubmit = async () => {
 
     <LocationField v-model="form.location" :show-map="false" id-prefix="edit-attendee" />
 
-    <div class="grid grid-cols-2 gap-4">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField v-slot="{ field }" :label="t('operators.readability')">
         <Select v-model="form.readability">
           <SelectTrigger v-bind="field" class="w-full">

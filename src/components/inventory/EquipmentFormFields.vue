@@ -75,6 +75,10 @@ function handlePhotoChange(event: Event) {
 <template>
   <div class="space-y-6">
     <div class="space-y-4">
+      <FormField v-slot="{ field }" :label="t('inventory.equipmentLabel')">
+        <Input v-bind="field" v-model="label" :maxlength="100" />
+      </FormField>
+
       <FormField
         v-slot="{ field }"
         :label="t('inventory.category')"
@@ -112,10 +116,6 @@ function handlePhotoChange(event: Event) {
             </SelectItem>
           </SelectContent>
         </Select>
-      </FormField>
-
-      <FormField v-slot="{ field }" :label="t('inventory.equipmentLabel')">
-        <Input v-bind="field" v-model="label" :maxlength="100" />
       </FormField>
 
       <FormField v-slot="{ field }" :label="t('inventory.quantity')">

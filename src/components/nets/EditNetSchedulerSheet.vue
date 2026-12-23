@@ -272,7 +272,7 @@ async function handleSubmit() {
           ? manualCallSign.value.trim().toUpperCase()
           : null,
     })
-    toast.success(t('common.save'))
+    toast.success(t('scheduler.updateSuccess'))
     emit('updated')
     emit('update:open', false)
   } catch (e) {
@@ -382,7 +382,7 @@ async function handleSubmit() {
         <Input v-bind="field" v-model="endDate" type="date" class="w-full" />
       </FormField>
 
-      <div class="grid grid-cols-2 gap-4">
+      <div class="grid gap-4 sm:grid-cols-2">
         <FormField id="scheduledTime" v-slot="{ field }" :label="t('nets.scheduledTime')">
           <Input v-bind="field" v-model="scheduledTime" type="time" class="w-full" />
         </FormField>

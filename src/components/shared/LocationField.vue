@@ -525,13 +525,13 @@ onBeforeUnmount(() => {
       </div>
     </template>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <div class="grid gap-4">
       <FormField
         v-slot="{ field }"
         :id="`${baseId}-country`"
         :label="t('location.country')"
         label-class="text-xs text-muted-foreground"
-        :class="['space-y-1', showDistrict ? 'sm:col-span-2' : '']"
+        class="space-y-1"
       >
         <AutocompleteCombobox
           v-bind="field"

@@ -87,7 +87,7 @@ async function handleSubmit() {
     <FormField v-slot="{ field }" :label="t('form.fullName')">
       <Input v-bind="field" v-model="fullName" />
     </FormField>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="grid gap-4">
       <FormField v-slot="{ field }" :label="t('account.profession')">
         <Input v-bind="field" v-model="profession" />
       </FormField>

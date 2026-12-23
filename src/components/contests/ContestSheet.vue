@@ -449,6 +449,22 @@ const submit = async () => {
       <SectionHeader size="sm" as="h3" :icon="FileText" :title="t('contests.sectionGeneral')" />
 
       <FormField
+        id="contest-name"
+        v-slot="{ field }"
+        :label="t('contests.name')"
+        required
+        :error="fieldError('name')"
+        @blur="touchField('name')"
+      >
+        <Input
+          v-bind="field"
+          v-model="name"
+          maxlength="150"
+          :placeholder="t('contests.namePlaceholder')"
+        />
+      </FormField>
+
+      <FormField
         id="contest-organizer"
         v-slot="{ field }"
         :label="t('contests.organizer')"
@@ -468,22 +484,6 @@ const submit = async () => {
             <SelectItem v-for="b in organizers" :key="b.id" :value="b.id">{{ organizerLabel(b) }}</SelectItem>
           </SelectContent>
         </Select>
-      </FormField>
-
-      <FormField
-        id="contest-name"
-        v-slot="{ field }"
-        :label="t('contests.name')"
-        required
-        :error="fieldError('name')"
-        @blur="touchField('name')"
-      >
-        <Input
-          v-bind="field"
-          v-model="name"
-          maxlength="150"
-          :placeholder="t('contests.namePlaceholder')"
-        />
       </FormField>
 
       <FormField id="contest-desc">

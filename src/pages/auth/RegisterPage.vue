@@ -179,7 +179,7 @@ function handleGoogleLogin() {
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid gap-4">
           <FormField
             id="email"
             v-slot="{ field }"
@@ -195,17 +195,9 @@ function handleGoogleLogin() {
               required
             />
           </FormField>
-          <FormField
-            id="callSign"
-            v-slot="{ field }"
-            :label="`${t('form.callSign')} (${t('form.optionalLabel')})`"
-            :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
-          >
-            <CallSignInput v-bind="field" v-model="callSign" />
-          </FormField>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="grid gap-4">
           <FormField
             id="password"
             v-slot="{ field }"
@@ -225,6 +217,15 @@ function handleGoogleLogin() {
             <PasswordInput v-bind="field" v-model="passwordConfirm" placeholder="••••••••" required />
           </FormField>
         </div>
+
+        <FormField
+          id="callSign"
+          v-slot="{ field }"
+          :label="`${t('form.callSign')} (${t('form.optionalLabel')})`"
+          :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
+        >
+          <CallSignInput v-bind="field" v-model="callSign" />
+        </FormField>
 
         <FormField id="fullName" v-slot="{ field }" :label="t('form.fullName')">
           <Input v-bind="field" v-model="fullName" type="text" placeholder="" />

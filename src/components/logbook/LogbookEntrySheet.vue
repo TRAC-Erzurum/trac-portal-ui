@@ -255,7 +255,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField id="logbook-frequency" v-slot="{ field }" :label="t('logbook.frequencyMhz')">
         <Input
           v-bind="field"
@@ -326,7 +326,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <div class="grid grid-cols-2 gap-3">
+    <div class="grid gap-4 sm:grid-cols-2">
       <FormField id="logbook-rst-sent" v-slot="{ field }" :label="t('logbook.rstSent')">
         <Input v-bind="field" v-model="rstSent" :placeholder="t('logbook.rstPlaceholder')" />
       </FormField>
