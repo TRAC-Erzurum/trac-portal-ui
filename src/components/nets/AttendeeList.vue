@@ -184,7 +184,7 @@ onUnmounted(() => {
         <div
           v-for="attendee in visibleAttendees"
           :key="attendee.id"
-          class="flex items-center gap-3 p-3 rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all"
+          class="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/30 transition-all"
           :style="{ height: `${ITEM_HEIGHT - 4}px` }"
         >
           <div class="relative flex-shrink-0">
@@ -214,7 +214,7 @@ onUnmounted(() => {
           <div class="flex items-center gap-2 flex-shrink-0">
             <div
               v-if="attendee.operatorId || showCertificateDownloadFor(attendee)"
-              class="inline-flex items-center rounded-md border border-border/50 p-0.5"
+              class="inline-flex items-center rounded-md border p-0.5"
             >
               <IconButton
                 v-if="attendee.operatorId"
@@ -234,7 +234,7 @@ onUnmounted(() => {
 
             <div
               v-if="canManage"
-              class="inline-flex items-center rounded-md border border-border/50 p-0.5"
+              class="inline-flex items-center rounded-md border p-0.5"
             >
               <IconButton
                 :label="t('common.edit')"
@@ -260,7 +260,7 @@ onUnmounted(() => {
     <div
       v-for="attendee in filteredAttendees"
       :key="attendee.id"
-      class="flex items-center gap-3 p-3 rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all"
+      class="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/30 transition-all"
     >
       <div class="relative flex-shrink-0">
         <UserAvatar :picture="attendee.picture" class="h-8 w-8" />
@@ -289,7 +289,7 @@ onUnmounted(() => {
       <div class="flex items-center gap-2 flex-shrink-0">
         <div
           v-if="attendee.operatorId || showCertificateDownloadFor(attendee)"
-          class="inline-flex items-center rounded-md border border-border/50 p-0.5"
+          class="inline-flex items-center rounded-md border p-0.5"
         >
           <IconButton
             v-if="attendee.operatorId"
@@ -309,7 +309,7 @@ onUnmounted(() => {
 
         <div
           v-if="canManage"
-          class="inline-flex items-center rounded-md border border-border/50 p-0.5"
+          class="inline-flex items-center rounded-md border p-0.5"
         >
           <IconButton
             :label="t('common.edit')"

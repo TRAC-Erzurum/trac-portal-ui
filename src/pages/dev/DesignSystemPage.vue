@@ -20,6 +20,7 @@ import {
 } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
@@ -88,6 +89,9 @@ const STATUS_MAPPINGS = [
 const BUTTON_VARIANTS: NonNullable<ButtonVariants['variant']>[] = [
   'default', 'outline', 'destructive', 'destructive-solid', 'link',
 ]
+
+const cardOptions = ['Seçenek A', 'Seçenek B', 'Seçenek C'] as const
+const selectedCard = ref<string>('Seçenek A')
 
 const text = ref('')
 const textarea = ref('')
@@ -369,6 +373,54 @@ async function askTwice() {
         >
           <template #action><Button variant="outline" size="sm">Aramayı temizle</Button></template>
         </EmptyState>
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section class="space-y-4">
+      <SectionHeader as="h2" title="Card" />
+      <p class="text-sm text-muted-foreground">
+        Tekrarlanan liste öğeleri için tek kutu. Sayfa bölümlerini sarmak için kullanılmaz.
+      </p>
+      <div class="grid gap-3 md:grid-cols-3">
+        <Card>
+          <CardHeader>
+            <CardTitle>Varsayılan</CardTitle>
+            <StatusBadge tone="success" size="sm">Aktif</StatusBadge>
+          </CardHeader>
+          <CardDescription>p-4, gap-3; hover yok.</CardDescription>
+          <CardFooter class="border-t pt-2">
+            <Button variant="outline" size="sm">Düzenle</Button>
+          </CardFooter>
+        </Card>
+        <Card compact>
+          <CardHeader>
+            <CardTitle>compact</CardTitle>
+          </CardHeader>
+          <CardDescription>Yoğun listeler: p-3, gap-2.</CardDescription>
+        </Card>
+        <Card as="RouterLink" to="/design-system" interactive>
+          <CardTitle>interactive</CardTitle>
+          <CardContent>
+            <CardDescription>Kartın tamamı bağlantı (RouterLink) ya da buton.</CardDescription>
+          </CardContent>
+        </Card>
+      </div>
+      <div class="grid gap-3 md:grid-cols-3">
+        <Card
+          v-for="option in cardOptions"
+          :key="option"
+          as="button"
+          compact
+          interactive
+          :selected="selectedCard === option"
+          :aria-pressed="selectedCard === option"
+          @click="selectedCard = option"
+        >
+          <CardTitle>{{ option }}</CardTitle>
+          <CardDescription>{{ selectedCard === option ? 'selected' : 'Seçmek için tıklayın' }}</CardDescription>
+        </Card>
       </div>
     </section>
 

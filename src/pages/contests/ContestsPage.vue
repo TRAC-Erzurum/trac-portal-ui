@@ -14,6 +14,7 @@ import { contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel, periodKeyFor, periodStartContaining } from '@/lib/contest-period'
 import { CONTEST_PERIOD_STATUS_TONE } from '@/lib/status-tones'
 import type { ContestSummary, ContestOrganizer, ContestPeriodStatus } from '@/types/contest'
+import { Card } from '@/components/ui/card'
 
 const { t, locale } = useI18n()
 const authStore = useAuthStore()
@@ -171,11 +172,10 @@ onMounted(() => {
       </div>
       <EmptyState v-else-if="contests.length === 0" :message="t('contests.empty')" />
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <RouterLink
+        <Card as="RouterLink" interactive
           v-for="c in contests"
           :key="c.id"
           :to="`/contests/${c.id}`"
-          class="rounded-lg border border-border/50 bg-background p-4 transition-colors hover:bg-muted/40"
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
@@ -196,7 +196,7 @@ onMounted(() => {
               {{ t('contests.timeLeft', { time: timeLeft(p.end) }) }}
             </span>
           </div>
-        </RouterLink>
+        </Card>
       </div>
 
       <div v-if="hasMore && !isLoading" class="pt-4">

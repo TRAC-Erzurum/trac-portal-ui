@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Edit, FileImage, Trash2 } from 'lucide-vue-next'
 import { ActionMenu, type ActionMenuItem } from '@/components/shared'
+import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import {
   CERTIFICATE_PREVIEW_FONT_FAMILY,
@@ -89,9 +90,8 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div
-    class="flex flex-col rounded-lg border bg-card text-card-foreground shadow-xs overflow-hidden max-w-[240px]"
-  >
+  <!-- Media card: the preview runs edge to edge, so the body sets its own padding. -->
+  <Card compact class="max-w-[240px] gap-0 overflow-hidden p-0">
     <!-- Önizleme: x,y % ile görselle aynı konumda -->
     <div
       ref="previewRef"
@@ -145,5 +145,5 @@ onUnmounted(() => {
         <ActionMenu :actions="cardActions" />
       </div>
     </div>
-  </div>
+  </Card>
 </template>

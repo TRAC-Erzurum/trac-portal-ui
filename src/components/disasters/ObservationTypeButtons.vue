@@ -46,7 +46,7 @@ function handleSelect(type: ObservationType) {
         v-for="obsType in types"
         :key="obsType"
         type="button"
-        class="w-full h-20 flex flex-col items-center justify-center gap-1 p-1.5 text-center rounded-lg border border-border bg-background hover:bg-muted/50 active:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-colors"
+        class="w-full h-20 flex flex-col items-center justify-center gap-1 p-1.5 text-center rounded-lg border bg-background hover:bg-muted/50 active:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-colors"
         :aria-label="t(`disaster.observationType.${obsType}`)"
         @click="handleSelect(obsType)"
       >
@@ -71,7 +71,7 @@ function handleSelect(type: ObservationType) {
         v-for="obsType in types"
         :key="obsType"
         type="button"
-        class="inline-flex items-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-md border border-border bg-background hover:bg-muted/50 active:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-colors"
+        class="inline-flex items-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-md border bg-background hover:bg-muted/50 active:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-colors"
         :aria-label="t(`disaster.observationType.${obsType}`)"
         @click="handleSelect(obsType)"
       >

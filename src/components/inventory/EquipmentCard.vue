@@ -5,6 +5,7 @@ import { useRouter } from 'vue-router'
 import { ChevronRight, Edit, EyeOff, Trash2, User } from 'lucide-vue-next'
 import { ActionMenu, type ActionMenuItem, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { getUploadedFileUrl } from '@/composables'
 
 interface Props {
@@ -84,10 +85,7 @@ const categoryPathParts = computed(() => {
 </script>
 
 <template>
-  <div
-    class="border rounded-lg p-4 flex flex-col gap-2"
-    :class="{ 'opacity-60': !isVisible }"
-  >
+  <Card :class="{ 'opacity-60': !isVisible }">
     <!-- Kategori: üst-orta, sadece asıl kategori -->
     <div
       v-if="categoryPathParts.length"
@@ -106,7 +104,7 @@ const categoryPathParts = computed(() => {
           :key="idx"
           :src="url"
           :alt="`${title || categoryName} (${idx + 1})`"
-          class="h-10 w-10 rounded-md object-cover border border-border"
+          class="h-10 w-10 rounded-md object-cover border"
         />
       </div>
       <img
@@ -143,7 +141,7 @@ const categoryPathParts = computed(() => {
       </StatusBadge>
     </div>
 
-    <div class="mt-auto flex items-center justify-between gap-2 pt-1.5 pb-0 border-t border-border/30">
+    <div class="mt-auto flex items-center justify-between gap-2 pt-1.5 pb-0 border-t">
       <div class="min-w-0 shrink-0">
         <Button
           v-if="ownerCallSign && operatorId"
@@ -165,5 +163,5 @@ const categoryPathParts = computed(() => {
       </div>
       <ActionMenu :actions="cardActions" @click.stop />
     </div>
-  </div>
+  </Card>
 </template>

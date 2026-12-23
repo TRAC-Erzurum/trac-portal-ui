@@ -70,7 +70,7 @@ function pickResult(result: PlaceResult) {
 
 <template>
   <div
-    class="pointer-events-auto w-[min(92vw,28rem)] rounded-lg border border-border bg-background/95 shadow-md p-3 space-y-2"
+    class="pointer-events-auto w-[min(92vw,28rem)] rounded-lg border bg-background/95 shadow-md p-3 space-y-2"
   >
     <div class="flex items-center justify-between gap-2">
       <p class="text-sm font-medium" role="status" aria-live="polite">

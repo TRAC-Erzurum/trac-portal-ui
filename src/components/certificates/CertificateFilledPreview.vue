@@ -71,7 +71,7 @@ const CERTIFICATE_BOX_CLASS = 'absolute'
 <template>
   <div
     ref="containerRef"
-    class="relative w-full overflow-hidden rounded-lg border border-border/50 bg-muted/30"
+    class="relative w-full overflow-hidden rounded-lg border bg-muted/30"
     :style="maxHeight != null ? { maxHeight: `${maxHeight}px` } : undefined"
   >
     <img

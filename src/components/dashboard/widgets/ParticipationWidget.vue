@@ -68,21 +68,21 @@ watch([() => props.scope, () => props.branchId], fetchData)
         class="mb-3 h-8 w-auto"
       />
       <div class="grid grid-cols-3 gap-2">
-        <div class="p-3 rounded-lg border border-border/50 text-center">
+        <div class="p-3 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1 text-lg font-bold">
             <Radio class="h-4 w-4 text-muted-foreground" />
             {{ data.completedNets }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.stats.completedNets') }}</p>
         </div>
-        <div class="p-3 rounded-lg border border-border/50 text-center">
+        <div class="p-3 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1 text-lg font-bold">
             <Users class="h-4 w-4 text-muted-foreground" />
             {{ data.uniqueParticipants }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.stats.uniqueParticipants') }}</p>
         </div>
-        <div class="p-3 rounded-lg border border-border/50 text-center">
+        <div class="p-3 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1 text-lg font-bold">
             <TrendingUp class="h-4 w-4 text-muted-foreground" />
             {{ data.avgUniqueParticipantsPerNet }}

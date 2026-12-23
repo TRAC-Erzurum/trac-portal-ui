@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ChevronRight, Trash2 } from 'lucide-vue-next'
+import { Card } from '@/components/ui/card'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
@@ -70,11 +71,13 @@ const handleRoleChange = (role: any) => {
   }
 }
 
-const goToDetail = () => {
+const detailLink = computed(() => {
   const opId = props.operatorId || props.user?.operator?.id
-  if (opId) {
-    router.push(`/operators/${opId}`)
-  }
+  return opId ? `/operators/${opId}` : null
+})
+
+const goToDetail = () => {
+  if (detailLink.value) router.push(detailLink.value)
 }
 
 const cardActions = computed<ActionMenuItem[]>(() => {
@@ -90,12 +93,19 @@ const cardActions = computed<ActionMenuItem[]>(() => {
 </script>
 
 <template>
-  <div class="w-full p-4 rounded-lg border border-border/50 transition-all flex flex-col">
+  <Card class="w-full">
     <div class="flex items-center gap-3 min-w-0 flex-1">
       <UserAvatar :picture="user?.picture" class="h-10 w-10 flex-shrink-0" />
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-semibold">{{ displayName }}</span>
+          <RouterLink
+            v-if="detailLink"
+            :to="detailLink"
+            class="rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {{ displayName }}
+          </RouterLink>
+          <span v-else class="font-semibold">{{ displayName }}</span>
           <StatusBadge :tone="roleTone(badgeRole)" size="sm">{{ t(`roles.${badgeRole}`) }}</StatusBadge>
         </div>
         <p v-if="userFullName" class="text-sm text-muted-foreground truncate">
@@ -103,7 +113,7 @@ const cardActions = computed<ActionMenuItem[]>(() => {
         </p>
       </div>
     </div>
-    <div class="mt-auto flex items-center justify-end gap-1 pt-1.5 pb-0 border-t border-border/30">
+    <div class="mt-auto flex items-center justify-end gap-1 pt-1.5 pb-0 border-t">
       <Select
         v-if="canManage && canChangeRole"
         :model-value="role"
@@ -121,5 +131,5 @@ const cardActions = computed<ActionMenuItem[]>(() => {
       </Select>
       <ActionMenu :actions="cardActions" />
     </div>
-  </div>
+  </Card>
 </template>

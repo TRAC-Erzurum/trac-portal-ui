@@ -170,7 +170,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
                 :href="getUploadedFileUrl(path)"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="block overflow-hidden rounded-md border border-border bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                class="block overflow-hidden rounded-md border bg-muted/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <img
                   :src="getUploadedFileUrl(path)"

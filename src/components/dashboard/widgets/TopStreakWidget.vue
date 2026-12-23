@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import StatCard from '../StatCard.vue'
 import { EmptyState } from '@/components/shared'
 import { api } from '@/lib/api'
@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<{ scope?: StatsScope; branchId?: string |
   branchId: null,
 })
 const { t } = useI18n()
-const router = useRouter()
+
 const data = ref<Entry[]>([])
 const loading = ref(true)
 const error = ref(false)
@@ -42,10 +42,6 @@ const fetchData = async () => {
   }
 }
 
-const goToOperator = (id: string | null) => {
-  if (id) router.push(`/operators/${id}`)
-}
-
 onMounted(fetchData)
 watch([() => props.scope, () => props.branchId], fetchData)
 </script>
@@ -59,17 +55,17 @@ watch([() => props.scope, () => props.branchId], fetchData)
   >
     <template v-if="data.length">
       <div class="space-y-1">
-        <button
+        <component
+          :is="entry.operatorId ? RouterLink : 'div'"
           v-for="entry in data"
           :key="entry.operatorId ?? entry.callSign"
-          type="button"
-          class="w-full flex items-center gap-2 p-2 -mx-2 rounded-lg hover:bg-muted/30 text-left text-sm"
-          @click="goToOperator(entry.operatorId)"
+          :to="entry.operatorId ? `/operators/${entry.operatorId}` : undefined"
+          class="flex w-full items-center gap-2 p-2 -mx-2 rounded-lg hover:bg-muted/30 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           <span class="w-5 font-bold text-muted-foreground">{{ entry.rank }}.</span>
           <span class="flex-1 font-medium truncate">{{ entry.callSign }}</span>
           <span class="text-muted-foreground">{{ entry.value }}</span>
-        </button>
+        </component>
       </div>
     </template>
     <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />

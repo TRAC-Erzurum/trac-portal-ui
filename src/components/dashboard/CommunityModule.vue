@@ -2,10 +2,11 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BarChart3, ChevronRight, Mic2, Radio, Star, TrendingUp, Users } from 'lucide-vue-next'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { UserAvatar } from '@/components/ui/user-avatar'
+import { Card } from '@/components/ui/card'
 
 interface LeaderboardEntry {
   rank: number
@@ -84,8 +85,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const router = useRouter()
-
 const isBranchAware = computed(() => props.stats != null && 'branch' in props.stats)
 const displayStats = computed(() => {
   if (!props.stats) return null
@@ -150,26 +149,6 @@ const getRankClass = (rank: number) => {
 }
 /* eslint-enable better-tailwindcss/no-restricted-classes */
 
-const goToOperator = (operatorId?: string) => {
-  if (operatorId) {
-    router.push(`/operators/${operatorId}`)
-  }
-}
-
-const goToNet = (netId?: string) => {
-  if (netId) {
-    router.push(`/nets/${netId}`)
-  }
-}
-
-const goToOperators = () => {
-  router.push('/operators')
-}
-
-const goToNets = () => {
-  router.push('/nets')
-}
-
 const periodLabel = (p: Period) => {
   switch (p) {
     case 'all':
@@ -192,9 +171,9 @@ const setPeriod = (p: Period) => {
 </script>
 
 <template>
-  <component :is="props.flat ? 'div' : 'section'" :class="props.flat ? '' : 'rounded-lg border border-border/50 bg-background p-4'">
+  <component :is="props.flat ? 'div' : 'section'" :class="props.flat ? '' : 'rounded-lg border bg-background p-4'">
     <div v-if="isLoading" class="grid grid-cols-1 md:grid-cols-4 gap-3">
-      <div v-for="i in 4" :key="i" class="p-4 rounded-lg border border-border/50 space-y-2">
+      <div v-for="i in 4" :key="i" class="p-4 rounded-lg border space-y-2">
         <div class="h-4 w-16 bg-muted animate-pulse rounded" />
         <div class="h-8 w-12 bg-muted animate-pulse rounded" />
       </div>
@@ -214,34 +193,32 @@ const setPeriod = (p: Period) => {
       </SectionHeader>
 
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <button
-          @click="goToNets"
-          class="p-4 rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all text-center group"
+        <Card as="RouterLink" to="/nets" interactive
+          class="text-center group"
         >
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
             <Radio class="h-5 w-5 text-muted-foreground" />
             {{ effectiveBlock.completedNets }}
           </div>
           <p class="text-xs text-muted-foreground mt-1 group-hover:text-foreground transition-colors">{{ t('dashboard.totalNets') }}</p>
-        </button>
-        <button
-          @click="goToOperators"
-          class="p-4 rounded-lg border border-border/50 hover:border-border hover:bg-muted/30 transition-all text-center group"
+        </Card>
+        <Card as="RouterLink" to="/operators" interactive
+          class="text-center group"
         >
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
             <Users class="h-5 w-5 text-muted-foreground" />
             {{ effectiveBlock.totalAttendees }}
           </div>
           <p class="text-xs text-muted-foreground mt-1 group-hover:text-foreground transition-colors">{{ t('dashboard.totalParticipants') }}</p>
-        </button>
-        <div class="p-4 rounded-lg border border-border/50 text-center">
+        </Card>
+        <div class="p-4 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
             <Users class="h-5 w-5 text-muted-foreground" />
             {{ effectiveBlock.uniqueParticipants }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.uniqueParticipantsSummary') }}</p>
         </div>
-        <div class="p-4 rounded-lg border border-border/50 text-center">
+        <div class="p-4 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
             <BarChart3 class="h-5 w-5 text-muted-foreground" />
             {{ effectiveBlock.avgPerNet }}
@@ -257,18 +234,19 @@ const setPeriod = (p: Period) => {
             {{ t('dashboard.topParticipants') }}
           </p>
           <div class="space-y-1">
-            <button
+            <component
+              :is="entry.operatorId ? RouterLink : 'div'"
               v-for="entry in effectiveBlock.topParticipants"
               :key="entry.rank"
-              @click="goToOperator(entry.operatorId)"
-              class="w-full flex items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10"
+              :to="entry.operatorId ? `/operators/${entry.operatorId}` : undefined"
+              class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span class="w-5 font-bold flex-shrink-0" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
               <UserAvatar :picture="entry.picture" class="h-6 w-6 flex-shrink-0" />
               <span class="flex-1 truncate font-medium text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
               <ChevronRight class="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-            </button>
+            </component>
           </div>
         </div>
         <div class="hidden lg:block w-px bg-border" />
@@ -279,18 +257,19 @@ const setPeriod = (p: Period) => {
             {{ t('dashboard.topNetManagers') }}
           </p>
           <div class="space-y-1">
-            <button
+            <component
+              :is="entry.operatorId ? RouterLink : 'div'"
               v-for="entry in effectiveBlock.topManagers"
               :key="entry.rank"
-              @click="goToOperator(entry.operatorId)"
-              class="w-full flex items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10"
+              :to="entry.operatorId ? `/operators/${entry.operatorId}` : undefined"
+              class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span class="w-5 font-bold flex-shrink-0" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
               <UserAvatar :picture="entry.picture" class="h-6 w-6 flex-shrink-0" />
               <span class="flex-1 truncate font-medium text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
               <ChevronRight class="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-            </button>
+            </component>
           </div>
         </div>
         <div class="hidden lg:block w-px bg-border" />
@@ -301,17 +280,18 @@ const setPeriod = (p: Period) => {
             {{ t('dashboard.topNets') }}
           </p>
           <div class="space-y-1">
-            <button
+            <component
+              :is="entry.netId ? RouterLink : 'div'"
               v-for="entry in effectiveBlock.topNets"
               :key="entry.rank"
-              @click="goToNet(entry.netId)"
-              class="w-full flex items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10"
+              :to="entry.netId ? `/nets/${entry.netId}` : undefined"
+              class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span class="w-5 font-bold" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
               <span class="flex-1 truncate text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
               <ChevronRight class="h-3 w-3 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-            </button>
+            </component>
           </div>
         </div>
       </div>

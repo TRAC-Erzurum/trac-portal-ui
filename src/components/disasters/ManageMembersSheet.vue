@@ -219,7 +219,7 @@ async function confirmRemove() {
           <li
             v-for="member in members"
             :key="member.id"
-            class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg border border-border/50"
+            class="flex flex-col sm:flex-row sm:items-center gap-2 p-3 rounded-lg border"
           >
             <div class="flex-1 min-w-0">
               <p class="text-sm font-medium truncate">{{ memberLabel(member) }}</p>
@@ -248,7 +248,7 @@ async function confirmRemove() {
           </li>
         </ul>
 
-        <div class="space-y-3 pt-2 border-t border-border">
+        <div class="space-y-3 pt-2 border-t">
           <p class="text-sm font-medium text-muted-foreground">{{ t('disaster.addMember') }}</p>
           <p v-if="!canSearchUsers" class="text-xs text-muted-foreground">
             {{ t('disaster.userPickerLimitation') }}
@@ -272,7 +272,7 @@ async function confirmRemove() {
               />
               <div
                 v-if="showUserDropdown && (userSuggestions.length > 0 || isSearchingUsers)"
-                class="absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto"
+                class="absolute top-full left-0 right-0 mt-1 bg-background border rounded-lg shadow-lg z-50 max-h-48 overflow-y-auto"
               >
                 <div v-if="isSearchingUsers" class="p-3 text-center text-sm text-muted-foreground">
                   {{ t('common.loading') }}

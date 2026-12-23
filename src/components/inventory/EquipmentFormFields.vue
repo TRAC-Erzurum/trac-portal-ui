@@ -147,7 +147,7 @@ function handlePhotoChange(event: Event) {
           <img
             :src="getUploadedFileUrl(photo.filePath)"
             alt=""
-            class="w-20 h-20 rounded-md object-cover border border-border"
+            class="w-20 h-20 rounded-md object-cover border"
           />
           <IconButton
             :label="t('common.delete')"
@@ -161,7 +161,7 @@ function handlePhotoChange(event: Event) {
           <img
             :src="newPhotoUrls[idx]"
             alt=""
-            class="w-20 h-20 rounded-md object-cover border border-border"
+            class="w-20 h-20 rounded-md object-cover border"
           />
           <IconButton
             :label="t('common.delete')"
@@ -175,7 +175,7 @@ function handlePhotoChange(event: Event) {
 
       <label
         v-if="photoCount < MAX_EQUIPMENT_PHOTOS"
-        class="flex items-center gap-2 px-3 py-2 border border-dashed border-border rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
+        class="flex items-center gap-2 px-3 py-2 border border-dashed rounded-md cursor-pointer hover:bg-accent/50 transition-colors"
       >
         <ImagePlus class="h-4 w-4 text-muted-foreground" />
         <span class="text-sm text-muted-foreground">{{ t('inventory.uploadPhoto') }}</span>

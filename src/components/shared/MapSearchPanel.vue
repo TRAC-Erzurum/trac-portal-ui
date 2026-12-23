@@ -139,7 +139,7 @@ const elevationDiffDisplay = computed(() => {
 <template>
   <div class="flex flex-col h-full overflow-hidden">
     <!-- Tab bar -->
-    <div class="flex border-b border-border shrink-0">
+    <div class="flex border-b shrink-0">
       <button
         :class="[
           'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors',
@@ -238,7 +238,7 @@ const elevationDiffDisplay = computed(() => {
         </p>
 
         <!-- Point A -->
-        <div class="rounded-lg border border-border p-3">
+        <div class="rounded-lg border p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
               <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">A</span>
@@ -284,7 +284,7 @@ const elevationDiffDisplay = computed(() => {
         </div>
 
         <!-- Point B -->
-        <div class="rounded-lg border border-border p-3">
+        <div class="rounded-lg border p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
               <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">B</span>

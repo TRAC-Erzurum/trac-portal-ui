@@ -385,10 +385,10 @@ function buildChannelPopupHtml(ch: CommunicationChannel): string {
   const location = ch.location ? `<span class="block mt-0.5">${escapeHtml(ch.location)}</span>` : ''
   const tutorial = getChannelTutorial(ch)
   const howTo = escapeHtml(t('communicationChannels.howToConnect'))
-  return `<div class="channel-popup min-w-[16rem] max-w-[20rem] rounded-md border border-border bg-background py-2 px-3 shadow-sm">
+  return `<div class="channel-popup min-w-[16rem] max-w-[20rem] rounded-md border bg-background py-2 px-3 shadow-sm">
     <div class="font-medium text-sm mb-1">${name}</div>
     <div class="text-xs text-muted-foreground mb-2">${typeName}${location}</div>
-    <hr class="my-2 border-border" />
+    <hr class="my-2" />
     <p class="text-xs font-medium text-muted-foreground mb-1">${howTo}</p>
     <div class="text-xs whitespace-pre-line leading-snug">${tutorial.content}</div>
   </div>`
@@ -869,7 +869,7 @@ watch(selectedLatLng, (latlng) => {
       >
         <aside
           v-if="desktopPanelOpen"
-          class="hidden lg:flex flex-col w-80 shrink-0 border-r border-border bg-background z-[500] relative"
+          class="hidden lg:flex flex-col w-80 shrink-0 border-r bg-background z-[500] relative"
         >
           <div class="absolute top-2 right-2 z-10">
             <IconButton :label="t('common.close')" @click="desktopPanelOpen = false">
@@ -888,7 +888,7 @@ watch(selectedLatLng, (latlng) => {
       <IconButton
         v-if="!desktopPanelOpen && !mobileSheetOpen"
         :label="t('mapSearch.openSearch')"
-        class="absolute top-3 left-3 z-[500] bg-background/90 border border-border/50 shadow-sm"
+        class="absolute top-3 left-3 z-[500] bg-background/90 border shadow-sm"
         @click="openSearchPanel"
       >
         <Search class="h-4 w-4" />
@@ -910,7 +910,7 @@ watch(selectedLatLng, (latlng) => {
       >
         <div
           v-if="mousePositionDisplay"
-          class="hidden md:block shrink-0 px-3 py-1.5 rounded-md bg-background/90 border border-border/50 shadow-sm pointer-events-none"
+          class="hidden md:block shrink-0 px-3 py-1.5 rounded-md bg-background/90 border shadow-sm pointer-events-none"
           aria-live="polite"
         >
           <span class="text-xs text-muted-foreground font-mono tabular-nums whitespace-nowrap">
@@ -931,7 +931,7 @@ watch(selectedLatLng, (latlng) => {
             :placeholder="t('map.searchPlaceholder')"
             :maxlength="LOCATOR_SEARCH_MAX_LEN"
             :class="[
-              'pl-9 w-full bg-background/90 border border-border/50 shadow-sm font-mono text-sm placeholder:text-muted-foreground/50',
+              'pl-9 w-full bg-background/90 border shadow-sm font-mono text-sm placeholder:text-muted-foreground/50',
               locatorSearchQuery ? 'pr-9' : ''
             ]"
             :aria-label="t('map.searchPlaceholder')"
@@ -977,7 +977,7 @@ watch(selectedLatLng, (latlng) => {
         >
           <LPopup :options="{ closeButton: false, autoPan: true, autoPanPadding: [40, 40], className: 'compact-popup' }">
             <!-- Desktop popup -->
-            <div class="hidden md:block w-[15rem] rounded-md border border-border bg-background py-1.5 px-2.5 shadow-sm">
+            <div class="hidden md:block w-[15rem] rounded-md border bg-background py-1.5 px-2.5 shadow-sm">
               <!-- QTH locator + copy -->
               <div class="flex items-center gap-1.5">
                 <Crosshair class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -1032,7 +1032,7 @@ watch(selectedLatLng, (latlng) => {
               </div>
             </div>
             <!-- Mobile popup -->
-            <div class="md:hidden w-[13rem] rounded-md border border-border bg-background py-1.5 px-2 shadow-sm">
+            <div class="md:hidden w-[13rem] rounded-md border bg-background py-1.5 px-2 shadow-sm">
               <!-- QTH locator -->
               <div class="flex items-center gap-1.5">
                 <Crosshair class="h-3 w-3 shrink-0 text-muted-foreground" aria-hidden="true" />

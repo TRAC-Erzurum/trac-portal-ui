@@ -140,7 +140,7 @@ const hasFooter = computed(() => !!slots.footer)
       class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-input bg-background"
     >
       <div
-        class="flex shrink-0 flex-col gap-2 border-b border-border px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+        class="flex shrink-0 flex-col gap-2 border-b px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
       >
         <SegmentedControl
           v-model="panel"
@@ -268,7 +268,7 @@ const hasFooter = computed(() => !!slots.footer)
 
       <div
         v-if="hasFooter"
-        class="shrink-0 border-t border-border bg-muted/20"
+        class="shrink-0 border-t bg-muted/20"
       >
         <slot name="footer" />
       </div>

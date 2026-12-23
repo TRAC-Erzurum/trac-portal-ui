@@ -136,7 +136,7 @@ async function submit() {
               type="button"
               role="radio"
               :aria-checked="feedbackStore.category === item.value"
-              class="flex items-start gap-2 rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted/40 aria-checked:border-primary aria-checked:bg-primary/5 aria-checked:hover:bg-primary/5"
+              class="flex items-start gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/40 aria-checked:border-primary aria-checked:bg-primary/5 aria-checked:hover:bg-primary/5"
               @click="feedbackStore.category = item.value"
             >
               <component :is="item.icon" class="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
@@ -199,7 +199,7 @@ async function submit() {
               />
               <ul
                 v-if="attachments.length"
-                class="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-xs text-muted-foreground"
+                class="mt-2 space-y-1.5 border-t pt-2 text-xs text-muted-foreground"
               >
                 <li
                   v-for="(f, i) in attachments"
@@ -226,7 +226,7 @@ async function submit() {
       </div>
 
       <SheetFooter
-        class="mt-0 shrink-0 flex-col gap-2 border-t border-border px-0 pt-4 sm:flex-row sm:justify-end sm:gap-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        class="mt-0 shrink-0 flex-col gap-2 border-t px-0 pt-4 sm:flex-row sm:justify-end sm:gap-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         <Button
           type="button"

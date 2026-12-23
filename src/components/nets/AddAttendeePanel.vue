@@ -458,7 +458,7 @@ onUnmounted(() => {
         </div>
         <div
           v-if="showSuggestions && searchQuery.length >= 2 && (suggestions.length > 0 || canAddNew || isSearching)"
-          class="absolute left-0 right-0 top-full mt-1 bg-background border border-border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto"
+          class="absolute left-0 right-0 top-full mt-1 bg-background border rounded-lg shadow-lg z-50 max-h-64 overflow-y-auto"
         >
           <div v-if="isSearching" class="p-4 text-center text-muted-foreground">
             {{ t('common.loading') }}
@@ -515,7 +515,7 @@ onUnmounted(() => {
                   v-else
                   type="button"
                   @click="createNewEntry"
-                  class="w-full flex items-center gap-3 p-3 text-left border-t border-border transition-colors"
+                  class="w-full flex items-center gap-3 p-3 text-left border-t transition-colors"
                   :class="{
                     'bg-success/10': selectedIndex === index,
                     'hover:bg-success/5': selectedIndex !== index
