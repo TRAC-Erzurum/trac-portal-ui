@@ -784,7 +784,12 @@
     "search": "Search",
     "searchPlaceholder": "Search pages or actions",
     "pinned": "Pinned",
-    "sections": "Sections"
+    "sections": "Sections",
+    "p4": {
+      "pin": "Pin {name}",
+      "theme": "Theme",
+      "language": "Language"
+    }
   },
   "logbook": {
     "importFile": "ADIF file",

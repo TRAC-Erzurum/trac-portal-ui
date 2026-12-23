@@ -784,7 +784,12 @@
     "search": "Ara",
     "searchPlaceholder": "Sayfa veya eylem ara",
     "pinned": "Sabitlenenler",
-    "sections": "Bölümler"
+    "sections": "Bölümler",
+    "p4": {
+      "pin": "{name}: sabitle",
+      "theme": "Tema",
+      "language": "Dil"
+    }
   },
   "logbook": {
     "importFile": "ADIF dosyası",

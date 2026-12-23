@@ -2,22 +2,36 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { BookOpen, ClipboardList, Inbox, KeyRound, LogOut, MessageSquareText, UserCircle, UserCog } from 'lucide-vue-next'
-import LangToggle from './LangToggle.vue'
-import ThemeToggle from './ThemeToggle.vue'
-import { StatusBadge } from '@/components/shared'
+import { useEventListener } from '@vueuse/core'
+import {
+  Blend,
+  ChevronRight,
+  Globe,
+  LogOut,
+  MessageSquareText,
+  Monitor,
+  Moon,
+  Pin,
+  PinOff,
+  Search,
+  Sun,
+} from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
+import { useCommandPalette } from '@/composables/useCommandPalette'
 import { MENU_STATE_KEY, menuEntryIsCurrent, useMenuPanel } from '@/composables/useMenuPanel'
-import { useNavItems } from '@/composables/useNavItems'
+import { useMenuPins } from '@/composables/useMenuPins'
+import { useNavItems, type NavItem } from '@/composables/useNavItems'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
+import { useLocaleStore } from '@/stores/locale'
+import { useThemeStore } from '@/stores/theme'
 
 /**
- * Narrow-screen Menü panel (below `lg`). Opened from `BottomNav` through `useMenuPanel`.
+ * Narrow-screen Menü card (below `lg`), over a scrim. Opened from `BottomNav` through `useMenuPanel`.
  *
  * History: opening pushes an entry for the same location (state `menuPanel: true`), so browser
- * back closes the panel. A navigation that starts while that entry is current replaces it; closing
+ * back closes the card. A navigation that starts while that entry is current replaces it; closing
  * without navigating steps back over it. Either way the panel leaves no entry behind.
  */
 const props = defineProps<{
@@ -25,37 +39,70 @@ const props = defineProps<{
   pendingRequestsCount: number
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const feedbackStore = useFeedbackStore()
+const localeStore = useLocaleStore()
+const themeStore = useThemeStore()
+const palette = useCommandPalette()
 const { isOpen, close, navigate, isLeaving } = useMenuPanel()
-const { navItems, canOpen, isActive } = useNavItems()
+const { navGroups, isActive } = useNavItems()
 
 const panelRef = ref<HTMLElement | null>(null)
-let returnFocusTo: HTMLElement | null = null
 
-const appItems = computed(() =>
-  navItems.value.filter((item) => item.route !== '/map' && canOpen(item))
+/** Every visible section but the two on the bottom bar, in navigation order. */
+const sections = computed(() =>
+  navGroups.value
+    .filter((group) => group.key !== 'admin')
+    .flatMap((group) => group.items)
+    .filter((item) => item.key !== 'dashboard' && item.key !== 'map')
 )
+const adminItems = computed(() => navGroups.value.find((group) => group.key === 'admin')?.items ?? [])
 
-const adminItems = computed(() => [
-  { icon: ClipboardList, label: t('inventory.inventoryManagement'), route: '/admin/inventory' },
-  { icon: UserCog, label: t('nav.userManagement'), route: '/admin/users' },
-  { icon: KeyRound, label: t('nav.oidcClients'), route: '/admin/oidc-clients' },
-  { icon: Inbox, label: t('nav.feedback'), route: '/admin/feedback' },
+const tileGroups = computed<{ label: string; items: NavItem[]; pinnable: boolean }[]>(() => [
+  { label: t('nav.sections'), items: sections.value, pinnable: true },
+  ...(adminItems.value.length
+    ? [{ label: t('nav.administration'), items: adminItems.value, pinnable: false }]
+    : []),
+])
+
+// --- Pins ----------------------------------------------------------------
+
+const { pins, isPinned, canPin, togglePin } = useMenuPins(sections)
+const showPins = computed(() => sections.value.length >= 6)
+const editingPins = ref(false)
+
+// --- Settings ------------------------------------------------------------
+
+const settings = computed(() => [
+  {
+    key: 'theme',
+    name: t('nav.p4.theme'),
+    value: t(`theme.${themeStore.mode}`),
+    icon: { system: Monitor, dark: Moon, light: Sun }[themeStore.mode],
+    toggle: () => themeStore.cycleMode(),
+  },
+  {
+    key: 'language',
+    name: t('nav.p4.language'),
+    value: locale.value.toUpperCase(),
+    icon: Globe,
+    toggle: () => localeStore.setMode(locale.value === 'tr' ? 'en' : 'tr'),
+  },
+  {
+    key: 'transparency',
+    name: t('appearance.transparency'),
+    value: t(`appearance.${themeStore.transparency}`),
+    icon: Blend,
+    toggle: () => themeStore.setTransparency(themeStore.transparency === 'auto' ? 'off' : 'auto'),
+  },
 ])
 
 const showPendingRequests = computed(
   () => authStore.canManageRequestQueues && props.pendingRequestsCount > 0
 )
-
-function itemClass(active: boolean) {
-  return active
-    ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-    : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
-}
 
 function hrefOf(path: string) {
   return router.resolve(path).href
@@ -70,6 +117,42 @@ function go(path: string) {
 function openFeedback() {
   close()
   feedbackStore.openSheet()
+}
+
+function focusMenuButton() {
+  document.getElementById('mobile-menu-button')?.focus()
+}
+
+/** The palette gives focus back to where it was opened from, so move it to "Menü" first. */
+function openSearch() {
+  focusMenuButton()
+  close()
+  palette.open()
+}
+
+// Opened by its shortcut while the card is up.
+watch(palette.isOpen, (open) => {
+  if (open) close()
+})
+
+useEventListener(document, 'keydown', (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && isOpen.value && !event.defaultPrevented) close()
+})
+
+/** Keeps Tab inside the modal card. */
+function trapTab(event: KeyboardEvent) {
+  const items = panelRef.value?.querySelectorAll<HTMLElement>('a[href], button')
+  if (!items?.length) return
+  const first = items[0]
+  const last = items[items.length - 1]
+  const active = document.activeElement
+  if (event.shiftKey && (active === first || active === panelRef.value)) {
+    event.preventDefault()
+    last?.focus()
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault()
+    first?.focus()
+  }
 }
 
 async function logout() {
@@ -117,7 +200,7 @@ const removeAfterEach = router.afterEach((_to, _from, failure) => {
 
 watch(isOpen, async (open) => {
   if (open) {
-    returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    editingPins.value = false
     if (!menuEntryIsCurrent()) {
       router.push({
         path: route.path,
@@ -138,11 +221,8 @@ watch(isOpen, async (open) => {
   setTimeout(() => {
     if (!isOpen.value && !navigating && !isLeaving() && menuEntryIsCurrent()) router.back()
   })
-  const target = returnFocusTo
-  returnFocusTo = null
-  if (target?.isConnected && (!document.activeElement || document.activeElement === document.body)) {
-    target.focus()
-  }
+  const active = document.activeElement
+  if (!active || active === document.body || panelRef.value?.contains(active)) focusMenuButton()
 })
 
 // Capture phase: runs before the router's own listener, so `popping` is set before the guards
@@ -157,133 +237,159 @@ onBeforeUnmount(() => {
 
 <template>
   <Transition
-    enter-active-class="transition duration-150 ease-out motion-reduce:transition-none"
-    enter-from-class="translate-y-2 opacity-0"
-    enter-to-class="translate-y-0 opacity-100"
+    enter-active-class="transition-opacity duration-200 motion-reduce:transition-none"
+    enter-from-class="opacity-0"
+  >
+    <div v-if="isOpen" class="fixed inset-0 z-30 bg-black/25 lg:hidden" aria-hidden="true" @click="close" />
+  </Transition>
+
+  <Transition
+    enter-active-class="transition duration-200 ease-out motion-reduce:transition-none"
+    enter-from-class="scale-[0.96] opacity-0"
   >
     <div
       v-if="isOpen"
       id="mobile-menu-panel"
       ref="panelRef"
       role="dialog"
+      aria-modal="true"
       :aria-label="t('nav.menu')"
       tabindex="-1"
-      class="fixed inset-x-0 top-0 bottom-[calc(4rem+env(safe-area-inset-bottom,0px))] z-40 overflow-y-auto overscroll-contain border-b bg-sidebar text-sidebar-foreground focus:outline-none lg:hidden"
-      @keydown.esc.stop="close"
+      class="trac-glass fixed inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom,0px))] z-40 max-h-[calc(100dvh-6.5rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] origin-bottom-right overflow-y-auto overscroll-contain rounded-3xl p-3 text-foreground focus:outline-none lg:hidden"
+      @keydown.tab="trapTab"
     >
-      <nav :aria-label="t('nav.menu')" class="flex flex-col gap-4 p-4">
-        <!-- 1. Profile -->
-        <section v-if="authStore.isAuthenticated" class="space-y-1">
-          <a
-            :href="hrefOf('/account')"
-            class="flex items-center gap-3 rounded-md p-3 text-sidebar-foreground transition-colors hover:bg-sidebar-accent/50"
-            @click.prevent="go('/account')"
-          >
-            <UserAvatar :picture="authStore.user?.picture" class="size-12 shrink-0" />
-            <div class="min-w-0">
-              <p v-if="authStore.user?.fullName" class="truncate font-medium">{{ authStore.user.fullName }}</p>
-              <p v-if="authStore.user?.callSign" class="truncate font-mono text-sm">{{ authStore.user.callSign }}</p>
-              <p v-if="authStore.user?.email" class="truncate text-sm text-muted-foreground">{{ authStore.user.email }}</p>
-            </div>
-          </a>
-          <a
-            :href="hrefOf('/account')"
-            :aria-current="isActive({ route: '/account' }) ? 'page' : undefined"
-            :class="['flex items-center gap-3 rounded-md px-3 py-2 transition-colors', itemClass(isActive({ route: '/account' }))]"
-            @click.prevent="go('/account')"
-          >
-            <UserCircle class="size-5 shrink-0" aria-hidden="true" />
-            <span class="truncate">{{ t('nav.account') }}</span>
-          </a>
-          <a
-            v-if="authStore.user?.operator?.id"
-            :href="hrefOf('/logbook')"
-            :aria-current="isActive({ route: '/logbook' }) ? 'page' : undefined"
-            :class="['flex items-center gap-3 rounded-md px-3 py-2 transition-colors', itemClass(isActive({ route: '/logbook' }))]"
-            @click.prevent="go('/logbook')"
-          >
-            <BookOpen class="size-5 shrink-0" aria-hidden="true" />
-            <span class="truncate">{{ t('nav.logbook') }}</span>
-          </a>
-        </section>
+      <nav :aria-label="t('nav.menu')" class="flex flex-col gap-4">
+        <!-- 1. Search -->
+        <button
+          type="button"
+          class="flex h-10 w-full shrink-0 items-center gap-2 rounded-full border border-border bg-foreground/7 px-4 text-sm text-muted-foreground"
+          @click="openSearch"
+        >
+          <Search class="size-4 shrink-0" aria-hidden="true" />
+          <span class="truncate">{{ t('nav.searchPlaceholder') }}</span>
+        </button>
+
+        <!-- 2. Profile -->
+        <a
+          v-if="authStore.isAuthenticated"
+          :href="hrefOf('/account')"
+          :aria-current="isActive({ route: '/account' }) ? 'page' : undefined"
+          class="flex items-center gap-3 rounded-2xl p-1 transition-colors hover:bg-foreground/7"
+          @click.prevent="go('/account')"
+        >
+          <UserAvatar :picture="authStore.user?.picture" class="size-11 shrink-0" />
+          <span class="min-w-0 flex-1">
+            <span v-if="authStore.user?.fullName" class="block truncate font-medium">{{ authStore.user.fullName }}</span>
+            <span v-if="authStore.user?.callSign" class="block truncate font-mono text-sm">{{ authStore.user.callSign }}</span>
+            <span v-else class="block truncate text-sm text-muted-foreground">{{ authStore.user?.email }}</span>
+          </span>
+          <span class="flex shrink-0 items-center text-sm text-primary">
+            {{ t('nav.account') }}
+            <ChevronRight class="size-4" aria-hidden="true" />
+          </span>
+        </a>
         <Button v-else class="w-full" @click="go('/login')">{{ t('auth.login') }}</Button>
 
-        <!-- 2. Pending requests -->
+        <!-- 3. Pending requests -->
         <a
           v-if="showPendingRequests"
           :href="hrefOf('/admin/requests')"
           :aria-current="isActive({ route: '/admin/requests' }) ? 'page' : undefined"
-          :class="['flex items-center gap-3 rounded-md px-3 py-2 transition-colors', itemClass(isActive({ route: '/admin/requests' }))]"
+          class="flex items-center gap-3 rounded-2xl bg-warning/15 px-4 py-2.5 text-warning-strong"
           @click.prevent="go('/admin/requests')"
         >
-          <ClipboardList class="size-5 shrink-0" aria-hidden="true" />
           <span class="min-w-0 flex-1 truncate">{{ t('admin.pendingRequests') }}</span>
-          <StatusBadge tone="warning" class="tabular-nums">{{ pendingRequestsCount }}</StatusBadge>
+          <span class="font-medium tabular-nums">{{ pendingRequestsCount }}</span>
         </a>
 
-        <!-- 3. App sections -->
-        <section class="space-y-1 border-t border-sidebar-border pt-4">
-          <template v-for="item in appItems" :key="item.route">
+        <!-- 4. Pinned -->
+        <section v-if="showPins" class="space-y-2">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <p class="text-xs font-medium text-muted-foreground">{{ t('nav.pinned') }}</p>
+            <button type="button" class="text-xs font-medium text-primary" @click="editingPins = !editingPins">
+              {{ editingPins ? t('common.done') : t('common.edit') }}
+            </button>
+          </div>
+          <div v-if="pins.length" class="grid grid-cols-3 gap-2">
             <a
+              v-for="item in pins"
+              :key="item.key"
               :href="hrefOf(item.route)"
               :aria-current="isActive(item) ? 'page' : undefined"
-              :class="['flex items-center gap-3 rounded-md px-3 py-2 transition-colors', itemClass(isActive(item))]"
+              class="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-primary/12 px-1 py-3 text-center text-xs text-primary"
               @click.prevent="go(item.route)"
             >
-              <component :is="item.icon" class="size-5 shrink-0" aria-hidden="true" />
-              <span class="truncate">{{ item.label }}</span>
+              <component :is="item.icon" class="size-6 shrink-0" aria-hidden="true" />
+              <span class="line-clamp-2">{{ item.label }}</span>
             </a>
-            <a
-              v-for="child in item.children ?? []"
-              :key="child.route"
-              :href="hrefOf(child.route)"
-              :aria-current="isActive(child) ? 'page' : undefined"
-              :class="['flex items-center rounded-md py-1.5 pr-3 pl-11 text-sm transition-colors', itemClass(isActive(child))]"
-              @click.prevent="go(child.route)"
-            >
-              <span class="truncate">{{ child.label }}</span>
-            </a>
-          </template>
+          </div>
         </section>
 
-        <!-- 4. Administration -->
-        <section v-if="authStore.isSuperAdmin" class="space-y-1 border-t border-sidebar-border pt-4">
-          <p class="px-3 pb-1 text-xs font-medium text-muted-foreground">{{ t('nav.administration') }}</p>
-          <a
-            v-for="item in adminItems"
-            :key="item.route"
-            :href="hrefOf(item.route)"
-            :aria-current="isActive(item) ? 'page' : undefined"
-            :class="['flex items-center gap-3 rounded-md px-3 py-2 transition-colors', itemClass(isActive(item))]"
-            @click.prevent="go(item.route)"
+        <!-- 5. Sections, 6. Administration -->
+        <section v-for="group in tileGroups" :key="group.label" class="space-y-2">
+          <p class="px-1 text-xs font-medium text-muted-foreground">{{ group.label }}</p>
+          <div class="grid grid-cols-4 gap-x-1 gap-y-3">
+            <div v-for="item in group.items" :key="item.key" class="relative min-w-0">
+              <a
+                :href="hrefOf(item.route)"
+                :aria-current="isActive(item) ? 'page' : undefined"
+                class="flex flex-col items-center gap-1 text-center text-xs"
+                @click.prevent="go(item.route)"
+              >
+                <span
+                  :class="[
+                    'flex size-12 items-center justify-center rounded-2xl',
+                    isActive(item) ? 'bg-primary text-primary-foreground' : 'bg-foreground/7',
+                  ]"
+                >
+                  <component :is="item.icon" class="size-5" aria-hidden="true" />
+                </span>
+                <span class="line-clamp-2 break-words">{{ item.label }}</span>
+              </a>
+              <button
+                v-if="group.pinnable && showPins && editingPins && (isPinned(item.key) || canPin)"
+                type="button"
+                :class="[
+                  'absolute -top-1.5 right-0 flex size-7 items-center justify-center rounded-full border border-border shadow-sm',
+                  isPinned(item.key) ? 'bg-primary text-primary-foreground' : 'bg-popover text-popover-foreground',
+                ]"
+                :aria-pressed="isPinned(item.key)"
+                :aria-label="t('nav.p4.pin', { name: item.label })"
+                @click="togglePin(item.key)"
+              >
+                <component :is="isPinned(item.key) ? PinOff : Pin" class="size-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. Settings -->
+        <div class="grid grid-cols-3 gap-2">
+          <button
+            v-for="setting in settings"
+            :key="setting.key"
+            type="button"
+            class="flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-full bg-foreground/7 px-2 text-xs"
+            :aria-label="`${setting.name}: ${setting.value}`"
+            :title="setting.name"
+            @click="setting.toggle()"
           >
-            <component :is="item.icon" class="size-5 shrink-0" aria-hidden="true" />
-            <span class="truncate">{{ item.label }}</span>
-          </a>
-        </section>
-
-        <!-- 5. Settings -->
-        <div class="flex items-center gap-2 border-t border-sidebar-border pt-4">
-          <ThemeToggle />
-          <LangToggle />
+            <component :is="setting.icon" class="size-4 shrink-0" aria-hidden="true" />
+            <span class="truncate">{{ setting.value }}</span>
+          </button>
         </div>
 
-        <!-- 6. Feedback -->
-        <button
-          v-if="authStore.isAuthenticated"
-          type="button"
-          class="flex w-full items-center gap-3 rounded-md px-3 py-2 text-left text-sidebar-foreground transition-colors hover:bg-sidebar-accent/50"
-          @click="openFeedback"
-        >
-          <MessageSquareText class="size-5 shrink-0" aria-hidden="true" />
-          <span class="truncate">{{ t('feedback.openSheet') }}</span>
-        </button>
-
-        <!-- 7. Sign out -->
-        <Button v-if="authStore.isAuthenticated" variant="destructive" class="w-full" @click="logout">
-          <LogOut class="size-4" aria-hidden="true" />
-          {{ t('auth.logout') }}
-        </Button>
+        <!-- 8. Feedback and sign out -->
+        <div v-if="authStore.isAuthenticated" class="flex flex-wrap items-center justify-between gap-2">
+          <Button variant="ghost" size="sm" @click="openFeedback">
+            <MessageSquareText class="size-4" aria-hidden="true" />
+            {{ t('feedback.openSheet') }}
+          </Button>
+          <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive" @click="logout">
+            <LogOut class="size-4" aria-hidden="true" />
+            {{ t('auth.logout') }}
+          </Button>
+        </div>
       </nav>
     </div>
   </Transition>
