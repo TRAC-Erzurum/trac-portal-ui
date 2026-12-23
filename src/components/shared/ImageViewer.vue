@@ -153,6 +153,14 @@ const boxStyle = computed(() => {
 function close() {
   emit('update:open', false)
 }
+
+// Focus the dialog itself on open, not its first tabbable control (the close button). Focusing the
+// button opens its tooltip, which is a higher layer, so the first Escape would only close the tooltip.
+function onOpenAutoFocus(event: Event) {
+  event.preventDefault()
+  const target = event.target
+  if (target instanceof HTMLElement) target.focus()
+}
 </script>
 
 <template>
@@ -162,6 +170,7 @@ function close() {
         v-bind="props.description ? {} : { 'aria-describedby': undefined }"
         class="fixed inset-0 z-[950] flex flex-col bg-black/90 text-white outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0"
         @keydown="onKeydown"
+        @open-auto-focus="onOpenAutoFocus"
       >
         <div class="flex items-start gap-2 p-2 sm:p-4">
           <div class="min-w-0 flex-1 px-2 pt-1.5">
