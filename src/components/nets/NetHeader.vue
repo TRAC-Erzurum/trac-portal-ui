@@ -1,22 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  Award,
-  Building2,
-  ChevronDown,
-  Clock,
-  Play,
-  Radio,
-  Settings,
-  Square,
-  TowerControl,
-  Trash2,
-  Users,
-  XCircle,
-} from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Award, Building2, Clock, Play, Radio, Settings, Square, TowerControl, Trash2, Users, XCircle } from 'lucide-vue-next'
+import { ActionMenu, type ActionMenuItem } from '@/components/shared'
 import { useDateFormat } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { NET_STATUS_TONE } from '@/lib/status-tones'
@@ -119,6 +105,30 @@ const statusLabel = computed(() => {
   return t('netDetail.statusCompleted')
 })
 
+const headerActions = computed<ActionMenuItem[]>(() => {
+  const actions: ActionMenuItem[] = []
+  const status = netStatus.value
+  const running = (status === 'pending' || status === 'active') && !props.net.endedAt
+  if (props.canManage && status === 'pending' && !props.net.endedAt) {
+    actions.push(
+      { key: 'start-with-operator', label: t('netDetail.startWithOperator'), icon: Play, onSelect: () => emit('start', true) },
+      { key: 'start-without-operator', label: t('netDetail.startWithoutOperator'), icon: Play, onSelect: () => emit('start', false) },
+    )
+  }
+  if (props.canManage && running) {
+    actions.push(status === 'pending'
+      ? { key: 'cancel', label: t('netDetail.cancel'), icon: XCircle, onSelect: () => emit('end') }
+      : { key: 'end', label: t('netDetail.end'), icon: Square, onSelect: () => emit('end') })
+  }
+  if (props.canManage && status !== 'cancelled') {
+    actions.push({ key: 'edit', label: t('common.edit'), icon: Settings, onSelect: () => emit('edit') })
+  }
+  if (props.canDelete) {
+    actions.push({ key: 'delete', label: t('netDetail.deleteNet'), icon: Trash2, destructive: true, onSelect: () => emit('delete') })
+  }
+  return actions
+})
+
 
 const dateTimeRange = computed(() => {
   const net = props.net
@@ -173,62 +183,7 @@ const formatDuration = (net: Net) => {
           <h1 class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</h1>
           <span class="text-lg text-muted-foreground shrink-0">· {{ statusLabel }}</span>
         </div>
-        <div v-if="canManage || (netStatus !== 'pending' && attendeesCount > 0)" class="hidden sm:flex items-center gap-2 shrink-0">
-          <Button
-            v-if="canManage && netStatus !== 'cancelled'"
-            variant="outline"
-            size="sm"
-            @click="emit('edit')"
-            :title="t('common.edit')"
-            :aria-label="t('common.edit')"
-          >
-            <Settings class="h-4 w-4" />
-            {{ t('common.edit') }}
-          </Button>
-          <Button
-            v-if="canDelete"
-            variant="outline"
-            size="sm"
-            class="trac-btn-destructive-outlined"
-            @click="emit('delete')"
-            :title="t('netDetail.deleteNet')"
-            :aria-label="t('netDetail.deleteNet')"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ t('netDetail.deleteNet') }}
-          </Button>
-          <DropdownMenu v-if="canManage && netStatus === 'pending' && !net.endedAt">
-            <DropdownMenuTrigger as-child>
-              <Button variant="outline" size="sm">
-                <Play class="h-4 w-4" fill="currentColor" />
-                {{ t('netDetail.start') }}
-                <ChevronDown class="h-4 w-4 shrink-0 opacity-70" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start">
-              <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', true)">
-                <Play class="h-4 w-4" fill="currentColor" />
-                {{ t('netDetail.startWithOperator') }}
-              </DropdownMenuItem>
-              <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', false)">
-                <Play class="h-4 w-4" fill="currentColor" />
-                {{ t('netDetail.startWithoutOperator') }}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button
-            v-if="canManage && (netStatus === 'pending' || netStatus === 'active') && !net.endedAt"
-            variant="outline"
-            size="sm"
-            @click="emit('end')"
-            :title="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
-            :aria-label="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
-          >
-            <XCircle v-if="netStatus === 'pending'" class="h-4 w-4" />
-            <Square v-else class="h-4 w-4" fill="currentColor" />
-            {{ netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end') }}
-          </Button>
-        </div>
+        <ActionMenu :actions="headerActions" :visible="2" />
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span v-if="dateTimeRange" class="flex items-center gap-2">
@@ -270,63 +225,6 @@ const formatDuration = (net: Net) => {
           <Award class="h-4 w-4 shrink-0" />
           <span class="font-medium text-foreground">{{ net.certificateTemplate.name }}</span>
         </span>
-      </div>
-      <!-- Mobile action buttons -->
-      <div v-if="canManage || (netStatus !== 'pending' && attendeesCount > 0)" class="flex sm:hidden flex-wrap items-center gap-2">
-        <Button
-          v-if="canManage && netStatus !== 'cancelled'"
-          variant="outline"
-          size="sm"
-          @click="emit('edit')"
-          :title="t('common.edit')"
-          :aria-label="t('common.edit')"
-        >
-          <Settings class="h-4 w-4" />
-          {{ t('common.edit') }}
-        </Button>
-        <Button
-          v-if="canDelete"
-          variant="outline"
-          size="sm"
-          class="trac-btn-destructive-outlined"
-          @click="emit('delete')"
-          :title="t('netDetail.deleteNet')"
-          :aria-label="t('netDetail.deleteNet')"
-        >
-          <Trash2 class="h-4 w-4" />
-          {{ t('netDetail.deleteNet') }}
-        </Button>
-        <DropdownMenu v-if="canManage && netStatus === 'pending' && !net.endedAt">
-          <DropdownMenuTrigger as-child>
-            <Button variant="outline" size="sm">
-              <Play class="h-4 w-4" fill="currentColor" />
-              {{ t('netDetail.start') }}
-              <ChevronDown class="h-4 w-4 shrink-0 opacity-70" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', true)">
-              <Play class="h-4 w-4" fill="currentColor" />
-              {{ t('netDetail.startWithOperator') }}
-            </DropdownMenuItem>
-            <DropdownMenuItem class="gap-2 cursor-pointer" @click="emit('start', false)">
-              <Play class="h-4 w-4" fill="currentColor" />
-              {{ t('netDetail.startWithoutOperator') }}
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <Button
-          v-if="canManage && (netStatus === 'pending' || netStatus === 'active') && !net.endedAt"
-          variant="outline"
-          size="sm"
-          @click="emit('end')"
-          :title="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
-          :aria-label="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
-        >
-          <XCircle v-if="netStatus === 'pending'" class="h-4 w-4" />
-          <Square v-else class="h-4 w-4" fill="currentColor" />
-          {{ netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end') }}
-        </Button>
       </div>
     </div>
     <div v-if="$slots.certificate" class="hidden lg:block shrink-0 w-52 xl:w-60">

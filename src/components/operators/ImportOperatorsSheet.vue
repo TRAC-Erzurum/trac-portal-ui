@@ -196,7 +196,7 @@ function getMappedValue(rowIndex: number, field: string) {
         <div v-else class="flex flex-col items-center gap-2 text-primary">
           <FileType class="h-10 w-10" />
           <p class="font-medium">{{ selectedFile.name }}</p>
-          <Button type="button" variant="ghost" size="sm" @click.stop="reset" class="mt-2">
+          <Button type="button" variant="outline" size="sm" class="mt-2" @click.stop="reset">
             {{ t('common.cancel') }}
           </Button>
         </div>

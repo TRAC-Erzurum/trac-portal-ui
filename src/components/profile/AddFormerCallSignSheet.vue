@@ -2,7 +2,6 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { ArrowLeft, ArrowRight, Check, X } from 'lucide-vue-next'
 import { FormField, FormSheet } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
@@ -253,25 +252,16 @@ async function handleSubmit() {
         v-if="step === 'dates'"
         type="button"
         variant="outline"
-        class="trac-sheet-btn"
+        class="trac-sheet-btn mr-auto"
         @click="step = 'callSign'"
       >
-        <ArrowLeft class="h-4 w-4" />
         {{ t('common.back') }}
       </Button>
       <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">
-        <X class="h-4 w-4" />
         {{ t('common.cancel') }}
       </Button>
-      <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isLoading">
-        <template v-if="step === 'callSign'">
-          <ArrowRight class="h-4 w-4" />
-          {{ isLoading ? t('common.loading') : t('account.continue') }}
-        </template>
-        <template v-else>
-          <Check class="h-4 w-4" />
-          {{ isLoading ? t('common.loading') : t('account.sendRequest') }}
-        </template>
+      <Button type="submit" variant="default" class="trac-sheet-btn" :loading="isLoading">
+        {{ step === 'callSign' ? t('account.continue') : t('account.sendRequest') }}
       </Button>
     </template>
   </FormSheet>

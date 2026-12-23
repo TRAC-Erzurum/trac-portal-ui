@@ -3,6 +3,7 @@ import { ref, watch, computed, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { X } from 'lucide-vue-next'
 import { IconButton } from '@/components/shared'
+import { Button } from '@/components/ui/button'
 
 type Segment = { type: 'text'; value: string } | { type: 'var'; key: string }
 
@@ -165,18 +166,20 @@ function onDrop(e: DragEvent) {
   <div class="space-y-2">
     <!-- Available variables as blue badges above -->
     <div v-if="availableKeys.length" class="flex flex-wrap items-center gap-1.5">
-      <button
+      <Button
         v-for="key in availableKeys"
         :key="key"
         type="button"
-        class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium bg-info/20 text-info-strong border border-info/30 cursor-grab active:cursor-grabbing select-none"
+        variant="outline"
+        size="sm"
+        class="h-6 cursor-grab select-none rounded-full border-info/30 bg-info/20 px-2.5 text-xs text-info-strong hover:bg-info/30 hover:text-info-strong active:cursor-grabbing"
         :draggable="true"
         @dblclick="addVariable(key)"
         @dragstart="(e: DragEvent) => onDragStart(e, key)"
         @dragend="onDragEnd"
       >
         {{ t(`scheduler.namePlaceholder.${key}`) }}
-      </button>
+      </Button>
     </div>
     <p v-else class="text-xs text-muted-foreground">
       {{ t('scheduler.allVariablesAdded') }}

@@ -3,6 +3,7 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
 import { EmptyState, LoadMoreButton } from '@/components/shared'
+import { Button } from '@/components/ui/button'
 import SchedulerCard from '@/components/nets/SchedulerCard.vue'
 import { useAsyncStaleGuard } from '@/composables'
 import { api } from '@/lib/api'
@@ -125,9 +126,11 @@ watch(
 
 <template>
   <div v-if="total > 0" class="mt-6">
-    <button
+    <Button
       type="button"
-      class="flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground"
+      variant="ghost"
+      size="sm"
+      class="-ml-2.5 text-muted-foreground hover:text-foreground"
       :aria-expanded="expanded"
       :aria-controls="PANEL_ID"
       @click="toggle"
@@ -138,7 +141,7 @@ watch(
         aria-hidden="true"
       />
       {{ t('scheduler.pastPlansSection', { total }) }}
-    </button>
+    </Button>
 
     <div v-show="expanded" :id="PANEL_ID" class="mt-3">
       <div v-if="isLoading" class="py-4 text-sm text-muted-foreground">

@@ -2,7 +2,7 @@
 import { ref, computed, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { FileType, Loader2, Upload, X } from 'lucide-vue-next'
+import { FileType, Upload } from 'lucide-vue-next'
 import { FormField, SectionHeader } from '@/components/shared'
 import {
   Sheet,
@@ -353,19 +353,17 @@ function close() {
       <SheetFooter class="px-6 py-4 border-t trac-sheet-actions">
         <div class="flex w-full justify-end gap-3">
           <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isImporting" @click="close">
-            <X class="h-4 w-4" aria-hidden="true" />
             {{ t('common.close') }}
           </Button>
           <Button
             type="button"
-            variant="outline"
+            variant="default"
             class="trac-sheet-btn"
-            :disabled="!hasValidRows || isImporting || !!result"
+            :disabled="!hasValidRows || !!result"
+            :loading="isImporting"
             @click="handleImport"
           >
-            <Loader2 v-if="isImporting" class="h-4 w-4 animate-spin" aria-hidden="true" />
-            <Upload v-else class="h-4 w-4" aria-hidden="true" />
-            {{ isImporting ? t('attendeeImport.importing') : t('attendeeImport.import') }}
+            {{ t('attendeeImport.import') }}
           </Button>
         </div>
       </SheetFooter>
