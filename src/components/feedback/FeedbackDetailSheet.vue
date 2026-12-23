@@ -4,9 +4,10 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Send } from 'lucide-vue-next'
 import FeedbackGithubStatusBadge from '@/components/feedback/FeedbackGithubStatusBadge.vue'
-import { AlertBanner, SectionHeader } from '@/components/shared'
+import { AlertBanner, EmptyState, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import {
   Sheet,
   SheetContent,
@@ -16,7 +17,7 @@ import {
 } from '@/components/ui/sheet'
 import { getUploadedFileUrl, useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
-import { api, type ApiError } from '@/lib/api'
+import { api, loadFailureState, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
 import type { FeedbackRecord } from '@/types/feedback'
 
@@ -34,6 +35,7 @@ const { t, locale } = useI18n()
 
 const record = ref<FeedbackRecord | null>(null)
 const isLoading = ref(false)
+const loadFailure = ref<'notFound' | 'error' | null>(null)
 const isForwarding = ref(false)
 const detailGuard = useAsyncStaleGuard()
 
@@ -46,6 +48,7 @@ const canForward = computed(() => {
 async function load(id: string | null) {
   const token = detailGuard.beginReplace()
   record.value = null
+  loadFailure.value = null
   if (!id) {
     isLoading.value = false
     return
@@ -57,8 +60,7 @@ async function load(id: string | null) {
     record.value = result
   } catch (e) {
     if (!detailGuard.isCurrent(token)) return
-    toast.error(translateError((e as ApiError).message))
-    emit('update:open', false)
+    loadFailure.value = loadFailureState(e)
   } finally {
     if (detailGuard.isCurrent(token)) isLoading.value = false
   }
@@ -96,8 +98,18 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
       </SheetHeader>
 
       <div v-if="isLoading" class="space-y-4 py-6" aria-busy="true">
-        <div v-for="i in 4" :key="i" class="h-6 rounded-md bg-muted animate-pulse" />
+        <Skeleton v-for="i in 4" :key="i" class="h-6" />
       </div>
+
+      <EmptyState v-else-if="loadFailure === 'notFound'" compact class="py-6" :message="t('error.notFound')">
+        <template #action>
+          <Button variant="outline" size="sm" @click="emit('update:open', false)">
+            {{ t('common.backToList') }}
+          </Button>
+        </template>
+      </EmptyState>
+
+      <EmptyState v-else-if="loadFailure === 'error'" compact variant="error" @retry="load(feedbackId)" />
 
       <div v-else-if="record" class="space-y-6 py-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">

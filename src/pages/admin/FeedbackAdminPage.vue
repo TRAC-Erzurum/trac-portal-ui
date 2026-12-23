@@ -11,6 +11,7 @@ import { EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -37,6 +38,7 @@ const total = ref(0)
 const hasMore = ref(false)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
+const loadFailed = ref(false)
 const isForwardingPending = ref(false)
 const categoryFilter = ref<FeedbackCategory | 'all'>('all')
 const statusFilter = ref<FeedbackGithubStatus | 'all'>('all')
@@ -52,6 +54,7 @@ async function fetchFeedback(append = false) {
     isLoadingMore.value = true
   } else {
     isLoading.value = true
+    loadFailed.value = false
   }
 
   try {
@@ -70,11 +73,12 @@ async function fetchFeedback(append = false) {
     hasMore.value = items.value.length < response.total
   } catch (e) {
     if (!listGuard.isCurrent(token)) return
-    toast.error(translateError((e as ApiError).message))
-    if (!append) {
+    if (append) toast.error(translateError((e as ApiError).message))
+    else {
       items.value = []
       total.value = 0
       hasMore.value = false
+      loadFailed.value = true
     }
   } finally {
     if (listGuard.isCurrent(token)) {
@@ -164,15 +168,21 @@ onMounted(() => {
         </template>
       </FilterBar>
 
-      <p v-if="!isLoading" class="text-sm text-muted-foreground">
+      <p v-if="!isLoading && !loadFailed" class="text-sm text-muted-foreground">
         {{ items.length }}/{{ total }} {{ t('feedback.admin.countLabel') }}
       </p>
 
       <Separator />
 
       <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3" aria-busy="true">
-        <div v-for="i in 6" :key="i" class="h-32 rounded-lg border bg-muted/30 animate-pulse" />
+        <Card v-for="i in 6" :key="i">
+          <Skeleton class="h-5 w-48 max-w-full" />
+          <Skeleton class="h-4 w-32" />
+          <Skeleton class="h-5 w-20" />
+        </Card>
       </div>
+
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchFeedback()" />
 
       <EmptyState v-else-if="items.length === 0" :message="t('feedback.admin.empty')" />
 
