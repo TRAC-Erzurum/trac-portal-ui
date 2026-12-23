@@ -9,6 +9,7 @@ import {
   normalizeCertificateTemplateElement,
   type CertificateTemplateElement,
 } from '@/components/certificates/certificate-template-defaults'
+import { FormField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -17,7 +18,6 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 
@@ -284,19 +284,19 @@ const CERTIFICATE_BOX_FRAME_CLASS =
           </span>
         </summary>
         <div class="px-3 pb-3 pt-0 space-y-3 border-t border-border pt-3">
-          <div v-if="el.type === 'static'" class="space-y-1">
-            <Label class="text-xs">{{ t('certificates.elementStatic') }}</Label>
+          <FormField v-if="el.type === 'static'" v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="t('certificates.elementStatic')">
             <Input
+              v-bind="field"
               :model-value="el.content ?? ''"
               class="mt-1"
               :disabled="disabled"
               @update:model-value="(v) => updateElement(idx, { content: v == null ? undefined : String(v) })"
             />
-          </div>
+          </FormField>
           <div class="grid grid-cols-2 gap-2">
-            <div class="space-y-1">
-              <Label class="text-xs">{{ t('certificates.positionHorizontalTopLeft') }} (%)</Label>
+            <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="`${t('certificates.positionHorizontalTopLeft')} (%)`">
               <Input
+                v-bind="field"
                 type="number"
                 min="0"
                 max="100"
@@ -305,10 +305,10 @@ const CERTIFICATE_BOX_FRAME_CLASS =
                 :disabled="disabled"
                 @update:model-value="(v) => updateElement(idx, { x: Number(v) || 0 })"
               />
-            </div>
-            <div class="space-y-1">
-              <Label class="text-xs">{{ t('certificates.positionVerticalTopLeft') }} (%)</Label>
+            </FormField>
+            <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="`${t('certificates.positionVerticalTopLeft')} (%)`">
               <Input
+                v-bind="field"
                 type="number"
                 min="0"
                 max="100"
@@ -317,12 +317,12 @@ const CERTIFICATE_BOX_FRAME_CLASS =
                 :disabled="disabled"
                 @update:model-value="(v) => updateElement(idx, { y: Number(v) || 0 })"
               />
-            </div>
+            </FormField>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <div class="space-y-1">
-              <Label class="text-xs">{{ t('certificates.boxWidth') }} (%)</Label>
+            <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="`${t('certificates.boxWidth')} (%)`">
               <Input
+                v-bind="field"
                 type="number"
                 min="0"
                 max="100"
@@ -331,10 +331,10 @@ const CERTIFICATE_BOX_FRAME_CLASS =
                 :disabled="disabled"
                 @update:model-value="(v) => updateElement(idx, { boxWidth: Number(v) || 0 })"
               />
-            </div>
-            <div class="space-y-1">
-              <Label class="text-xs">{{ t('certificates.boxHeight') }} (%)</Label>
+            </FormField>
+            <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="`${t('certificates.boxHeight')} (%)`">
               <Input
+                v-bind="field"
                 type="number"
                 min="0"
                 max="100"
@@ -343,16 +343,15 @@ const CERTIFICATE_BOX_FRAME_CLASS =
                 :disabled="disabled"
                 @update:model-value="(v) => updateElement(idx, { boxHeight: Number(v) || 0 })"
               />
-            </div>
+            </FormField>
           </div>
-          <div class="space-y-1">
-            <Label class="text-xs">{{ t('certificates.textAlign') }}</Label>
+          <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="t('certificates.textAlign')">
             <Select
               :model-value="normalizedElements[idx]?.textAlign ?? el.textAlign"
               :disabled="disabled"
               @update:model-value="(v) => updateElement(idx, { textAlign: (v as 'left' | 'center' | 'right') || 'center' })"
             >
-              <SelectTrigger class="w-full mt-1">
+              <SelectTrigger v-bind="field" class="w-full mt-1">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -361,10 +360,10 @@ const CERTIFICATE_BOX_FRAME_CLASS =
                 <SelectItem value="right">{{ t('certificates.alignRight') }}</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-          <div class="space-y-1">
-            <Label class="text-xs">{{ t('certificates.fontSize') }}</Label>
+          </FormField>
+          <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="t('certificates.fontSize')">
             <Input
+              v-bind="field"
               type="number"
               min="1"
               max="120"
@@ -373,9 +372,8 @@ const CERTIFICATE_BOX_FRAME_CLASS =
               :disabled="disabled"
               @update:model-value="(v) => updateElement(idx, { fontSize: Number(v) || 16 })"
             />
-          </div>
-          <div class="space-y-1">
-            <Label class="text-xs">{{ t('certificates.color') }}</Label>
+          </FormField>
+          <FormField group class="space-y-1" label-class="text-xs" :label="t('certificates.color')">
             <div class="flex gap-2 mt-1 items-center">
               <input
                 type="color"
@@ -391,7 +389,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
                 @update:model-value="(v) => updateElement(idx, { color: v == null ? undefined : String(v) })"
               />
             </div>
-          </div>
+          </FormField>
         </div>
       </details>
     </div>
