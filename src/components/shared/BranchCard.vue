@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { Building2, ChevronRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 
 interface BranchCallSign {
@@ -24,11 +25,7 @@ interface Props {
 const props = defineProps<Props>()
 
 const { t } = useI18n()
-const router = useRouter()
-
-const goToDetail = () => {
-  router.push(`/branches/${props.id}`)
-}
+const detailLink = computed(() => `/branches/${props.id}`)
 
 const allCallSigns = computed(() => {
   if (props.callSigns.length === 0) return '-'
@@ -46,13 +43,13 @@ const REPRESENTATIVE_BADGE_CLASS = 'bg-purple-500/20 text-purple-700 dark:text-p
 </script>
 
 <template>
-  <div
-    class="w-full text-left p-4 rounded-lg border transition-all flex flex-col"
+  <Card
+    class="w-full"
     :class="!isActive
       ? 'border-destructive/30 bg-destructive/5 opacity-60'
       : isHeadquarters
         ? 'border-primary/30 bg-primary/5'
-        : 'border-border/50'"
+        : ''"
   >
     <div class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
@@ -63,12 +60,13 @@ const REPRESENTATIVE_BADGE_CLASS = 'bg-purple-500/20 text-purple-700 dark:text-p
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
-          <p 
-            class="font-semibold truncate"
+          <RouterLink
+            :to="detailLink"
+            class="truncate rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :class="!isActive && 'line-through text-muted-foreground'"
           >
             {{ name }}
-          </p>
+          </RouterLink>
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <StatusBadge v-if="!isActive" tone="danger" size="sm">{{ t('branches.deleted') }}</StatusBadge>
             <StatusBadge v-else-if="isHeadquarters" tone="primary" size="sm">{{ t('branches.headquarters') }}</StatusBadge>
@@ -81,12 +79,14 @@ const REPRESENTATIVE_BADGE_CLASS = 'bg-purple-500/20 text-purple-700 dark:text-p
         </p>
       </div>
     </div>
-    <div class="mt-auto flex items-center justify-end gap-1 pt-1.5 pb-0 border-t border-border/30">
+    <div class="mt-auto flex items-center justify-end gap-1 pt-1.5 pb-0 border-t">
       <slot name="actions" />
-      <Button variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
-        {{ t('common.detail') }}
+      <Button as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
+        <RouterLink :to="detailLink">
+          <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+          {{ t('common.detail') }}
+        </RouterLink>
       </Button>
     </div>
-  </div>
+  </Card>
 </template>

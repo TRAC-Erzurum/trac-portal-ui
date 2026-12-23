@@ -46,7 +46,7 @@ const hasContent = computed(
 <template>
   <div
     v-if="hasContent"
-    class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+    class="flex flex-wrap items-center gap-x-4 gap-y-1 border-t bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
     :class="roundedBottom ? 'rounded-b-lg' : ''"
   >
     <span class="font-medium text-foreground">{{ t('form.district') }}:</span>

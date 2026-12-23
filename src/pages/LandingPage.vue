@@ -10,7 +10,7 @@ const { t } = useI18n()
 
 <template>
   <div class="min-h-screen flex flex-col bg-background">
-    <header class="sticky top-0 z-50 border-b border-border bg-background">
+    <header class="sticky top-0 z-50 border-b bg-background">
       <div class="container mx-auto px-4 h-16 flex items-center justify-between">
         <router-link
           to="/"
@@ -34,7 +34,7 @@ const { t } = useI18n()
     </header>
 
     <main>
-      <section class="bg-muted/10 border-b border-border/50">
+      <section class="bg-muted/10 border-b">
         <div class="container mx-auto px-4 pt-12 pb-10 md:pt-16 md:pb-14">
           <div class="max-w-2xl">
           <p class="text-sm font-medium text-muted-foreground mb-2">
@@ -58,13 +58,13 @@ const { t } = useI18n()
         </div>
       </section>
 
-      <section class="bg-muted/20 border-b border-border/50">
+      <section class="bg-muted/20 border-b">
         <div class="container mx-auto px-4 py-10 md:py-14">
           <SectionHeader as="h2" class="mb-8" :title="t('landing.howItWorks.title')" />
           <ol class="grid gap-6 sm:grid-cols-3 list-none pl-0">
-            <li class="flex gap-4 p-6 rounded-lg border border-border/50 bg-background/60">
+            <li class="flex gap-4 p-6 rounded-lg border bg-background/60">
               <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-muted/50 text-lg font-semibold text-foreground"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
                 aria-hidden="true"
               >
                 1
@@ -76,9 +76,9 @@ const { t } = useI18n()
                 </p>
               </div>
             </li>
-            <li class="flex gap-4 p-6 rounded-lg border border-border/50 bg-background/60">
+            <li class="flex gap-4 p-6 rounded-lg border bg-background/60">
               <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-muted/50 text-lg font-semibold text-foreground"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
                 aria-hidden="true"
               >
                 2
@@ -90,9 +90,9 @@ const { t } = useI18n()
                 </p>
               </div>
             </li>
-            <li class="flex gap-4 p-6 rounded-lg border border-border/50 bg-background/60">
+            <li class="flex gap-4 p-6 rounded-lg border bg-background/60">
               <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-border bg-muted/50 text-lg font-semibold text-foreground"
+                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
                 aria-hidden="true"
               >
                 3
@@ -108,14 +108,14 @@ const { t } = useI18n()
         </div>
       </section>
 
-      <section class="border-b border-border/50">
+      <section class="border-b">
         <div class="container mx-auto px-4 py-10 md:py-14">
           <SectionHeader as="h2" class="mb-8" :title="t('landing.whatsHere.title')" />
           <ul class="space-y-0 list-none pl-0">
             <!-- 1: görsel sol, metin sağ - çevrimler / mic + el telsizi -->
-            <li class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b border-border first:pt-0 last:border-b-0 odd:bg-muted/10 even:bg-transparent">
+            <li class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b first:pt-0 last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-start shrink-0">
-              <div class="relative flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border border-border text-muted-foreground" aria-hidden="true">
+              <div class="relative flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
                 <!-- El telsizi silüeti (ön görünüm, anten sağda) -->
                 <svg class="h-24 w-24 md:h-28 md:w-28 text-muted-foreground" viewBox="0 0 44 76" fill="currentColor" aria-hidden="true">
                   <!-- Gövde -->
@@ -163,9 +163,9 @@ const { t } = useI18n()
             </div>
           </li>
             <!-- 2: metin sol, görsel sağ - QTH harita -->
-            <li class="flex flex-col md:flex-row-reverse md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b border-border last:border-b-0 odd:bg-muted/10 even:bg-transparent">
+            <li class="flex flex-col md:flex-row-reverse md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-end shrink-0">
-              <div class="flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border border-border text-muted-foreground" aria-hidden="true">
+              <div class="flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
                 <MapPin class="h-20 w-20 md:h-24 md:w-24" />
               </div>
             </div>
@@ -186,9 +186,9 @@ const { t } = useI18n()
             </div>
           </li>
             <!-- 3: görsel sol, metin sağ - röle / radio + signal -->
-            <li class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b border-border last:border-b-0 odd:bg-muted/10 even:bg-transparent">
+            <li class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-start shrink-0">
-              <div class="relative flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border border-border text-muted-foreground" aria-hidden="true">
+              <div class="relative flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
                 <Radio class="h-20 w-20 md:h-24 md:w-24" />
                 <Signal class="absolute top-4 right-4 h-8 w-8 md:h-10 md:w-10 opacity-70" />
               </div>
@@ -210,9 +210,9 @@ const { t } = useI18n()
             </div>
           </li>
             <!-- 4: metin sol, görsel sağ - operatörler -->
-            <li class="flex flex-col md:flex-row-reverse md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b border-border last:border-b-0 odd:bg-muted/10 even:bg-transparent">
+            <li class="flex flex-col md:flex-row-reverse md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-end shrink-0">
-              <div class="flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border border-border text-muted-foreground" aria-hidden="true">
+              <div class="flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
                 <Users class="h-20 w-20 md:h-24 md:w-24" />
               </div>
             </div>
@@ -231,7 +231,7 @@ const { t } = useI18n()
         </div>
       </section>
 
-      <section class="bg-muted/20 border-b border-border/50">
+      <section class="bg-muted/20 border-b">
         <div class="container mx-auto px-4 py-10 md:py-14">
           <h2 class="text-lg font-semibold mb-2">
             {{ t('landing.cta.title') }}

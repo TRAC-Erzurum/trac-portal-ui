@@ -141,7 +141,7 @@ async function submit() {
                 'flex items-start gap-2 rounded-lg border p-3 text-left transition-colors',
                 feedbackStore.category === item.value
                   ? 'border-primary bg-primary/5'
-                  : 'border-border hover:bg-muted/40',
+                  : 'hover:bg-muted/40',
               )"
               @click="feedbackStore.category = item.value"
             >
@@ -205,7 +205,7 @@ async function submit() {
               />
               <ul
                 v-if="attachments.length"
-                class="mt-2 space-y-1.5 border-t border-border/60 pt-2 text-xs text-muted-foreground"
+                class="mt-2 space-y-1.5 border-t pt-2 text-xs text-muted-foreground"
               >
                 <li
                   v-for="(f, i) in attachments"
@@ -232,7 +232,7 @@ async function submit() {
       </div>
 
       <SheetFooter
-        class="mt-0 shrink-0 flex-col gap-2 border-t border-border px-0 pt-4 sm:flex-row sm:justify-end sm:gap-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        class="mt-0 shrink-0 flex-col gap-2 border-t px-0 pt-4 sm:flex-row sm:justify-end sm:gap-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         <Button
           type="button"

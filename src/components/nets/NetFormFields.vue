@@ -221,7 +221,7 @@ const clearSimplexRow = (index: number) => {
 
       <div
         v-if="showOperatorDropdown && (operatorSuggestions.length > 0 || isSearchingOperators)"
-        class="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border border-border bg-background shadow-lg"
+        class="absolute left-0 right-0 top-full z-50 mt-1 max-h-48 overflow-y-auto rounded-lg border bg-background shadow-lg"
       >
         <div v-if="isSearchingOperators" class="p-3 text-center text-sm text-muted-foreground">
           {{ t('common.loading') }}

@@ -53,9 +53,9 @@ onMounted(() => {
   <section
     v-if="isLoading || disasters.length > 0"
     aria-labelledby="dashboard-active-disasters-heading"
-    class="rounded-lg border border-border bg-background overflow-hidden"
+    class="rounded-lg border bg-background overflow-hidden"
   >
-    <div class="px-3 py-2 border-b border-border/50 flex items-center justify-between gap-2">
+    <div class="px-3 py-2 border-b flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <Siren class="h-4 w-4 shrink-0" aria-hidden="true" />
         <h2

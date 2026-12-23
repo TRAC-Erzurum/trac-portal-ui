@@ -91,7 +91,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
         <DashboardGeographyMap :data="data" :mode="countMode" />
         <template #fallback>
           <div
-            class="rounded-lg border border-border/50 w-full min-h-[360px] flex items-center justify-center bg-muted/30 text-sm text-muted-foreground"
+            class="rounded-lg border w-full min-h-[360px] flex items-center justify-center bg-muted/30 text-sm text-muted-foreground"
           >
             {{ t('netDetail.mapLoading') }}
           </div>

@@ -106,7 +106,7 @@ function getCategoryPhotoUrl(category: Category): string | null {
           v-if="getCategoryPhotoUrl(category)"
           :src="getCategoryPhotoUrl(category)!"
           :alt="category.name"
-          class="h-8 w-8 object-cover rounded-md flex-shrink-0 border border-border"
+          class="h-8 w-8 object-cover rounded-md flex-shrink-0 border"
         />
         <FolderOpen
           v-else

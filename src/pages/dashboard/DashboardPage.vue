@@ -302,9 +302,9 @@ onMounted(async () => {
       <div class="lg:col-span-3 min-w-0 space-y-6 lg:space-y-8">
         <DashboardSection :icon="Radio" :title="t('dashboard.nets')" :button-text="t('dashboard.allNets')" to="/nets">
           <div v-if="isLoadingNets" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            <NetCardSkeleton v-for="i in 3" :key="i" />
+            <NetCardSkeleton v-for="i in 3" :key="i" compact />
           </div>
-          <EmptyState v-else-if="homeNetItems.length === 0" :icon="Radio" class="rounded-lg border border-border/50"
+          <EmptyState v-else-if="homeNetItems.length === 0" :icon="Radio" class="rounded-lg border"
             :message="t('dashboard.noNets')" />
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
             <NetCard v-for="net in homeNetItems" :key="net.id" v-bind="net" compact />
@@ -313,7 +313,7 @@ onMounted(async () => {
 
         <DashboardSection :icon="Building2" :title="t('dashboard.branchesImIn')"
           :button-text="t('dashboard.allBranches')" to="/branches">
-          <EmptyState v-if="visibleBranchItems.length === 0" :icon="Building2" class="rounded-lg border border-border/50"
+          <EmptyState v-if="visibleBranchItems.length === 0" :icon="Building2" class="rounded-lg border"
             :message="t('dashboard.noBranchesYet')" />
           <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <BranchCard v-for="branch in visibleBranchItems" :key="branch.id" v-bind="branch" />
@@ -329,7 +329,7 @@ onMounted(async () => {
             </template>
             <template #default="{ item }">
               <button type="button" @click="openCertificatePreview(item)"
-                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-xl border border-border/50 bg-muted/20 shadow-sm p-0 text-left transition-colors hover:border-border focus:outline-none focus:ring-2 focus:ring-primary/60">
+                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-xl border bg-muted/20 shadow-sm p-0 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary/60">
                 <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.netName" class="w-full h-full object-cover" />
                 <div v-else
                   class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-gradient-to-br from-primary/10 to-primary/5">
@@ -349,7 +349,7 @@ onMounted(async () => {
             <template #default="{ item }">
               <div
                 @click="goToEquipmentDetail(item.equipmentId)"
-                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-xl border border-border/50 bg-muted/20 shadow-sm p-0 cursor-pointer hover:border-border transition-colors">
+                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-xl border bg-muted/20 shadow-sm p-0 cursor-pointer transition-colors">
                 <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.alt" class="w-full h-full object-cover" />
                 <div v-else
                   class="w-full h-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-muted/30">
@@ -381,7 +381,7 @@ onMounted(async () => {
           <MapPreviewWidget />
           <template #fallback>
             <div
-              class="rounded-lg border border-border bg-background overflow-hidden min-h-[420px] flex items-center justify-center text-sm text-muted-foreground">
+              class="rounded-lg border bg-background overflow-hidden min-h-[420px] flex items-center justify-center text-sm text-muted-foreground">
               {{ t('common.loading') }}
             </div>
           </template>

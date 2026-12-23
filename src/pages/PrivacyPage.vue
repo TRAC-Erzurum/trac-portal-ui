@@ -62,7 +62,7 @@ const getSectionItems = (section: string) => {
             </span>
           </li>
         </ul>
-        <div v-if="section === 'cookies'" class="mt-6 p-4 rounded-lg border border-border bg-muted/20">
+        <div v-if="section === 'cookies'" class="mt-6 p-4 rounded-lg border bg-muted/20">
           <p class="text-sm font-medium text-muted-foreground mb-3">
             {{ t('privacy.cookiePreference.yourChoice') }}
           </p>
@@ -102,7 +102,7 @@ const getSectionItems = (section: string) => {
       <h3 class="text-xl font-semibold mb-3 text-foreground">
         {{ t('privacy.sections.contact.title') }}
       </h3>
-      <div class="bg-muted/30 p-4 rounded-lg border border-border/50">
+      <div class="bg-muted/30 p-4 rounded-lg border">
         <p class="text-muted-foreground">{{ t('privacy.sections.contact.text') }}</p>
       </div>
     </div>

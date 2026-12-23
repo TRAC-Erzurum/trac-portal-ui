@@ -226,7 +226,7 @@ watch(enlargedPhotoUrl, (url) => {
         <div class="pt-8 pb-6 px-1 flex flex-col items-center">
           <!-- Category photo: small, circular -->
           <div v-if="categoryPhotoUrl" class="flex justify-center mb-4">
-            <div class="h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden border border-border shrink-0">
+            <div class="h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden border shrink-0">
               <img
                 :src="categoryPhotoUrl"
                 :alt="categoryPath"
@@ -256,7 +256,7 @@ watch(enlargedPhotoUrl, (url) => {
               v-for="photo in sortedPhotos"
               :key="photo.id"
               type="button"
-              class="rounded-md border border-border overflow-hidden hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 h-20 w-20 shrink-0"
+              class="rounded-md border overflow-hidden hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 h-20 w-20 shrink-0"
               @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
               :aria-label="t('inventory.photos')"
             >
@@ -293,7 +293,7 @@ watch(enlargedPhotoUrl, (url) => {
               {{ equipment.status.name }}
             </span>
           </div>
-          <div class="flex items-center justify-end rounded-lg border-2 border-border bg-muted/20 px-3 py-2.5 min-h-[2.75rem]">
+          <div class="flex items-center justify-end rounded-lg border-2 bg-muted/20 px-3 py-2.5 min-h-[2.75rem]">
             <span class="text-sm font-medium text-foreground">
               {{ equipment.quantity ?? 1 }} {{ t('inventory.quantity') }}
             </span>
@@ -302,13 +302,13 @@ watch(enlargedPhotoUrl, (url) => {
 
         <!-- Özellikler: kart görünümü, max 2 per row -->
         <template v-if="propertiesInRows.length">
-          <div class="mt-4 rounded-lg border border-border bg-muted/20 p-3 space-y-2">
+          <div class="mt-4 rounded-lg border bg-muted/20 p-3 space-y-2">
             <template v-for="(row, rowIndex) in propertiesInRows" :key="rowIndex">
               <div class="grid grid-cols-2 gap-3">
                 <div
                   v-for="pv in row"
                   :key="pv.id"
-                  class="flex items-baseline gap-2 min-w-0 rounded-md bg-background px-2.5 py-1.5 border border-border/50"
+                  class="flex items-baseline gap-2 min-w-0 rounded-md bg-background px-2.5 py-1.5 border"
                 >
                   <span class="text-xs font-medium text-muted-foreground shrink-0">{{ pv.propertyDefinition.name }}:</span>
                   <span class="text-sm truncate">{{ formatPropertyValue(pv.value, pv.propertyDefinition.type) }}</span>

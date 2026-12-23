@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { RouterLink } from 'vue-router'
 import { ChevronRight, MapPin, Radio, Trash2, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useI18n } from 'vue-i18n'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
@@ -42,12 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const router = useRouter()
-
-const goToDetail = () => {
-  emit('click', props.id)
-  router.push(`/operators/${props.id}`)
-}
+const detailLink = computed(() => `/operators/${props.id}`)
 
 const formattedCallSign = computed(() => {
   return formatCallSign(props as CallSignParts)
@@ -75,12 +71,20 @@ const mapLocatorUrl = computed(() => {
 </script>
 
 <template>
-  <div class="w-full text-left p-4 rounded-lg border border-border/50 transition-all flex flex-col">
+  <Card class="w-full">
     <div class="flex items-center gap-3 min-w-0 flex-1">
       <UserAvatar :picture="userPicture" class="h-10 w-10 flex-shrink-0" />
       <div class="flex-1 min-w-0">
         <div class="flex items-center gap-2 flex-wrap">
-          <span class="font-semibold">{{ formattedCallSign }}</span>
+          <RouterLink
+            v-if="showChevron"
+            :to="detailLink"
+            class="rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            @click="emit('click', props.id)"
+          >
+            {{ formattedCallSign }}
+          </RouterLink>
+          <span v-else class="font-semibold">{{ formattedCallSign }}</span>
           <StatusBadge v-if="badgeRole" :tone="roleTone(badgeRole)" size="sm">
             {{ t(`roles.${badgeRole}`) }}
           </StatusBadge>
@@ -103,7 +107,7 @@ const mapLocatorUrl = computed(() => {
         </p>
       </div>
     </div>
-    <div v-if="showChevron || $slots.actions || mapLocatorUrl || deleteBlockedReasons?.length" class="mt-auto flex flex-wrap items-center justify-end gap-1.5 pt-2 pb-0 border-t border-border/30">
+    <div v-if="showChevron || $slots.actions || mapLocatorUrl || deleteBlockedReasons?.length" class="mt-auto flex flex-wrap items-center justify-end gap-1.5 pt-2 pb-0 border-t">
       <div v-if="deleteBlockedReasons?.length" class="basis-full text-xs text-muted-foreground">
         <p v-for="reason in deleteBlockedReasons" :key="reason">{{ reason }}</p>
       </div>
@@ -135,10 +139,12 @@ const mapLocatorUrl = computed(() => {
         <Trash2 class="h-3 w-3 mr-1.5" />
         {{ isDeleting ? t('common.loading') : t('common.delete') }}
       </Button>
-      <Button v-if="showChevron" variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
-        {{ t('common.detail') }}
+      <Button v-if="showChevron" as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
+        <RouterLink :to="detailLink" @click="emit('click', props.id)">
+          <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+          {{ t('common.detail') }}
+        </RouterLink>
       </Button>
     </div>
-  </div>
+  </Card>
 </template>
