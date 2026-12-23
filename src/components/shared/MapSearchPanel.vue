@@ -16,6 +16,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
+import EmptyState from '@/components/shared/EmptyState.vue'
 import { api } from '@/lib/api'
 import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasurement'
 
@@ -219,12 +220,12 @@ const elevationDiffDisplay = computed(() => {
       </div>
 
       <!-- Empty state -->
-      <div
+      <EmptyState
         v-else-if="searchQuery.trim().length >= MIN_QUERY_LEN && !searchLoading"
-        class="px-3 py-6 text-center text-sm text-muted-foreground"
-      >
-        {{ t('mapSearch.noResults') }}
-      </div>
+        compact
+        class="px-3"
+        :message="t('mapSearch.noResults')"
+      />
     </div>
 
     <!-- Measure Tab -->
@@ -239,7 +240,7 @@ const elevationDiffDisplay = computed(() => {
         <div class="rounded-lg border border-border p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">A</span>
+              <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">A</span>
               {{ t('mapSearch.pointA') }}
             </span>
             <div class="flex items-center gap-1">
@@ -287,7 +288,7 @@ const elevationDiffDisplay = computed(() => {
         <div class="rounded-lg border border-border p-3">
           <div class="flex items-center justify-between mb-1.5">
             <span class="text-xs font-semibold text-primary uppercase tracking-wide flex items-center gap-1.5">
-              <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">B</span>
+              <span class="inline-flex items-center justify-center h-5 w-5 rounded-full bg-primary text-primary-foreground text-3xs font-bold">B</span>
               {{ t('mapSearch.pointB') }}
             </span>
             <div class="flex items-center gap-1">

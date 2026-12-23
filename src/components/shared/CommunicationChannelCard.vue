@@ -58,11 +58,11 @@ const typeIcon = computed(() => {
 const iconBgClasses = computed(() => {
   switch (c.value.type) {
     case 'vhf_uhf_repeater':
-      return 'bg-blue-500/10 text-blue-600 dark:text-blue-400'
+      return 'bg-info/10 text-info-strong'
     case 'echolink':
-      return 'bg-green-500/10 text-green-600 dark:text-green-400'
+      return 'bg-success/10 text-success-strong'
     case 'aprs':
-      return 'bg-orange-500/10 text-orange-600 dark:text-orange-400'
+      return 'bg-severity-high/10 text-severity-high-strong'
     default:
       return 'bg-muted text-muted-foreground'
   }
@@ -224,7 +224,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
     :class="[
       c.isActive
         ? 'border-border/50'
-        : 'border-red-500/30 bg-red-500/5 opacity-60'
+        : 'border-destructive/30 bg-destructive/5 opacity-60'
     ]"
   >
     <!-- Header: icon + type left, branch name top-right; content area stretches so location can sit at bottom -->
@@ -241,7 +241,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         <div class="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
           <p class="text-sm font-medium text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span>{{ typeLabel }}</span>
-            <span v-if="!c.isActive" class="text-xs font-normal text-red-600 dark:text-red-400">
+            <span v-if="!c.isActive" class="text-xs font-normal text-destructive-strong">
               · {{ t('common.inactive') }}
             </span>
             <span
@@ -311,11 +311,11 @@ const showActions = computed(() => c.value.isActive || props.canManage)
             </template>
             <template v-if="aprsConnectionDisplay.path">
               <span class="text-muted-foreground">{{ t('communicationChannels.aprsPath') }}</span>
-              <span class="font-mono text-[11px] break-all font-medium">{{ aprsConnectionDisplay.path }}</span>
+              <span class="font-mono text-2xs break-all font-medium">{{ aprsConnectionDisplay.path }}</span>
             </template>
             <template v-if="aprsConnectionDisplay.server">
               <span class="text-muted-foreground">{{ t('communicationChannels.aprsServer') }}</span>
-              <span class="text-[11px] break-all font-medium">{{ aprsConnectionDisplay.server }}</span>
+              <span class="text-2xs break-all font-medium">{{ aprsConnectionDisplay.server }}</span>
             </template>
           </template>
         </div>
