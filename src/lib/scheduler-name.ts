@@ -3,6 +3,8 @@
  * Mirrors backend NetSchedulerService logic (resolveNameTemplate, dateFallsInRecurrence).
  */
 
+import { istanbulDay } from './istanbul-day'
+
 export interface SchedulerForResolve {
   name: string
   startDate: string
@@ -53,20 +55,8 @@ export function dateFallsInRecurrence(
   }
 }
 
-const ISTANBUL_DATE_FORMAT = new Intl.DateTimeFormat('en-CA', {
-  timeZone: 'Europe/Istanbul',
-  year: 'numeric',
-  month: '2-digit',
-  day: '2-digit',
-})
-
-/** Today as YYYY-MM-DD in Europe/Istanbul, matching the API's day boundary. */
-export function getTodayIstanbul(): string {
-  return ISTANBUL_DATE_FORMAT.format(new Date())
-}
-
 /** Shifts a YYYY-MM-DD date by a number of days (UTC arithmetic, no DST drift). */
-function shiftDateStr(dateStr: string, days: number): string {
+export function shiftDateStr(dateStr: string, days: number): string {
   const d = new Date(dateStr + 'T12:00:00Z')
   d.setUTCDate(d.getUTCDate() + days)
   return d.toISOString().slice(0, 10)
@@ -77,7 +67,7 @@ export function getNextOccurrenceDate(
   scheduler: SchedulerForResolve,
   afterDateStr?: string,
 ): string | null {
-  const after = afterDateStr ?? getTodayIstanbul()
+  const after = afterDateStr ?? istanbulDay()
   const current = new Date(after + 'T12:00:00Z')
   const maxIter = 400
   for (let i = 0; i < maxIter; i++) {
@@ -97,7 +87,7 @@ export function getNextOccurrenceDate(
  */
 export function getLastOccurrenceDate(
   scheduler: SchedulerForResolve,
-  todayStr: string = getTodayIstanbul(),
+  todayStr: string = istanbulDay(),
 ): string {
   const upper =
     scheduler.endDate != null && scheduler.endDate < todayStr
@@ -113,17 +103,43 @@ export function getLastOccurrenceDate(
   return scheduler.startDate
 }
 
+const MONTH_NAMES = {
+  tr: ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'],
+  en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+}
+const DAY_NAMES = {
+  tr: ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'],
+  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+}
+
+/**
+ * Name template date tokens ({{day}}, {{month}}, {{year}}, {{day_of_week}}) for a calendar day (YYYY-MM-DD).
+ * Uses the same month and day names as the API's resolveNameTemplate, so previews match the created net's name.
+ */
+export function nameTemplateDateParts(
+  dateStr: string,
+  locale: string = 'tr',
+): { day: string; month: string; year: string; dayOfWeek: string } {
+  const parts = dateStr.split('-').map(Number)
+  const y = parts[0] ?? 0
+  const m = parts[1] ?? 1
+  const d = parts[2] ?? 1
+  const lang = locale === 'en' ? 'en' : 'tr'
+  return {
+    day: String(d).padStart(2, '0'),
+    month: MONTH_NAMES[lang][m - 1] ?? '',
+    year: String(y),
+    dayOfWeek: DAY_NAMES[lang][new Date(Date.UTC(y, m - 1, d)).getUTCDay()] ?? '',
+  }
+}
+
 /** Resolve name template with placeholders for the given date. */
 export function resolveSchedulerName(
   scheduler: SchedulerForResolve,
   dateStr: string,
   locale: string = 'tr',
 ): string {
-  const parts = dateStr.split('-').map(Number)
-  const y = parts[0] ?? 0
-  const m = parts[1] ?? 1
-  const d = parts[2] ?? 1
-  const date = new Date(y, m - 1, d)
+  const parts = nameTemplateDateParts(dateStr, locale)
   const branchName = scheduler.branch?.name ?? ''
   const branchCallsign =
     scheduler.callSign ?? scheduler.branchCallSign?.callSign ?? ''
@@ -131,34 +147,13 @@ export function resolveSchedulerName(
   const operatorName = scheduler.operator?.fullName ?? ''
   const time =
     scheduler.scheduledTime?.slice(0, 5) ?? '20:00'
-  const monthNamesTr = [
-    'Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran',
-    'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık',
-  ]
-  const dayNamesTr = [
-    'Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi',
-  ]
-  const monthNamesEn = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ]
-  const dayNamesEn = [
-    'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
-  ]
-  const monthNames = locale === 'en' ? monthNamesEn : monthNamesTr
-  const dayNames = locale === 'en' ? dayNamesEn : dayNamesTr
-
-  const dayPadded = String(d).padStart(2, '0')
-  const monthName = monthNames[m - 1] ?? ''
-  const dayOfWeek = dayNames[date.getDay()] ?? ''
-
   const map: Record<string, string> = {
     '{{branch_name}}': branchName,
     '{{branch_callsign}}': branchCallsign,
-    '{{day}}': dayPadded,
-    '{{month}}': monthName,
-    '{{year}}': String(y),
-    '{{day_of_week}}': dayOfWeek,
+    '{{day}}': parts.day,
+    '{{month}}': parts.month,
+    '{{year}}': parts.year,
+    '{{day_of_week}}': parts.dayOfWeek,
     '{{time}}': time,
     '{{operator_callsign}}': operatorCallsign,
     '{{operator_name}}': operatorName,

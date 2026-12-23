@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { Plus, Trophy } from 'lucide-vue-next'
 import { EmptyState, FilterBar, LoadMoreButton, MobileFab, SectionHeader, StatusBadge } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
@@ -18,6 +19,7 @@ import type { ContestSummary, ContestOrganizer, ContestPeriodStatus } from '@/ty
 import { Card } from '@/components/ui/card'
 
 const { t, locale } = useI18n()
+const { monthYear } = useFormat()
 const authStore = useAuthStore()
 
 type StatusTab = 'active' | 'upcoming' | 'past'
@@ -193,7 +195,7 @@ onMounted(() => {
           </div>
           <div v-for="p in [cardPeriod(c)]" :key="p.key ?? 'none'" class="flex flex-wrap items-center gap-2 mt-3">
             <StatusBadge v-if="p.status" :tone="CONTEST_PERIOD_STATUS_TONE[p.status]">{{ statusLabels[p.status] }}</StatusBadge>
-            <span v-if="p.key && p.key !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(p.key, t, locale) }}</span>
+            <span v-if="p.key && p.key !== 'once'" class="text-xs text-muted-foreground">{{ contestPeriodLabel(p.key, t, (d) => monthYear(d, { utc: true })) }}</span>
             <span v-if="p.status === 'OPEN' && timeLeft(p.end)" class="text-xs text-muted-foreground">
               {{ t('contests.timeLeft', { time: timeLeft(p.end) }) }}
             </span>

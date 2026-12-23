@@ -5,7 +5,7 @@ import { Phone, MapPin, HeartPulse, Briefcase, Calendar, Badge, UserCircle } fro
 import { EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Separator } from '@/components/ui/separator'
-import { useDateFormat } from '@/composables'
+import { useFormat } from '@/composables'
 import { api } from '@/lib/api'
 
 interface Address {
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatDateLong } = useDateFormat()
+const { date } = useFormat()
 
 const profile = ref<UserProfile | null>(null)
 const isLoading = ref(false)
@@ -131,7 +131,7 @@ watch(() => props.open, (isOpen) => {
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.birthDate') }}</p>
               <p class="text-sm font-medium flex items-center gap-2">
                 <Calendar class="size-4 text-muted-foreground" />
-                {{ profile.birthDate ? formatDateLong(profile.birthDate) : '-' }}
+                {{ date(profile.birthDate) }}
               </p>
             </div>
             <div class="space-y-1 sm:col-span-2">

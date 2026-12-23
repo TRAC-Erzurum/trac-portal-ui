@@ -2,6 +2,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
 import { ActionMenu, ConfirmDialog, EmptyState, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
@@ -11,7 +12,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
 import { translateError } from '@/i18n'
-import { formatDateTime } from '@/lib/formatters'
 import { contestGraceLabel, contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel } from '@/lib/contest-period'
 import { CONTEST_PERIOD_STATUS_TONE } from '@/lib/status-tones'
@@ -19,7 +19,8 @@ import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import type { ContestDetail, ContestPeriod, StandingsResponse, StandingRow, BreakdownItem, ContestPeriodStatus } from '@/types/contest'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime, monthYear } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -51,7 +52,7 @@ const periodStatusLabels = computed<Record<ContestPeriodStatus, string>>(() => (
 }))
 
 function periodLabel(p: ContestPeriod): string {
-  return contestPeriodLabel(p.key, t, locale.value)
+  return contestPeriodLabel(p.key, t, (d) => monthYear(d, { utc: true }))
 }
 
 const periods = computed<ContestPeriod[]>(() =>
@@ -134,14 +135,14 @@ const deleteContest = async () => {
   }
 }
 
-/** "Tek sefer · 21.12.2026 10:00 – 28.12.2026 18:00" or "Haftalık · 21.12.2026 03:00'dan itibaren". */
+/** "Tek sefer · 21 Ara 2026 10:00 UTC – 28 Ara 2026 18:00 UTC" or "Haftalık · 21 Ara 2026 00:00 UTC itibarıyla". */
 const scheduleSummary = computed(() => {
   const c = contest.value
   if (!c) return ''
   const recurrence = contestRecurrenceLabel(c.recurrence, t)
-  const start = formatDateTime(c.startsAt, locale.value)
-  if (c.recurrence === 'ONE_TIME') return `${recurrence} · ${start} – ${formatDateTime(c.endsAt, locale.value)}`
-  if (c.endsAt) return `${recurrence} · ${start} – ${formatDateTime(c.endsAt, locale.value)}`
+  const start = dateTime(c.startsAt, { utc: true })
+  if (c.recurrence === 'ONE_TIME') return `${recurrence} · ${start} – ${dateTime(c.endsAt, { utc: true })}`
+  if (c.endsAt) return `${recurrence} · ${start} – ${dateTime(c.endsAt, { utc: true })}`
   return `${recurrence} · ${t('contests.fromDate', { date: start })}`
 })
 
@@ -241,8 +242,8 @@ onMounted(() => fetchContest())
 
           <div v-if="currentPeriod" class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-3">
             <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[currentPeriod.status]">{{ periodStatusLabels[currentPeriod.status] }}</StatusBadge>
-            <span>{{ formatDateTime(currentPeriod.start, locale) }} – {{ formatDateTime(currentPeriod.end, locale) }}</span>
-            <span v-if="currentPeriod.status === 'GRACE'">{{ t('contests.finalizesAt', { time: formatDateTime(currentPeriod.finalizesAt, locale) }) }}</span>
+            <span>{{ dateTime(currentPeriod.start, { utc: true }) }} – {{ dateTime(currentPeriod.end, { utc: true }) }}</span>
+            <span v-if="currentPeriod.status === 'GRACE'">{{ t('contests.finalizesAt', { time: dateTime(currentPeriod.finalizesAt, { utc: true }) }) }}</span>
           </div>
 
           <EmptyState v-if="currentPeriod?.status === 'UPCOMING'" :message="t('contests.notStarted')" />
@@ -306,10 +307,10 @@ onMounted(() => fetchContest())
               <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>
             </div>
             <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
-              {{ [item.netName, item.stationCallSign, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' — ') }}
+              {{ [item.netName, item.stationCallSign, item.at ? dateTime(item.at, { utc: true }) : ''].filter(Boolean).join(' — ') }}
             </div>
             <div v-else class="text-xs text-muted-foreground mt-1">
-              {{ [item.counterpart, item.band, item.mode, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' · ') }}
+              {{ [item.counterpart, item.band, item.mode, item.at ? dateTime(item.at, { utc: true }) : ''].filter(Boolean).join(' · ') }}
             </div>
           </div>
         </div>

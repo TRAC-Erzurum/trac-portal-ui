@@ -14,10 +14,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet'
-import { getUploadedFileUrl, useAsyncStaleGuard } from '@/composables'
+import { getUploadedFileUrl, useAsyncStaleGuard, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import type { FeedbackRecord } from '@/types/feedback'
 
 const props = defineProps<{
@@ -30,7 +29,8 @@ const emit = defineEmits<{
   updated: [record: FeedbackRecord]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const record = ref<FeedbackRecord | null>(null)
 const isLoading = ref(false)
@@ -92,7 +92,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
     <SheetContent side="right" class="flex size-full flex-col gap-0 overflow-y-auto px-4 sm:max-w-xl sm:px-6">
       <SheetHeader class="text-left pr-8">
         <SheetTitle>{{ t('feedback.admin.detailTitle') }}</SheetTitle>
-        <SheetDescription v-if="record">{{ formatDateTime(record.createdAt, locale) }}</SheetDescription>
+        <SheetDescription v-if="record">{{ dateTime(record.createdAt) }}</SheetDescription>
       </SheetHeader>
 
       <div v-if="isLoading" class="space-y-4 py-6" aria-busy="true">
@@ -103,7 +103,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
           <div>
             <p class="text-xs text-muted-foreground">{{ t('feedback.admin.createdAt') }}</p>
-            <p class="font-medium">{{ formatDateTime(record.createdAt, locale) }}</p>
+            <p class="font-medium">{{ dateTime(record.createdAt) }}</p>
           </div>
           <div>
             <p class="text-xs text-muted-foreground">{{ t('feedback.admin.callSign') }}</p>

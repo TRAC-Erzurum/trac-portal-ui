@@ -27,7 +27,8 @@ import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { toast } from 'vue-sonner'
-import { useConfirm, useDateFormat } from '@/composables'
+import { useConfirm, useFormat } from '@/composables'
+import { istanbulDay } from '@/lib/istanbul-day'
 import { translateError } from '@/i18n'
 import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
@@ -126,10 +127,10 @@ interface CertificatePreview {
 
 
 const { t } = useI18n()
+const { date, dateTime, time } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
-const { formatDateTime, formatTime } = useDateFormat()
 const confirm = useConfirm()
 
 const net = ref<Net | null>(null)
@@ -182,13 +183,9 @@ const tileLayerAttribution = computed(() => {
     : undefined
 })
 
-const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
-
 /** The net's reference day (startedAt, else scheduledAt, else createdAt, else today) as YYYY-MM-DD in Europe/Istanbul. */
 const netDate = computed(() =>
-  ISTANBUL_DAY.format(
-    new Date(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || Date.now())
-  )
+  istanbulDay(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || new Date())
 )
 
 const netStatus = computed(() => {
@@ -733,11 +730,11 @@ const getNetDateInfo = () => {
   if (!net.value) return ''
   const { startedAt, endedAt } = net.value
   if (!startedAt) return '-'
-  if (!endedAt) return formatDateTime(startedAt)
-  const startDate = startedAt.split('T')[0]
-  const endDate = endedAt.split('T')[0]
-  if (startDate === endDate) return `${formatDateTime(startedAt)} - ${formatTime(endedAt)}`
-  return `${formatDateTime(startedAt)} - ${formatDateTime(endedAt)}`
+  if (!endedAt) return dateTime(startedAt)
+  const startDate = date(startedAt)
+  const endDate = date(endedAt)
+  if (startDate === endDate) return `${dateTime(startedAt)} - ${time(endedAt)}`
+  return `${dateTime(startedAt)} - ${dateTime(endedAt)}`
 }
 
 const formatReadabilitySignal = (a: Attendee) => {
@@ -805,7 +802,7 @@ const exportToExcel = async () => {
     const headers = ['#', t('operators.callSign'), t('operators.name'), t('operators.qth'), t('operators.signal'), t('netReport.joinTime')]
     const rows = sorted.map((a, i) => {
       const qth = [a.district, a.city].filter(Boolean).join(', ') || '-'
-      return [i + 1, a.callSign || '', a.name || '', qth, formatReadabilitySignal(a), formatDateTime(a.createdAt)]
+      return [i + 1, a.callSign || '', a.name || '', qth, formatReadabilitySignal(a), dateTime(a.createdAt)]
     })
     const workbook = XLSX.utils.book_new()
     const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows])

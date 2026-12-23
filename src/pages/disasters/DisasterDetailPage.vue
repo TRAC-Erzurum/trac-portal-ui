@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { Archive, CalendarPlus, Pencil, RotateCcw, Send, Siren, Users } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -27,7 +28,6 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
 import type {
   Disaster,
@@ -41,6 +41,7 @@ import type {
 } from '@/types/disaster'
 
 const { t, locale } = useI18n()
+const { dateTime } = useFormat()
 const route = useRoute()
 const authStore = useAuthStore()
 
@@ -350,7 +351,7 @@ onMounted(() => {
 
         <p class="text-xs text-muted-foreground inline-flex items-center gap-1 shrink-0" :title="t('disaster.createdAt')">
           <CalendarPlus class="size-3.5 shrink-0" aria-hidden="true" />
-          {{ formatDateTime(disaster.createdAt, locale) }}
+          {{ dateTime(disaster.createdAt) }}
         </p>
       </div>
 

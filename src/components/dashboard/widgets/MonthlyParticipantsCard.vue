@@ -5,7 +5,7 @@ import { Users } from 'lucide-vue-next'
 import VChart from 'vue-echarts'
 import StatCard from '../StatCard.vue'
 import { EmptyState } from '@/components/shared'
-import { useTokenColor } from '@/composables'
+import { useFormat, useTokenColor } from '@/composables'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
 
@@ -22,7 +22,8 @@ const props = withDefaults(defineProps<{ scope?: StatsScope; branchId?: string |
   branchId: null,
 })
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { monthYear } = useFormat()
 const tokenColor = useTokenColor()
 const monthlyData = ref<MonthlyEntry[]>([])
 const loading = ref(true)
@@ -49,10 +50,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
 const chartOption = computed(() => {
   const rows = monthlyData.value
   const labels = rows.map((e) =>
-    new Date(e.year, e.monthIndex, 1).toLocaleDateString(
-      locale.value === 'tr' ? 'tr-TR' : 'en-US',
-      { month: 'short', year: 'numeric' }
-    )
+    monthYear(new Date(e.year, e.monthIndex, 1)),
   )
   const values = rows.map((e) => e.uniqueParticipants)
   const fg = tokenColor('foreground')

@@ -12,10 +12,10 @@ import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useAuthStore } from '@/stores/auth'
 import { api, API_BASE, type ApiError } from '@/lib/api'
 import { debounce } from '@/lib/utils'
-import { formatCallSign, formatDateLong } from '@/lib/formatters'
+import { formatCallSign } from '@/lib/formatters'
 import { getFilenameFromContentDisposition } from '@/lib/content-disposition'
 import { translateError } from '@/i18n'
-import { useAsyncStaleGuard } from '@/composables'
+import { useAsyncStaleGuard, useFormat } from '@/composables'
 import { useCertificateAssets } from '@/composables/useCertificateAssets'
 
 interface OperatorSearchResult {
@@ -43,7 +43,8 @@ interface SelectedOperator {
   fullName?: string
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { date } = useFormat()
 const authStore = useAuthStore()
 
 const searchQuery = ref('')
@@ -347,7 +348,7 @@ const downloadAllCertificates = async () => {
                   {{ item.branchName }}
                 </p>
                 <p class="mt-1 text-xs text-muted-foreground">
-                  {{ formatDateLong(item.netDate, locale) }}
+                  {{ date(item.netDate) }}
                 </p>
               </div>
 

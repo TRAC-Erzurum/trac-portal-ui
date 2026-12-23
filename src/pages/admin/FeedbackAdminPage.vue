@@ -11,10 +11,9 @@ import { EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { useAsyncStaleGuard } from '@/composables'
+import { useAsyncStaleGuard, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import type {
   FeedbackCategory,
   FeedbackForwardPendingResult,
@@ -28,7 +27,8 @@ const PAGE_SIZE = 50
 const CATEGORIES: FeedbackCategory[] = ['bug', 'enhancement', 'improvement', 'question', 'security']
 const GITHUB_STATUSES: FeedbackGithubStatus[] = ['pending', 'sent', 'failed', 'skipped']
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const route = useRoute()
 const router = useRouter()
 
@@ -191,7 +191,7 @@ onMounted(() => {
               <StatusBadge class="shrink-0">{{ t(`feedback.categories.${item.category}.title`) }}</StatusBadge>
             </div>
             <span class="block text-xs text-muted-foreground">
-              {{ formatDateTime(item.createdAt, locale) }}
+              {{ dateTime(item.createdAt) }}
               <span aria-hidden="true">·</span>
               <span class="font-mono">{{ item.callSign || '—' }}</span>
             </span>

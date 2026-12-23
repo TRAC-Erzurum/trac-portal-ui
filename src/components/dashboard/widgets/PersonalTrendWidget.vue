@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import VChart from 'vue-echarts'
 import StatCard from '../StatCard.vue'
 import { EmptyState } from '@/components/shared'
-import { useTokenColor } from '@/composables'
+import { useFormat, useTokenColor } from '@/composables'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
 
@@ -27,7 +27,8 @@ const props = withDefaults(defineProps<{ scope?: StatsScope; branchId?: string |
   scope: defaultStatsScope,
   branchId: null,
 })
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { monthYear } = useFormat()
 const tokenColor = useTokenColor()
 const data = ref<Data | null>(null)
 const loading = ref(true)
@@ -52,13 +53,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
 
 const chartOption = computed(() => {
   const series = data.value?.monthlySeries ?? []
-  const labels = series.map((p) => {
-    const d = new Date(p.year, p.monthIndex, 1)
-    return d.toLocaleDateString(locale.value === 'tr' ? 'tr-TR' : 'en-US', {
-      month: 'short',
-      year: 'numeric',
-    })
-  })
+  const labels = series.map((p) => monthYear(new Date(p.year, p.monthIndex, 1)))
   const participated = series.map((p) => p.participated)
   const managed = series.map((p) => p.managed)
 

@@ -2,7 +2,7 @@
 import { ref, onMounted, nextTick, computed } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { useDateFormat } from "@/composables";
+import { useFormat } from "@/composables";
 import { Button } from "@/components/ui/button";
 import { Share2, Download } from "lucide-vue-next";
 import ExportReportTemplate from "@/components/nets/ExportReportTemplate.vue";
@@ -17,7 +17,7 @@ import { API_BASE } from "@/lib/api";
 
 const route = useRoute();
 const { t } = useI18n();
-const { formatDateTime, formatTime } = useDateFormat();
+const { date, dateTime, time } = useFormat();
 
 const status = ref<"loading" | "building" | "ready" | "error">("loading");
 const imageUrl = ref<string | null>(null);
@@ -64,12 +64,12 @@ const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(
 function getNetDateInfo(net: { startedAt?: string; endedAt?: string }): string {
   const { startedAt, endedAt } = net;
   if (!startedAt) return "-";
-  if (!endedAt) return formatDateTime(startedAt);
-  const startDate = startedAt.split("T")[0];
-  const endDate = endedAt.split("T")[0];
+  if (!endedAt) return dateTime(startedAt);
+  const startDate = date(startedAt);
+  const endDate = date(endedAt);
   if (startDate === endDate)
-    return `${formatDateTime(startedAt)} - ${formatTime(endedAt)}`;
-  return `${formatDateTime(startedAt)} - ${formatDateTime(endedAt)}`;
+    return `${dateTime(startedAt)} - ${time(endedAt)}`;
+  return `${dateTime(startedAt)} - ${dateTime(endedAt)}`;
 }
 
 const dateInfo = computed(() =>

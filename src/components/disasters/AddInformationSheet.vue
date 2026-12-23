@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import ObservationPhotoInput from '@/components/disasters/ObservationPhotoInput.vue'
 import SeverityRadioGroup from '@/components/disasters/SeverityRadioGroup.vue'
@@ -15,7 +16,6 @@ import {
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { translateError } from '@/i18n'
-import { formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getFollowUpRelation, isFollowUpType } from '@/lib/observation-lifecycle'
 import { api, type ApiError } from '@/lib/api'
@@ -40,7 +40,8 @@ const emit = defineEmits<{
   created: []
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { time } = useFormat()
 
 const RESOURCE_KINDS: ObservationResourceKind[] = [
   'WATER',
@@ -101,7 +102,7 @@ function defaultTargetId(): string {
 function targetOptionLabel(option: Observation): string {
   const parts = [
     t(`disaster.observationType.${option.type}`),
-    formatTime(option.eventTime, locale.value),
+    time(option.eventTime),
   ]
   if (option.resourceKind) parts.push(t(`disaster.resourceKind.${option.resourceKind}`))
   return parts.join(' · ')

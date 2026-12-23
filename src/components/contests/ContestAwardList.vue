@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { Download } from 'lucide-vue-next'
 import { EmptyState } from '@/components/shared'
@@ -14,7 +15,8 @@ const props = defineProps<{
   operatorId: string
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { monthYear } = useFormat()
 
 const awards = ref<ContestAward[]>([])
 const isLoading = ref(false)
@@ -67,7 +69,7 @@ watch(() => props.operatorId, () => load())
       <div class="min-w-0">
         <p class="text-sm font-medium truncate">{{ award.contestName }}</p>
         <p class="text-xs text-muted-foreground mt-0.5">
-          {{ contestPeriodLabel(award.periodKey, t, locale) }} · {{ award.type === 'RANK' ? `${t('contests.awardTypeRank')}: ${award.rank}` : t('contests.awardTypeThreshold') }} · {{ t('contests.score') }}: {{ award.score }} · {{ t('contests.serial') }}: {{ award.serial }}
+          {{ contestPeriodLabel(award.periodKey, t, (d) => monthYear(d, { utc: true })) }} · {{ award.type === 'RANK' ? `${t('contests.awardTypeRank')}: ${award.rank}` : t('contests.awardTypeThreshold') }} · {{ t('contests.score') }}: {{ award.score }} · {{ t('contests.serial') }}: {{ award.serial }}
         </p>
       </div>
       <Button v-if="award.canDownload" variant="outline" size="sm" :disabled="downloadingId === award.id" @click="download(award)">

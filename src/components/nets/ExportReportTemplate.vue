@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useDateFormat } from '@/composables'
+import { useFormat } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 
 interface Attendee {
@@ -54,7 +54,7 @@ const {
 } = defineProps<Props>()
 
 const { t } = useI18n()
-const { formatDateTime } = useDateFormat()
+const { dateTime } = useFormat()
 
 const templateRef = ref<HTMLElement | null>(null)
 
@@ -190,7 +190,7 @@ const cityListClass = computed(() => ({
           <td class="attendees-td">{{ attendee.name || '-' }}</td>
           <td class="attendees-td">{{ formatQth(attendee) }}</td>
           <td class="attendees-td">{{ formatReadabilitySignal(attendee) }}</td>
-          <td class="attendees-td">{{ formatDateTime(attendee.createdAt) }}</td>
+          <td class="attendees-td">{{ dateTime(attendee.createdAt) }}</td>
         </tr>
       </tbody>
       <tfoot class="attendees-tfoot">

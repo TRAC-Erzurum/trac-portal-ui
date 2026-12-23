@@ -17,7 +17,7 @@ import {
 } from '@/components/nets/useNetForm'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { getTodayIstanbul } from '@/lib/scheduler-name'
+import { istanbulDay } from '@/lib/istanbul-day'
 import { useFormValidation } from '@/composables'
 
 interface NetCommunicationChannel {
@@ -72,12 +72,10 @@ const isLoading = ref(false)
 const isSubmitted = ref(false)
 const branchDisplayName = ref('')
 
-const ISTANBUL_DAY = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul' })
-
 /** The net's reference day (startedAt, else scheduledAt, else createdAt, else today), Europe/Istanbul. */
 const operatorSearchDate = () => {
   const source = props.net.startedAt || props.net.scheduledAt || props.net.createdAt
-  return source ? ISTANBUL_DAY.format(new Date(source)) : getTodayIstanbul()
+  return istanbulDay(source || new Date())
 }
 
 const form = useNetForm({

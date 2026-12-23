@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useConfirm, useDateFormat } from '@/composables'
+import { useConfirm, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { Card } from '@/components/ui/card'
@@ -66,8 +66,8 @@ interface AdminPendingResponse {
 }
 
 const { t } = useI18n()
+const { date } = useFormat()
 const router = useRouter()
-const { formatDateSimple } = useDateFormat()
 const confirm = useConfirm()
 const refreshPendingRequestsCount = inject<() => Promise<void>>('refreshPendingRequestsCount', () => Promise.resolve())
 const isLoading = ref(true)
@@ -221,8 +221,8 @@ function getCallSignRequestedLabel(r: AdminCallSignRequest): string {
 
 function getCallSignDatesLabel(r: AdminCallSignRequest): string | null {
   if (r.type === 'registration') return null
-  const from = formatDateSimple(r.validFrom)
-  const to = formatDateSimple(r.validTo)
+  const from = date(r.validFrom)
+  const to = date(r.validTo)
   if (r.type === 'renewal') return t('admin.callSignRenewalDates', { validFrom: from, validTo: to })
   return t('admin.callSignHistoricalDates', { validFrom: from, validTo: to })
 }
@@ -379,7 +379,7 @@ onMounted(fetchPending)
                       }}</span>
                     </template>
                     <span class="text-muted-foreground mx-1">·</span>
-                    <span class="text-xs text-muted-foreground">{{ formatDateSimple(m.createdAt) }}</span>
+                    <span class="text-xs text-muted-foreground">{{ date(m.createdAt) }}</span>
                   </div>
                   <!-- Sütun 1 - Satır 2: Detay butonu -->
                   <Button

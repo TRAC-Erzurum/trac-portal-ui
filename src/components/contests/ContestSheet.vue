@@ -16,7 +16,7 @@ import { AlertBanner, FormField, FormSheet, SectionHeader } from '@/components/s
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime, toIntlLocale } from '@/lib/formatters'
+import { useFormat, useFormValidation } from '@/composables'
 import { localInputToIso, parseLocalInput, toLocalDateTimeInput } from '@/lib/local-date-time'
 import {
   firstUpcomingPeriodStart,
@@ -33,7 +33,6 @@ import {
   contestGraceLabel,
   contestRecurrenceLabel,
 } from '@/constants/contest'
-import { useFormValidation } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore, type Branch, type UserBranchMembership } from '@/stores/branch'
 import type { ContestDetail, ContestMetric, ContestRecurrence } from '@/types/contest'
@@ -57,7 +56,8 @@ const emit = defineEmits<{
   'saved': []
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime, monthYear } = useFormat()
 const authStore = useAuthStore()
 const branchStore = useBranchStore()
 
@@ -124,11 +124,9 @@ const graceOptions = computed(() => {
   return values.map((value) => ({ value, label: contestGraceLabel(value, t) }))
 })
 
-const intlLocale = computed(() => toIntlLocale(locale.value))
-
 function periodOptionLabel(start: Date): string {
   if (recurrence.value === 'MONTHLY') {
-    return new Intl.DateTimeFormat(intlLocale.value, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(start)
+    return monthYear(start, { utc: true })
   }
   return String(start.getUTCFullYear())
 }
@@ -175,7 +173,7 @@ function periodBounds(value: string): string {
   const start = periodValueToStart(recurringKind.value, value)
   if (!start) return ''
   const end = nextPeriodStart(recurringKind.value, start)
-  return `${formatDateTime(start.toISOString(), locale.value)} – ${formatDateTime(end.toISOString(), locale.value)}`
+  return `${dateTime(start, { utc: true })} – ${dateTime(end, { utc: true })}`
 }
 
 const todayLocal = computed(() => toLocalDateTimeInput(new Date()).slice(0, 10))

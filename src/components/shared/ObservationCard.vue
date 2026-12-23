@@ -7,8 +7,7 @@ import ObservationTypeButtons from '@/components/disasters/ObservationTypeButton
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { getUploadedFileUrl } from '@/composables'
-import { formatDateTime, formatTime } from '@/lib/formatters'
+import { getUploadedFileUrl, useFormat } from '@/composables'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { isFollowUpType } from '@/lib/observation-lifecycle'
@@ -68,7 +67,8 @@ const emit = defineEmits<{
   showOnMap: []
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime, time } = useFormat()
 
 const typeLabel = computed(() => t(`disaster.observationType.${props.observation.type}`))
 
@@ -119,13 +119,13 @@ const lastUpdateAt = computed(() =>
 
 const statusLine = computed(() => {
   if (recordCount.value > 1) {
-    return `${t('disaster.openReports', { n: props.observation.openCount ?? 0 })} · ${formatTime(lastUpdateAt.value, locale.value)}`
+    return `${t('disaster.openReports', { n: props.observation.openCount ?? 0 })} · ${time(lastUpdateAt.value)}`
   }
   const latest = props.observation.latestFollowUp
   if (latest) {
-    return `${t(`disaster.observationType.${latest.type}`)} · ${formatTime(latest.eventTime, locale.value)}`
+    return `${t(`disaster.observationType.${latest.type}`)} · ${time(latest.eventTime)}`
   }
-  return `${typeLabel.value} · ${formatTime(props.observation.eventTime, locale.value)}`
+  return `${typeLabel.value} · ${time(props.observation.eventTime)}`
 })
 
 function reporterFor(o: RankedObservation): string {
@@ -167,7 +167,7 @@ const timeline = computed((): TimelineEntry[] => {
       description: isRoot ? null : (o.description ?? null),
       resourceKind: o.resourceKind ?? null,
       followsLabel: target
-        ? `${t(`disaster.observationType.${target.type}`)} ${formatTime(target.eventTime, locale.value)}`
+        ? `${t(`disaster.observationType.${target.type}`)} ${time(target.eventTime)}`
         : null,
       reporter: reporterFor(o),
       isOwn:
@@ -257,7 +257,7 @@ watch(enlargedPhotoUrl, (url) => {
           <div class="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <span class="inline-flex items-center gap-1" :title="t('disaster.lastUpdate')">
               <Clock class="size-3.5 shrink-0" aria-hidden="true" />
-              {{ formatDateTime(entry.eventTime, locale) }}
+              {{ dateTime(entry.eventTime) }}
             </span>
             <span
               v-if="entry.isOwn"

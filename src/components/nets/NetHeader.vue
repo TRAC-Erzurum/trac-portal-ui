@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Award, Building2, Clock, Play, Radio, Settings, Square, TowerControl, Trash2, Users, XCircle } from 'lucide-vue-next'
 import { ActionMenu, type ActionMenuItem } from '@/components/shared'
-import { useDateFormat } from '@/composables'
+import { useFormat } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { NET_STATUS_TONE } from '@/lib/status-tones'
 import { TONE_DOT_CLASS } from '@/lib/tone'
@@ -87,7 +87,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { formatDateTime, formatTime } = useDateFormat()
+const { date, dateTime, time } = useFormat()
 
 const netStatus = computed<NetStatus>(() => {
   if (props.net.endedAt && !props.net.startedAt) return 'cancelled'
@@ -133,17 +133,17 @@ const headerActions = computed<ActionMenuItem[]>(() => {
 const dateTimeRange = computed(() => {
   const net = props.net
   if (!net.startedAt && net.endedAt) {
-    return t('netDetail.cancelledAt', { date: formatDateTime(net.endedAt) })
+    return t('netDetail.cancelledAt', { date: dateTime(net.endedAt) })
   }
   if (!net.startedAt) return ''
-  const startStr = formatDateTime(net.startedAt)
+  const startStr = dateTime(net.startedAt)
   if (!net.endedAt) return startStr
-  const startDate = net.startedAt.split('T')[0]
-  const endDate = net.endedAt.split('T')[0]
+  const startDate = date(net.startedAt)
+  const endDate = date(net.endedAt)
   if (startDate === endDate) {
-    return `${startStr} – ${formatTime(net.endedAt)}`
+    return `${startStr} – ${time(net.endedAt)}`
   }
-  return `${startStr} – ${formatDateTime(net.endedAt)}`
+  return `${startStr} – ${dateTime(net.endedAt)}`
 })
 
 const formatDuration = (net: Net) => {

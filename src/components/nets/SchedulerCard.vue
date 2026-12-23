@@ -6,7 +6,7 @@ import { Award, Building2, Calendar, CalendarRange, Clock, Edit, Pause, Play, Re
 import { ActionMenu, type ActionMenuItem, ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
 import { Card } from '@/components/ui/card'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { useDateFormat } from '@/composables'
+import { useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import {
@@ -43,7 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, locale } = useI18n()
-const { formatDateShort } = useDateFormat()
+const { date, dateTime } = useFormat()
 
 const status = computed<NetSchedulerStatus>(() => props.scheduler.status ?? 'active')
 const isPaused = computed(() => status.value === 'paused')
@@ -151,19 +151,11 @@ const displayedNets = computed(() =>
 const hasMoreThanFive = computed(() => upcomingNets.value.length >= FETCH_LIMIT)
 const lastListedDateLabel = computed(() => {
   const last = displayedNets.value[displayedNets.value.length - 1]
-  return last ? formatDateShort(last.date + 'T12:00:00') : ''
+  return last ? date(last.date) : ''
 })
 
 function formatScheduledAt(scheduledAt: string) {
-  if (!scheduledAt) return '—'
-  const d = new Date(scheduledAt)
-  return d.toLocaleString(locale.value === 'tr' ? 'tr-TR' : 'en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
+  return dateTime(scheduledAt)
 }
 
 const nextDateStr = computed(() =>
@@ -192,19 +184,13 @@ const scheduledLabel = computed(() => {
   const start = props.scheduler.startDate
   const time = props.scheduler.scheduledTime?.slice(0, 5) ?? '20:00'
   if (!start) return ''
-  const d = new Date(start + 'T12:00:00')
-  const datePart = d.toLocaleDateString(locale.value === 'tr' ? 'tr-TR' : 'en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
-  return `${datePart} ${time}`
+  return `${date(start)} ${time}`
 })
 
 const endDateLabel = computed(() => {
   const end = props.scheduler.endDate
   if (!end) return ''
-  return formatDateShort(end + 'T12:00:00')
+  return date(end)
 })
 
 const branchName = computed(() => props.scheduler.branch?.name ?? '')

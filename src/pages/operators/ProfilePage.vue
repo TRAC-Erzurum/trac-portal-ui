@@ -22,7 +22,7 @@ import {
   ActionMenu,
   type ActionMenuItem,
 } from '@/components/shared'
-import { usePersistedFilters } from '@/composables'
+import { usePersistedFilters, useFormat } from '@/composables'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -30,7 +30,6 @@ import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
 import EditOperatorAdminSheet from '@/components/operators/EditOperatorAdminSheet.vue'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import UserDetailedInfoAdminSheet from '@/components/profile/UserDetailedInfoAdminSheet.vue'
-import { useDateFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
@@ -106,10 +105,10 @@ interface OperatorCertificateItem {
 }
 
 const { t } = useI18n()
+const { date } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const { formatDateLong, formatNetDate } = useDateFormat()
 
 const operator = ref<Operator | null>(null)
 const stats = ref<OperatorStats | null>(null)
@@ -189,7 +188,7 @@ const canViewSensitive = computed(() => {
 const hasUserAccount = computed(() => !!operator.value?.user?.id)
 
 const formatMemberSince = computed(() => {
-  return formatDateLong(operator.value?.user?.createdAt)
+  return date(operator.value?.user?.createdAt)
 })
 
 const formattedCallSign = computed(() => {
@@ -624,7 +623,7 @@ onMounted(async () => {
           <section>
             <SectionHeader :icon="History" :title="t('account.formerCallSignsPublic')" />
             <ul class="space-y-1 text-sm">
-              <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period) }}</li>
+              <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
             </ul>
           </section>
           <Separator class="my-8" />
@@ -773,7 +772,7 @@ onMounted(async () => {
               />
               <div class="flex-1 min-w-0">
                 <p class="font-medium truncate">{{ net.name }}</p>
-                <p class="text-xs text-muted-foreground">{{ formatNetDate(net.date) }}</p>
+                <p class="text-xs text-muted-foreground">{{ date(net.date) }}</p>
               </div>
               <ChevronRight class="size-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
             </Card>
@@ -827,7 +826,7 @@ onMounted(async () => {
               <div class="flex flex-col gap-3 p-4">
                 <div class="min-w-0">
                   <p class="font-medium truncate">{{ cert.netName }}</p>
-                  <p class="text-xs text-muted-foreground mt-0.5">{{ formatNetDate(cert.netDate) }} · {{ cert.branchName }}</p>
+                  <p class="text-xs text-muted-foreground mt-0.5">{{ date(cert.netDate) }} · {{ cert.branchName }}</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <Button

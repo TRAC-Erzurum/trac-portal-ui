@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
-import { type CallSignPreview, todayInIstanbul } from '@/types/call-sign'
+import type { CallSignPreview } from '@/types/call-sign'
+import { istanbulDay } from '@/lib/istanbul-day'
 
 const props = defineProps<{
   open: boolean
@@ -23,7 +24,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const today = todayInIstanbul()
+const today = istanbulDay()
 
 type Step = 'callSign' | 'dates'
 

@@ -7,21 +7,22 @@ const DAY_MS = 86400000
 const pad = (n: number): string => String(n).padStart(2, '0')
 
 /** Human label for a contest period key ("once", "2026-W51", "2026-12", "2026"). */
-export function contestPeriodLabel(key: string, t: Translate, locale: string = 'tr-TR'): string {
+/** `monthLabel` formats a month in UTC, e.g. `(d) => useFormat().monthYear(d, { utc: true })`. */
+export function contestPeriodLabel(key: string, t: Translate, monthLabel: (date: Date) => string): string {
   if (key === 'once') return t('contests.recurrenceOneTime')
   const week = /^(\d{4})-W(\d{2})$/.exec(key)
   if (week) return t('contests.periodWeekLabel', { year: week[1], week: Number(week[2]) })
   const month = /^(\d{4})-(\d{2})$/.exec(key)
   if (month) {
     const date = new Date(Date.UTC(Number(month[1]), Number(month[2]) - 1, 1))
-    return new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date)
+    return monthLabel(date)
   }
   return key
 }
 
 /*
  * Recurring periods follow the API (contest-periods.ts): weeks start on Monday 00:00 UTC,
- * months and years on the 1st at 00:00 UTC. The UI shows these instants in local time.
+ * months and years on the 1st at 00:00 UTC. The UI shows these instants in UTC (D45).
  * Form values identify a period: WEEKLY "YYYY-MM-DD" (any day of the week), MONTHLY "YYYY-MM",
  * YEARLY "YYYY".
  */

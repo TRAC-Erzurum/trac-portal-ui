@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
 import { RefreshCw, RotateCcw } from 'lucide-vue-next'
 import { EmptyState, FormField, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
@@ -11,7 +12,6 @@ import { Label } from '@/components/ui/label'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import { PUBLICATION_STATUS_TONE } from '@/lib/status-tones'
 import type {
   DisasterPublishing,
@@ -34,7 +34,8 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const PAGE_SIZE = 20
 const REFRESH_MS = 5000
@@ -321,7 +322,7 @@ function statusLabel(item: PublicationHistoryItem): string {
             <li v-for="item in history" :key="item.id" class="rounded-md border p-2 text-sm space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-medium">{{ typeLabel(item) }}</span>
-                <span class="text-xs text-muted-foreground">{{ formatDateTime(item.observedAt, locale) }}</span>
+                <span class="text-xs text-muted-foreground">{{ dateTime(item.observedAt) }}</span>
               </div>
               <p v-if="item.description" class="text-xs text-muted-foreground line-clamp-2">{{ item.description }}</p>
               <div class="flex items-center justify-between gap-2">
