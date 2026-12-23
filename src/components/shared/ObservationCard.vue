@@ -9,8 +9,8 @@ import { formatDateTime, formatTime } from '@/lib/formatters'
 import { getAllowedChildTypes } from '@/lib/observation-hierarchy'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { isFollowUpType } from '@/lib/observation-lifecycle'
-import { OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
-import { TONE_DOT_CLASS, type Tone } from '@/lib/tone'
+import { OBSERVATION_CONFIDENCE_TONE, OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
+import { TONE_DOT_CLASS } from '@/lib/tone'
 import type {
   ObservationConfidenceLabel,
   ObservationFeedbackType,
@@ -69,13 +69,6 @@ const allowedChildTypes = computed(() => getAllowedChildTypes(props.observation.
 const showActionRow = computed(
   () => !props.readOnly && allowedChildTypes.value.length > 0,
 )
-
-const CONFIDENCE_TONE: Record<ObservationConfidenceLabel, Tone> = {
-  LIKELY_TRUE: 'success',
-  NEEDS_CONFIRMATION: 'neutral',
-  CONFLICTING: 'warning',
-  MISLEADING: 'danger',
-}
 
 function recordStatusKey(o: RankedObservation): RecordStatusKey | null {
   if (o.status == null) return null
@@ -218,7 +211,7 @@ watch(enlargedPhotoUrl, (url) => {
           <StatusBadge v-if="observation.severity" :tone="OBSERVATION_SEVERITY_TONE[observation.severity]" size="sm">
             {{ t(`disaster.severityLevel.${observation.severity}`) }}
           </StatusBadge>
-          <StatusBadge :tone="CONFIDENCE_TONE[observation.confidenceLabel]" size="sm">
+          <StatusBadge :tone="OBSERVATION_CONFIDENCE_TONE[observation.confidenceLabel]" size="sm">
             {{ t(`disaster.confidence.${observation.confidenceLabel}`) }}
           </StatusBadge>
           <StatusBadge v-if="groupBadgeKey" :tone="groupBadgeKey === 'REFUTED' ? 'danger' : 'neutral'" size="sm">
@@ -278,7 +271,7 @@ watch(enlargedPhotoUrl, (url) => {
           </p>
           <p v-if="entry.description" class="mt-1 text-sm">{{ entry.description }}</p>
           <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-            <StatusBadge :tone="CONFIDENCE_TONE[entry.confidenceLabel]" size="sm">
+            <StatusBadge :tone="OBSERVATION_CONFIDENCE_TONE[entry.confidenceLabel]" size="sm">
               {{ t(`disaster.confidence.${entry.confidenceLabel}`) }}
             </StatusBadge>
             <span v-if="entry.statusKey" class="text-xs font-medium text-muted-foreground">

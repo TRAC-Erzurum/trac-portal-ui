@@ -5,8 +5,9 @@ import { RouterLink } from 'vue-router'
 import { Award, Building2, CheckCircle2, ChevronRight, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { useDateFormat } from '@/composables'
-
-type NetStatus = 'active' | 'pending' | 'completed' | 'cancelled'
+import { NET_STATUS_TONE } from '@/lib/status-tones'
+import { TONE_DOT_CLASS } from '@/lib/tone'
+import type { NetStatus } from '@/types/net'
 
 interface Props {
   id: string
@@ -78,12 +79,7 @@ const formatDuration = (minutes?: number) => {
   return remainingMins > 0 ? `${hours}s ${remainingMins}dk` : `${hours}s`
 }
 
-const compactStatusDotClass = computed(() => {
-  if (props.status === 'active') return 'bg-success'
-  if (props.status === 'pending') return 'bg-info'
-  if (props.status === 'cancelled') return 'bg-warning'
-  return 'bg-muted-foreground'
-})
+const statusDotClass = computed(() => TONE_DOT_CLASS[NET_STATUS_TONE[props.status]])
 
 const scheduledLabel = computed(() => {
   if (!props.scheduledAt) return ''
@@ -112,7 +108,7 @@ const scheduledLabel = computed(() => {
     <div v-if="compact" class="min-w-0 flex flex-col gap-1 pr-5">
       <p class="truncate font-semibold" :title="name">{{ name }}</p>
       <div class="flex items-center gap-2 min-w-0 text-xs text-muted-foreground">
-        <span class="h-2 w-2 shrink-0 rounded-full" :class="compactStatusDotClass" aria-hidden="true" />
+        <span class="h-2 w-2 shrink-0 rounded-full" :class="statusDotClass" aria-hidden="true" />
         <span v-if="branchLabel" class="flex-1 min-w-0 truncate" :title="branchLabel">{{ branchLabel }}</span>
         <span v-else class="flex-1" />
         <span v-if="footerStatusLabel" class="shrink-0 whitespace-nowrap">{{ footerStatusLabel }}</span>
@@ -121,18 +117,11 @@ const scheduledLabel = computed(() => {
     <div v-else class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
         <span v-if="status === 'active'" class="relative flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-          <span class="relative inline-flex rounded-full bg-success h-2.5 w-2.5"></span>
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="statusDotClass" />
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5" :class="statusDotClass" />
         </span>
-        <span v-else-if="status === 'pending'" class="relative flex h-2.5 w-2.5">
-          <span class="relative inline-flex rounded-full bg-info h-2.5 w-2.5"></span>
-        </span>
-        <span v-else-if="status === 'cancelled'" class="relative flex h-2.5 w-2.5">
-          <span class="relative inline-flex rounded-full bg-warning h-2.5 w-2.5"></span>
-        </span>
-        <template v-else>
-          <CheckCircle2 class="h-3 w-3 text-muted-foreground" />
-        </template>
+        <CheckCircle2 v-else-if="status === 'completed'" class="h-3 w-3 text-muted-foreground" />
+        <span v-else class="flex h-2.5 w-2.5 rounded-full" :class="statusDotClass" />
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">

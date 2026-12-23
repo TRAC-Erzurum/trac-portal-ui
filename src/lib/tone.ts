@@ -36,6 +36,17 @@ export const TONE_DOT_CLASS: Readonly<Record<Tone, string>> = {
   danger: 'bg-destructive',
 }
 
+/** Ring color, for a selected option. Combine with `ring-2`. */
+export const TONE_RING_CLASS: Readonly<Record<Tone, string>> = {
+  neutral: 'ring-border',
+  primary: 'ring-primary',
+  info: 'ring-info',
+  success: 'ring-success',
+  warning: 'ring-warning',
+  high: 'ring-severity-high',
+  danger: 'ring-destructive',
+}
+
 /** Text or icon color on the page background or on a tint of the same tone. */
 export const TONE_TEXT_CLASS: Readonly<Record<Tone, string>> = {
   neutral: 'text-muted-foreground',

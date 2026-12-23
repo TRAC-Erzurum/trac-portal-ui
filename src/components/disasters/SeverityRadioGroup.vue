@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
-import { TONE_BADGE_CLASS, type Tone } from '@/lib/tone'
+import { TONE_BADGE_CLASS, TONE_RING_CLASS } from '@/lib/tone'
 import { cn } from '@/lib/utils'
 import type { ObservationSeverity } from '@/types/disaster'
 
@@ -19,17 +19,6 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const OPTIONS: readonly SeverityValue[] = ['NONE', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL']
-
-/** Ring of the selected option, in the base color of its tone. */
-const TONE_RING_CLASS: Readonly<Record<Tone, string>> = {
-  neutral: 'ring-border',
-  primary: 'ring-primary',
-  info: 'ring-info',
-  success: 'ring-success',
-  warning: 'ring-warning',
-  high: 'ring-severity-high',
-  danger: 'ring-destructive',
-}
 
 function labelKey(value: SeverityValue): string {
   return value === 'NONE' ? 'disaster.severityNone' : `disaster.severityLevel.${value}`

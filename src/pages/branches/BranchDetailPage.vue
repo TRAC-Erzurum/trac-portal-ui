@@ -47,6 +47,7 @@ import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign, formatCommunicationChannelLabel } from '@/lib/formatters'
+import { MEMBERSHIP_STATUS_TONE } from '@/lib/status-tones'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import type { CommunicationChannel } from '@/types/communication-channel'
 
@@ -1009,7 +1010,7 @@ onMounted(() => {
                 <Users class="h-4 w-4 mr-2" />
                 {{ t('branches.joinBranch') }}
               </Button>
-              <StatusBadge v-if="hasPendingRequest" tone="warning" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
+              <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
               <template v-if="canManage && branch.isActive">
                 <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
                   <Edit class="h-4 w-4 mr-2" />
@@ -1045,7 +1046,7 @@ onMounted(() => {
             </span>
           </div>
           <div v-if="hasRejectedMembership" class="flex flex-col gap-1">
-            <StatusBadge tone="danger">{{ t('memberships.rejected') }}</StatusBadge>
+            <StatusBadge :tone="MEMBERSHIP_STATUS_TONE.rejected">{{ t('memberships.rejected') }}</StatusBadge>
             <p v-if="userMembership?.rejectionReason" class="text-xs text-muted-foreground max-w-md">
               {{ t('memberships.rejectedReasonDescription') }} {{ userMembership.rejectionReason }}
             </p>
@@ -1059,7 +1060,7 @@ onMounted(() => {
               <Users class="h-4 w-4 mr-2" />
               {{ t('branches.joinBranch') }}
             </Button>
-            <StatusBadge v-if="hasPendingRequest" tone="warning">{{ t('memberships.pending') }}</StatusBadge>
+            <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending">{{ t('memberships.pending') }}</StatusBadge>
             <template v-if="canManage && branch.isActive">
               <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
                 <Edit class="h-4 w-4 mr-2" />

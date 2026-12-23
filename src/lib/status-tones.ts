@@ -1,9 +1,12 @@
 import type { Tone } from '@/lib/tone'
 import type { UserRole } from '@/lib/ui-helpers'
 import type { ContestPeriodStatus } from '@/types/contest'
-import type { ObservationSeverity } from '@/types/disaster'
+import type { ObservationConfidenceLabel, ObservationSeverity } from '@/types/disaster'
 import type { FeedbackGithubStatus } from '@/types/feedback'
 import type { LogbookEntryStatus } from '@/types/logbook'
+import type { MembershipStatus } from '@/types/membership'
+import type { NetStatus } from '@/types/net'
+import type { NetSchedulerStatus } from '@/types/net-scheduler'
 import type { PublicationStatus } from '@/types/publishing'
 
 /**
@@ -36,6 +39,34 @@ export const OBSERVATION_SEVERITY_TONE: Readonly<Record<ObservationSeverity, Ton
   MEDIUM: 'warning',
   HIGH: 'high',
   CRITICAL: 'danger',
+}
+
+export const OBSERVATION_CONFIDENCE_TONE: Readonly<Record<ObservationConfidenceLabel, Tone>> = {
+  LIKELY_TRUE: 'success',
+  NEEDS_CONFIRMATION: 'neutral',
+  CONFLICTING: 'warning',
+  MISLEADING: 'danger',
+}
+
+export const NET_STATUS_TONE: Readonly<Record<NetStatus, Tone>> = {
+  active: 'success',
+  pending: 'info',
+  completed: 'neutral',
+  cancelled: 'warning',
+}
+
+/** Net plans. An active plan shows no badge. */
+export const NET_SCHEDULER_STATUS_TONE: Readonly<Record<NetSchedulerStatus, Tone>> = {
+  active: 'neutral',
+  paused: 'warning',
+  ended: 'neutral',
+}
+
+/** Branch membership requests. */
+export const MEMBERSHIP_STATUS_TONE: Readonly<Record<MembershipStatus, Tone>> = {
+  pending: 'warning',
+  approved: 'success',
+  rejected: 'danger',
 }
 
 export const FEEDBACK_GITHUB_STATUS_TONE: Readonly<Record<FeedbackGithubStatus, Tone>> = {

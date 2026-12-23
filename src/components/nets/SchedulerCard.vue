@@ -35,6 +35,7 @@ import {
   resolveSchedulerName,
   type SchedulerForResolve,
 } from '@/lib/scheduler-name'
+import { NET_SCHEDULER_STATUS_TONE } from '@/lib/status-tones'
 import type { NetSchedulerStatus } from '@/types/net-scheduler'
 
 interface UpcomingNet {
@@ -234,7 +235,7 @@ const branchCallSign = computed(
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 min-w-0">
               <p class="font-semibold truncate">{{ resolvedName }}</p>
-              <StatusBadge v-if="statusBadgeLabel" :tone="isPaused ? 'warning' : 'neutral'" class="shrink-0">
+              <StatusBadge v-if="statusBadgeLabel" :tone="NET_SCHEDULER_STATUS_TONE[status]" class="shrink-0">
                 {{ statusBadgeLabel }}
               </StatusBadge>
             </div>

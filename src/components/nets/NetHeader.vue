@@ -19,6 +19,9 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { useDateFormat } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
+import { NET_STATUS_TONE } from '@/lib/status-tones'
+import { TONE_DOT_CLASS } from '@/lib/tone'
+import type { NetStatus } from '@/types/net'
 
 interface Operator {
   id: string
@@ -100,12 +103,14 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { formatDateTime, formatTime } = useDateFormat()
 
-const netStatus = computed(() => {
+const netStatus = computed<NetStatus>(() => {
   if (props.net.endedAt && !props.net.startedAt) return 'cancelled'
   if (props.net.endedAt) return 'completed'
   if (props.net.startedAt) return 'active'
   return 'pending'
 })
+
+const statusDotClass = computed(() => TONE_DOT_CLASS[NET_STATUS_TONE[netStatus.value]])
 
 const statusLabel = computed(() => {
   if (netStatus.value === 'pending') return t('netDetail.statusPending')
@@ -160,13 +165,11 @@ const formatDuration = (net: Net) => {
     <div class="flex-1 min-w-0 space-y-3">
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
-          <span v-if="netStatus === 'active'" class="relative flex h-3 w-3 shrink-0" :title="t('netDetail.statusActive')">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-success" />
+          <span v-if="netStatus === 'active'" class="relative flex h-3 w-3 shrink-0" :title="statusLabel">
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" :class="statusDotClass" />
+            <span class="relative inline-flex rounded-full h-3 w-3" :class="statusDotClass" />
           </span>
-          <span v-else-if="netStatus === 'pending'" class="relative flex h-3 w-3 shrink-0 rounded-full bg-info" :title="t('netDetail.statusPending')" />
-          <span v-else-if="netStatus === 'cancelled'" class="relative flex h-3 w-3 shrink-0 rounded-full bg-warning" :title="t('netDetail.statusCancelled')" />
-          <span v-else class="relative flex h-3 w-3 shrink-0 rounded-full bg-muted-foreground" :title="t('netDetail.statusCompleted')" />
+          <span v-else class="relative flex h-3 w-3 shrink-0 rounded-full" :class="statusDotClass" :title="statusLabel" />
           <h1 class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</h1>
           <span class="text-lg text-muted-foreground shrink-0">· {{ statusLabel }}</span>
         </div>
