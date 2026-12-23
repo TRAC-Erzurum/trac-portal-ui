@@ -737,7 +737,7 @@
     "pending": "Onay Bekliyor",
     "rejected": "Reddedildi",
     "rejectedReasonDescription": "Red gerekçesi (şube yöneticisi tarafından belirtilmiştir):",
-    "rejectionReason": "Red Sebebi",
+    "rejectionReason": "Red gerekçesi",
     "requestSent": "Başvurunuz gönderildi",
     "searchPlaceholder": "Şube adı ara..."
   },
