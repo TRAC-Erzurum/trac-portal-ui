@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SectionHeader from '@/components/shared/SectionHeader.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Clock, MapPin, ThumbsDown, ThumbsUp, User, X } from 'lucide-vue-next'
@@ -208,10 +209,7 @@ watch(enlargedPhotoUrl, (url) => {
     <div class="flex flex-wrap items-start justify-between gap-2">
       <div class="flex-1 min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <h3 class="font-semibold inline-flex items-center gap-1.5">
-            <component :is="getObservationTypeIcon(observation.type)" class="size-4 text-muted-foreground shrink-0" aria-hidden="true" />
-            {{ typeLabel }}
-          </h3>
+          <SectionHeader size="sm" :icon="getObservationTypeIcon(observation.type)" :title="typeLabel" class="mb-0" />
           <StatusBadge v-if="observation.severity" :tone="OBSERVATION_SEVERITY_TONE[observation.severity]" size="sm">
             {{ t(`disaster.severityLevel.${observation.severity}`) }}
           </StatusBadge>

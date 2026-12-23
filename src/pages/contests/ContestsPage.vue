@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Trophy } from 'lucide-vue-next'
-import { EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components/shared'
+import { EmptyState, FilterBar, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -179,7 +179,7 @@ onMounted(() => {
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <h3 class="font-medium truncate">{{ c.name }}</h3>
+              <SectionHeader :title="c.name" class="mb-0" />
               <p class="text-sm text-muted-foreground mt-1">{{ c.organizerName }}</p>
             </div>
             <Trophy class="size-5 text-warning shrink-0" aria-hidden="true" />

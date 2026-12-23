@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { SectionHeader } from '@/components/shared'
 import { type Component, type PropType } from 'vue'
 import { Button } from '@/components/ui/button'
 import { ChevronRight } from 'lucide-vue-next'
@@ -34,12 +35,7 @@ defineSlots<{
 <template>
   <div class="rounded-lg border border-border bg-background overflow-hidden flex flex-col h-75>">
     <div class="px-3 py-2 border-b border-border/50 flex items-center justify-between gap-2 shrink-0">
-      <div class="flex items-center gap-2">
-        <component :is="icon" class="size-4 shrink-0" aria-hidden="true" />
-        <h3 class="text-sm font-medium text-muted-foreground">
-          {{ title }}
-        </h3>
-      </div>
+      <SectionHeader size="sm" :icon="icon" :title="title" class="mb-0 min-w-0" />
       <div v-if="action" class="shrink-0">
         <RouterLink v-if="action.to" :to="action.to">
           <Button variant="outline" size="sm" class="gap-1.5">

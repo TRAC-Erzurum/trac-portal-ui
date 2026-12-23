@@ -457,7 +457,7 @@ const submit = async () => {
       <AlertBanner v-if="locked" tone="warning" size="sm" role="note" :message="t('contests.lockedHint')" />
 
       <!-- General -->
-      <SectionHeader :icon="FileText" :title="t('contests.sectionGeneral')" />
+      <SectionHeader size="sm" :icon="FileText" :title="t('contests.sectionGeneral')" />
 
       <FormField
         id="contest-organizer"
@@ -501,7 +501,7 @@ const submit = async () => {
       <Separator />
 
       <!-- Scoring -->
-      <SectionHeader heading-id="contest-scoring-heading" :icon="Target" :title="t('contests.sectionScoring')" />
+      <SectionHeader size="sm" heading-id="contest-scoring-heading" :icon="Target" :title="t('contests.sectionScoring')" />
       <RadioGroupRoot
         v-model="metric"
         :disabled="locked"
@@ -528,7 +528,7 @@ const submit = async () => {
       <Separator />
 
       <!-- Time -->
-      <SectionHeader :icon="CalendarClock" :title="t('contests.sectionTime')" />
+      <SectionHeader size="sm" :icon="CalendarClock" :title="t('contests.sectionTime')" />
 
       <FormField id="contest-recurrence" v-slot="{ labelId }" :label="t('contests.recurrence')" group>
         <SegmentedControl
@@ -632,7 +632,7 @@ const submit = async () => {
       <Separator />
 
       <!-- Certificate -->
-      <SectionHeader :icon="Award" :title="t('contests.sectionCertificate')" />
+      <SectionHeader size="sm" :icon="Award" :title="t('contests.sectionCertificate')" />
 
       <AlertBanner v-if="organizerId && !isLoadingTemplates && templates.length === 0" tone="warning" size="sm">
         {{ t('contests.noTemplates') }}

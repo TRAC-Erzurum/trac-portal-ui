@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Phone, MapPin, HeartPulse, Briefcase, Calendar, Badge, UserCircle } from 'lucide-vue-next'
-import { EmptyState, StatusBadge } from '@/components/shared'
+import { EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Separator } from '@/components/ui/separator'
 import { useDateFormat } from '@/composables'
@@ -82,10 +82,7 @@ watch(() => props.open, (isOpen) => {
       <div v-else-if="profile" class="mt-8 space-y-8 pb-10">
         <!-- Contact Info Section -->
         <div class="space-y-4">
-          <h3 class="flex items-center gap-2 font-semibold text-lg">
-            <Phone class="size-5 text-primary" />
-            {{ t('account.contactInfo') }}
-          </h3>
+          <SectionHeader size="sm" :icon="Phone" :title="t('account.contactInfo')" class="mb-0" />
           <div class="space-y-4">
             <div v-if="profile.phoneNumbers?.length" class="space-y-2">
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.phoneNumbers') }}</p>
@@ -121,10 +118,7 @@ watch(() => props.open, (isOpen) => {
 
         <!-- Personal Info Section -->
         <div class="space-y-4">
-          <h3 class="flex items-center gap-2 font-semibold text-lg">
-            <UserCircle class="size-5 text-primary" />
-            {{ t('account.personalInfo') }}
-          </h3>
+          <SectionHeader size="sm" :icon="UserCircle" :title="t('account.personalInfo')" class="mb-0" />
           <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <div class="space-y-1">
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.profession') }}</p>
@@ -154,10 +148,7 @@ watch(() => props.open, (isOpen) => {
 
         <!-- Emergency Contact Section -->
         <div class="space-y-4">
-          <h3 class="flex items-center gap-2 font-semibold text-lg">
-            <HeartPulse class="size-5 text-destructive" />
-            {{ t('account.emergencyContacts') }}
-          </h3>
+          <SectionHeader size="sm" :icon="HeartPulse" :title="t('account.emergencyContacts')" class="mb-0" />
           <div v-if="profile.emergencyContacts?.length" class="space-y-3">
             <div v-for="(contact, idx) in profile.emergencyContacts" :key="idx" class="rounded-lg border p-3 flex flex-col gap-1 bg-muted/20">
               <div class="flex items-center justify-between font-medium">

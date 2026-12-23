@@ -126,12 +126,12 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         </div>
 
         <section>
-          <SectionHeader class="mb-2" :title="t('feedback.summaryLabel')" />
+          <SectionHeader size="sm" class="mb-2" :title="t('feedback.summaryLabel')" />
           <p class="font-medium break-words">{{ record.summary }}</p>
         </section>
 
         <section>
-          <SectionHeader class="mb-2" :title="t('feedback.bodyLabel')" />
+          <SectionHeader size="sm" class="mb-2" :title="t('feedback.bodyLabel')" />
           <p class="whitespace-pre-wrap break-words text-sm">{{ record.body }}</p>
         </section>
 
@@ -143,7 +143,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         />
 
         <section v-if="record.githubError">
-          <SectionHeader class="mb-2" :title="t('feedback.admin.lastError')" />
+          <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.lastError')" />
           <p class="text-sm break-words text-destructive">{{ record.githubError }}</p>
         </section>
 
@@ -162,7 +162,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         <template v-if="record.attachmentPaths.length">
           <Separator />
           <section>
-            <SectionHeader class="mb-2" :title="t('feedback.admin.attachments')" />
+            <SectionHeader size="sm" class="mb-2" :title="t('feedback.admin.attachments')" />
             <p class="text-xs text-muted-foreground mb-3">{{ t('feedback.admin.openFullSize') }}</p>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
               <a

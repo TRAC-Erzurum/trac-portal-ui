@@ -1013,7 +1013,7 @@ const fetchComparePrevious = async () => {
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch lg:grid-rows-1">
         <section v-if="isCompleted" class="rounded-lg border border-border/50 bg-background p-4 w-full min-w-0">
-          <SectionHeader :icon="TrendingUp" :title="t('netDetail.statsTitle')" />
+          <SectionHeader size="sm" :icon="TrendingUp" :title="t('netDetail.statsTitle')" />
           <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:items-start">
             <!-- Sol sütun: toplam katılımcı, süre, trend (desktop) / mobilde aynı sıra alt alta -->
             <div ref="leftStatsRef" class="flex flex-col gap-3">
@@ -1143,7 +1143,7 @@ const fetchComparePrevious = async () => {
 
         <section v-if="showMapSection"
           class="rounded-lg border border-border/50 bg-background p-4 w-full min-w-0 flex flex-col">
-          <SectionHeader :icon="MapPin" :title="t('netDetail.participantsMap')" class="mb-2" />
+          <SectionHeader size="sm" :icon="MapPin" :title="t('netDetail.participantsMap')" class="mb-2" />
           <p class="text-xs text-muted-foreground mb-4">
             {{ t('netDetail.participantsMapDesc') }}
           </p>
@@ -1169,13 +1169,10 @@ const fetchComparePrevious = async () => {
       <Separator class="my-8" />
 
       <div v-if="netStatus !== 'pending' && netStatus !== 'cancelled'" class="border-t border-border/50 pt-6">
-        <div class="mb-4">
-          <h2 class="text-lg font-semibold flex items-center gap-2">
-            <Users class="size-5" />
-            {{ t('netDetail.attendees') }}
-            <span class="text-muted-foreground font-normal">({{ attendees.length }})</span>
-          </h2>
-        </div>
+        <SectionHeader as="h2" :icon="Users">
+          {{ t('netDetail.attendees') }}
+          <span class="text-muted-foreground font-normal">({{ attendees.length }})</span>
+        </SectionHeader>
 
         <AddAttendeePanel v-if="canManageNet && (netStatus === 'active' || (netStatus === 'completed' && showAddAttendeeForm))" :net-id="(route.params.id as string)"
           :attendees="attendees" :priority-branch-id="net?.branch?.id" :net-date="netDate" @attendee-added="handleAttendeeAdded" />

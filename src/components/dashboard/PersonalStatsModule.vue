@@ -87,7 +87,7 @@ const displayTriple = computed(() => {
 
 <template>
   <section class="rounded-lg border border-border/50 bg-background p-4">
-    <SectionHeader :icon="TrendingUp" :title="t('dashboard.yourStats')">
+    <SectionHeader size="sm" :icon="TrendingUp" :title="t('dashboard.yourStats')">
       <template v-if="isBranchAware && hasStats && !isLoading" #actions>
         <div
           class="flex items-center gap-1 shrink-0"

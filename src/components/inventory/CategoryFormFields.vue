@@ -115,7 +115,7 @@ function handlePhotoChange(event: Event) {
     </FormField>
 
     <div class="pt-2">
-      <SectionHeader as="h4" :icon="Settings2" :title="t('inventory.categoryProperties')">
+      <SectionHeader size="sm" as="h4" :icon="Settings2" :title="t('inventory.categoryProperties')">
         <template #actions>
           <Button type="button" variant="outline" size="sm" @click="showAddProperty = true">
             <Plus class="size-4 mr-2" />

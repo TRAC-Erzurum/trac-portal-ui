@@ -25,7 +25,7 @@ const HEIGHT_CLASS = {
 
 <template>
   <section class="rounded-lg border border-border/50 bg-background p-4">
-    <SectionHeader :icon="icon" :title="title">
+    <SectionHeader size="sm" :icon="icon" :title="title">
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
       </template>

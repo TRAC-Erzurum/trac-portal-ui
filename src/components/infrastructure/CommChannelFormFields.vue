@@ -110,7 +110,7 @@ const {
 
     <template v-if="showLocationFields">
       <div class="space-y-4">
-        <SectionHeader as="h4" :title="t('communicationChannels.locationSection')" />
+        <SectionHeader size="sm" as="h4" :title="t('communicationChannels.locationSection')" />
 
         <FormField group :label="t('communicationChannels.selectLocationOnMap')">
           <LocationField
@@ -169,7 +169,7 @@ const {
 
       <template v-if="showDmrFields">
         <div class="space-y-4">
-          <SectionHeader as="h4" :title="t('communicationChannels.dmrSection')" />
+          <SectionHeader size="sm" as="h4" :title="t('communicationChannels.dmrSection')" />
 
           <div class="grid grid-cols-2 gap-4">
             <FormField v-slot="{ field }" :label="t('communicationChannels.dmrColorCode')">
@@ -206,7 +206,7 @@ const {
           <Separator />
 
           <div class="space-y-3">
-            <SectionHeader as="h4" class="mb-3" :title="t('communicationChannels.talkgroups')">
+            <SectionHeader size="sm" as="h4" class="mb-3" :title="t('communicationChannels.talkgroups')">
               <template #actions>
                 <Button type="button" size="sm" @click="addTalkgroup">
                   <Plus class="mr-1 size-3.5" />
@@ -462,7 +462,7 @@ const {
     </template>
 
     <div v-if="showEcholinkFields" class="space-y-4">
-      <SectionHeader as="h4" :title="t('communicationChannels.echolinkSection')" />
+      <SectionHeader size="sm" as="h4" :title="t('communicationChannels.echolinkSection')" />
 
       <div class="grid grid-cols-2 gap-4">
         <FormField v-slot="{ field }" :label="t('communicationChannels.echolinkNode')">
@@ -475,7 +475,7 @@ const {
     </div>
 
     <div v-if="showAprsFields" class="space-y-4">
-      <SectionHeader as="h4" :title="t('communicationChannels.aprsSection')" />
+      <SectionHeader size="sm" as="h4" :title="t('communicationChannels.aprsSection')" />
 
       <FormField v-slot="{ field }" :label="t('communicationChannels.aprsFrequency')">
         <Input

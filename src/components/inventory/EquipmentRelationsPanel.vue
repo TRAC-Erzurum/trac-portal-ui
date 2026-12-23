@@ -236,7 +236,7 @@ watch(
 
 <template>
   <div>
-    <SectionHeader as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
+    <SectionHeader size="sm" as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
 
     <div class="relative mb-3">
       <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />

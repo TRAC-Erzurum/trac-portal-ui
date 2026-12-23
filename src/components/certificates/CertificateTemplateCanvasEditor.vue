@@ -171,7 +171,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
 <template>
   <div class="space-y-4">
     <div>
-      <SectionHeader as="h4" class="mb-1" :title="t('certificates.elementsSection')" />
+      <SectionHeader size="sm" as="h4" class="mb-1" :title="t('certificates.elementsSection')" />
       <p class="text-xs text-muted-foreground">
         {{ t('certificates.elementsHint') }}
       </p>

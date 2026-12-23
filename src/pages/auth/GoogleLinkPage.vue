@@ -7,7 +7,7 @@ import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
 import { PasswordInput } from '@/components/ui/password-input'
-import { FormField } from '@/components/shared'
+import { FormField, SectionHeader } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -138,7 +138,7 @@ async function setNewPassword() {
       <template v-if="email">
         <form class="space-y-4" @submit.prevent="confirmCurrentPassword">
           <div class="space-y-1">
-            <h2 class="font-semibold">{{ t('auth.googleLinkConfirmTitle') }}</h2>
+            <SectionHeader as="h2" size="sm" :title="t('auth.googleLinkConfirmTitle')" class="mb-0" />
             <p class="text-sm text-muted-foreground">{{ t('auth.googleLinkConfirmDescription') }}</p>
           </div>
           <FormField
@@ -165,7 +165,7 @@ async function setNewPassword() {
 
         <form class="space-y-4" @submit.prevent="setNewPassword">
           <div class="space-y-1">
-            <h2 class="font-semibold">{{ t('auth.googleLinkNewTitle') }}</h2>
+            <SectionHeader as="h2" size="sm" :title="t('auth.googleLinkNewTitle')" class="mb-0" />
             <p class="text-sm text-muted-foreground">{{ t('auth.googleLinkNewDescription') }}</p>
           </div>
           <FormField

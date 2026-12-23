@@ -200,7 +200,7 @@ const setPeriod = (p: Period) => {
     </div>
 
     <template v-else-if="effectiveBlock">
-      <SectionHeader :icon="TrendingUp" :title="effectiveBlock.title">
+      <SectionHeader size="sm" :icon="TrendingUp" :title="effectiveBlock.title">
         <template v-if="showPeriodFilter" #actions>
           <div class="flex gap-1">
             <button

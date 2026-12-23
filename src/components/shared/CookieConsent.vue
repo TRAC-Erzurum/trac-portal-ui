@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SectionHeader from './SectionHeader.vue'
 import { useI18n } from 'vue-i18n'
 import { useCookieConsentStore } from '@/stores/cookieConsent'
 import { Button } from '@/components/ui/button'
@@ -35,9 +36,7 @@ function handleAllowNecessary() {
             <Cookie class="size-6 text-primary" />
           </div>
           <div>
-            <h3 class="font-bold text-lg leading-tight mb-1">
-              {{ t('cookies.title') }}
-            </h3>
+            <SectionHeader size="sm" :title="t('cookies.title')" class="mb-1" />
             <p class="text-sm text-muted-foreground max-w-3xl">
               {{ t('cookies.description') }}
               <router-link to="/privacy" class="text-primary hover:underline font-medium ml-1">

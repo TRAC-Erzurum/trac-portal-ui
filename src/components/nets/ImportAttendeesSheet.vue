@@ -260,7 +260,7 @@ function close() {
           </div>
 
           <div class="space-y-3">
-            <SectionHeader class="mb-0" :title="t('attendeeImport.mappingTitle')" />
+            <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.mappingTitle')" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 v-for="column in ATTENDEE_IMPORT_FIELDS"
@@ -292,7 +292,7 @@ function close() {
 
         <!-- Preview -->
         <div v-if="hasValidRows && !result" class="space-y-3 pt-4 border-t">
-          <SectionHeader class="mb-0" :title="t('attendeeImport.previewTitle')" />
+          <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.previewTitle')" />
           <p class="text-sm">{{ t('attendeeImport.rowCount', { count: rows.length }) }}</p>
           <div class="max-h-72 overflow-auto border rounded-md">
             <table class="w-full text-xs text-left">
@@ -322,12 +322,12 @@ function close() {
 
         <!-- Result -->
         <div v-if="result" role="status" class="space-y-3 pt-4 border-t">
-          <SectionHeader class="mb-0" :title="t('attendeeImport.resultTitle')" />
+          <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.resultTitle')" />
           <p class="text-sm font-medium">
             {{ t('attendeeImport.resultSummary', { added: result.added, skipped: result.skipped.length }) }}
           </p>
           <div v-if="result.skipped.length > 0" class="space-y-2">
-            <SectionHeader as="h4" class="mb-0" :title="t('attendeeImport.skippedTitle')" />
+            <SectionHeader size="sm" as="h4" class="mb-0" :title="t('attendeeImport.skippedTitle')" />
             <div class="max-h-72 overflow-auto border rounded-md">
               <table class="w-full text-xs text-left">
                 <thead class="bg-muted sticky top-0">

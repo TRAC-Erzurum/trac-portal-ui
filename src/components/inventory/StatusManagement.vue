@@ -136,7 +136,7 @@ onMounted(fetchStatuses)
 
 <template>
   <div>
-    <SectionHeader :icon="Tags" :title="t('inventory.statuses')">
+    <SectionHeader size="sm" :icon="Tags" :title="t('inventory.statuses')">
       <template #actions>
         <Button variant="outline" size="sm" @click="openCreateSheet">
           <Plus class="size-4 mr-2" />

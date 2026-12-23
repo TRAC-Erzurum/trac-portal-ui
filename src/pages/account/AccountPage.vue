@@ -372,7 +372,7 @@ watch(
           </div>
           <div class="min-w-0 flex-1 w-full space-y-3">
             <div class="min-w-0">
-              <h2 class="text-2xl font-bold break-words">{{ displayName }}</h2>
+              <SectionHeader as="h2" :title="displayName" class="mb-0 break-words" />
               <p v-if="hasOperator && profile.fullName" class="text-lg text-muted-foreground break-words">{{ profile.fullName }}</p>
             </div>
             <div class="flex flex-col gap-y-2 text-sm text-muted-foreground">
@@ -419,7 +419,7 @@ watch(
                 <Radio class="size-6" />
               </div>
               <div class="min-w-0 flex-1 space-y-2">
-                <h3 class="text-base font-semibold">{{ t('account.setOperatorTitle') }}</h3>
+                <SectionHeader :title="t('account.setOperatorTitle')" class="mb-0" />
                 <p class="text-sm text-muted-foreground">{{ t('account.setOperatorDesc') }}</p>
               </div>
             </div>
@@ -497,24 +497,22 @@ watch(
           <LocatorMapPreview :grid-square="gridSquareForMap" @click="onLocatorMapClick" />
 
           <section v-if="callSignOverview" class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="flex items-center gap-2 font-semibold min-w-0 flex-1">
-                <History class="size-4 text-primary shrink-0" />
-                <span class="truncate">{{ t('account.formerCallSigns') }}</span>
-              </h3>
-              <Button
-                v-if="canChangeCallSign"
-                variant="outline"
-                size="sm"
-                class="shrink-0 w-full sm:w-auto"
-                @click="showAddFormerCallSign = true"
-                :title="t('account.addFormerCallSign')"
-                :aria-label="t('account.addFormerCallSign')"
-              >
-                <Plus class="size-4 mr-2" />
-                {{ t('account.addFormerCallSign') }}
-              </Button>
-            </div>
+            <SectionHeader :icon="History" :title="t('account.formerCallSigns')" class="mb-0">
+              <template #actions>
+                <Button
+                  v-if="canChangeCallSign"
+                  variant="outline"
+                  size="sm"
+                  class="shrink-0 w-full sm:w-auto"
+                  @click="showAddFormerCallSign = true"
+                  :title="t('account.addFormerCallSign')"
+                  :aria-label="t('account.addFormerCallSign')"
+                >
+                  <Plus class="size-4 mr-2" />
+                  {{ t('account.addFormerCallSign') }}
+                </Button>
+              </template>
+            </SectionHeader>
             <ul v-if="endedCallSigns.length" class="space-y-1 text-sm">
               <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period) }}</li>
             </ul>
@@ -535,18 +533,16 @@ watch(
         <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <!-- Contact Info Section -->
           <div class="space-y-4 rounded-lg border p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="flex items-center gap-2 font-semibold min-w-0 flex-1">
-                <Phone class="size-4 text-primary shrink-0" />
-                <span class="truncate">{{ t('account.contactInfo') }}</span>
-              </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                @click="showEditContact = true" :title="t('account.contactInfo')"
-                :aria-label="t('account.contactInfo')">
-                <Edit class="size-4" />
-                {{ t('common.edit') }}
-              </Button>
-            </div>
+            <SectionHeader :icon="Phone" :title="t('account.contactInfo')" class="mb-0">
+              <template #actions>
+                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+                  @click="showEditContact = true" :title="t('account.contactInfo')"
+                  :aria-label="t('account.contactInfo')">
+                  <Edit class="size-4" />
+                  {{ t('common.edit') }}
+                </Button>
+              </template>
+            </SectionHeader>
             <div class="space-y-3">
               <div v-if="profile.phoneNumbers?.length" class="space-y-1">
                 <p class="text-xs text-muted-foreground">{{ t('account.phoneNumbers') }}</p>
@@ -577,18 +573,16 @@ watch(
 
           <!-- Personal Info Section -->
           <div class="space-y-4 rounded-lg border p-5">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="flex items-center gap-2 font-semibold min-w-0 flex-1">
-                <UserCircle class="size-4 text-primary shrink-0" />
-                <span class="truncate">{{ t('account.personalInfo') }}</span>
-              </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                @click="showEditPersonalBasics = true" :title="t('account.personalInfo')"
-                :aria-label="t('account.personalInfo')">
-                <Edit class="size-4" />
-                {{ t('common.edit') }}
-              </Button>
-            </div>
+            <SectionHeader :icon="UserCircle" :title="t('account.personalInfo')" class="mb-0">
+              <template #actions>
+                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+                  @click="showEditPersonalBasics = true" :title="t('account.personalInfo')"
+                  :aria-label="t('account.personalInfo')">
+                  <Edit class="size-4" />
+                  {{ t('common.edit') }}
+                </Button>
+              </template>
+            </SectionHeader>
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div class="space-y-1">
                 <p class="text-xs text-muted-foreground">{{ t('account.profession') }}</p>
@@ -616,18 +610,16 @@ watch(
 
           <!-- Emergency Contact Section -->
           <div class="space-y-4 rounded-lg border p-5 md:col-span-2">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="flex items-center gap-2 font-semibold min-w-0 flex-1">
-                <HeartPulse class="size-4 text-destructive shrink-0" />
-                <span class="truncate">{{ t('account.emergencyContacts') }}</span>
-              </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                @click="showEditEmergency = true" :title="t('account.emergencyContacts')"
-                :aria-label="t('account.emergencyContacts')">
-                <Edit class="size-4" />
-                {{ t('common.edit') }}
-              </Button>
-            </div>
+            <SectionHeader :icon="HeartPulse" :title="t('account.emergencyContacts')" class="mb-0">
+              <template #actions>
+                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+                  @click="showEditEmergency = true" :title="t('account.emergencyContacts')"
+                  :aria-label="t('account.emergencyContacts')">
+                  <Edit class="size-4" />
+                  {{ t('common.edit') }}
+                </Button>
+              </template>
+            </SectionHeader>
             <div v-if="profile.emergencyContacts?.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <div v-for="(contact, idx) in profile.emergencyContacts" :key="idx"
                 class="rounded-lg bg-muted/30 p-3 flex flex-col gap-1">
@@ -645,18 +637,16 @@ watch(
 
           <!-- Expertise & Training Section -->
           <div class="space-y-6 rounded-lg border p-5 md:col-span-2">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <h3 class="flex items-center gap-2 font-semibold min-w-0 flex-1">
-                <GraduationCap class="size-4 text-primary shrink-0" />
-                <span class="truncate">{{ t('account.expertise') }}</span>
-              </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                @click="showEditExpertise = true" :title="t('account.editExpertise')"
-                :aria-label="t('account.editExpertise')">
-                <Edit class="size-4" />
-                {{ t('common.edit') }}
-              </Button>
-            </div>
+            <SectionHeader :icon="GraduationCap" :title="t('account.expertise')" class="mb-0">
+              <template #actions>
+                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+                  @click="showEditExpertise = true" :title="t('account.editExpertise')"
+                  :aria-label="t('account.editExpertise')">
+                  <Edit class="size-4" />
+                  {{ t('common.edit') }}
+                </Button>
+              </template>
+            </SectionHeader>
 
             <div class="grid gap-8 lg:grid-cols-2">
               <!-- Expertise Areas -->
@@ -704,9 +694,7 @@ watch(
               <UserCircle class="size-8" />
             </div>
             <div class="min-w-0 flex-1">
-              <h3 class="text-base font-semibold text-foreground group-hover:text-primary transition-colors">
-                {{ t('account.viewProfile') }}
-              </h3>
+              <SectionHeader :title="t('account.viewProfile')" class="mb-0" />
               <p class="text-sm text-muted-foreground mt-0.5">
                 {{ t('account.viewProfileDesc') }}
               </p>

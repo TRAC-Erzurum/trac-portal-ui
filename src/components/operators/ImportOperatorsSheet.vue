@@ -209,7 +209,7 @@ function getMappedValue(rowIndex: number, field: string) {
 
     <!-- Mapping -->
     <div v-if="isFileSelected" class="space-y-4">
-      <SectionHeader :icon="CheckCheck" :title="t('operators.columnMapping')" />
+      <SectionHeader size="sm" :icon="CheckCheck" :title="t('operators.columnMapping')" />
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
           v-for="name in fields"
@@ -236,7 +236,7 @@ function getMappedValue(rowIndex: number, field: string) {
 
     <!-- Preview -->
     <div v-if="isFileSelected && previewRows.length > 0" class="space-y-4 pt-4 border-t">
-      <SectionHeader :title="t('operators.preview')" />
+      <SectionHeader size="sm" :title="t('operators.preview')" />
       <div class="overflow-x-auto border rounded-md">
         <table class="w-full text-xs text-left">
           <thead class="bg-muted">

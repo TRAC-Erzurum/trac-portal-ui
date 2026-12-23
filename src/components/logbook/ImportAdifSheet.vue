@@ -125,12 +125,12 @@ async function handleImport() {
     </button>
 
     <div v-if="result" role="status" class="space-y-3">
-      <SectionHeader class="mb-0" :title="t('logbook.importResultTitle')" />
+      <SectionHeader size="sm" class="mb-0" :title="t('logbook.importResultTitle')" />
       <p class="text-sm font-medium">
         {{ t('logbook.importSummary', { imported: result.imported, confirmed: result.confirmed, netVerified: result.netVerified }) }}
       </p>
       <div v-if="result.skipped.length > 0" class="space-y-2">
-        <SectionHeader as="h4" class="mb-0" :title="t('logbook.importSkippedTitle')" />
+        <SectionHeader size="sm" as="h4" class="mb-0" :title="t('logbook.importSkippedTitle')" />
         <div class="max-h-72 overflow-auto border rounded-md">
           <table class="w-full text-xs text-left">
             <thead class="bg-muted sticky top-0">

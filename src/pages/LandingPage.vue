@@ -60,7 +60,7 @@ const { t } = useI18n()
 
       <section class="bg-muted/20 border-b border-border/50">
         <div class="container mx-auto px-4 py-10 md:py-14">
-          <SectionHeader as="h2" class="mb-8" :title="t('landing.howItWorks.title')" />
+          <SectionHeader size="sm" as="h2" class="mb-8" :title="t('landing.howItWorks.title')" />
           <ol class="grid gap-6 sm:grid-cols-3 list-none pl-0">
             <li class="flex gap-4 p-6 rounded-lg border border-border/50 bg-background/60">
               <span
@@ -110,7 +110,7 @@ const { t } = useI18n()
 
       <section class="border-b border-border/50">
         <div class="container mx-auto px-4 py-10 md:py-14">
-          <SectionHeader as="h2" class="mb-8" :title="t('landing.whatsHere.title')" />
+          <SectionHeader size="sm" as="h2" class="mb-8" :title="t('landing.whatsHere.title')" />
           <ul class="space-y-0 list-none pl-0">
             <!-- 1: görsel sol, metin sağ - çevrimler / mic + el telsizi -->
             <li class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b border-border first:pt-0 last:border-b-0 odd:bg-muted/10 even:bg-transparent">
