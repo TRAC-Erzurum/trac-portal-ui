@@ -114,6 +114,11 @@ function submitSheet() {
 
 const dialogOpen = ref(false)
 const isDeleting = ref(false)
+const confirmText = ref('')
+function openDialog() {
+  confirmText.value = ''
+  dialogOpen.value = true
+}
 function deleteItem() {
   isDeleting.value = true
   window.setTimeout(() => {
@@ -344,7 +349,7 @@ async function askTwice() {
         <Button variant="outline" @click="ask(false)">confirm('...')</Button>
         <Button variant="outline" @click="ask(true)">confirm({ destructive })</Button>
         <Button variant="outline" @click="askTwice">Yerini alan istek</Button>
-        <Button variant="outline" @click="dialogOpen = true">ConfirmDialog + loading</Button>
+        <Button variant="outline" @click="openDialog">ConfirmDialog + loading + confirmDisabled</Button>
         <span class="text-sm text-muted-foreground" data-testid="confirm-result">Sonuç: {{ confirmResult }}</span>
       </div>
       <ConfirmDialog
@@ -354,8 +359,13 @@ async function askTwice() {
         confirm-label="Sil"
         destructive
         :loading="isDeleting"
+        :confirm-disabled="confirmText.trim() !== 'IC-9700'"
         @confirm="deleteItem"
-      />
+      >
+        <FormField v-slot="{ field }" label="Onaylamak için IC-9700 yazın">
+          <Input v-bind="field" v-model="confirmText" autocomplete="off" />
+        </FormField>
+      </ConfirmDialog>
     </section>
 
     <Separator class="my-8" />

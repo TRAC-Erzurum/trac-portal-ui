@@ -498,36 +498,23 @@ fetchChannels()
       @updated="handleChannelUpdated"
     />
 
-    <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('communicationChannels.deleteConfirmTitle') }}</DialogTitle>
-          <DialogDescription>
-            <div v-if="isLoadingActiveNets" class="py-2">{{ t('common.loading') }}</div>
-            <div v-else>
-              <p>{{ t('communicationChannels.deleteConfirmDescription') }}</p>
-              <p v-if="activeNetsCount > 0" class="mt-2 text-warning-strong font-medium">
-                {{ t('communicationChannels.cannotDeleteWithActiveNets', { count: activeNetsCount }) }}
-              </p>
-            </div>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="destructive"
-            class="trac-btn-destructive-outlined"
-            @click="deleteChannel"
-            :disabled="isDeleting || activeNetsCount > 0"
-          >
-            <span v-if="isDeleting">{{ t('common.saving') }}</span>
-            <span v-else>{{ t('common.delete') }}</span>
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteDialog"
+      :title="t('communicationChannels.deleteConfirmTitle')"
+      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeleting"
+      :confirm-disabled="activeNetsCount > 0"
+      @confirm="deleteChannel"
+    >
+      <AlertBanner
+        v-if="!isLoadingActiveNets && activeNetsCount > 0"
+        tone="warning"
+        size="sm"
+        :message="t('communicationChannels.cannotDeleteWithActiveNets', { count: activeNetsCount })"
+      />
+    </ConfirmDialog>
 
     <ConfirmDialog
       v-model:open="showDeactivateDialog"

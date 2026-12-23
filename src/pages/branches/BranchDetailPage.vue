@@ -3,7 +3,7 @@ import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Award, CalendarRange, ChevronRight, Edit, Mail, MapPin, Package, Phone, Plus, Radio, TowerControl, Trash2, Users, X } from 'lucide-vue-next'
+import { Award, CalendarRange, ChevronRight, Edit, Mail, MapPin, Package, Phone, Plus, Radio, TowerControl, Trash2, Users } from 'lucide-vue-next'
 import EditBranchSheet from '@/components/branches/EditBranchSheet.vue'
 import AddMemberSheet from '@/components/branches/AddMemberSheet.vue'
 import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
@@ -38,7 +38,7 @@ import {
   StatusBadge,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -1458,47 +1458,31 @@ onMounted(() => {
       @added="fetchMembers"
     />
 
-    <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {{ t('branches.deleteConfirmTitle') }}
-          </DialogTitle>
-          <DialogDescription>
-            {{ t('branches.deleteConfirmDescription') }}
-          </DialogDescription>
-        </DialogHeader>
-        <FormField
-          v-slot="{ field }"
-          :label="t('branches.deleteConfirmTypeName')"
-          label-class="text-xs font-normal text-muted-foreground"
-          class="space-y-1 py-2"
-        >
-          <Input
-            v-bind="field"
-            v-model="deleteBranchNameConfirm"
-            type="text"
-            :placeholder="branch?.name"
-            autocomplete="off"
-          />
-        </FormField>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button 
-            variant="outline" 
-            @click="deleteBranch"
-            :disabled="isDeleting || (deleteBranchNameConfirm.trim() !== branch?.name?.trim())"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ isDeleting ? t('common.loading') : t('branches.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteDialog"
+      :title="t('branches.deleteConfirmTitle')"
+      :description="t('branches.deleteConfirmDescription')"
+      :confirm-label="t('branches.delete')"
+      destructive
+      :loading="isDeleting"
+      :confirm-disabled="deleteBranchNameConfirm.trim() !== branch?.name?.trim()"
+      @confirm="deleteBranch"
+    >
+      <FormField
+        v-slot="{ field }"
+        :label="t('branches.deleteConfirmTypeName')"
+        label-class="text-xs font-normal text-muted-foreground"
+        class="space-y-1 py-2"
+      >
+        <Input
+          v-bind="field"
+          v-model="deleteBranchNameConfirm"
+          type="text"
+          :placeholder="branch?.name"
+          autocomplete="off"
+        />
+      </FormField>
+    </ConfirmDialog>
 
     <CreateCommChannelSheet
       v-if="branch"
@@ -1564,41 +1548,23 @@ onMounted(() => {
       </ul>
     </ConfirmDialog>
 
-    <Dialog :open="showDeleteChannelDialog" @update:open="showDeleteChannelDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>
-            {{ t('communicationChannels.deleteConfirmTitle') }}
-          </DialogTitle>
-          <DialogDescription>
-            <div v-if="isLoadingActiveNets" class="py-2">
-              {{ t('common.loading') }}
-            </div>
-            <div v-else>
-              <p>{{ t('communicationChannels.deleteConfirmDescription') }}</p>
-              <p v-if="activeNetsCount > 0" class="mt-2 text-warning-strong font-medium">
-                {{ t('communicationChannels.cannotDeleteWithActiveNets', { count: activeNetsCount }) }}
-              </p>
-            </div>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteChannelDialog = false" :disabled="isDeletingChannel">
-            <X class="h-4 w-4" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button 
-            variant="outline" 
-            @click="deleteChannel"
-            :disabled="isDeletingChannel || activeNetsCount > 0"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4" />
-            {{ isDeletingChannel ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteChannelDialog"
+      :title="t('communicationChannels.deleteConfirmTitle')"
+      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deleteConfirmDescription')"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeletingChannel"
+      :confirm-disabled="activeNetsCount > 0"
+      @confirm="deleteChannel"
+    >
+      <AlertBanner
+        v-if="!isLoadingActiveNets && activeNetsCount > 0"
+        tone="warning"
+        size="sm"
+        :message="t('communicationChannels.cannotDeleteWithActiveNets', { count: activeNetsCount })"
+      />
+    </ConfirmDialog>
 
     <ConfirmDialog
       v-model:open="showDeactivateChannelDialog"

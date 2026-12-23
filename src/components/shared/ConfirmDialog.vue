@@ -31,6 +31,8 @@ interface Props {
   destructive?: boolean
   /** Request in progress: disables both buttons and blocks Escape. */
   loading?: boolean
+  /** Blocks only the confirm button, e.g. until a required text is typed. */
+  confirmDisabled?: boolean
   class?: HTMLAttributes['class']
 }
 
@@ -40,6 +42,7 @@ const props = withDefaults(defineProps<Props>(), {
   cancelLabel: undefined,
   destructive: false,
   loading: false,
+  confirmDisabled: false,
 })
 
 const emit = defineEmits<{
@@ -98,7 +101,7 @@ function onOpenChange(open: boolean) {
           <Button
             type="button"
             :variant="props.destructive ? 'destructive' : 'outline'"
-            :disabled="props.loading"
+            :disabled="props.loading || props.confirmDisabled"
             :aria-busy="props.loading || undefined"
             @click="emit('confirm')"
           >
