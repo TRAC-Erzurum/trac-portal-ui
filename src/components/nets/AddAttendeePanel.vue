@@ -570,7 +570,7 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        <IconButton label="Clear" @click="clearEntry">
+        <IconButton :label="t('common.clear')" @click="clearEntry">
           <X class="size-4" />
         </IconButton>
       </div>
