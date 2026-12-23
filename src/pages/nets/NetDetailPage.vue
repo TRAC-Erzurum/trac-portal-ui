@@ -12,7 +12,6 @@ import {
   Plus,
   Printer,
   Share2,
-  Trash2,
   TrendingUp,
   Users,
 } from 'lucide-vue-next'
@@ -28,7 +27,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { toast } from 'vue-sonner'
-import { useDateFormat } from '@/composables'
+import { useConfirm, useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
@@ -39,15 +38,8 @@ import NetHeader from '@/components/nets/NetHeader.vue'
 import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
 import ImportAttendeesSheet from '@/components/nets/ImportAttendeesSheet.vue'
+import { ConfirmDialog, EmptyState, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
 import QRCode from 'qrcode'
@@ -137,6 +129,7 @@ const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
 const { formatDateTime, formatTime } = useDateFormat()
+const confirm = useConfirm()
 
 const net = ref<Net | null>(null)
 const attendees = ref<Attendee[]>([])
@@ -652,10 +645,17 @@ const handleAttendeeUpdated = async () => {
 }
 
 const deleteAttendee = async (attendee: Attendee) => {
-  if (!confirm(t('netDetail.confirmDelete', { callSign: attendee.callSign }))) return
+  // Read before the dialog opens: the route can change while it waits for an answer.
+  const netId = route.params.id
+  const confirmed = await confirm({
+    description: t('netDetail.confirmDelete', { callSign: attendee.callSign }),
+    confirmLabel: t('common.delete'),
+    destructive: true,
+  })
+  if (!confirmed) return
 
   try {
-    await api.delete(`/net/${route.params.id}/attendee/${attendee.id}`)
+    await api.delete(`/net/${netId}/attendee/${attendee.id}`)
     await fetchAttendees()
     if (net.value) net.value.attendeeCount = attendees.value.length
     toast.success(t('netDetail.attendeeDeleted'))
@@ -1013,10 +1013,7 @@ const fetchComparePrevious = async () => {
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch lg:grid-rows-1">
         <section v-if="isCompleted" class="rounded-lg border border-border/50 bg-background p-4 w-full min-w-0">
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-            <TrendingUp class="h-4 w-4" />
-            {{ t('netDetail.statsTitle') }}
-          </h3>
+          <SectionHeader :icon="TrendingUp" :title="t('netDetail.statsTitle')" />
           <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:items-start">
             <!-- Sol sütun: toplam katılımcı, süre, trend (desktop) / mobilde aynı sıra alt alta -->
             <div ref="leftStatsRef" class="flex flex-col gap-3">
@@ -1038,16 +1035,16 @@ const fetchComparePrevious = async () => {
                 class="p-4 rounded-lg border border-border/50 text-center shrink-0">
                 <div class="flex items-center justify-center gap-1.5 text-xl font-bold flex-wrap">
                   <TrendingUp class="h-5 w-5 text-muted-foreground shrink-0" />
-                  <span v-if="comparePrevious.deltaAttendeeCount > 0" class="text-green-600 dark:text-green-400">+{{
+                  <span v-if="comparePrevious.deltaAttendeeCount > 0" class="text-success-strong">+{{
                     comparePrevious.deltaAttendeeCount }}</span>
-                  <span v-else-if="comparePrevious.deltaAttendeeCount < 0" class="text-red-600 dark:text-red-400">{{
+                  <span v-else-if="comparePrevious.deltaAttendeeCount < 0" class="text-destructive-strong">{{
                     comparePrevious.deltaAttendeeCount }}</span>
                   <span v-else class="text-muted-foreground">0</span>
                   <span class="text-muted-foreground font-normal">{{ t('netDetail.trendAttendees') }}</span>
                   <span class="text-muted-foreground">·</span>
-                  <span v-if="comparePrevious.deltaDurationMinutes > 0" class="text-green-600 dark:text-green-400">+{{
+                  <span v-if="comparePrevious.deltaDurationMinutes > 0" class="text-success-strong">+{{
                     comparePrevious.deltaDurationMinutes }}</span>
-                  <span v-else-if="comparePrevious.deltaDurationMinutes < 0" class="text-red-600 dark:text-red-400">{{
+                  <span v-else-if="comparePrevious.deltaDurationMinutes < 0" class="text-destructive-strong">{{
                     comparePrevious.deltaDurationMinutes }}</span>
                   <span v-else class="text-muted-foreground">0</span>
                   <span class="text-muted-foreground font-normal">{{ t('netDetail.durationMinutesShort') }}</span>
@@ -1146,10 +1143,7 @@ const fetchComparePrevious = async () => {
 
         <section v-if="showMapSection"
           class="rounded-lg border border-border/50 bg-background p-4 w-full min-w-0 flex flex-col">
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-2">
-            <MapPin class="h-4 w-4" />
-            {{ t('netDetail.participantsMap') }}
-          </h3>
+          <SectionHeader :icon="MapPin" :title="t('netDetail.participantsMap')" class="mb-2" />
           <p class="text-xs text-muted-foreground mb-4">
             {{ t('netDetail.participantsMapDesc') }}
           </p>
@@ -1158,11 +1152,11 @@ const fetchComparePrevious = async () => {
               class="h-full min-h-[280px] flex items-center justify-center text-sm text-muted-foreground">
               {{ t('netDetail.mapLoading') }}
             </div>
-            <template v-else-if="attendeePoints.length === 0">
-              <div class="h-full min-h-[280px] flex items-center justify-center text-sm text-muted-foreground">
-                {{ t('netDetail.mapNoLocations') }}
-              </div>
-            </template>
+            <EmptyState
+              v-else-if="attendeePoints.length === 0"
+              class="flex h-full min-h-[280px] items-center justify-center"
+              :message="t('netDetail.mapNoLocations')"
+            />
             <LMap v-else ref="mapRef" :use-global-leaflet="true" :center="MAP_DEFAULT_CENTER" :zoom="MAP_DEFAULT_ZOOM"
               class="h-full w-full rounded-lg min-h-[280px] lg:min-h-0" :options="{ zoomControl: true }"
               @ready="onMapReady">
@@ -1318,30 +1312,15 @@ const fetchComparePrevious = async () => {
       :branch-call-sign="net.branchCallSign?.callSign" :call-sign="net.callSign"
       :communication-channels="net.communicationChannels" />
 
-    <Dialog v-model:open="showDeleteNetDialog">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('netDetail.deleteNet') }}</DialogTitle>
-          <DialogDescription>
-            {{ t('netDetail.deleteNetConfirm', { name: net?.name ?? '' }) }}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter class="gap-2 sm:gap-0">
-          <Button variant="outline" :disabled="isDeletingNet" @click="showDeleteNetDialog = false">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="outline"
-            class="trac-btn-destructive-outlined"
-            :disabled="isDeletingNet"
-            @click="confirmDeleteNet"
-          >
-            <Trash2 v-if="!isDeletingNet" class="h-4 w-4 mr-2" />
-            {{ isDeletingNet ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeleteNetDialog"
+      :title="t('netDetail.deleteNet')"
+      :description="t('netDetail.deleteNetConfirm', { name: net?.name ?? '' })"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeletingNet"
+      @confirm="confirmDeleteNet"
+    />
 
   </AppLayout>
   <ShareReportSheet :open="shareDialogOpen" :share-url="shareUrl" :share-qr-data-url="shareQrDataUrl"

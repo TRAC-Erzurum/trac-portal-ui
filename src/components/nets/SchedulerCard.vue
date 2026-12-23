@@ -15,17 +15,9 @@ import {
   Repeat,
   Square,
   Trash2,
-  X,
 } from 'lucide-vue-next'
+import { ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -229,28 +221,22 @@ const branchCallSign = computed(
   <div class="w-full text-left p-4 rounded-lg border border-border/50 bg-background transition-all flex flex-col relative">
     <Award
       v-if="scheduler.certificateTemplateId"
-      class="absolute top-2.5 right-2.5 h-3.5 w-3.5 text-amber-500 dark:text-amber-400 shrink-0"
+      class="absolute top-2.5 right-2.5 h-3.5 w-3.5 text-warning-strong shrink-0"
       :title="t('certificates.template')"
       aria-hidden
     />
     <div class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
-        <Clock class="h-3 w-3 text-blue-600 dark:text-blue-400" aria-hidden="true" />
+        <Clock class="h-3 w-3 text-info-strong" aria-hidden="true" />
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
           <div class="flex-1 min-w-0">
             <div class="flex items-center gap-2 min-w-0">
               <p class="font-semibold truncate">{{ resolvedName }}</p>
-              <span
-                v-if="statusBadgeLabel"
-                class="shrink-0 rounded-full px-2 py-0.5 text-xs font-medium"
-                :class="isPaused
-                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-400'
-                  : 'bg-muted text-muted-foreground'"
-              >
+              <StatusBadge v-if="statusBadgeLabel" :tone="isPaused ? 'warning' : 'neutral'" class="shrink-0">
                 {{ statusBadgeLabel }}
-              </span>
+              </StatusBadge>
             </div>
             <div v-if="branchName" class="flex items-center gap-2 mt-1 min-w-0">
               <Building2 class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -330,7 +316,7 @@ const branchCallSign = computed(
             {{ t('scheduler.end') }}
           </DropdownMenuItem>
           <DropdownMenuSeparator v-if="!isEnded" />
-          <DropdownMenuItem class="gap-2 cursor-pointer text-red-600 dark:text-red-400" @select="openAction('delete')">
+          <DropdownMenuItem class="gap-2 cursor-pointer text-destructive-strong" @select="openAction('delete')">
             <Trash2 class="h-4 w-4" />
             {{ t('common.delete') }}
           </DropdownMenuItem>
@@ -351,9 +337,11 @@ const branchCallSign = computed(
           {{ t('common.loading') }}
         </div>
         <template v-else>
-          <div v-if="displayedNets.length === 0" class="py-6 text-sm text-muted-foreground">
-            {{ endDateLabel ? t('scheduler.endsOnNoMoreNets', { date: endDateLabel }) : t('common.noResults') }}
-          </div>
+          <EmptyState
+            v-if="displayedNets.length === 0"
+            compact
+            :message="endDateLabel ? t('scheduler.endsOnNoMoreNets', { date: endDateLabel }) : t('common.noResults')"
+          />
           <div v-else class="space-y-2">
             <div
               v-for="item in displayedNets"
@@ -382,26 +370,14 @@ const branchCallSign = computed(
     </SheetContent>
   </Sheet>
 
-  <Dialog :open="pendingAction !== null" @update:open="(open) => { if (!open && !isActionBusy) pendingAction = null }">
-    <DialogContent>
-      <DialogHeader>
-        <DialogTitle>{{ dialogTitle }}</DialogTitle>
-        <DialogDescription>{{ dialogDescription }}</DialogDescription>
-      </DialogHeader>
-      <DialogFooter>
-        <Button variant="outline" :disabled="isActionBusy" @click="pendingAction = null">
-          <X class="h-4 w-4" />
-          {{ t('common.cancel') }}
-        </Button>
-        <Button
-          variant="outline"
-          :disabled="isActionBusy"
-          :class="{ 'trac-btn-destructive-outlined': isDestructiveAction }"
-          @click="runAction"
-        >
-          {{ isActionBusy ? t('common.loading') : confirmLabel }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <ConfirmDialog
+    :open="pendingAction !== null"
+    :title="dialogTitle"
+    :description="dialogDescription"
+    :confirm-label="confirmLabel"
+    :destructive="isDestructiveAction"
+    :loading="isActionBusy"
+    @update:open="pendingAction = null"
+    @confirm="runAction"
+  />
 </template>

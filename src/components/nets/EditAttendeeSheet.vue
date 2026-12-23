@@ -1,12 +1,9 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { LocationField } from '@/components/shared'
+import { FormField, FormSheet, LocationField } from '@/components/shared'
 import { api } from '@/lib/api'
 import { toast } from 'vue-sonner'
 import { useFormValidation } from '@/composables'
@@ -119,66 +116,45 @@ const handleSubmit = async () => {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('netDetail.editAttendee') }}</SheetTitle>
-        <SheetDescription>
-          {{ attendee.callSign }}
-        </SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('netDetail.editAttendee')"
+    :description="attendee.callSign"
+    :submitting="isSubmitting"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <FormField
+      v-slot="{ field }"
+      :label="t('form.fullName')"
+      :error="shouldShowError('name', isSubmitted) ? getFieldError('name') : undefined"
+    >
+      <Input v-bind="field" v-model="form.name" :placeholder="t('form.fullNamePlaceholder')" />
+    </FormField>
 
-      <form @submit.prevent="handleSubmit" class="space-y-4 mt-6 pb-6">
-        <div>
-          <label class="text-sm font-medium mb-1.5 block">{{ t('form.fullName') }}</label>
-          <Input
-            v-model="form.name"
-            :placeholder="t('form.fullNamePlaceholder')"
-            :class="shouldShowError('name', isSubmitted) ? 'border-destructive' : ''"
-          />
-          <p v-if="shouldShowError('name', isSubmitted)" class="text-xs text-destructive mt-1">
-            {{ getFieldError('name') }}
-          </p>
-        </div>
+    <LocationField v-model="form.location" :show-map="false" id-prefix="edit-attendee" />
 
-        <LocationField v-model="form.location" :show-map="false" id-prefix="edit-attendee" />
-
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="text-sm font-medium mb-1.5 block">{{ t('operators.readability') }}</label>
-            <Select v-model="form.readability">
-              <SelectTrigger class="w-full">
-                <SelectValue>{{ form.readability }}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="r in 5" :key="r" :value="r">{{ r }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <label class="text-sm font-medium mb-1.5 block">{{ t('operators.signal') }}</label>
-            <Select v-model="form.signalStrength">
-              <SelectTrigger class="w-full">
-                <SelectValue>{{ form.signalStrength }}</SelectValue>
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="s in 9" :key="s" :value="s">{{ s }}</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :disabled="isSubmitting">
-            <Check class="h-4 w-4 mr-2" />
-            {{ t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <div class="grid grid-cols-2 gap-4">
+      <FormField v-slot="{ field }" :label="t('operators.readability')">
+        <Select v-model="form.readability">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue>{{ form.readability }}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="r in 5" :key="r" :value="r">{{ r }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+      <FormField v-slot="{ field }" :label="t('operators.signal')">
+        <Select v-model="form.signalStrength">
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue>{{ form.signalStrength }}</SelectValue>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="s in 9" :key="s" :value="s">{{ s }}</SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+    </div>
+  </FormSheet>
 </template>

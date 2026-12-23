@@ -161,11 +161,11 @@ const formatDuration = (net: Net) => {
       <div class="flex items-start justify-between gap-4">
         <div class="flex items-center gap-2 min-w-0 flex-wrap">
           <span v-if="netStatus === 'active'" class="relative flex h-3 w-3 shrink-0" :title="t('netDetail.statusActive')">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75" />
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-green-500" />
+            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75" />
+            <span class="relative inline-flex rounded-full h-3 w-3 bg-success" />
           </span>
-          <span v-else-if="netStatus === 'pending'" class="relative flex h-3 w-3 shrink-0 rounded-full bg-blue-500" :title="t('netDetail.statusPending')" />
-          <span v-else-if="netStatus === 'cancelled'" class="relative flex h-3 w-3 shrink-0 rounded-full bg-amber-500" :title="t('netDetail.statusCancelled')" />
+          <span v-else-if="netStatus === 'pending'" class="relative flex h-3 w-3 shrink-0 rounded-full bg-info" :title="t('netDetail.statusPending')" />
+          <span v-else-if="netStatus === 'cancelled'" class="relative flex h-3 w-3 shrink-0 rounded-full bg-warning" :title="t('netDetail.statusCancelled')" />
           <span v-else class="relative flex h-3 w-3 shrink-0 rounded-full bg-muted-foreground" :title="t('netDetail.statusCompleted')" />
           <h1 class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</h1>
           <span class="text-lg text-muted-foreground shrink-0">· {{ statusLabel }}</span>

@@ -9,13 +9,13 @@ import { Input } from '@/components/ui/input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { LocationField } from '@/components/shared'
+import { FormField, LocationField, StatusBadge } from '@/components/shared'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { api } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
 import { debounce } from '@/lib/utils'
 import { useQthData } from '@/composables/useQthData'
-import { useAsyncStaleGuard } from '@/composables'
+import { useAsyncStaleGuard, useConfirm } from '@/composables'
 import { DEFAULT_COUNTRY, emptyLocation, toLocationPayload, type LocationValue } from '@/types/location'
 
 interface Operator {
@@ -74,6 +74,7 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { countries, citiesData, loadCountries, loadCities } = useQthData()
 const operatorSearchGuard = useAsyncStaleGuard()
+const confirm = useConfirm()
 
 const searchQuery = ref('')
 const suggestions = ref<Operator[]>([])
@@ -376,6 +377,7 @@ const handleClickOutside = (e: MouseEvent) => {
   }
 }
 
+// The browser only accepts its native prompt here; a custom dialog cannot block unloading.
 const handleBeforeUnload = (event: BeforeUnloadEvent) => {
   if (!hasPendingEntry.value) return
 
@@ -383,15 +385,17 @@ const handleBeforeUnload = (event: BeforeUnloadEvent) => {
   event.returnValue = ''
 }
 
-const confirmLeaveWithPendingEntry = () => {
+// The router waits for the promise, so the page stays until the user has answered.
+onBeforeRouteLeave(() => {
   if (!hasPendingEntry.value) return true
-  return window.confirm(t('netDetail.leaveAddAttendeeConfirm'))
-}
-
-onBeforeRouteLeave(() => confirmLeaveWithPendingEntry())
+  return confirm(t('netDetail.leaveAddAttendeeConfirm'))
+})
 
 const handleGlobalEntryHotkeys = (e: KeyboardEvent) => {
   if (!selectedEntry.value) return
+
+  // A confirmation is open: Escape and Enter answer it and must not clear or submit the entry.
+  if (document.querySelector('[role="alertdialog"]')) return
 
   // Skip if any select/combobox dropdown is open
   const dropdownOpen = document.querySelector('[data-slot="select-content"]') || document.querySelector('[role="listbox"]')
@@ -479,13 +483,9 @@ onUnmounted(() => {
                   <div class="flex-1 min-w-0">
                     <div class="font-semibold flex items-center gap-2">
                       {{ item.type === 'former' ? t('operators.didYouMean', { callSign: item.operator.callSign }) : formatOperatorCallSign(item.operator) }}
-                      <span
-                        v-if="item.operator.isBranchMember"
-                        class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-primary/20 text-primary"
-                        :title="t('netDetail.branchMemberTooltip')"
-                      >
+                      <StatusBadge v-if="item.operator.isBranchMember" tone="primary" :title="t('netDetail.branchMemberTooltip')">
                         {{ t('netDetail.branchMember') }}
-                      </span>
+                      </StatusBadge>
                     </div>
                     <div class="text-sm text-muted-foreground truncate">
                       {{ item.operator.fullName || item.operator.user?.fullName || '-' }}
@@ -502,13 +502,9 @@ onUnmounted(() => {
                   <div class="flex-1 min-w-0">
                     <div class="font-semibold flex items-center gap-2">
                       {{ formatOperatorCallSign(item.operator) }}
-                      <span
-                        v-if="item.operator.isBranchMember"
-                        class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-primary/20 text-primary"
-                        :title="t('netDetail.branchMemberTooltip')"
-                      >
+                      <StatusBadge v-if="item.operator.isBranchMember" tone="primary" :title="t('netDetail.branchMemberTooltip')">
                         {{ t('netDetail.branchMember') }}
-                      </span>
+                      </StatusBadge>
                     </div>
                     <div class="text-sm text-muted-foreground">{{ t('netDetail.alreadyAdded') }}</div>
                   </div>
@@ -521,15 +517,15 @@ onUnmounted(() => {
                   @click="createNewEntry"
                   class="w-full flex items-center gap-3 p-3 text-left border-t border-border transition-colors"
                   :class="{
-                    'bg-green-500/10': selectedIndex === index,
-                    'hover:bg-green-500/5': selectedIndex !== index
+                    'bg-success/10': selectedIndex === index,
+                    'hover:bg-success/5': selectedIndex !== index
                   }"
                 >
-                  <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
-                    <Plus class="h-4 w-4 text-green-500" />
+                  <div class="w-8 h-8 rounded-full bg-success/20 flex items-center justify-center">
+                    <Plus class="h-4 w-4 text-success-strong" />
                   </div>
                   <div class="flex-1">
-                    <div class="font-semibold text-green-500">{{ searchQuery.toUpperCase() }}</div>
+                    <div class="font-semibold text-success-strong">{{ searchQuery.toUpperCase() }}</div>
                     <div class="text-sm text-muted-foreground">{{ t('netDetail.createNew') }}</div>
                   </div>
                 </button>
@@ -557,14 +553,14 @@ onUnmounted(() => {
           <div>
             <div class="flex items-center gap-2">
               <div class="font-semibold">{{ selectedEntry.callSign }}</div>
-              <span class="inline-flex items-center rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">
+              <StatusBadge tone="primary">
                 {{ t('netDetail.addAttendeeOrderLabel', { order: nextAttendeeOrder }) }}
-              </span>
+              </StatusBadge>
             </div>
             <div v-if="!selectedEntry.isNew && selectedEntry.name" class="text-sm text-muted-foreground">
               {{ selectedEntry.name }}
             </div>
-            <div v-else-if="selectedEntry.isNew" class="text-xs text-green-600">
+            <div v-else-if="selectedEntry.isNew" class="text-xs text-success-strong">
               {{ t('netDetail.newOperator') }}
             </div>
           </div>
@@ -575,25 +571,23 @@ onUnmounted(() => {
       </div>
 
       <div v-if="selectedEntry.isNew" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <div>
-          <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('form.callSign') }}</label>
+        <FormField v-slot="{ field }" :label="t('form.callSign')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
           <Input
+            v-bind="field"
             :model-value="selectedEntry.callSign"
             class="uppercase bg-muted/50"
             readonly
             disabled
           />
-        </div>
-        <div data-name-input>
-          <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('form.fullName') }}</label>
-          <Input v-model="selectedEntry.name" />
-        </div>
+        </FormField>
+        <FormField data-name-input v-slot="{ field }" :label="t('form.fullName')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
+          <Input v-bind="field" v-model="selectedEntry.name" />
+        </FormField>
       </div>
 
-      <div v-else class="space-y-2">
-        <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('form.fullName') }}</label>
-        <Input v-model="selectedEntry.name" :placeholder="t('form.fullNamePlaceholder')" />
-      </div>
+      <FormField v-else v-slot="{ field }" :label="t('form.fullName')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
+        <Input v-bind="field" v-model="selectedEntry.name" :placeholder="t('form.fullNamePlaceholder')" />
+      </FormField>
 
       <LocationField
         :model-value="selectedEntry.location"
@@ -603,28 +597,26 @@ onUnmounted(() => {
       />
 
       <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-        <div>
-          <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('operators.readability') }}</label>
+        <FormField v-slot="{ field }" :label="t('operators.readability')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
           <Select v-model="selectedEntry.readability">
-            <SelectTrigger class="w-full">
+            <SelectTrigger v-bind="field" class="w-full">
               <SelectValue>{{ selectedEntry.readability }}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-for="r in 5" :key="r" :value="String(r)">{{ r }}</SelectItem>
             </SelectContent>
           </Select>
-        </div>
-        <div>
-          <label class="text-xs font-medium text-muted-foreground mb-1 block">{{ t('operators.signal') }}</label>
+        </FormField>
+        <FormField v-slot="{ field }" :label="t('operators.signal')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
           <Select v-model="selectedEntry.signalStrength">
-            <SelectTrigger class="w-full">
+            <SelectTrigger v-bind="field" class="w-full">
               <SelectValue>{{ selectedEntry.signalStrength }}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem v-for="s in 9" :key="s" :value="String(s)">{{ s }}</SelectItem>
             </SelectContent>
           </Select>
-        </div>
+        </FormField>
       </div>
 
       <div class="flex justify-end pt-2">
