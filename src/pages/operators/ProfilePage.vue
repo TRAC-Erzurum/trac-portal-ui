@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -538,6 +539,14 @@ async function loadPage() {
   fetchRecentNets()
 }
 
+const netFilters = computed(() => [
+  ...filterChip('branch', netsBranchFilter, 'all', (v) => approvedBranches.value.find((b) => b.id === v)?.name ?? ''),
+  ...filterChip('role', netsRoleFilter, 'all', (v) => t(v === 'managed' ? 'operators.managed' : 'operators.attended')),
+])
+const membershipFilters = computed(() => [
+  ...filterChip('role', membershipRoleFilter, 'all', (v) => t(`roles.${v}`)),
+])
+
 onMounted(loadPage)
 </script>
 
@@ -738,15 +747,15 @@ onMounted(loadPage)
         <section>
           <SectionHeader :icon="Radio" :title="t('operators.recentNets')" />
 
-          <FilterBar>
+          <FilterBar :filters="netFilters">
             <template #search>
-              <div class="grid w-full grid-cols-1 items-center gap-2 lg:w-1/2 lg:grid-cols-[2fr_1fr_1fr]">
                 <SearchInput
                   v-model="netsSearch"
                   :placeholder="t('nets.searchPlaceholder')"
                 />
-                <Select v-model="netsBranchFilter" class="w-full min-w-0">
-                  <SelectTrigger class="w-full">
+            </template>
+              <Select v-model="netsBranchFilter">
+                <SelectTrigger>
                     <SelectValue :placeholder="t('nets.branchFilter')" />
                   </SelectTrigger>
                   <SelectContent>
@@ -756,8 +765,8 @@ onMounted(loadPage)
                     </SelectItem>
                   </SelectContent>
                 </Select>
-                <Select v-model="netsRoleFilter" class="w-full min-w-0">
-                  <SelectTrigger class="w-full">
+              <Select v-model="netsRoleFilter">
+                <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -766,8 +775,6 @@ onMounted(loadPage)
                     <SelectItem value="attended">{{ t('operators.attended') }}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-            </template>
           </FilterBar>
 
           <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
@@ -924,15 +931,15 @@ onMounted(loadPage)
         <section v-if="operator">
           <SectionHeader :icon="Building2" :title="t('memberships.operatorBranches')" />
 
-          <FilterBar>
+          <FilterBar :filters="membershipFilters">
             <template #search>
-              <div class="grid w-full grid-cols-1 items-center gap-2 lg:w-1/2 lg:grid-cols-[1fr_160px]">
                 <SearchInput
                   v-model="membershipSearch"
                   :placeholder="t('memberships.searchPlaceholder')"
                 />
-                <Select v-model="membershipRoleFilter" class="w-full min-w-0">
-                  <SelectTrigger class="w-full">
+            </template>
+              <Select v-model="membershipRoleFilter">
+                <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -943,8 +950,6 @@ onMounted(loadPage)
                     <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-            </template>
           </FilterBar>
 
           <div v-if="isLoadingMemberships" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">

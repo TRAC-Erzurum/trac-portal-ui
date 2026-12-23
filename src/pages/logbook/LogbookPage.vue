@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -22,7 +23,7 @@ import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/typ
 import { Card } from '@/components/ui/card'
 
 const { t } = useI18n()
-const { dateTime } = useFormat()
+const { date, dateTime } = useFormat()
 const authStore = useAuthStore()
 
 const PAGE_SIZE = 20
@@ -142,27 +143,40 @@ async function handleDelete() {
     isDeleting.value = false
   }
 }
+
+const statusFilterLabels = {
+  UNCONFIRMED: 'logbook.filterUnconfirmed',
+  CONFIRMED: 'logbook.filterConfirmed',
+  NET: 'logbook.filterNet',
+  all: 'logbook.filterAll',
+} as const
+const dateChip = (prefix: string, value: string) => `${t(prefix)}: ${date(value)}`
+const activeFilters = computed(() => [
+  ...filterChip('from', fromDate, '', (v) => dateChip('logbook.from', v)),
+  ...filterChip('to', toDate, '', (v) => dateChip('logbook.to', v)),
+  ...filterChip('status', statusFilter, 'all', (v) => t(statusFilterLabels[v])),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.logbook')">
     <div class="space-y-4">
-      <FilterBar layout="inline">
+      <FilterBar :filters="activeFilters">
         <DateTimePicker
           id="logbook-from"
           v-model="fromDate"
           :prefix="t('logbook.from')"
-          class="w-full sm:w-52"
+          class="w-52"
         />
         <DateTimePicker
           id="logbook-to"
           v-model="toDate"
           :prefix="t('logbook.to')"
           :min-date="fromDate || undefined"
-          class="w-full sm:w-52"
+          class="w-52"
         />
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto sm:min-w-50" :aria-label="t('logbook.statusPrefix')">
+          <SelectTrigger :aria-label="t('logbook.statusPrefix')">
             <span class="flex min-w-0 items-center gap-1.5">
               <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
               <SelectValue />

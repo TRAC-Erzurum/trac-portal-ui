@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -358,6 +359,17 @@ function loadPage() {
   fetchMemberEquipment()
 }
 
+const categoryName = (id: string) => categoryOptions.value.find((o) => o.category.id === id)?.category.name ?? ''
+const statusName = (id: string) => statuses.value.find((o) => o.id === id)?.name ?? ''
+const branchFilters = computed(() => [
+  ...filterChip('category', branchCategoryFilter, 'all', categoryName),
+  ...filterChip('status', branchStatusFilter, 'all', statusName),
+])
+const memberFilters = computed(() => [
+  ...filterChip('category', memberCategoryFilter, 'all', categoryName),
+  ...filterChip('status', memberStatusFilter, 'all', statusName),
+])
+
 onMounted(loadPage)
 </script>
 
@@ -381,7 +393,7 @@ onMounted(loadPage)
       <section>
         <SectionHeader :icon="Building2" :title="t('inventory.branchInventory')" />
 
-        <FilterBar>
+        <FilterBar :filters="branchFilters">
           <template #search>
             <SearchInput
               v-model="branchSearch"
@@ -389,7 +401,7 @@ onMounted(loadPage)
             />
           </template>
           <Select v-model="branchCategoryFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allCategories')" />
             </SelectTrigger>
             <SelectContent>
@@ -404,7 +416,7 @@ onMounted(loadPage)
             </SelectContent>
           </Select>
           <Select v-model="branchStatusFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
@@ -466,7 +478,7 @@ onMounted(loadPage)
       <section>
         <SectionHeader :icon="Users" :title="t('inventory.memberEquipment')" />
 
-        <FilterBar class="lg:w-1/2">
+        <FilterBar :filters="memberFilters">
           <template #search>
             <SearchInput
               v-model="memberSearch"
@@ -474,7 +486,7 @@ onMounted(loadPage)
             />
           </template>
           <Select v-model="memberCategoryFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allCategories')" />
             </SelectTrigger>
             <SelectContent>
@@ -489,7 +501,7 @@ onMounted(loadPage)
             </SelectContent>
           </Select>
           <Select v-model="memberStatusFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+            <SelectTrigger>
               <SelectValue :placeholder="t('inventory.allStatuses')" />
             </SelectTrigger>
             <SelectContent>

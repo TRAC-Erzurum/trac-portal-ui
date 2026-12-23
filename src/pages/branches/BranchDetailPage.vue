@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -1013,6 +1014,16 @@ function loadPage() {
   fetchBranchEquipment()
 }
 
+const channelFilters = computed(() => [
+  ...filterChip('channelType', channelTypeFilter, 'all', (v) => t(`communicationChannels.${v}`)),
+])
+const memberFilters = computed(() => [
+  ...filterChip('memberRole', membersRoleFilter, 'all', (v) => t(`roles.${v}`)),
+])
+const netFilters = computed(() => [
+  ...filterChip('netStatus', netsStatusFilter, 'all', (v) => t(`nets.filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)),
+])
+
 onMounted(loadPage)
 </script>
 
@@ -1166,15 +1177,15 @@ onMounted(loadPage)
 
       <section>
         <SectionHeader :icon="TowerControl" :title="t('communicationChannels.title')" />
-        <FilterBar>
+        <FilterBar :filters="channelFilters">
           <template #search>
-            <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
               <SearchInput
                 v-model="channelSearch"
                 :placeholder="t('communicationChannels.searchPlaceholder')"
               />
-              <Select v-model="channelTypeFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
+          </template>
+            <Select v-model="channelTypeFilter">
+              <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1184,8 +1195,6 @@ onMounted(loadPage)
                   <SelectItem value="aprs">{{ t('communicationChannels.aprs') }}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-          </template>
           <template #actions>
             <Button
               v-if="canManage && branch.isActive"
@@ -1232,15 +1241,15 @@ onMounted(loadPage)
       <template v-if="isBranchMember">
         <section>
           <SectionHeader :icon="Users" :title="t('branches.members')" />
-          <FilterBar>
+          <FilterBar :filters="memberFilters">
             <template #search>
-              <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
                 <SearchInput
                   v-model="membersSearch"
                   :placeholder="t('operators.searchPlaceholder')"
                 />
-                <Select v-model="membersRoleFilter" class="w-full min-w-0">
-                  <SelectTrigger class="w-full">
+            </template>
+            <Select v-model="membersRoleFilter">
+              <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1251,8 +1260,6 @@ onMounted(loadPage)
                     <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-            </template>
             <template #actions>
               <Button
                 v-if="canManageMembers && !branch.isHeadquarters"
@@ -1379,15 +1386,15 @@ onMounted(loadPage)
           <SectionHeader heading-id="branch-nets-heading" :icon="Radio" :title="t('nets.nets')" class="mb-1" />
           <p class="text-xs text-muted-foreground">{{ t('nets.sessionsSectionSubtitle') }}</p>
         </div>
-        <FilterBar>
+        <FilterBar :filters="netFilters">
           <template #search>
-            <div class="grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
               <SearchInput
                 v-model="netsSearch"
                 :placeholder="t('nets.searchPlaceholder')"
               />
-              <Select v-model="netsStatusFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
+          </template>
+            <Select v-model="netsStatusFilter">
+              <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1398,8 +1405,6 @@ onMounted(loadPage)
                   <SelectItem value="cancelled">{{ t('nets.filterCancelled') }}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
-          </template>
           <template #actions>
             <Button
               v-if="canCreateNet && branch.isActive"

@@ -153,21 +153,27 @@ watch(includeInactive, handleFilterChange)
 onMounted(() => {
   fetchBranches()
 })
+
+const activeFilters = computed(() =>
+  includeInactive.value
+    ? [{ key: 'deleted', label: t('branches.showDeleted'), clear: toggleShowDeleted }]
+    : [],
+)
 </script>
 
 <template>
   <AppLayout :title="t('nav.branches')">
     <div class="space-y-4">
-      <FilterBar>
+      <FilterBar :filters="activeFilters">
         <template #search>
-          <div class="grid grid-cols-1 lg:grid-cols-[1fr_auto] gap-2 items-center">
             <SearchInput
               v-model="search"
               :placeholder="t('branches.searchPlaceholder')"
             />
+        </template>
             <div
               v-if="canCreate"
-              class="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer select-none w-full lg:w-auto min-w-0"
+          class="flex items-center gap-2 px-3 py-2 border rounded-md cursor-pointer select-none"
               @click="toggleShowDeleted"
             >
               <Checkbox
@@ -178,8 +184,6 @@ onMounted(() => {
                 {{ t('branches.showDeleted') }}
               </span>
             </div>
-          </div>
-        </template>
         <template #actions>
           <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
             <Plus class="size-4" />

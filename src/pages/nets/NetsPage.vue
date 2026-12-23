@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -390,17 +391,33 @@ onMounted(async () => {
   fetchNets()
   fetchSchedulers()
 })
+
+const dateFilterLabels = {
+  all: 'nets.dateAll',
+  week: 'nets.dateWeek',
+  month: 'nets.dateMonth',
+  '3months': 'nets.date3Months',
+} as const
+const branchFilterLabel = (value: string) =>
+  value === 'all'
+    ? t('nets.branchFilterAll')
+    : (availableBranches.value.find((b) => `branch:${b.id}` === value)?.name ?? '')
+const activeFilters = computed(() => [
+  ...filterChip('status', statusFilter, 'all', (v) => t(`nets.filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)),
+  ...filterChip('date', dateFilter, 'all', (v) => t(dateFilterLabels[v])),
+  ...filterChip('branch', branchFilter, 'my-branches', branchFilterLabel),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.nets')">
     <div class="space-y-4">
-      <FilterBar>
+      <FilterBar :filters="activeFilters">
         <template #search>
           <SearchInput v-model="search" :placeholder="t('nets.searchPlaceholder')" />
         </template>
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -412,7 +429,7 @@ onMounted(async () => {
           </SelectContent>
         </Select>
         <Select v-model="dateFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -423,7 +440,7 @@ onMounted(async () => {
           </SelectContent>
         </Select>
         <Select v-model="branchFilter" :disabled="isLoadingBranches">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
+          <SelectTrigger>
             <SelectValue :placeholder="t('nets.branchFilter')" />
           </SelectTrigger>
           <SelectContent>

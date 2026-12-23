@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Siren } from 'lucide-vue-next'
@@ -6,7 +7,7 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import CreateDisasterSheet from '@/components/disasters/CreateDisasterSheet.vue'
 import DisasterCard from '@/components/disasters/DisasterCard.vue'
 import DisasterCardSkeleton from '@/components/disasters/DisasterCardSkeleton.vue'
-import { EmptyState, LoadMoreButton, MobileFab, SectionHeader } from '@/components/shared'
+import { EmptyState, FilterBar, LoadMoreButton, MobileFab, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -94,12 +95,16 @@ watch(statusTab, () => {
 onMounted(() => {
   fetchDisasters()
 })
+
+const activeFilters = computed(() => [
+  ...filterChip('status', statusTab, 'active', () => t('disaster.archivedTab')),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.disasters')">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
+      <FilterBar :filters="activeFilters">
         <SegmentedControl
           v-model="statusTab"
           :options="[
@@ -107,20 +112,14 @@ onMounted(() => {
             { value: 'archived', label: t('disaster.archivedTab') },
           ]"
           :aria-label="t('disaster.statusTabsAria')"
-          class="w-auto self-start"
         />
-        <div v-if="canCreate" class="hidden lg:flex">
-          <Button
-            v-if="canCreate"
-            variant="default"
-            class="hidden lg:inline-flex"
-            @click="showCreateSheet = true"
-          >
+        <template v-if="canCreate" #actions>
+          <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
             <Plus class="size-4" />
             {{ t('disaster.create') }}
           </Button>
-        </div>
-      </div>
+        </template>
+      </FilterBar>
 
       <Separator class="my-8" />
 

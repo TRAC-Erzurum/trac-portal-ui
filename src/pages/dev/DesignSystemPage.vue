@@ -623,7 +623,7 @@ async function askTwice() {
       <FilterBar>
         <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
         <Select v-for="n in 2" :key="n" v-model="select">
-          <SelectTrigger class="w-full min-w-30 flex-1 sm:w-auto" aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
         <template #actions>
@@ -631,10 +631,10 @@ async function askTwice() {
         </template>
       </FilterBar>
       <p class="mb-2 text-xs text-muted-foreground">inline</p>
-      <FilterBar layout="inline">
+      <FilterBar>
         <template #search><SearchInput v-model="text" placeholder="Ara..." /></template>
         <Select v-model="select">
-          <SelectTrigger class="flex-1 sm:w-45 sm:flex-none" aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
       </FilterBar>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { filterChip } from '@/lib/filters'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables'
 import { Plus, Trophy } from 'lucide-vue-next'
@@ -132,15 +133,27 @@ const timeLeft = (end?: string | null): string => {
   return t('contests.durationMinutes', { minutes })
 }
 
+watch([statusTab, organizerFilter], applyFilter)
+
 onMounted(() => {
   loadContests()
 })
+
+const organizerName = (id: string) => {
+  const organizer = organizers.value.find((o) => o.id === id)
+  if (!organizer) return ''
+  return organizer.isHeadquarters ? t('contests.headquarters') : organizer.name
+}
+const activeFilters = computed(() => [
+  ...filterChip('status', statusTab, 'active', (v) => t(v === 'past' ? 'contests.tabPast' : 'contests.tabUpcoming')),
+  ...filterChip('organizer', organizerFilter, ALL_ORGANIZERS, organizerName),
+])
 </script>
 
 <template>
   <AppLayout :title="t('nav.contests')">
     <div class="space-y-4">
-      <FilterBar layout="inline">
+      <FilterBar :filters="activeFilters">
         <SegmentedControl
           :model-value="statusTab"
           :options="[
@@ -149,11 +162,10 @@ onMounted(() => {
             { value: 'past', label: t('contests.tabPast') },
           ]"
           :aria-label="t('contests.tabsAria')"
-          class="w-full sm:w-auto"
-          @update:model-value="(v) => { statusTab = v; applyFilter() }"
+          @update:model-value="(v) => (statusTab = v)"
         />
-        <Select v-model="organizerFilter" @update:model-value="applyFilter()">
-          <SelectTrigger class="w-full sm:w-55">
+        <Select v-model="organizerFilter">
+          <SelectTrigger>
             <SelectValue :placeholder="t('contests.allOrganizers')" />
           </SelectTrigger>
           <SelectContent>
