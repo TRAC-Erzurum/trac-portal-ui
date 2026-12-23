@@ -27,13 +27,13 @@ const detailLink = computed(() => `/branches/${props.branchId}`)
 <template>
   <Card class="w-full">
     <div class="flex items-center gap-3 flex-1 min-w-0">
-      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-        <Building2 class="h-5 w-5" />
+      <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+        <Building2 class="size-5" />
       </div>
       <div class="min-w-0 flex-1">
         <RouterLink
           :to="detailLink"
-          class="block truncate rounded-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="block truncate rounded-md font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           {{ branchName }}
         </RouterLink>
@@ -46,7 +46,7 @@ const detailLink = computed(() => `/branches/${props.branchId}`)
       <slot name="actions" />
       <Button as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
-          <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+          <ChevronRight class="size-3.5 mr-1.5" />
           {{ t('common.detail') }}
         </RouterLink>
       </Button>

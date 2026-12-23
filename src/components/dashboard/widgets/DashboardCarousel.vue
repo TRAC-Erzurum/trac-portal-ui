@@ -236,7 +236,7 @@ onUnmounted(() => {
 <template>
   <DashboardWidget :icon="icon" :title="title" :action="{ to, text: buttonText }">
     <div class="flex-1 min-h-0 flex flex-col items-center justify-center p-3">
-      <div v-if="isLoading" class="h-full min-h-[160px] flex items-center justify-center text-sm text-muted-foreground">
+      <div v-if="isLoading" class="h-full min-h-40 flex items-center justify-center text-sm text-muted-foreground">
         <slot name="loading">
           {{ t('common.loading') }}
         </slot>
@@ -259,11 +259,11 @@ onUnmounted(() => {
               type="button"
               variant="outline"
               size="sm"
-              class="h-9 w-9 p-0 rounded-full bg-background/90 shadow-sm"
+              class="size-9 p-0 rounded-full bg-background/90 shadow-md"
               :aria-label="t('dashboard.carouselPrev')"
               @click="scrollPrev"
             >
-              <ChevronLeft class="h-4 w-4" />
+              <ChevronLeft class="size-4" />
             </Button>
           </div>
           <div v-if="hasCarousel" class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 -mr-1">
@@ -271,16 +271,16 @@ onUnmounted(() => {
               type="button"
               variant="outline"
               size="sm"
-              class="h-9 w-9 p-0 rounded-full bg-background/90 shadow-sm"
+              class="size-9 p-0 rounded-full bg-background/90 shadow-md"
               :aria-label="t('dashboard.carouselNext')"
               @click="scrollNext"
             >
-              <ChevronRight class="h-4 w-4" />
+              <ChevronRight class="size-4" />
             </Button>
           </div>
 
           <div
-            class="overflow-hidden rounded-xl touch-pan-y"
+            class="overflow-hidden rounded-lg touch-pan-y"
             @pointerdown="onSwipeStart"
             @pointermove="onSwipeMove"
             @pointerup="onSwipeEnd"
@@ -317,7 +317,7 @@ onUnmounted(() => {
           v-for="(_, idx) in carouselItems"
           :key="idx"
           type="button"
-          class="h-2 w-2 min-h-2 min-w-2 rounded-full transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
+          class="size-2 min-h-2 min-w-2 rounded-full transition-colors duration-300 ease-out focus:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0"
           :class="idx === selectedIndex ? 'bg-primary' : 'bg-muted-foreground/40'"
           :aria-label="t('dashboard.carouselSlide', { current: idx + 1, total: carouselItems.length })"
           :aria-selected="idx === selectedIndex"

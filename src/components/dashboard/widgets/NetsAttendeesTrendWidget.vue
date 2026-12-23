@@ -108,10 +108,9 @@ const chartOption = computed(() => {
     :loading="loading"
     :error="error"
     :icon="TrendingUp"
+    :height="data.length ? 'md' : undefined"
   >
-    <div v-if="data.length" class="w-full min-h-[200px] h-[220px] sm:h-[240px]">
-      <VChart class="h-full w-full" :option="chartOption" autoresize />
-    </div>
+    <VChart v-if="data.length" class="size-full" :option="chartOption" autoresize />
     <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

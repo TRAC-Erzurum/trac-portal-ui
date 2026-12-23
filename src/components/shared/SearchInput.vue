@@ -25,7 +25,7 @@ function clear() {
 
 <template>
   <div class="relative min-w-0 w-full">
-    <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+    <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
     <Input
       :model-value="modelValue"
       :placeholder="placeholder"
@@ -36,11 +36,11 @@ function clear() {
     <button
       v-if="modelValue"
       type="button"
-      class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       :aria-label="t('common.clear')"
       @click="clear"
     >
-      <X class="h-4 w-4" />
+      <X class="size-4" />
     </button>
   </div>
 </template>

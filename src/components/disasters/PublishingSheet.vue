@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Check, RefreshCw, RotateCcw, X } from 'lucide-vue-next'
-import { EmptyState, FormField, LoadMoreButton, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -231,7 +231,7 @@ function statusLabel(item: PublicationHistoryItem): string {
 
       <div v-else class="space-y-8 py-4 px-1">
         <form class="space-y-5" @submit.prevent="save">
-          <h3 class="text-base font-semibold">{{ t('publishing.settings.title') }}</h3>
+          <SectionHeader size="sm" :title="t('publishing.settings.title')" class="mb-0" />
 
           <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')">
             <Input v-bind="field" v-model="name" maxlength="200" required />
@@ -278,24 +278,25 @@ function statusLabel(item: PublicationHistoryItem): string {
 
           <div class="trac-sheet-actions">
             <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-              <X class="h-4 w-4 mr-2" />
+              <X class="size-4 mr-2" />
               {{ t('common.cancel') }}
             </Button>
             <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isSaving">
-              <Check class="h-4 w-4 mr-2" />
+              <Check class="size-4 mr-2" />
               {{ isSaving ? t('common.loading') : t('common.save') }}
             </Button>
           </div>
         </form>
 
         <section v-if="hasTarget" class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-semibold">{{ t('publishing.history.title') }}</h3>
-            <Button type="button" variant="outline" size="sm" :disabled="!canSend || isSyncing" @click="syncAll">
-              <RefreshCw class="h-4 w-4 mr-2" :class="{ 'animate-spin': isSyncing }" />
-              {{ t('publishing.history.syncAll') }}
-            </Button>
-          </div>
+          <SectionHeader size="sm" :title="t('publishing.history.title')" class="mb-0">
+            <template #actions>
+              <Button type="button" variant="outline" size="sm" :disabled="!canSend || isSyncing" @click="syncAll">
+                <RefreshCw class="size-4 mr-2" :class="{ 'animate-spin': isSyncing }" />
+                {{ t('publishing.history.syncAll') }}
+              </Button>
+            </template>
+          </SectionHeader>
           <p class="text-xs text-muted-foreground">{{ t('publishing.history.syncHint') }}</p>
           <p v-if="!canSend" class="text-xs text-muted-foreground">{{ t('publishing.history.needsEnabled') }}</p>
 
@@ -335,7 +336,7 @@ function statusLabel(item: PublicationHistoryItem): string {
                   :disabled="!canSend || retryingId === item.id"
                   @click="retryOne(item)"
                 >
-                  <RotateCcw class="h-4 w-4 mr-2" />
+                  <RotateCcw class="size-4 mr-2" />
                   {{ t('publishing.history.retry') }}
                 </Button>
               </div>

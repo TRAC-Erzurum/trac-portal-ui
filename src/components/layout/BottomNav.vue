@@ -54,7 +54,7 @@ function handleNavClick(item: { route: string; restricted: boolean }, event: Eve
               : 'text-muted-foreground'
         ]"
       >
-        <component :is="item.icon" class="h-5 w-5" />
+        <component :is="item.icon" class="size-5" />
         <span class="text-xs mt-1">{{ item.label }}</span>
       </a>
     </div>

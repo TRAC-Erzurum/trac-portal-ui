@@ -298,12 +298,12 @@ function openTutorial(channel: CommunicationChannel) {
 const renderMarkdown = (content: string) => {
   if (!content) return ''
   return content
-    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-semibold mt-3 mb-1">$1</h3>')
-    .replace(/^## (.+)$/gm, '<h2 class="text-base font-semibold mt-4 mb-1">$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h3>')
+    .replace(/^## (.+)$/gm, '<h2 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h2>')
     .replace(/^# (.+)$/gm, '<h1 class="text-lg font-bold mt-4 mb-2">$1</h1>')
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded text-xs">$1</code>')
+    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
     .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener" class="text-primary underline">$1</a>')
     .replace(/^- (.+)$/gm, '<li class="ml-4 leading-relaxed">$1</li>')
     .replace(/\n\n/g, '</p><p class="mt-2">')
@@ -330,7 +330,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -344,7 +344,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -354,7 +354,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -423,7 +423,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -437,7 +437,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -447,7 +447,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

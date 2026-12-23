@@ -94,11 +94,11 @@ function getCategoryPhotoUrl(category: Category): string | null {
       >
         <button
           v-if="category.children && category.children.length > 0"
-          class="p-0.5 rounded hover:bg-accent"
+          class="p-0.5 rounded-md hover:bg-accent"
           :aria-label="isExpanded(category.id) ? t('common.close') : t('common.detail')"
         >
-          <ChevronDown v-if="isExpanded(category.id)" class="h-4 w-4 text-muted-foreground" />
-          <ChevronRight v-else class="h-4 w-4 text-muted-foreground" />
+          <ChevronDown v-if="isExpanded(category.id)" class="size-4 text-muted-foreground" />
+          <ChevronRight v-else class="size-4 text-muted-foreground" />
         </button>
         <div v-else class="w-5" />
 
@@ -106,11 +106,11 @@ function getCategoryPhotoUrl(category: Category): string | null {
           v-if="getCategoryPhotoUrl(category)"
           :src="getCategoryPhotoUrl(category)!"
           :alt="category.name"
-          class="h-8 w-8 object-cover rounded-md flex-shrink-0 border"
+          class="size-8 object-cover rounded-md flex-shrink-0 border"
         />
         <FolderOpen
           v-else
-          class="h-4 w-4 text-muted-foreground flex-shrink-0"
+          class="size-4 text-muted-foreground flex-shrink-0"
           :aria-hidden="true"
         />
 
@@ -131,20 +131,20 @@ function getCategoryPhotoUrl(category: Category): string | null {
           <Button
             variant="outline"
             size="sm"
-            class="h-7 w-7 p-0"
+            class="size-7 p-0"
             @click.stop="emit('edit', category)"
             :aria-label="t('inventory.editCategory')"
           >
-            <Edit class="h-3 w-3" />
+            <Edit class="size-3.5" />
           </Button>
           <Button
             variant="outline"
             size="sm"
-            class="h-7 w-7 p-0 trac-btn-destructive-outlined"
+            class="size-7 p-0 trac-btn-destructive-outlined"
             @click.stop="emit('delete', category)"
             :aria-label="t('inventory.deleteCategory')"
           >
-            <Trash2 class="h-3 w-3" />
+            <Trash2 class="size-3.5" />
           </Button>
         </div>
       </div>

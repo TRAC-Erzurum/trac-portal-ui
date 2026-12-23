@@ -203,7 +203,7 @@ onMounted(async () => {
       <img
         :src="imageUrl"
         alt=""
-        class="absolute inset-0 w-full h-full object-cover object-center blur-[2px] opacity-95"
+        class="absolute inset-0 size-full object-cover object-center blur-[2px] opacity-95"
         aria-hidden="true"
       />
       <div class="relative z-10 flex flex-col sm:flex-row items-center gap-3">
@@ -213,7 +213,7 @@ onMounted(async () => {
           class="gap-2 bg-background"
           @click="shareBlob"
         >
-          <Share2 class="h-4 w-4" />
+          <Share2 class="size-4" />
           {{ t("netDetail.share") }}
         </Button>
         <Button
@@ -222,7 +222,7 @@ onMounted(async () => {
           class="gap-2 bg-background"
           @click="downloadBlob"
         >
-          <Download class="h-4 w-4" />
+          <Download class="size-4" />
           {{ t("netDetail.shareReportDownload") }}
         </Button>
       </div>

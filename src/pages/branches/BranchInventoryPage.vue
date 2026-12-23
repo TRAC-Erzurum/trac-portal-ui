@@ -375,7 +375,7 @@ onMounted(() => {
             />
           </template>
           <Select v-model="branchCategoryFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
               <SelectValue :placeholder="t('inventory.allCategories')" />
             </SelectTrigger>
             <SelectContent>
@@ -390,7 +390,7 @@ onMounted(() => {
             </SelectContent>
           </Select>
           <Select v-model="branchStatusFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
               <SelectValue :placeholder="t('inventory.allStatuses')" />
             </SelectTrigger>
             <SelectContent>
@@ -407,7 +407,7 @@ onMounted(() => {
               class="trac-page-action-btn"
               @click="showCreateSheet = true"
             >
-              <Plus class="h-4 w-4" />
+              <Plus class="size-4" />
               {{ t('inventory.addEquipment') }}
             </Button>
           </template>
@@ -459,7 +459,7 @@ onMounted(() => {
             />
           </template>
           <Select v-model="memberCategoryFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
               <SelectValue :placeholder="t('inventory.allCategories')" />
             </SelectTrigger>
             <SelectContent>
@@ -474,7 +474,7 @@ onMounted(() => {
             </SelectContent>
           </Select>
           <Select v-model="memberStatusFilter">
-            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
               <SelectValue :placeholder="t('inventory.allStatuses')" />
             </SelectTrigger>
             <SelectContent>

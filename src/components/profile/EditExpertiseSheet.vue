@@ -97,7 +97,7 @@ async function handleSubmit() {
   >
     <!-- Expertise Areas -->
     <FormField v-slot="{ field }" :label="t('account.expertiseAreas')" label-class="text-base font-semibold" class="space-y-4">
-      <div class="flex flex-wrap gap-2 min-h-[40px] p-2 border rounded-md bg-muted/30">
+      <div class="flex flex-wrap gap-2 min-h-10 p-2 border rounded-md bg-muted/30">
         <div
           v-for="(area, idx) in expertiseAreas"
           :key="idx"
@@ -112,7 +112,7 @@ async function handleSubmit() {
             :aria-label="t('common.delete')"
             @click="removeExpertise(idx)"
           >
-            <X class="h-3 w-3" />
+            <X class="size-3.5" />
           </Button>
         </div>
         <p v-if="!expertiseAreas.length" class="text-sm text-muted-foreground italic px-1">
@@ -128,7 +128,7 @@ async function handleSubmit() {
           @keyup.enter.prevent="addExpertise"
         />
         <Button type="button" variant="outline" size="sm" @click="addExpertise">
-          <Plus class="h-4 w-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('account.addExpertiseArea') }}
         </Button>
       </div>
@@ -146,7 +146,7 @@ async function handleSubmit() {
             :aria-label="t('common.delete')"
             @click="removeTraining(index)"
           >
-            <Trash2 class="w-4 h-4" />
+            <Trash2 class="size-4" />
           </Button>
 
           <div class="space-y-4 pr-8">
@@ -166,7 +166,7 @@ async function handleSubmit() {
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed" @click="addTraining">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('account.addTraining') }}
         </Button>
       </div>

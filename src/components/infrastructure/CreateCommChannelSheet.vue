@@ -204,7 +204,7 @@ async function handleSubmit() {
                 class="rounded-md p-2"
                 :class="type === opt.value ? opt.iconActiveClass : 'bg-muted text-muted-foreground'"
               >
-                <component :is="opt.icon" class="h-4 w-4" />
+                <component :is="opt.icon" class="size-4" />
               </div>
               <span class="text-sm font-medium">{{ t(`communicationChannels.types.${opt.value}`) }}</span>
             </button>

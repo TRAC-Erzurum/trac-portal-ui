@@ -212,7 +212,7 @@ function close() {
 
 <template>
   <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-[640px] flex flex-col h-full">
+    <SheetContent class="sm:max-w-160 flex flex-col h-full">
       <SheetHeader class="px-6 py-4 border-b">
         <SheetTitle>{{ t('attendeeImport.title') }}</SheetTitle>
         <SheetDescription>
@@ -237,11 +237,11 @@ function close() {
             :disabled="isImporting"
             @click="fileInput?.click()"
           >
-            <Upload class="h-4 w-4" aria-hidden="true" />
+            <Upload class="size-4" aria-hidden="true" />
             {{ t('attendeeImport.selectFile') }}
           </Button>
           <p v-if="selectedFileName" class="flex items-center gap-2 text-sm font-medium">
-            <FileType class="h-4 w-4" aria-hidden="true" />
+            <FileType class="size-4" aria-hidden="true" />
             {{ selectedFileName }}
           </p>
           <p v-if="isParsing" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
@@ -260,7 +260,7 @@ function close() {
           </div>
 
           <div class="space-y-3">
-            <SectionHeader class="mb-0" :title="t('attendeeImport.mappingTitle')" />
+            <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.mappingTitle')" />
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <FormField
                 v-for="column in ATTENDEE_IMPORT_FIELDS"
@@ -292,7 +292,7 @@ function close() {
 
         <!-- Preview -->
         <div v-if="hasValidRows && !result" class="space-y-3 pt-4 border-t">
-          <SectionHeader class="mb-0" :title="t('attendeeImport.previewTitle')" />
+          <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.previewTitle')" />
           <p class="text-sm">{{ t('attendeeImport.rowCount', { count: rows.length }) }}</p>
           <div class="max-h-72 overflow-auto border rounded-md">
             <table class="w-full text-xs text-left">
@@ -322,12 +322,12 @@ function close() {
 
         <!-- Result -->
         <div v-if="result" role="status" class="space-y-3 pt-4 border-t">
-          <SectionHeader class="mb-0" :title="t('attendeeImport.resultTitle')" />
+          <SectionHeader size="sm" class="mb-0" :title="t('attendeeImport.resultTitle')" />
           <p class="text-sm font-medium">
             {{ t('attendeeImport.resultSummary', { added: result.added, skipped: result.skipped.length }) }}
           </p>
           <div v-if="result.skipped.length > 0" class="space-y-2">
-            <SectionHeader as="h4" class="mb-0" :title="t('attendeeImport.skippedTitle')" />
+            <SectionHeader size="sm" as="h4" class="mb-0" :title="t('attendeeImport.skippedTitle')" />
             <div class="max-h-72 overflow-auto border rounded-md">
               <table class="w-full text-xs text-left">
                 <thead class="bg-muted sticky top-0">
@@ -353,7 +353,7 @@ function close() {
       <SheetFooter class="px-6 py-4 border-t trac-sheet-actions">
         <div class="flex w-full justify-end gap-3">
           <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isImporting" @click="close">
-            <X class="h-4 w-4 mr-2" aria-hidden="true" />
+            <X class="size-4 mr-2" aria-hidden="true" />
             {{ t('common.close') }}
           </Button>
           <Button
@@ -363,8 +363,8 @@ function close() {
             :disabled="!hasValidRows || isImporting || !!result"
             @click="handleImport"
           >
-            <Loader2 v-if="isImporting" class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-            <Upload v-else class="mr-2 h-4 w-4" aria-hidden="true" />
+            <Loader2 v-if="isImporting" class="mr-2 size-4 animate-spin" aria-hidden="true" />
+            <Upload v-else class="mr-2 size-4" aria-hidden="true" />
             {{ isImporting ? t('attendeeImport.importing') : t('attendeeImport.import') }}
           </Button>
         </div>

@@ -236,7 +236,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         :class="iconBgClasses"
         aria-hidden="true"
       >
-        <component :is="typeIcon" class="h-4 w-4" />
+        <component :is="typeIcon" class="size-4" />
       </div>
 
       <div class="flex-1 min-w-0 flex flex-col gap-2 min-h-0 overflow-hidden">
@@ -251,7 +251,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
               class="inline-flex items-center gap-1 text-xs font-normal text-muted-foreground/90"
               :title="t('communicationChannels.brand')"
             >
-              <Tag class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Tag class="size-3.5 shrink-0" aria-hidden="true" />
               <span>{{ c.brand.trim() }}</span>
             </span>
           </p>
@@ -323,7 +323,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         </div>
 
         <!-- 2) Description (separator before section) -->
-        <Separator v-if="displayDescription" class="my-1 h-px bg-border/50" />
+        <Separator v-if="displayDescription" class="my-1" />
         <p
           v-if="displayDescription"
           class="text-xs text-muted-foreground leading-relaxed break-words whitespace-pre-wrap"
@@ -333,20 +333,20 @@ const showActions = computed(() => c.value.isActive || props.canManage)
 
         <!-- 3) Location – block (separator + content) at bottom; space grows before it -->
         <div v-if="hasLocation" class="mt-auto flex flex-col pb-0.5">
-          <Separator class="my-1 h-px bg-border/50" />
+          <Separator class="my-1" />
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <template v-if="locationParts.length > 0">
               <button
                 v-if="mapLocatorUrl"
                 type="button"
-                class="inline-flex items-center gap-1 hover:text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                class="inline-flex items-center gap-1 hover:text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
                 @click.stop="openMap"
               >
-                <MapPin class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{{ locationParts.join(', ') }}</span>
               </button>
               <span v-else class="inline-flex items-center gap-1">
-                <MapPin class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{{ locationParts.join(', ') }}</span>
               </span>
             </template>
@@ -354,7 +354,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
               v-if="c.altitude != null"
               class="inline-flex items-center gap-1"
             >
-              <Mountain class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <Mountain class="size-3.5 shrink-0" aria-hidden="true" />
               <span>{{ c.altitude }} m</span>
             </span>
           </div>
@@ -367,16 +367,16 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         v-if="c.isActive"
         variant="outline"
         size="icon"
-        class="h-7 w-7 shrink-0"
+        class="size-7 shrink-0"
         :title="t('communicationChannels.howToConnect')"
         @click.stop="emit('openTutorial', c)"
       >
-        <BookOpen class="h-3.5 w-3.5" aria-hidden="true" />
+        <BookOpen class="size-3.5" aria-hidden="true" />
       </Button>
       <div v-else class="w-7" aria-hidden="true" />
       <div v-if="canManage" class="flex items-center justify-end gap-1 flex-wrap">
         <Button variant="outline" size="sm" class="h-7 px-2 text-xs" @click.stop="emit('edit', c)">
-          <Edit class="h-3.5 w-3.5 mr-1.5" />
+          <Edit class="size-3.5 mr-1.5" />
           {{ t('common.edit') }}
         </Button>
         <Button
@@ -385,8 +385,8 @@ const showActions = computed(() => c.value.isActive || props.canManage)
           class="h-7 px-2 text-xs"
           @click.stop="emit('toggleStatus', c)"
         >
-          <Power v-if="c.isActive" class="h-3.5 w-3.5 mr-1.5" />
-          <PowerOff v-else class="h-3.5 w-3.5 mr-1.5" />
+          <Power v-if="c.isActive" class="size-3.5 mr-1.5" />
+          <PowerOff v-else class="size-3.5 mr-1.5" />
           {{ c.isActive ? t('communicationChannels.deactivate') : t('communicationChannels.activate') }}
         </Button>
         <Button
@@ -395,7 +395,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
           class="h-7 px-2 text-xs trac-btn-destructive-outlined"
           @click.stop="emit('delete', c)"
         >
-          <Trash2 class="h-3.5 w-3.5 mr-1.5" />
+          <Trash2 class="size-3.5 mr-1.5" />
           {{ t('common.delete') }}
         </Button>
       </div>

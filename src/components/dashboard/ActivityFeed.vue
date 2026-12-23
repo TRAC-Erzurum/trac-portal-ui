@@ -95,14 +95,14 @@ const getActivityText = (activity: Activity) => {
 </script>
 
 <template>
-  <section class="flex h-[310px] max-h-[310px] flex-col min-h-0 shrink-0">
-    <SectionHeader class="shrink-0" :icon="ActivityIcon" :title="t('dashboard.recentActivity')" />
+  <section class="flex h-77.5 max-h-77.5 flex-col min-h-0 shrink-0">
+    <SectionHeader size="sm" class="shrink-0" :icon="ActivityIcon" :title="t('dashboard.recentActivity')" />
     
     <div v-if="isLoading" class="space-y-3 shrink-0">
       <div v-for="i in 3" :key="i" class="flex items-center gap-3">
-        <div class="h-2 w-2 bg-muted rounded-full" />
-        <div class="h-4 flex-1 bg-muted animate-pulse rounded" />
-        <div class="h-4 w-16 bg-muted animate-pulse rounded" />
+        <div class="size-2 bg-muted rounded-full" />
+        <div class="h-4 flex-1 bg-muted animate-pulse rounded-md" />
+        <div class="h-4 w-16 bg-muted animate-pulse rounded-md" />
       </div>
     </div>
     
@@ -119,7 +119,7 @@ const getActivityText = (activity: Activity) => {
         >
           <component
             :is="getActivityIcon(activity.type)"
-            class="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5"
+            class="size-4 text-muted-foreground flex-shrink-0 mt-0.5"
           />
           <div class="flex-1 min-w-0">
             <p class="text-sm leading-snug">{{ getActivityText(activity) }}</p>
@@ -128,8 +128,8 @@ const getActivityText = (activity: Activity) => {
         </div>
 
         <div v-if="isLoadingMore" class="flex items-center gap-3 py-2">
-          <div class="h-4 w-4 bg-muted animate-pulse rounded" />
-          <div class="h-4 flex-1 bg-muted animate-pulse rounded" />
+          <div class="size-4 bg-muted animate-pulse rounded-md" />
+          <div class="h-4 flex-1 bg-muted animate-pulse rounded-md" />
         </div>
 
         <LoadMoreButton

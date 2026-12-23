@@ -18,6 +18,6 @@ const delegatedProps = reactiveOmit(props, "class")
     v-bind="delegatedProps"
     :class="cn('bg-muted flex size-full items-center justify-center rounded-full overflow-hidden', props.class)"
   >
-    <img :src="defaultAvatarSrc" alt="" class="h-full w-full object-cover" />
+    <img :src="defaultAvatarSrc" alt="" class="size-full object-cover" />
   </AvatarFallback>
 </template>

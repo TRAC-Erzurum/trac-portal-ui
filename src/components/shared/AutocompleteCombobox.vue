@@ -181,14 +181,14 @@ onBeforeUnmount(() => {
         :aria-invalid="ariaInvalid"
         :aria-required="ariaRequired"
         :aria-controls="id ? `${id}-listbox` : undefined"
-        :class="cn('border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-9 w-full min-w-0 rounded-md border bg-transparent pl-3 pr-9 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm', props.class)"
+        :class="cn('border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-9 w-full min-w-0 rounded-md border bg-transparent pl-3 pr-9 py-1 text-base transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm', props.class)"
         @input="onInput"
         @focus="onFocus"
         @blur="onBlur"
         @keydown="onKeydown"
       />
       <ChevronDown
-        class="pointer-events-none absolute right-2 top-1/2 h-4 w-4 -translate-y-1/2 shrink-0 opacity-50"
+        class="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 shrink-0 opacity-50"
         aria-hidden
       />
     </div>
@@ -203,7 +203,7 @@ onBeforeUnmount(() => {
         :key="opt"
         role="option"
         :aria-selected="idx === highlightedIndex"
-        class="relative flex cursor-pointer select-none items-center rounded-sm px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground"
+        class="relative flex cursor-pointer select-none items-center rounded-md px-3 py-2 text-sm outline-none hover:bg-accent hover:text-accent-foreground"
         :class="{ 'bg-accent text-accent-foreground': idx === highlightedIndex }"
         @mousedown.prevent="handleOptionClick(opt)"
       >

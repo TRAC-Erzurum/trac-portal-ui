@@ -114,7 +114,7 @@ function cancel() {
               :disabled="props.submitting"
               @click="cancel"
             >
-              <X class="mr-2 h-4 w-4" aria-hidden="true" />
+              <X class="mr-2 size-4" aria-hidden="true" />
               {{ props.cancelLabel ?? t('common.cancel') }}
             </Button>
             <Button
@@ -123,7 +123,7 @@ function cancel() {
               :disabled="props.submitting || props.submitDisabled"
               :aria-busy="props.submitting || undefined"
             >
-              <Check class="mr-2 h-4 w-4" aria-hidden="true" />
+              <Check class="mr-2 size-4" aria-hidden="true" />
               {{ props.submitting ? (props.submittingLabel ?? t('common.saving')) : (props.submitLabel ?? t('common.save')) }}
             </Button>
           </slot>

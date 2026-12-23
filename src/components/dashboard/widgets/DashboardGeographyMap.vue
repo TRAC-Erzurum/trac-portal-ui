@@ -312,7 +312,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="rounded-lg overflow-hidden border w-full min-h-[220px] sm:min-h-[320px] h-[38vh] sm:h-[min(62vh,560px)] bg-muted/20 relative">
+  <div class="rounded-lg overflow-hidden border w-full min-h-55 sm:min-h-80 h-[38vh] sm:h-[min(62vh,560px)] bg-muted/20 relative">
     <div
       v-if="loading"
       class="absolute inset-0 z-[2] flex items-center justify-center text-sm text-muted-foreground bg-background/60 backdrop-blur-[1px]"
@@ -324,7 +324,7 @@ onUnmounted(() => {
       :use-global-leaflet="true"
       :center="TURKEY_CENTER"
       :zoom="TURKEY_INIT_ZOOM"
-      class="h-full w-full min-h-[220px] sm:min-h-[320px] rounded-lg z-0"
+      class="size-full min-h-55 sm:min-h-80 rounded-lg z-0"
       :options="{
         zoomControl: false,
         dragging: false,
@@ -413,7 +413,7 @@ onUnmounted(() => {
   background: var(--background);
   color: var(--foreground);
   padding: 0.375rem 0.625rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 
 :deep(.compact-popup-title) {

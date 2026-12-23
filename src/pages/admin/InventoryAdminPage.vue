@@ -136,14 +136,14 @@ onMounted(() => {
         <SectionHeader :icon="Boxes" :title="t('inventory.categories')">
           <template #actions>
             <Button variant="outline" size="sm" @click="isCreateCategorySheetOpen = true">
-              <Plus class="h-4 w-4 mr-2" />
+              <Plus class="size-4 mr-2" />
               {{ t('inventory.createCategory') }}
             </Button>
           </template>
         </SectionHeader>
 
         <div v-if="isLoadingCategories" class="flex items-center justify-center py-12">
-          <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 class="size-6 animate-spin text-muted-foreground" />
         </div>
 
         <EmptyState

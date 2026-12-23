@@ -148,10 +148,9 @@ const hasData = computed(() => bubbleData.value.total > 0)
     :loading="loading"
     :error="error"
     :icon="Clock"
+    :height="hasData ? 'lg' : undefined"
   >
-    <div v-if="hasData" class="w-full min-h-[280px] h-[300px] sm:h-[320px]">
-      <VChart class="h-full w-full" :option="chartOption" autoresize />
-    </div>
+    <VChart v-if="hasData" class="size-full" :option="chartOption" autoresize />
     <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

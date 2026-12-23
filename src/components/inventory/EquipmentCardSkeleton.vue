@@ -6,7 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton'
   <div class="border rounded-lg p-4 flex flex-col gap-2">
     <div class="flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <Skeleton class="h-2 w-2 rounded-full" />
+        <Skeleton class="size-2 rounded-full" />
         <Skeleton class="h-3.5 w-16" />
       </div>
     </div>
@@ -16,7 +16,7 @@ import { Skeleton } from '@/components/ui/skeleton'
         <Skeleton class="h-5 w-40" />
         <Skeleton class="h-3.5 w-28" />
       </div>
-      <Skeleton class="h-10 w-10 rounded-md shrink-0" />
+      <Skeleton class="size-10 rounded-md shrink-0" />
     </div>
 
     <div class="space-y-1.5 pt-1">

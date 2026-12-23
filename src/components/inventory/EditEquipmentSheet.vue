@@ -243,7 +243,7 @@ watch(
     @submit="handleSave"
   >
     <div v-if="isLoading" class="flex items-center justify-center py-12">
-      <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
+      <Loader2 class="size-6 animate-spin text-muted-foreground" />
     </div>
 
     <template v-else-if="equipment">

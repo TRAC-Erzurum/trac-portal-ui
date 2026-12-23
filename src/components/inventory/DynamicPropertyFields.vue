@@ -193,7 +193,7 @@ function rangeHint(prop: PropertyDefinition): string {
               :aria-label="t('common.delete')"
               @click="removeNumberArrayElement(prop.id, idx)"
             >
-              <X class="h-3.5 w-3.5" />
+              <X class="size-3.5" />
             </button>
           </div>
         </template>
@@ -202,11 +202,11 @@ function rangeHint(prop: PropertyDefinition): string {
           type="button"
           variant="outline"
           size="sm"
-          class="h-9 w-9 p-0"
+          class="size-9 p-0"
           :aria-label="t('common.add')"
           @click="addNumberArrayElement(prop.id, prop.numberArrayMaxLength)"
         >
-          <Plus class="h-4 w-4" />
+          <Plus class="size-4" />
         </Button>
       </div>
 

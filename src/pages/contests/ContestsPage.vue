@@ -2,7 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Trophy } from 'lucide-vue-next'
-import { EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components/shared'
+import { EmptyState, FilterBar, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -142,7 +142,7 @@ onMounted(() => {
           {{ tab === 'active' ? t('contests.tabActive') : tab === 'upcoming' ? t('contests.tabUpcoming') : t('contests.tabPast') }}
         </Button>
         <Select v-model="organizerFilter" @update:model-value="applyFilter()">
-          <SelectTrigger class="w-full sm:w-[220px]">
+          <SelectTrigger class="w-full sm:w-55">
             <SelectValue :placeholder="t('contests.allOrganizers')" />
           </SelectTrigger>
           <SelectContent>
@@ -156,7 +156,7 @@ onMounted(() => {
         </Select>
         <template v-if="canCreateContest" #actions>
           <Button variant="outline" class="trac-page-action-btn" @click="showCreateSheet = true">
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('contests.create') }}
           </Button>
         </template>
@@ -179,10 +179,10 @@ onMounted(() => {
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <h3 class="font-medium truncate">{{ c.name }}</h3>
+              <SectionHeader :title="c.name" class="mb-0" />
               <p class="text-sm text-muted-foreground mt-1">{{ c.organizerName }}</p>
             </div>
-            <Trophy class="h-5 w-5 text-warning shrink-0" aria-hidden="true" />
+            <Trophy class="size-5 text-warning shrink-0" aria-hidden="true" />
           </div>
           <div class="flex flex-wrap items-center gap-2 mt-3 text-xs text-muted-foreground">
             <span>{{ t(`contests.scoring.${c.metric}.title`) }}</span>

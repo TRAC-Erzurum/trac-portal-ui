@@ -54,7 +54,7 @@ const REPRESENTATIVE_BADGE_CLASS = 'bg-purple-500/20 text-purple-700 dark:text-p
     <div class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
         <Building2 
-          class="h-5 w-5 transition-colors"
+          class="size-5 transition-colors"
           :class="isActive ? 'text-muted-foreground' : 'text-destructive/60'" 
         />
       </div>
@@ -62,7 +62,7 @@ const REPRESENTATIVE_BADGE_CLASS = 'bg-purple-500/20 text-purple-700 dark:text-p
         <div class="flex items-start justify-between gap-2">
           <RouterLink
             :to="detailLink"
-            class="truncate rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="truncate rounded-md font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :class="!isActive && 'line-through text-muted-foreground'"
           >
             {{ name }}
@@ -83,7 +83,7 @@ const REPRESENTATIVE_BADGE_CLASS = 'bg-purple-500/20 text-purple-700 dark:text-p
       <slot name="actions" />
       <Button as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
-          <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+          <ChevronRight class="size-3.5 mr-1.5" />
           {{ t('common.detail') }}
         </RouterLink>
       </Button>

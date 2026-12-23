@@ -171,11 +171,11 @@ onMounted(fetchClients)
 
     <div class="flex flex-wrap gap-2 mb-6">
       <Button @click="openCreate">
-        <Plus class="h-4 w-4 mr-2" />
+        <Plus class="size-4 mr-2" />
         {{ t('oidc.clients.add') }}
       </Button>
       <Button variant="outline" :disabled="busyId === 'key'" @click="rotateKey">
-        <KeyRound class="h-4 w-4 mr-2" />
+        <KeyRound class="size-4 mr-2" />
         {{ t('oidc.clients.rotateKey') }}
       </Button>
     </div>
@@ -215,11 +215,11 @@ onMounted(fetchClients)
 
         <div v-if="client.active" class="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" :disabled="busyId === client.id" @click="rotateSecret(client)">
-            <KeyRound class="h-4 w-4 mr-2" />
+            <KeyRound class="size-4 mr-2" />
             {{ t('oidc.clients.rotateSecret') }}
           </Button>
           <Button variant="destructive" size="sm" :disabled="busyId === client.id" @click="deactivate(client)">
-            <Power class="h-4 w-4 mr-2" />
+            <Power class="size-4 mr-2" />
             {{ t('oidc.clients.deactivate') }}
           </Button>
         </div>
@@ -268,7 +268,7 @@ onMounted(fetchClients)
             <div class="flex items-start gap-2">
               <p class="font-mono break-all select-all flex-1 min-w-0">{{ revealed.client.clientId }}</p>
               <Button variant="outline" size="sm" :aria-label="t('oidc.clients.copy')" @click="copy(revealed.client.clientId)">
-                <Copy class="h-4 w-4" />
+                <Copy class="size-4" />
               </Button>
             </div>
           </div>
@@ -277,7 +277,7 @@ onMounted(fetchClients)
             <div class="flex items-start gap-2">
               <p class="font-mono break-all select-all flex-1 min-w-0">{{ revealed.clientSecret }}</p>
               <Button variant="outline" size="sm" :aria-label="t('oidc.clients.copy')" @click="copy(revealed.clientSecret)">
-                <Copy class="h-4 w-4" />
+                <Copy class="size-4" />
               </Button>
             </div>
           </div>

@@ -203,7 +203,7 @@ onMounted(() => {
             class="trac-page-action-btn"
             @click="isImportSheetOpen = true"
           >
-            <Upload class="h-4 w-4 mr-2" />
+            <Upload class="size-4 mr-2" />
             {{ t('operators.import') }}
           </Button>
         </template>

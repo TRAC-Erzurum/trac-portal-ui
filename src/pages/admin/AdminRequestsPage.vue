@@ -389,7 +389,7 @@ onMounted(fetchPending)
                     class="h-8 w-full justify-start px-2 text-xs -ml-2"
                     @click="goToOperatorProfile(m)"
                   >
-                    <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+                    <ChevronRight class="size-3.5 mr-1.5" />
                     {{ t('common.detail') }}
                   </Button>
                   <div v-else class="h-8" />
@@ -418,7 +418,7 @@ onMounted(fetchPending)
                     :disabled="processingMembershipId === m.id || !hasSelectedRole(m.id)"
                     @click="approveMembership(branch.branchId, m.id)"
                   >
-                    <Check class="h-4 w-4 mr-2" />
+                    <Check class="size-4 mr-2" />
                     {{ t('admin.approve') }}
                   </Button>
                 </div>
@@ -438,7 +438,7 @@ onMounted(fetchPending)
                     :disabled="processingMembershipId === m.id"
                     @click="rejectMembership(branch.branchId, m.id)"
                   >
-                    <X class="h-4 w-4 mr-2" />
+                    <X class="size-4 mr-2" />
                     {{ t('admin.reject') }}
                   </Button>
                 </div>
@@ -492,7 +492,7 @@ onMounted(fetchPending)
                 :disabled="processingCallSignId === req.id || isCallSignConflict(req)"
                 @click="approveCallSignRequest(req)"
               >
-                <Check class="h-4 w-4 mr-2" />
+                <Check class="size-4 mr-2" />
                 {{ t('admin.approve') }}
               </Button>
               <Button
@@ -501,7 +501,7 @@ onMounted(fetchPending)
                 :disabled="processingCallSignId === req.id"
                 @click="openRejectCallSignDialog(req.id)"
               >
-                <X class="h-4 w-4 mr-2" />
+                <X class="size-4 mr-2" />
                 {{ t('admin.reject') }}
               </Button>
             </div>
@@ -539,7 +539,7 @@ onMounted(fetchPending)
                 :disabled="processingPasswordResetId === req.id"
                 @click="openApprovePwSheet(req.id)"
               >
-                <Check class="h-4 w-4 mr-2" />
+                <Check class="size-4 mr-2" />
                 {{ t('admin.approve') }}
               </Button>
               <Button
@@ -548,7 +548,7 @@ onMounted(fetchPending)
                 :disabled="processingPasswordResetId === req.id"
                 @click="rejectPasswordReset(req.id)"
               >
-                <X class="h-4 w-4 mr-2" />
+                <X class="size-4 mr-2" />
                 {{ t('admin.reject') }}
               </Button>
             </div>

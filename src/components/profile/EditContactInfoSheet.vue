@@ -207,12 +207,12 @@ async function handleSubmit() {
             :aria-label="t('common.delete')"
             @click="removePhone(index)"
           >
-            <Trash2 class="w-4 h-4" />
+            <Trash2 class="size-4" />
           </Button>
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed py-6 hover:text-primary hover:border-primary/50 transition-all" @click="addPhone">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('account.addPhone') }}
         </Button>
       </div>
@@ -230,7 +230,7 @@ async function handleSubmit() {
             :aria-label="t('common.delete')"
             @click="removeAddress(index)"
           >
-            <Trash2 class="w-4 h-4" />
+            <Trash2 class="size-4" />
           </Button>
 
           <FormField v-slot="{ field }" :label="t('account.addressType')" required class="pr-8">
@@ -267,7 +267,7 @@ async function handleSubmit() {
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed py-8 hover:text-primary hover:border-primary/50 transition-all" @click="addAddress">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('account.addAddress') }}
         </Button>
       </div>

@@ -45,11 +45,11 @@ function handleTypeSelect(type: ObservationType) {
   <Card class="w-full">
     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-x-4 gap-y-2">
       <div class="flex items-start gap-3 min-w-0">
-        <Siren class="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />
+        <Siren class="size-5 text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />
         <div class="min-w-0">
           <RouterLink
             :to="detailLink"
-            class="block truncate rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="block truncate rounded-md font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             :title="disaster.name"
           >
             {{ disaster.name }}
@@ -59,7 +59,7 @@ function handleTypeSelect(type: ObservationType) {
       </div>
 
       <div class="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
-        <Clock class="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+        <Clock class="size-3.5 shrink-0" aria-hidden="true" />
         <span>{{ t('disaster.lastUpdate') }}:</span>
         <span class="text-foreground">{{ lastUpdateLabel }}</span>
       </div>
@@ -87,7 +87,7 @@ function handleTypeSelect(type: ObservationType) {
         class="flex items-center gap-1.5 text-warning-strong"
         :title="t('disaster.conflictingInfo')"
       >
-        <AlertTriangle class="h-4 w-4 shrink-0" aria-hidden="true" />
+        <AlertTriangle class="size-4 shrink-0" aria-hidden="true" />
         <span class="text-lg font-semibold leading-none tabular-nums">{{ stats.conflictingCount }}</span>
         <span class="text-xs">{{ t('disaster.statConflicting') }}</span>
       </div>
@@ -105,7 +105,7 @@ function handleTypeSelect(type: ObservationType) {
     <div class="flex items-center justify-end gap-2 pt-2 border-t">
       <Button as-child variant="ghost" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
-          <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+          <ChevronRight class="size-3.5 mr-1.5" />
           {{ t('common.detail') }}
         </RouterLink>
       </Button>

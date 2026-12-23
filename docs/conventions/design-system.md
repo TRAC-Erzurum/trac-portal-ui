@@ -2,7 +2,7 @@
 
 Source of truth: the CSS tokens and shared classes in `src/style.css`. Components use tokens, not literal colors.
 
-Run `yarn dev` and open `/design-system` to see every token and shared component in both themes. The page exists only in development builds.
+Run `yarn dev` and open `/design-system` to see every token, primitive and shared component with its variants, sizes and states, in both themes. The page exists only in development builds.
 
 ## Colors
 
@@ -68,15 +68,26 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 
 - Font: Rajdhani, bundled in `src/assets/fonts/` and declared with `@font-face` in `src/style.css`. Do not load other font families. An Orbitron font file is bundled but not referenced by `style.css`; do not use it without a decision.
 - Page title: `text-2xl lg:text-3xl font-bold` (the `AppLayout` title already applies this).
-- Section title: `text-sm font-medium text-muted-foreground flex items-center gap-2` with an `h-4 w-4` icon.
+- Section headings use `SectionHeader`, never a hand-written `<h2>`/`<h3>`. Pick the level with `as` (`h2`/`h3`/`h4`) and the look with `size`:
+  - `size="md"` (default): a section of a page. `text-base font-semibold text-foreground`, icon `size-4`.
+  - `size="sm"`: a sub-heading inside a card, panel, sheet or form. `text-sm font-medium text-muted-foreground`, icon `size-4`.
+  - Exempt: `PrivacyPage.vue` (legal text), `LandingPage.vue` (public marketing page), `ExportReportTemplate.vue` (export output). Markdown rendered with `v-html` (branch and channel descriptions) cannot use a component; its `##` and `###` get the `md` and `sm` classes.
 - Field label: `text-xs text-muted-foreground`.
 - Field value: `font-medium`.
 - Below `text-xs`: `text-2xs` (11px) and `text-3xs` (10px), for dense cards only. A new font-size name must also be added to `extendTailwindMerge` in `src/lib/utils.ts`, or `cn()` drops it next to a text color.
 
 ## Shape and depth
 
-- Elements: `rounded-md` or `rounded-lg`. Badges and avatars: `rounded-full`. The base radius token is `--radius` (0.625rem).
-- Shadows are minimal. Separate content with borders and `Separator`. The mobile FAB is the one place that uses `shadow-lg`.
+Corner radius (the base token is `--radius`, 0.625rem):
+- Boxes (cards, panels, thumbnails, drop zones, alert banners): `rounded-lg`.
+- Controls (button, input, select, textarea, segmented control, menu item): `rounded-md`. The inner segment of `SegmentedControl` is the one nested element and uses `rounded-sm`.
+- Badges, avatars, `MobileFab`, indicator dots: `rounded-full`.
+- `rounded-xl` and `rounded-2xl` are used only as `rounded-t-xl` on the top corners of a bottom sheet. Plain `rounded` is not used.
+
+Shadow:
+- Only floating layers have a shadow, and all of them use `shadow-md`. A floating layer sits above the page: dialogs, sheets, dropdown menus, select and combobox lists, popovers, tooltips, toasts, `MobileFab`, the cookie banner, map overlay panels, controls and popups, carousel controls, the full-screen image viewer.
+- Nothing else has a shadow: not inputs, selects, textareas, `SegmentedControl` or buttons, and not cards, tabs, thumbnails or page boxes. Separate content with borders and `Separator`.
+- Exempt: certificate and report export output, and map marker styles (map internals listed under the lint exceptions).
 
 ### Cards
 
@@ -91,11 +102,17 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 - List page wrapper: `space-y-4`. Detail page wrapper: `space-y-6`.
 - Section separator: `<Separator class="my-8" />`.
 - Grid gap: `gap-3` for card grids, `gap-4 lg:gap-6` on dashboard modules.
-- Use the Tailwind spacing scale (multiples of 4px). Avoid arbitrary pixel values unless a layout requires them.
+- No arbitrary pixel values (`[Npx]`). Use the Tailwind spacing scale; Tailwind 4 accepts any multiple of 0.25rem: `min-w-[120px]` → `min-w-30`, `w-[180px]` → `w-45`, `p-[3px]` → `p-0.75`, `ring-[3px]` → `ring-3`. `grep -rnE '\-\[[0-9]+px\]' src` should find only the exemptions.
+- Chart heights come from `StatCard`'s `height` prop: `md` (`h-56 sm:h-60`) for bar and line charts, `lg` (`h-72 sm:h-80`) for heatmaps. Callers do not set chart heights.
+- Exempt: map internals and certificate/report export output (the same files as the lint exceptions above).
 
 ## Icons
 
-- `lucide-vue-next` only. Standard size `h-4 w-4`; FAB icon `h-6 w-6`.
+- `lucide-vue-next` only.
+- Write square sizes as `size-N`, never `h-N w-N` (icons, avatars, boxes).
+- Icons in text, buttons, badges, fields and menus: `size-3.5` (dense cards and badges), `size-4` (standard), `size-5` (emphasized headings), `size-6` (`MobileFab`).
+- Placeholder and illustration icons (standing in for a missing image, or illustrating a page-level state): `size-8` inside cards and compact states, `size-12` at page level. `EmptyState` uses `size-6` (compact) and `size-8`.
+- Avatars and boxes keep their own sizes, written as `size-N`.
 - Icon before text inside a button: `mr-2` (or `gap-2` on the button).
 - Icon-only buttons need an accessible name (see `accessibility.md`).
 

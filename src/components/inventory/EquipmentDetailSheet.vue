@@ -217,7 +217,7 @@ watch(enlargedPhotoUrl, (url) => {
       <SheetDescription class="sr-only">{{ sheetDescription }}</SheetDescription>
       <template v-if="isLoading">
         <div class="flex items-center justify-center py-20">
-          <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
+          <Loader2 class="size-6 animate-spin text-muted-foreground" />
         </div>
       </template>
 
@@ -226,11 +226,11 @@ watch(enlargedPhotoUrl, (url) => {
         <div class="pt-8 pb-6 px-1 flex flex-col items-center">
           <!-- Category photo: small, circular -->
           <div v-if="categoryPhotoUrl" class="flex justify-center mb-4">
-            <div class="h-14 w-14 sm:h-16 sm:w-16 rounded-full overflow-hidden border shrink-0">
+            <div class="size-14 sm:size-16 rounded-full overflow-hidden border shrink-0">
               <img
                 :src="categoryPhotoUrl"
                 :alt="categoryPath"
-                class="h-full w-full object-cover"
+                class="size-full object-cover"
               />
             </div>
           </div>
@@ -256,14 +256,14 @@ watch(enlargedPhotoUrl, (url) => {
               v-for="photo in sortedPhotos"
               :key="photo.id"
               type="button"
-              class="rounded-md border overflow-hidden hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 h-20 w-20 shrink-0"
+              class="rounded-md border overflow-hidden hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 size-20 shrink-0"
               @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
               :aria-label="t('inventory.photos')"
             >
               <img
                 :src="getUploadedFileUrl(photo.filePath)"
                 :alt="t('inventory.photos')"
-                class="h-full w-full object-cover"
+                class="size-full object-cover"
               />
             </button>
           </div>
@@ -283,7 +283,7 @@ watch(enlargedPhotoUrl, (url) => {
             }"
           >
             <span
-              class="h-2.5 w-2.5 rounded-full shrink-0"
+              class="size-2.5 rounded-full shrink-0"
               :style="{ backgroundColor: equipment.status.color || 'var(--muted-foreground)' }"
             />
             <span
@@ -348,16 +348,16 @@ watch(enlargedPhotoUrl, (url) => {
       >
         <button
           type="button"
-          class="absolute right-4 top-4 rounded-sm p-1 text-white opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-white"
+          class="absolute right-4 top-4 rounded-md p-1 text-white opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-white"
           :aria-label="t('common.close')"
           @click="enlargedPhotoUrl = null"
         >
-          <X class="h-5 w-5" />
+          <X class="size-5" />
         </button>
         <img
           :src="enlargedPhotoUrl"
           :alt="t('inventory.photos')"
-          class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-lg"
+          class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-md"
           @click.stop
         />
       </div>

@@ -88,7 +88,7 @@ async function handleSubmit() {
             :aria-label="t('common.delete')"
             @click="removeEmergencyContact(index)"
           >
-            <Trash2 class="w-4 h-4" />
+            <Trash2 class="size-4" />
           </Button>
           <div class="space-y-4 pr-8">
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -112,7 +112,7 @@ async function handleSubmit() {
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed py-8 hover:text-primary hover:border-primary/50 transition-all" @click="addEmergencyContact">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="size-4 mr-2" />
           {{ t('account.addEmergencyContact') }}
         </Button>
       </div>

@@ -265,10 +265,10 @@ onMounted(() => {
       <template #after-details>
         <Separator class="my-4" />
         <div>
-          <SectionHeader as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
+          <SectionHeader size="sm" as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
 
           <div class="relative mb-3">
-            <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               v-model="relationSearchQuery"
               :placeholder="t('inventory.searchEquipment')"
@@ -282,7 +282,7 @@ onMounted(() => {
             v-if="isLoadingOwnerEquipment"
             class="flex items-center justify-center py-6"
           >
-            <Loader2 class="h-4 w-4 animate-spin text-muted-foreground" />
+            <Loader2 class="size-4 animate-spin text-muted-foreground" />
           </div>
 
           <div v-else-if="filteredOwnerEquipment.length" class="space-y-1">
@@ -293,7 +293,7 @@ onMounted(() => {
             >
               <span
                 v-if="eq.status?.color"
-                class="h-2.5 w-2.5 rounded-full shrink-0"
+                class="size-2.5 rounded-full shrink-0"
                 :style="{ backgroundColor: eq.status.color }"
               />
               <div class="flex-1 min-w-0">
@@ -309,7 +309,7 @@ onMounted(() => {
                 :model-value="getRelationSelectionValue(eq.id)"
                 @update:model-value="(v) => { if (v != null) setRelationSelection(eq.id, String(v)) }"
               >
-                <SelectTrigger class="w-[180px] shrink-0 h-8">
+                <SelectTrigger class="w-45 shrink-0 h-8">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

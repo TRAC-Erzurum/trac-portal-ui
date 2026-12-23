@@ -60,11 +60,11 @@ const { t } = useI18n()
 
       <section class="bg-muted/20 border-b">
         <div class="container mx-auto px-4 py-10 md:py-14">
-          <SectionHeader as="h2" class="mb-8" :title="t('landing.howItWorks.title')" />
+          <SectionHeader size="sm" as="h2" class="mb-8" :title="t('landing.howItWorks.title')" />
           <ol class="grid gap-6 sm:grid-cols-3 list-none pl-0">
             <li class="flex gap-4 p-6 rounded-lg border bg-background/60">
               <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
+                class="flex size-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
                 aria-hidden="true"
               >
                 1
@@ -78,7 +78,7 @@ const { t } = useI18n()
             </li>
             <li class="flex gap-4 p-6 rounded-lg border bg-background/60">
               <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
+                class="flex size-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
                 aria-hidden="true"
               >
                 2
@@ -92,7 +92,7 @@ const { t } = useI18n()
             </li>
             <li class="flex gap-4 p-6 rounded-lg border bg-background/60">
               <span
-                class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
+                class="flex size-11 shrink-0 items-center justify-center rounded-full border bg-muted/50 text-lg font-semibold text-foreground"
                 aria-hidden="true"
               >
                 3
@@ -110,14 +110,14 @@ const { t } = useI18n()
 
       <section class="border-b">
         <div class="container mx-auto px-4 py-10 md:py-14">
-          <SectionHeader as="h2" class="mb-8" :title="t('landing.whatsHere.title')" />
+          <SectionHeader size="sm" as="h2" class="mb-8" :title="t('landing.whatsHere.title')" />
           <ul class="space-y-0 list-none pl-0">
             <!-- 1: görsel sol, metin sağ - çevrimler / mic + el telsizi -->
             <li class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b first:pt-0 last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-start shrink-0">
-              <div class="relative flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
+              <div class="relative flex size-40 md:size-48 items-center justify-center rounded-lg bg-muted/50 border text-muted-foreground" aria-hidden="true">
                 <!-- El telsizi silüeti (ön görünüm, anten sağda) -->
-                <svg class="h-24 w-24 md:h-28 md:w-28 text-muted-foreground" viewBox="0 0 44 76" fill="currentColor" aria-hidden="true">
+                <svg class="size-24 md:size-28 text-muted-foreground" viewBox="0 0 44 76" fill="currentColor" aria-hidden="true">
                   <!-- Gövde -->
                   <rect x="6" y="20" width="32" height="52" rx="8" ry="8" />
                   <!-- Anten (sağ üst) -->
@@ -148,7 +148,7 @@ const { t } = useI18n()
                   <!-- PTT (sol kenar) -->
                   <rect x="2" y="44" width="5" height="18" rx="2" opacity="0.9" />
                 </svg>
-                <Waves class="absolute bottom-3 right-3 h-6 w-6 md:h-8 md:w-8 opacity-60" />
+                <Waves class="absolute bottom-3 right-3 size-6 md:size-8 opacity-60" />
               </div>
             </div>
             <div class="md:w-3/5 flex flex-col justify-center gap-4 min-w-0">
@@ -157,7 +157,7 @@ const { t } = useI18n()
                 {{ t('landing.whatsHere.netsDesc') }}
               </p>
               <Button variant="outline" size="sm" class="w-fit" @click="$router.push('/login')">
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="size-3.5 mr-2" aria-hidden="true" />
                 {{ t('auth.login') }}
               </Button>
             </div>
@@ -165,8 +165,8 @@ const { t } = useI18n()
             <!-- 2: metin sol, görsel sağ - QTH harita -->
             <li class="flex flex-col md:flex-row-reverse md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-end shrink-0">
-              <div class="flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
-                <MapPin class="h-20 w-20 md:h-24 md:w-24" />
+              <div class="flex size-40 md:size-48 items-center justify-center rounded-lg bg-muted/50 border text-muted-foreground" aria-hidden="true">
+                <MapPin class="size-20 md:size-24" />
               </div>
             </div>
             <div class="md:w-3/5 flex flex-col justify-center gap-4 md:text-left min-w-0">
@@ -180,7 +180,7 @@ const { t } = useI18n()
                 class="w-fit border-primary text-primary hover:text-primary"
                 @click="$router.push('/map')"
               >
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="size-3.5 mr-2" aria-hidden="true" />
                 {{ t('landing.qth.cta') }}
               </Button>
             </div>
@@ -188,9 +188,9 @@ const { t } = useI18n()
             <!-- 3: görsel sol, metin sağ - röle / radio + signal -->
             <li class="flex flex-col md:flex-row md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-start shrink-0">
-              <div class="relative flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
-                <Radio class="h-20 w-20 md:h-24 md:w-24" />
-                <Signal class="absolute top-4 right-4 h-8 w-8 md:h-10 md:w-10 opacity-70" />
+              <div class="relative flex size-40 md:size-48 items-center justify-center rounded-lg bg-muted/50 border text-muted-foreground" aria-hidden="true">
+                <Radio class="size-20 md:size-24" />
+                <Signal class="absolute top-4 right-4 size-8 md:size-10 opacity-70" />
               </div>
             </div>
             <div class="md:w-3/5 flex flex-col justify-center gap-4 min-w-0">
@@ -204,7 +204,7 @@ const { t } = useI18n()
                 class="w-fit border-primary text-primary hover:text-primary"
                 @click="$router.push('/communication-channels')"
               >
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="size-3.5 mr-2" aria-hidden="true" />
                 {{ t('landing.heroChannelsLink') }}
               </Button>
             </div>
@@ -212,8 +212,8 @@ const { t } = useI18n()
             <!-- 4: metin sol, görsel sağ - operatörler -->
             <li class="flex flex-col md:flex-row-reverse md:items-center gap-6 md:gap-10 py-8 md:py-12 border-b last:border-b-0 odd:bg-muted/10 even:bg-transparent">
             <div class="md:w-2/5 flex justify-center md:justify-end shrink-0">
-              <div class="flex h-40 w-40 md:h-48 md:w-48 items-center justify-center rounded-xl bg-muted/50 border text-muted-foreground" aria-hidden="true">
-                <Users class="h-20 w-20 md:h-24 md:w-24" />
+              <div class="flex size-40 md:size-48 items-center justify-center rounded-lg bg-muted/50 border text-muted-foreground" aria-hidden="true">
+                <Users class="size-20 md:size-24" />
               </div>
             </div>
             <div class="md:w-3/5 flex flex-col justify-center gap-4 md:text-left min-w-0">
@@ -222,7 +222,7 @@ const { t } = useI18n()
                 {{ t('landing.whatsHere.communityDesc') }}
               </p>
               <Button variant="outline" size="sm" class="w-fit" @click="$router.push('/login')">
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="size-3.5 mr-2" aria-hidden="true" />
                 {{ t('auth.login') }}
               </Button>
             </div>

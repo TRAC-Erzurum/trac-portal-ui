@@ -154,7 +154,7 @@ async function handleDelete() {
           class="w-full sm:w-52"
         />
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto sm:min-w-[200px]" :aria-label="t('logbook.statusPrefix')">
+          <SelectTrigger class="w-full sm:w-auto sm:min-w-50" :aria-label="t('logbook.statusPrefix')">
             <span class="flex min-w-0 items-center gap-1.5">
               <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
               <SelectValue />
@@ -169,11 +169,11 @@ async function handleDelete() {
         </Select>
         <template #actions>
           <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
-            <FileUp class="h-4 w-4" />
+            <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
           </Button>
           <Button variant="outline" class="trac-page-action-btn" @click="openCreate">
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
         </template>
@@ -186,18 +186,18 @@ async function handleDelete() {
 
       <!-- Loading -->
       <div v-if="isLoading" class="space-y-3">
-        <div v-for="i in 5" :key="i" class="h-20 bg-muted rounded animate-pulse" />
+        <div v-for="i in 5" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
       </div>
 
       <!-- Empty -->
       <EmptyState v-else-if="items.length === 0" :icon="BookOpen" :message="t('logbook.empty')">
         <template #action>
           <Button variant="outline" class="trac-page-action-btn" @click="openCreate">
-            <Plus class="h-4 w-4" />
+            <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
           <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
-            <FileUp class="h-4 w-4" />
+            <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
           </Button>
         </template>
@@ -238,14 +238,14 @@ async function handleDelete() {
               </td>
               <td class="px-3 py-2">
                 <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.edit')" @click="openEdit(item)">
-                    <Pencil class="h-4 w-4" />
+                  <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.edit')" @click="openEdit(item)">
+                    <Pencil class="size-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
-                    <Trash2 class="h-4 w-4" />
+                  <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
+                    <Trash2 class="size-4" />
                   </Button>
                 </div>
-                <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="h-4 w-4 text-muted-foreground" aria-hidden="true" /></span>
+                <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="size-4 text-muted-foreground" aria-hidden="true" /></span>
               </td>
             </tr>
           </tbody>
@@ -274,14 +274,14 @@ async function handleDelete() {
               <span v-if="rstDisplay(item)" class="text-xs text-muted-foreground"> · RST {{ rstDisplay(item) }}</span>
             </span>
             <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-              <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.edit')" @click="openEdit(item)">
-                <Pencil class="h-4 w-4" />
+              <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.edit')" @click="openEdit(item)">
+                <Pencil class="size-4" />
               </Button>
-              <Button variant="ghost" size="icon" class="h-8 w-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
-                <Trash2 class="h-4 w-4" />
+              <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
+                <Trash2 class="size-4" />
               </Button>
             </div>
-            <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="h-4 w-4 text-muted-foreground" aria-hidden="true" /></span>
+            <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="size-4 text-muted-foreground" aria-hidden="true" /></span>
           </div>
         </Card>
       </div>

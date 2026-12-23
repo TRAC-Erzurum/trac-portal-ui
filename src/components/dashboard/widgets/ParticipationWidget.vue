@@ -65,7 +65,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
           v-for="p in (['all', '30d', '7d'] as Period[])"
           :key="p"
           type="button"
-          class="px-2 py-1 text-xs rounded border transition-colors"
+          class="px-2 py-1 text-xs rounded-md border transition-colors"
           :class="period === p ? 'border-primary text-primary' : 'hover:bg-muted/30'"
           @click="period = p"
         >
@@ -75,21 +75,21 @@ watch([() => props.scope, () => props.branchId], fetchData)
       <div class="grid grid-cols-3 gap-2">
         <div class="p-3 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1 text-lg font-bold">
-            <Radio class="h-4 w-4 text-muted-foreground" />
+            <Radio class="size-4 text-muted-foreground" />
             {{ data.completedNets }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.stats.completedNets') }}</p>
         </div>
         <div class="p-3 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1 text-lg font-bold">
-            <Users class="h-4 w-4 text-muted-foreground" />
+            <Users class="size-4 text-muted-foreground" />
             {{ data.uniqueParticipants }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.stats.uniqueParticipants') }}</p>
         </div>
         <div class="p-3 rounded-lg border text-center">
           <div class="flex items-center justify-center gap-1 text-lg font-bold">
-            <TrendingUp class="h-4 w-4 text-muted-foreground" />
+            <TrendingUp class="size-4 text-muted-foreground" />
             {{ data.avgUniqueParticipantsPerNet }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.stats.avgPerNetLabel') }}</p>

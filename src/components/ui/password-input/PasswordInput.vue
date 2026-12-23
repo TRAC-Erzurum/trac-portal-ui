@@ -42,8 +42,8 @@ function togglePassword() {
       class="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
       @click="togglePassword"
     >
-      <Eye v-if="!showPassword" class="h-4 w-4 text-muted-foreground" />
-      <EyeOff v-else class="h-4 w-4 text-muted-foreground" />
+      <Eye v-if="!showPassword" class="size-4 text-muted-foreground" />
+      <EyeOff v-else class="size-4 text-muted-foreground" />
     </Button>
   </div>
 </template>

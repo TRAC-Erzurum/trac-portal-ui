@@ -223,13 +223,13 @@ const branchCallSign = computed(
   <Card class="relative w-full">
     <Award
       v-if="scheduler.certificateTemplateId"
-      class="absolute top-2.5 right-2.5 h-3.5 w-3.5 text-warning-strong shrink-0"
+      class="absolute top-2.5 right-2.5 size-3.5 text-warning-strong shrink-0"
       :title="t('certificates.template')"
       aria-hidden
     />
     <div class="flex items-start gap-3 flex-1 min-w-0">
       <div class="mt-0.5 flex-shrink-0">
-        <Clock class="h-3 w-3 text-info-strong" aria-hidden="true" />
+        <Clock class="size-3.5 text-info-strong" aria-hidden="true" />
       </div>
       <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-2">
@@ -241,7 +241,7 @@ const branchCallSign = computed(
               </StatusBadge>
             </div>
             <div v-if="branchName" class="flex items-center gap-2 mt-1 min-w-0">
-              <Building2 class="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+              <Building2 class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
               <span class="text-sm font-medium truncate">
                 <template v-if="branchCallSign">
                   <span class="font-mono">{{ branchCallSign }}</span>
@@ -257,14 +257,14 @@ const branchCallSign = computed(
         </p>
         <div class="flex items-center gap-3 mt-2 text-sm text-muted-foreground flex-wrap">
           <span class="flex items-center gap-1">
-            <CalendarRange class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
             {{ scheduledLabel }}
             <template v-if="endDateLabel">
               – {{ endDateLabel }}
             </template>
           </span>
           <span class="flex items-center gap-1">
-            <Repeat class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+            <Repeat class="size-3.5 shrink-0 text-muted-foreground" />
             {{ recurrenceLabel }}
           </span>
         </div>
@@ -279,7 +279,7 @@ const branchCallSign = computed(
         class="trac-page-action-btn"
         @click="plannedSheetOpen = true"
       >
-        <Calendar class="h-3.5 w-3.5 mr-1.5" />
+        <Calendar class="size-3.5 mr-1.5" />
         {{ t('scheduler.plannedNets') }}
       </Button>
       <Button
@@ -289,7 +289,7 @@ const branchCallSign = computed(
         class="trac-page-action-btn"
         @click="emit('edit', scheduler.id)"
       >
-        <Edit class="h-3.5 w-3.5 mr-1.5" />
+        <Edit class="size-3.5 mr-1.5" />
         {{ t('common.edit') }}
       </Button>
       <DropdownMenu>
@@ -301,25 +301,25 @@ const branchCallSign = computed(
             :aria-label="t('common.moreActions')"
             :title="t('common.moreActions')"
           >
-            <MoreHorizontal class="h-3.5 w-3.5" aria-hidden="true" />
+            <MoreHorizontal class="size-3.5" aria-hidden="true" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem v-if="status === 'active'" class="gap-2 cursor-pointer" @select="openAction('pause')">
-            <Pause class="h-4 w-4" />
+            <Pause class="size-4" />
             {{ t('scheduler.pause') }}
           </DropdownMenuItem>
           <DropdownMenuItem v-if="isPaused" class="gap-2 cursor-pointer" @select="openAction('resume')">
-            <Play class="h-4 w-4" />
+            <Play class="size-4" />
             {{ t('scheduler.resume') }}
           </DropdownMenuItem>
           <DropdownMenuItem v-if="!isEnded" class="gap-2 cursor-pointer" @select="openAction('end')">
-            <Square class="h-4 w-4" />
+            <Square class="size-4" />
             {{ t('scheduler.end') }}
           </DropdownMenuItem>
           <DropdownMenuSeparator v-if="!isEnded" />
-          <DropdownMenuItem class="gap-2 cursor-pointer text-destructive-strong" @select="openAction('delete')">
-            <Trash2 class="h-4 w-4" />
+          <DropdownMenuItem variant="destructive" class="gap-2 cursor-pointer" @select="openAction('delete')">
+            <Trash2 class="size-4" />
             {{ t('common.delete') }}
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -352,7 +352,7 @@ const branchCallSign = computed(
             >
               <p class="font-semibold truncate">{{ item.name }}</p>
               <p class="text-sm text-muted-foreground flex items-center gap-1">
-                <CalendarRange class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
                 {{ formatScheduledAt(item.scheduledAt) }}
               </p>
             </div>

@@ -235,7 +235,7 @@
   }
 
   .trac-icon-btn-xs {
-    @apply shrink-0 h-6 w-6;
+    @apply shrink-0 size-6;
   }
 
   .trac-avatar-overlay-btn {
@@ -247,7 +247,7 @@
   }
 
   .trac-chip-remove-btn {
-    @apply h-5 w-5 text-muted-foreground hover:text-destructive;
+    @apply size-5 text-muted-foreground hover:text-destructive;
   }
 }
 
@@ -283,7 +283,7 @@
   background: var(--background);
   color: var(--foreground);
   border: 1px solid var(--border);
-  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
 }
 .dark .leaflet-container a.leaflet-popup-close-button {
   color: var(--muted-foreground);

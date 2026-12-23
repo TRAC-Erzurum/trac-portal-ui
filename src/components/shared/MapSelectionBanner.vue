@@ -76,14 +76,14 @@ function pickResult(result: PlaceResult) {
         {{ t('mapSearch.selectionBanner', { point }) }}
       </p>
       <Button variant="outline" size="sm" class="h-7 text-xs shrink-0" @click="emit('cancel')">
-        <X class="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+        <X class="size-3.5 mr-1" aria-hidden="true" />
         {{ t('common.cancel') }}
       </Button>
     </div>
 
     <div class="relative">
       <Search
-        class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+        class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
         aria-hidden="true"
       />
       <Input
@@ -96,16 +96,16 @@ function pickResult(result: PlaceResult) {
       <button
         v-if="query"
         type="button"
-        class="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+        class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
         :aria-label="t('common.clear')"
         @click="query = ''; results = []"
       >
-        <X class="h-3.5 w-3.5" aria-hidden="true" />
+        <X class="size-3.5" aria-hidden="true" />
       </button>
     </div>
 
     <div v-if="loading" class="flex items-center justify-center py-2">
-      <Loader2 class="h-4 w-4 animate-spin text-muted-foreground" aria-hidden="true" />
+      <Loader2 class="size-4 animate-spin text-muted-foreground" aria-hidden="true" />
     </div>
 
     <div v-else-if="results.length > 0" class="max-h-48 overflow-y-auto">
@@ -116,7 +116,7 @@ function pickResult(result: PlaceResult) {
         class="w-full flex items-start gap-2 px-2 py-2 hover:bg-muted/50 transition-colors text-left rounded-md"
         @click="pickResult(result)"
       >
-        <MapPin class="h-3.5 w-3.5 shrink-0 mt-0.5 text-muted-foreground" aria-hidden="true" />
+        <MapPin class="size-3.5 shrink-0 mt-0.5 text-muted-foreground" aria-hidden="true" />
         <p class="text-xs leading-snug break-words min-w-0 flex-1">{{ result.displayName }}</p>
       </button>
     </div>
