@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, type HTMLAttributes } from 'vue'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Eye, EyeOff } from 'lucide-vue-next'
+import { cn } from '@/lib/utils'
+
+// Attributes, listeners and `class` belong to the input, not to the positioning wrapper.
+defineOptions({ inheritAttrs: false })
 
 const model = defineModel<string>()
 
-defineProps<{
+const props = defineProps<{
   id?: string
   placeholder?: string
   required?: boolean
+  class?: HTMLAttributes['class']
 }>()
 
 const showPassword = ref(false)
@@ -22,12 +27,13 @@ function togglePassword() {
 <template>
   <div class="relative">
     <Input
+      v-bind="$attrs"
       :id="id"
       v-model="model"
       :type="showPassword ? 'text' : 'password'"
       :placeholder="placeholder"
       :required="required"
-      class="pr-10"
+      :class="cn('pr-10', props.class)"
     />
     <Button
       type="button"

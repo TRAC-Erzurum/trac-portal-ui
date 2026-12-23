@@ -11,8 +11,9 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
+import { Checkbox } from '@/components/ui/checkbox'
 import { CallSignInput } from '@/components/ui/call-sign-input'
-import { LocationField } from '@/components/shared'
+import { FormField, LocationField } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -180,63 +181,55 @@ function handleGoogleLogin() {
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <Label for="email">{{ t('form.email') }} {{ t('form.required') }}</Label>
-            <Input 
-              id="email" 
+          <FormField
+            id="email"
+            v-slot="{ field }"
+            :label="t('form.email')"
+            required
+            :error="shouldShowError('email', isSubmitted) ? getFieldError('email') : null"
+          >
+            <Input
+              v-bind="field"
               v-model="email"
-              type="email" 
+              type="email"
               :placeholder="t('form.emailPlaceholder')"
-              :class="shouldShowError('email', isSubmitted) ? 'border-destructive' : ''"
               required
             />
-            <p v-if="shouldShowError('email', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('email') }}</p>
-          </div>
-          <div class="space-y-2">
-            <Label for="callSign">{{ t('form.callSign') }} ({{ t('form.optionalLabel') }})</Label>
-            <CallSignInput 
-              id="callSign" 
-              v-model="callSign"
-              :class="shouldShowError('callSign', isSubmitted) ? 'border-destructive' : ''"
-            />
-            <p v-if="shouldShowError('callSign', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('callSign') }}</p>
-          </div>
+          </FormField>
+          <FormField
+            id="callSign"
+            v-slot="{ field }"
+            :label="`${t('form.callSign')} (${t('form.optionalLabel')})`"
+            :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
+          >
+            <CallSignInput v-bind="field" v-model="callSign" />
+          </FormField>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="space-y-2">
-            <Label for="password">{{ t('form.password') }} {{ t('form.required') }}</Label>
-            <PasswordInput 
-              id="password" 
-              v-model="password"
-              :class="shouldShowError('password', isSubmitted) ? 'border-destructive' : ''"
-              placeholder="••••••••" 
-              required
-            />
-            <p v-if="shouldShowError('password', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('password') }}</p>
-          </div>
-          <div class="space-y-2">
-            <Label for="passwordConfirm">{{ t('form.passwordConfirm') }} {{ t('form.required') }}</Label>
-            <PasswordInput 
-              id="passwordConfirm" 
-              v-model="passwordConfirm"
-              :class="shouldShowError('passwordConfirm', isSubmitted) ? 'border-destructive' : ''"
-              placeholder="••••••••" 
-              required
-            />
-            <p v-if="shouldShowError('passwordConfirm', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('passwordConfirm') }}</p>
-          </div>
+          <FormField
+            id="password"
+            v-slot="{ field }"
+            :label="t('form.password')"
+            required
+            :error="shouldShowError('password', isSubmitted) ? getFieldError('password') : null"
+          >
+            <PasswordInput v-bind="field" v-model="password" placeholder="••••••••" required />
+          </FormField>
+          <FormField
+            id="passwordConfirm"
+            v-slot="{ field }"
+            :label="t('form.passwordConfirm')"
+            required
+            :error="shouldShowError('passwordConfirm', isSubmitted) ? getFieldError('passwordConfirm') : null"
+          >
+            <PasswordInput v-bind="field" v-model="passwordConfirm" placeholder="••••••••" required />
+          </FormField>
         </div>
 
-        <div class="space-y-2">
-          <Label for="fullName">{{ t('form.fullName') }}</Label>
-          <Input 
-            id="fullName" 
-            v-model="fullName"
-            type="text" 
-            placeholder=""
-          />
-        </div>
+        <FormField id="fullName" v-slot="{ field }" :label="t('form.fullName')">
+          <Input v-bind="field" v-model="fullName" type="text" placeholder="" />
+        </FormField>
 
         <p class="text-xs text-muted-foreground">{{ t('auth.operatorOptionalHelper') }}</p>
 
@@ -266,11 +259,9 @@ function handleGoogleLogin() {
               :key="b.id"
               class="flex items-center gap-2 rounded px-2 py-1.5 -mx-2 -my-1.5 cursor-pointer hover:bg-muted/50"
             >
-              <input
-                type="checkbox"
-                :checked="selectedBranchIds.includes(b.id)"
-                class="h-4 w-4 rounded border-border bg-background text-primary focus:ring-primary focus:ring-offset-background"
-                @change="toggleBranch(b.id)"
+              <Checkbox
+                :model-value="selectedBranchIds.includes(b.id)"
+                @update:model-value="toggleBranch(b.id)"
               />
               <span class="font-medium">{{ b.name }}</span>
               <span v-if="b.isHeadquarters" class="text-xs text-muted-foreground ml-1">({{ t('branches.headquarters') }})</span>
@@ -278,30 +269,33 @@ function handleGoogleLogin() {
           </div>
         </div>
 
-        <div class="space-y-2">
-          <Label>{{ t('profile.qth') }}</Label>
+        <FormField group :label="t('profile.qth')">
           <LocationField
             v-model="location"
             id-prefix="registerLocation"
             :standalone="false"
           />
-        </div>
+        </FormField>
 
-        <div class="flex items-center gap-3 pt-2">
-          <input 
-            id="privacy" 
-            type="checkbox"
-            v-model="privacyAccepted"
-            :class="['h-4 w-4 rounded border-border bg-background text-primary focus:ring-primary focus:ring-offset-background', shouldShowError('privacyAccepted', isSubmitted) ? 'border-destructive' : '']"
-          />
-          <label for="privacy" class="text-sm cursor-pointer select-none">
-            {{ t('auth.privacyConsentCheckboxPrefix') }}
-            <router-link to="/privacy" target="_blank" class="text-primary hover:underline" @click.stop>{{ t('auth.privacyLink') }}</router-link>
-            {{ t('auth.privacyConsentCheckboxSuffix') }}
-          </label>
-        </div>
-
-        <p v-if="shouldShowError('privacyAccepted', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('privacyAccepted') }}</p>
+        <FormField
+          id="privacy"
+          v-slot="{ field }"
+          class="pt-2"
+          :error="shouldShowError('privacyAccepted', isSubmitted) ? getFieldError('privacyAccepted') : null"
+        >
+          <div class="flex items-center gap-3">
+            <Checkbox
+              v-bind="field"
+              :model-value="privacyAccepted"
+              @update:model-value="privacyAccepted = $event === true"
+            />
+            <label for="privacy" class="text-sm cursor-pointer select-none">
+              {{ t('auth.privacyConsentCheckboxPrefix') }}
+              <router-link to="/privacy" target="_blank" class="text-primary hover:underline" @click.stop>{{ t('auth.privacyLink') }}</router-link>
+              {{ t('auth.privacyConsentCheckboxSuffix') }}
+            </label>
+          </div>
+        </FormField>
 
         <Captcha ref="captchaRef" v-model="captchaToken" />
 

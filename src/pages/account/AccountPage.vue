@@ -21,7 +21,7 @@ import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useDateFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { LocatorMapPreview } from '@/components/shared'
+import { AlertBanner, LocatorMapPreview, SectionHeader, StatusBadge } from '@/components/shared'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
@@ -394,10 +394,7 @@ watch(
 
         <Separator class="my-8" />
 
-        <div
-          v-if="callSignStatus"
-          class="rounded-lg border bg-muted/30 px-4 py-3 text-sm space-y-1"
-        >
+        <AlertBanner v-if="callSignStatus" tone="neutral" role="note" :icon="null">
           <p class="font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{{ callSignStatus.text }}</span>
             <button
@@ -410,10 +407,10 @@ watch(
               {{ t('account.cancelRequest') }}
             </button>
           </p>
-          <p v-if="callSignStatus.reason" class="text-muted-foreground">
+          <p v-if="callSignStatus.reason" class="mt-1 text-muted-foreground">
             {{ t('account.rejectionReason', { reason: callSignStatus.reason }) }}
           </p>
-        </div>
+        </AlertBanner>
 
         <div v-if="!hasOperator" class="w-full min-w-0">
           <div class="rounded-xl border border-dashed border-border p-4 sm:p-6 space-y-4">
@@ -527,9 +524,14 @@ watch(
 
         <Separator class="my-8" />
 
-        <div class="bg-muted/50 p-3 rounded-md border border-muted text-xs text-muted-foreground">
-          {{ t('account.sensitiveDataNotice') }}
-        </div>
+        <AlertBanner
+          tone="neutral"
+          size="sm"
+          role="note"
+          :icon="null"
+          class="text-muted-foreground"
+          :message="t('account.sensitiveDataNotice')"
+        />
         <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
           <!-- Contact Info Section -->
           <div class="space-y-4 rounded-xl border p-5">
@@ -557,10 +559,10 @@ watch(
                     <span v-if="addr.type === 'home'">{{ t('account.addressHome') }}</span>
                     <span v-else-if="addr.type === 'work'">{{ t('account.addressWork') }}</span>
                     <span v-else>{{ t('account.addressOther') }}</span>
-                    <span v-if="addr.qth" class="flex items-center gap-1 text-[10px] bg-muted px-1.5 py-0.5 rounded">
-                      <MapPin class="h-3 w-3" />
+                    <StatusBadge v-if="addr.qth" size="sm">
+                      <template #icon><MapPin aria-hidden="true" /></template>
                       {{ addr.qth }}
-                    </span>
+                    </StatusBadge>
                   </div>
                   <div v-if="addr.district || addr.city" class="text-xs text-muted-foreground">{{ [addr.district, addr.city].filter(Boolean).join(', ') }}</div>
                   <div class="text-sm whitespace-pre-wrap">{{ addr.address }}</div>
@@ -631,8 +633,7 @@ watch(
                 class="rounded-lg bg-muted/30 p-3 flex flex-col gap-1">
                 <div class="flex items-center justify-between font-medium">
                   <span class="truncate">{{ contact.name }}</span>
-                  <span v-if="contact.callSign" class="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">{{
-                    contact.callSign }}</span>
+                  <StatusBadge v-if="contact.callSign" tone="primary">{{ contact.callSign }}</StatusBadge>
                 </div>
                 <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
               </div>
@@ -662,9 +663,9 @@ watch(
               <div class="space-y-3">
                 <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider">{{ t('account.expertiseAreas') }}</p>
                 <div v-if="profile.expertiseAreas?.length" class="flex flex-wrap gap-2">
-                  <div v-for="area in profile.expertiseAreas" :key="area" class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent bg-secondary text-secondary-foreground hover:bg-secondary/80 bg-primary/5 text-primary-foreground font-normal border-primary/20">
+                  <StatusBadge v-for="area in profile.expertiseAreas" :key="area" class="text-foreground">
                     {{ area }}
-                  </div>
+                  </StatusBadge>
                 </div>
                 <div v-else class="text-sm text-muted-foreground italic">
                   {{ t('account.expertiseEmpty') }}
@@ -735,7 +736,7 @@ watch(
 
     <section v-if="profile?.operator?.id" aria-labelledby="account-awards-heading">
       <Separator class="my-8" />
-      <h3 id="account-awards-heading" class="text-sm font-medium text-muted-foreground mb-4">{{ t('contests.awardsHeading') }}</h3>
+      <SectionHeader heading-id="account-awards-heading" :title="t('contests.awardsHeading')" />
       <ContestAwardList :operator-id="profile.operator.id" />
     </section>
   </AppLayout>

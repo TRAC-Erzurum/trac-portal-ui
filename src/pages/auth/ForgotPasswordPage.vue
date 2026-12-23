@@ -4,8 +4,8 @@ import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { CallSignInput } from '@/components/ui/call-sign-input'
+import { FormField } from '@/components/shared'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { api, type ApiError } from '@/lib/api'
@@ -67,16 +67,14 @@ async function handleSubmit() {
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        <div class="space-y-2">
-          <Label for="callSign">{{ t('form.callSign') }}</Label>
-          <CallSignInput
-            id="callSign"
-            v-model="callSign"
-            :class="shouldShowError('callSign', isSubmitted) ? 'border-destructive' : ''"
-            required
-          />
-          <p v-if="shouldShowError('callSign', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('callSign') }}</p>
-        </div>
+        <FormField
+          id="callSign"
+          v-slot="{ field }"
+          :label="t('form.callSign')"
+          :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
+        >
+          <CallSignInput v-bind="field" v-model="callSign" required />
+        </FormField>
 
         <Captcha ref="captchaRef" v-model="captchaToken" />
 

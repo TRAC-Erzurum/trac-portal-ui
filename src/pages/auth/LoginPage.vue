@@ -5,8 +5,8 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
+import { FormField } from '@/components/shared'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -103,37 +103,35 @@ function handleGoogleLogin() {
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        <div class="space-y-2">
-          <Label for="identifier">{{ t('form.emailOrCallSign') }}</Label>
+        <FormField
+          id="identifier"
+          v-slot="{ field }"
+          :label="t('form.emailOrCallSign')"
+          :error="shouldShowError('identifier', isSubmitted) ? getFieldError('identifier') : null"
+        >
           <Input
-            id="identifier"
+            v-bind="field"
             v-model="identifier"
             type="text"
             autocomplete="username"
             required
-            :class="shouldShowError('identifier', isSubmitted) ? 'border-destructive' : ''"
             @blur="handleIdentifierBlur"
           />
-          <p v-if="shouldShowError('identifier', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('identifier') }}
-          </p>
-        </div>
+        </FormField>
         <div class="space-y-2">
-          <Label for="password">{{ t('form.password') }}</Label>
-          <PasswordInput 
-            id="password" 
-            v-model="password"
-            required
-            :class="shouldShowError('password', isSubmitted) ? 'border-destructive' : ''"
-          />
-          <p v-if="shouldShowError('password', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('password') }}
-          </p>
+          <FormField
+            id="password"
+            v-slot="{ field }"
+            :label="t('form.password')"
+            :error="shouldShowError('password', isSubmitted) ? getFieldError('password') : null"
+          >
+            <PasswordInput v-bind="field" v-model="password" required />
+          </FormField>
           <router-link to="/forgot-password" class="text-sm text-primary hover:underline block">
             {{ t('auth.forgotPassword') }}
           </router-link>
         </div>
-        
+
         <Captcha ref="captchaRef" v-model="captchaToken" />
 
         <Button type="submit" class="w-full" :disabled="isLoading">
