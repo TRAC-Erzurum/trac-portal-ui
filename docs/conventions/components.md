@@ -12,6 +12,7 @@
 
 - Use the existing shadcn-vue primitives from `@/components/ui/` (Button, Input, Select, Sheet, Dialog, DropdownMenu, Checkbox, Skeleton, Separator, Avatar, ...).
 - `src/components/ui/` started from shadcn-vue but contains project changes: every `Button` variant is outlined, `Sheet` uses `z-[900]`, menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input` and `user-avatar` are our own. Do not regenerate these files from upstream, and do not edit them as part of feature work.
+- `Card` has project props (`compact`, `interactive`, `selected`, `as`); see Lists below.
 - Do not add a new UI library. Do not use `Card` for page sections.
 
 ## Which component to use when
@@ -77,12 +78,38 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 
 - Always provide a loading skeleton, an empty state, and the list.
 - Use shared card components from `src/components/shared/` (`NetCard`, `OperatorCard`, `BranchCard`, `CommunicationChannelCard`, `MemberCard`, ...) before creating a new card.
+- Every card is built on `Card` (`@/components/ui/card`). Do not draw a bordered box with a raw `div`, also not for an item written inline in a page or sheet.
+- A card's skeleton uses the same `Card` and the same `compact` value as the card, so loading and loaded sizes match.
+
+### `Card`
+
+`Card` is `rounded-lg border bg-card p-4 flex flex-col gap-3`. Props:
+
+| Prop | Effect | Use for |
+|---|---|---|
+| `compact` | `p-3 gap-2` | dense lists (`NetCard` `compact`, `CommunicationChannelCard`) |
+| `interactive` | pointer, `hover:bg-accent/50`, focus ring | the whole card is a link or a button |
+| `selected` | `border-primary bg-primary/5` | the chosen item in a picker |
+| `as` | root element, default `div` | `RouterLink`, `button`, `article`, `section` |
+
+Parts: `CardHeader` (title and badge left, "⋯" menu right), `CardTitle`, `CardDescription`, `CardContent`, `CardFooter` (right-aligned actions). They carry no padding; spacing comes from `Card`.
+
+Root element:
+- A card that navigates when clicked: `<Card as="RouterLink" :to="..." interactive>`. Never a `button` or `div` with `router.push`.
+- A card that selects something or opens a sheet: `<Card as="button" interactive>` (`type="button"` is set for you).
+- A card with its own buttons or links (edit, "⋯" menu, detail): a `div` root (`article` for `ObservationCard`), not `interactive`; its title is the link or button that opens it. Never nest an interactive element inside a `button` or `RouterLink`.
+- A card without `interactive` has no hover effect and no `transition-*` class.
+
+```vue
+<Card as="RouterLink" :to="`/nets/${net.id}`" compact interactive>...</Card>
+<Card as="button" compact interactive :selected="picked === item.id" @click="picked = item.id">...</Card>
+```
 - Pagination is "Load more" only (see `page-layouts.md`). No numbered pagination.
 
 ## Sections and separators
 
 - Separate major sections with `<Separator class="my-8" />`.
-- Do not wrap page sections in `Card`. `Card` is for repeated list items only.
+- Do not wrap page sections in `Card`. `Card` is for repeated list items only. Dashboard grid items (`StatCard`, `DashboardWidget`) are repeated items and use `Card`.
 - Avoid `text-center` for content blocks; `EmptyState` is the one exception.
 - Full-width page content. No `max-w-*` on feature pages; auth pages are the exception.
 

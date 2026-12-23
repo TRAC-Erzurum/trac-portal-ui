@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useConfirm, useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import { Card } from '@/components/ui/card'
 
 interface PendingMembership {
   id: string
@@ -324,14 +325,14 @@ onMounted(fetchPending)
         <div class="h-5 w-40 bg-muted rounded-md animate-pulse" />
         <div class="h-4 w-full bg-muted rounded-md animate-pulse" />
         <div class="space-y-2">
-          <div v-for="i in 3" :key="i" class="h-20 rounded-lg border border-border bg-muted/30 animate-pulse" />
+          <div v-for="i in 3" :key="i" class="h-20 rounded-lg border bg-muted/30 animate-pulse" />
         </div>
       </div>
       <div class="space-y-4">
         <div class="h-5 w-44 bg-muted rounded-md animate-pulse" />
         <div class="h-4 w-full bg-muted rounded-md animate-pulse" />
         <div class="space-y-2">
-          <div v-for="i in 2" :key="i" class="h-16 rounded-lg border border-border bg-muted/30 animate-pulse" />
+          <div v-for="i in 2" :key="i" class="h-16 rounded-lg border bg-muted/30 animate-pulse" />
         </div>
       </div>
     </div>
@@ -352,12 +353,12 @@ onMounted(fetchPending)
         </p>
 
         <div v-if="branchesWithMembershipRequests.length > 0" class="space-y-3">
-          <div
+          <Card compact
             v-for="branch in branchesWithMembershipRequests"
             :key="branch.branchId"
-            class="rounded-lg border border-border overflow-hidden"
+            class="gap-0 overflow-hidden p-0"
           >
-            <p class="border-b border-border px-3 py-2 text-sm font-medium text-foreground">
+            <p class="border-b px-3 py-2 text-sm font-medium text-foreground">
               {{ branch.branchName }}
             </p>
             <ul class="divide-y divide-border/50">
@@ -443,7 +444,7 @@ onMounted(fetchPending)
                 </div>
               </li>
             </ul>
-          </div>
+          </Card>
         </div>
         <EmptyState v-else compact :message="t('admin.noMembershipRequests')" />
       </section>
@@ -459,10 +460,10 @@ onMounted(fetchPending)
         </p>
 
         <div v-if="callSignRequests.length > 0" class="space-y-2">
-          <div
+          <Card compact
             v-for="req in callSignRequests"
             :key="req.id"
-            class="flex flex-col gap-2 rounded-lg border border-border px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+            class="sm:flex-row sm:items-start sm:justify-between sm:gap-4"
           >
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex flex-wrap items-center gap-2">
@@ -504,7 +505,7 @@ onMounted(fetchPending)
                 {{ t('admin.reject') }}
               </Button>
             </div>
-          </div>
+          </Card>
         </div>
         <EmptyState v-else compact :message="t('admin.noCallSignRequests')" />
       </section>
@@ -520,10 +521,10 @@ onMounted(fetchPending)
         </p>
 
         <div v-if="passwordResetRequests.length > 0" class="space-y-2">
-          <div
+          <Card compact
             v-for="req in passwordResetRequests"
             :key="req.id"
-            class="flex flex-col gap-2 rounded-lg border border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
+            class="sm:flex-row sm:items-center sm:justify-between sm:gap-4"
           >
             <div class="min-w-0 flex-1">
               <p class="font-medium font-mono text-foreground">{{ req.callSign }}</p>
@@ -551,7 +552,7 @@ onMounted(fetchPending)
                 {{ t('admin.reject') }}
               </Button>
             </div>
-          </div>
+          </Card>
         </div>
         <EmptyState v-else compact :message="t('admin.noPasswordResetRequests')" />
       </section>

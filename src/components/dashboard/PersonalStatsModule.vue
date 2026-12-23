@@ -86,7 +86,7 @@ const displayTriple = computed(() => {
 </script>
 
 <template>
-  <section class="rounded-lg border border-border/50 bg-background p-4">
+  <section class="rounded-lg border bg-background p-4">
     <SectionHeader :icon="TrendingUp" :title="t('dashboard.yourStats')">
       <template v-if="isBranchAware && hasStats && !isLoading" #actions>
         <div
@@ -121,7 +121,7 @@ const displayTriple = computed(() => {
     </SectionHeader>
 
     <div v-if="isLoading" class="grid grid-cols-3 gap-2 sm:gap-3">
-      <div v-for="i in 3" :key="i" class="p-3 rounded-lg border border-border/50 bg-background space-y-2">
+      <div v-for="i in 3" :key="i" class="p-3 rounded-lg border bg-background space-y-2">
         <div class="h-7 w-10 bg-muted animate-pulse rounded mx-auto" />
         <div class="h-3 w-14 bg-muted animate-pulse rounded mx-auto" />
       </div>
@@ -129,21 +129,21 @@ const displayTriple = computed(() => {
 
     <template v-else-if="hasStats">
       <div class="grid grid-cols-3 gap-2 sm:gap-3">
-        <div class="p-3 rounded-lg border border-border/50 bg-background text-center">
+        <div class="p-3 rounded-lg border bg-background text-center">
           <div class="flex items-center justify-center gap-1 text-xl font-bold">
             <Users class="h-4 w-4 text-muted-foreground shrink-0" />
             {{ displayTriple.attended }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.attended') }}</p>
         </div>
-        <div class="p-3 rounded-lg border border-border/50 bg-background text-center">
+        <div class="p-3 rounded-lg border bg-background text-center">
           <div class="flex items-center justify-center gap-1 text-xl font-bold">
             <Radio class="h-4 w-4 text-muted-foreground shrink-0" />
             {{ displayTriple.managed }}
           </div>
           <p class="text-xs text-muted-foreground mt-1">{{ t('dashboard.managed') }}</p>
         </div>
-        <div class="p-3 rounded-lg border border-border/50 bg-background text-center">
+        <div class="p-3 rounded-lg border bg-background text-center">
           <div class="flex items-center justify-center gap-1 text-xl font-bold">
             <TrendingUp class="h-4 w-4 text-muted-foreground shrink-0" />
             {{ displayTriple.streak }}

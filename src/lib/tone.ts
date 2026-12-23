@@ -60,7 +60,7 @@ export const TONE_TEXT_CLASS: Readonly<Record<Tone, string>> = {
 
 /** Border + light tint + readable text, for banners and callouts. */
 export const TONE_ALERT_CLASS: Readonly<Record<Tone, string>> = {
-  neutral: 'border-border bg-muted/50 text-foreground',
+  neutral: 'bg-muted/50 text-foreground',
   primary: 'border-primary/30 bg-primary/5 text-foreground',
   info: 'border-info/30 bg-info/10 text-info-strong',
   success: 'border-success/30 bg-success/10 text-success-strong',

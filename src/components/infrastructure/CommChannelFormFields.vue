@@ -151,7 +151,7 @@ const {
 
     <template v-if="showRepeaterFields">
       <FormField group :label="t('communicationChannels.repeaterMode')">
-        <div class="flex overflow-hidden rounded-lg border border-border">
+        <div class="flex overflow-hidden rounded-lg border">
           <button
             v-for="mode in (['analog', 'digital', 'mixed'] as const)"
             :key="mode"
@@ -225,7 +225,7 @@ const {
             <div
               v-for="(tg, index) in talkgroups"
               :key="index"
-              class="flex items-center gap-2 rounded-lg border border-border/50 bg-muted/10 p-2"
+              class="flex items-center gap-2 rounded-lg border bg-muted/10 p-2"
             >
               <Input
                 v-model.number="tg.talkgroupId"
@@ -272,7 +272,7 @@ const {
       <template v-if="showAnalogFields">
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <!-- TX Card -->
-          <div class="space-y-4 rounded-lg border border-border bg-muted/20 p-4">
+          <div class="space-y-4 rounded-lg border bg-muted/20 p-4">
             <div class="flex items-center gap-2">
               <div class="rounded bg-muted p-1.5">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
@@ -353,7 +353,7 @@ const {
 
           <!-- RX Card -->
           <div
-            class="space-y-4 rounded-lg border border-border bg-muted/20 p-4"
+            class="space-y-4 rounded-lg border bg-muted/20 p-4"
             :class="{ 'opacity-50': !hasTxFrequency }"
           >
             <div class="flex items-center gap-2">
@@ -498,7 +498,7 @@ const {
         </div>
       </FormField>
 
-      <div v-if="aprsIsIgate" class="space-y-3 rounded-lg border border-border/50 p-3">
+      <div v-if="aprsIsIgate" class="space-y-3 rounded-lg border p-3">
         <h5 class="text-xs font-medium">{{ t('communicationChannels.aprsIgateSettings') }}</h5>
 
         <FormField v-slot="{ field }" :label="t('communicationChannels.aprsIgateMode')">
@@ -518,7 +518,7 @@ const {
         </FormField>
       </div>
 
-      <div v-if="aprsIsDigipeater" class="space-y-3 rounded-lg border border-border/50 p-3">
+      <div v-if="aprsIsDigipeater" class="space-y-3 rounded-lg border p-3">
         <h5 class="text-xs font-medium">{{ t('communicationChannels.aprsDigipeaterSettings') }}</h5>
 
         <FormField v-slot="{ field }" :label="t('communicationChannels.aprsDigipeaterType')">

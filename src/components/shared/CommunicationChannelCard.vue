@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { BookOpen, Edit, Globe, MapPin, Mountain, Navigation, Power, PowerOff, Tag, TowerControl, Trash2 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { formatFrequency } from '@/lib/formatters'
 import { getMapLocatorUrl, WGS84ToMaidenhead } from '@/lib/maidenhead'
@@ -219,11 +220,12 @@ const showActions = computed(() => c.value.isActive || props.canManage)
 </script>
 
 <template>
-  <div
-    class="relative w-full text-left p-3 rounded-lg border flex flex-col"
+  <Card
+    compact
+    class="relative w-full"
     :class="[
       c.isActive
-        ? 'border-border/50'
+        ? ''
         : 'border-destructive/30 bg-destructive/5 opacity-60'
     ]"
   >
@@ -360,7 +362,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
       </div>
     </div>
 
-    <div v-if="showActions" class="mt-auto flex items-center justify-between gap-2 flex-wrap pt-1.5 pb-0 border-t border-border/30">
+    <div v-if="showActions" class="mt-auto flex items-center justify-between gap-2 flex-wrap pt-1.5 pb-0 border-t">
       <Button
         v-if="c.isActive"
         variant="outline"
@@ -398,5 +400,5 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         </Button>
       </div>
     </div>
-  </div>
+  </Card>
 </template>

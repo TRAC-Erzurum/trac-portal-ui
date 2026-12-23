@@ -5,6 +5,7 @@ import { RouterLink } from 'vue-router'
 import { AlertTriangle, ChevronRight, Clock, Siren } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { formatDateTime } from '@/lib/formatters'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
 import { OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
@@ -41,12 +42,18 @@ function handleTypeSelect(type: ObservationType) {
 </script>
 
 <template>
-  <div class="w-full p-4 rounded-lg border border-border/50 bg-transparent flex flex-col">
+  <Card class="w-full">
     <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-x-4 gap-y-2">
       <div class="flex items-start gap-3 min-w-0">
         <Siren class="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" aria-hidden="true" />
         <div class="min-w-0">
-          <p class="font-semibold truncate" :title="disaster.name">{{ disaster.name }}</p>
+          <RouterLink
+            :to="detailLink"
+            class="block truncate rounded-sm font-semibold hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            :title="disaster.name"
+          >
+            {{ disaster.name }}
+          </RouterLink>
           <p class="mt-0.5 text-sm text-muted-foreground truncate">{{ typeLabel }}</p>
         </div>
       </div>
@@ -58,7 +65,7 @@ function handleTypeSelect(type: ObservationType) {
       </div>
     </div>
 
-    <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
       <div class="flex items-baseline gap-1.5">
         <span class="text-lg font-semibold leading-none tabular-nums">{{ stats.rootCount }}</span>
         <span class="text-xs text-muted-foreground">{{ t('disaster.statIncidents') }}</span>
@@ -86,7 +93,7 @@ function handleTypeSelect(type: ObservationType) {
       </div>
     </div>
 
-    <div class="mt-4">
+    <div>
       <ObservationTypeButtons
         :types="ROOT_OBSERVATION_TYPES"
         :label="t('disaster.createObservationPrompt')"
@@ -95,7 +102,7 @@ function handleTypeSelect(type: ObservationType) {
       />
     </div>
 
-    <div class="mt-4 flex items-center justify-end gap-2 pt-2 border-t border-border/30">
+    <div class="flex items-center justify-end gap-2 pt-2 border-t">
       <Button as-child variant="ghost" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
           <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
@@ -103,5 +110,5 @@ function handleTypeSelect(type: ObservationType) {
         </RouterLink>
       </Button>
     </div>
-  </div>
+  </Card>
 </template>

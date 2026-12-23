@@ -174,9 +174,9 @@ function handleGoogleLogin() {
       </p>
 
       <div class="relative my-6 flex items-center">
-        <div class="flex-1 border-t border-border"></div>
+        <div class="flex-1 border-t"></div>
         <span class="px-4 text-sm text-muted-foreground">{{ t('auth.or') }}</span>
-        <div class="flex-1 border-t border-border"></div>
+        <div class="flex-1 border-t"></div>
       </div>
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
@@ -239,7 +239,7 @@ function handleGoogleLogin() {
             <PopoverRoot>
               <PopoverTrigger
                 type="button"
-                class="inline-flex items-center justify-center rounded-full border border-border bg-muted/50 w-5 h-5 text-muted-foreground cursor-pointer hover:bg-muted transition-colors"
+                class="inline-flex items-center justify-center rounded-full border bg-muted/50 w-5 h-5 text-muted-foreground cursor-pointer hover:bg-muted transition-colors"
                 :aria-label="t('auth.whatIsBranch')"
               >
                 <Info class="h-3 w-3" />
@@ -253,7 +253,7 @@ function handleGoogleLogin() {
             </PopoverRoot>
           </div>
           <div v-if="branchesLoading" class="text-sm text-muted-foreground py-2">{{ t('common.loading') }}</div>
-          <div v-else class="border border-border rounded-md p-3 max-h-48 overflow-y-auto space-y-2">
+          <div v-else class="border rounded-md p-3 max-h-48 overflow-y-auto space-y-2">
             <label
               v-for="b in branches"
               :key="b.id"

@@ -9,7 +9,7 @@ const { t } = useI18n()
 <template>
   <div class="min-h-screen flex flex-col bg-background">
     <header
-      class="fixed top-0 left-0 right-0 z-50 border-b border-border/40 bg-background/80 backdrop-blur-sm"
+      class="fixed top-0 left-0 right-0 z-50 border-b bg-background/80 backdrop-blur-sm"
     >
       <div class="container mx-auto px-4 h-16 flex items-center justify-between">
         <router-link

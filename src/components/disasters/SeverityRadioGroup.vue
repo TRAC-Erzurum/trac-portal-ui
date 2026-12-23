@@ -30,7 +30,7 @@ function select(value: SeverityValue) {
 
 function optionClass(value: SeverityValue): string {
   if (props.modelValue !== value) {
-    return 'border border-border text-muted-foreground hover:bg-muted/50'
+    return 'border text-muted-foreground hover:bg-muted/50'
   }
   if (value === 'NONE') {
     return cn('bg-muted text-foreground ring-2 ring-offset-1', TONE_RING_CLASS.neutral)

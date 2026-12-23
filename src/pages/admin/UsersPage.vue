@@ -19,6 +19,7 @@ import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
 import { roleTone } from '@/lib/status-tones'
+import { Card } from '@/components/ui/card'
 
 interface UserListItem {
   id: string
@@ -163,16 +164,15 @@ onMounted(() => {
     </FilterBar>
 
     <div v-if="isLoading" class="space-y-3">
-      <div v-for="i in 6" :key="i" class="h-24 rounded-lg border border-border bg-muted/30 animate-pulse" />
+      <div v-for="i in 6" :key="i" class="h-24 rounded-lg border bg-muted/30 animate-pulse" />
     </div>
 
     <EmptyState v-else-if="users.length === 0" :message="t('userManagement.empty')" />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-      <div
+      <Card
         v-for="user in users"
         :key="user.id"
-        class="rounded-lg border border-border p-4 space-y-3"
       >
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0 flex-1 space-y-1">
@@ -208,7 +208,7 @@ onMounted(() => {
         <p class="text-xs text-muted-foreground">
           {{ t('userManagement.registeredAt') }}: {{ formatDateTime(user.createdAt, locale) }}
         </p>
-      </div>
+      </Card>
     </div>
 
     <div v-if="hasMore && !isLoading" class="pt-4 pb-16 lg:pb-0">
