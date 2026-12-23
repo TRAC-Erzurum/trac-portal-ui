@@ -77,7 +77,7 @@ export default tseslint.config(
     plugins: { 'better-tailwindcss': betterTailwindcss },
     rules: {
       'better-tailwindcss/no-restricted-classes': [
-        'warn',
+        'error',
         {
           restrict: restrictedClasses,
           // Every variable is checked, not only `*Class`: the patterns match nothing but class names.
