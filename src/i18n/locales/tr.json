@@ -784,7 +784,13 @@
     "search": "Ara",
     "searchPlaceholder": "Sayfa veya eylem ara",
     "pinned": "Sabitlenenler",
-    "sections": "Bölümler"
+    "sections": "Bölümler",
+    "p5": {
+      "searchTitle": "Komut paleti",
+      "close": "Kapat",
+      "theme": "Tema",
+      "language": "Dil"
+    }
   },
   "logbook": {
     "importFile": "ADIF dosyası",

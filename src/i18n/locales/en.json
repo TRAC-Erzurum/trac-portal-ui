@@ -784,7 +784,13 @@
     "search": "Search",
     "searchPlaceholder": "Search pages or actions",
     "pinned": "Pinned",
-    "sections": "Sections"
+    "sections": "Sections",
+    "p5": {
+      "searchTitle": "Command palette",
+      "close": "Close",
+      "theme": "Theme",
+      "language": "Language"
+    }
   },
   "logbook": {
     "importFile": "ADIF file",
