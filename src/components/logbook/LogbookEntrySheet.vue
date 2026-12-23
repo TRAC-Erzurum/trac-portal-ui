@@ -135,7 +135,9 @@ function resolveModeAndSubmode(): { mode: string; submode: string | null } {
 
 function buildPayload(): LogbookEntryPayload {
   const { mode: modeValue, submode: submodeValue } = resolveModeAndSubmode()
-  const freqValue = frequencyMhz.value.trim() ? Number(frequencyMhz.value) : null
+  // The number input's v-model can hold a number (not only a string), so normalise before trimming.
+  const freqText = String(frequencyMhz.value).trim()
+  const freqValue = freqText ? Number(freqText) : null
   const freq = freqValue != null && Number.isFinite(freqValue) ? freqValue : null
   return {
     stationCallSign: null,
