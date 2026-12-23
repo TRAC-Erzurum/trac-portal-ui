@@ -2,6 +2,7 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Phone, MapPin, HeartPulse, Briefcase, Calendar, Badge, UserCircle } from 'lucide-vue-next'
+import { EmptyState, StatusBadge } from '@/components/shared'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { Separator } from '@/components/ui/separator'
 import { useDateFormat } from '@/composables'
@@ -94,23 +95,25 @@ watch(() => props.open, (isOpen) => {
               <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.addresses') }}</p>
               <div v-for="(addr, idx) in profile.addresses" :key="idx" class="border p-3 rounded bg-muted/20 space-y-2">
                 <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold bg-primary/10 text-primary px-2 py-0.5 rounded uppercase">
+                  <StatusBadge tone="primary" class="uppercase">
                     <template v-if="addr.type === 'home'">{{ t('account.addressHome') }}</template>
                     <template v-else-if="addr.type === 'work'">{{ t('account.addressWork') }}</template>
                     <template v-else>{{ t('account.addressOther') }}</template>
-                  </span>
-                  <span v-if="addr.qth" class="flex items-center gap-1 text-xs bg-muted px-1.5 py-0.5 rounded">
-                    <MapPin class="h-3 w-3" />
+                  </StatusBadge>
+                  <StatusBadge v-if="addr.qth">
+                    <template #icon><MapPin aria-hidden="true" /></template>
                     {{ addr.qth }}
-                  </span>
+                  </StatusBadge>
                 </div>
                 <div v-if="addr.district || addr.city" class="text-xs text-muted-foreground">{{ [addr.district, addr.city].filter(Boolean).join(', ') }}</div>
                 <div class="text-sm whitespace-pre-wrap">{{ addr.address }}</div>
               </div>
             </div>
-            <div v-if="!profile.phoneNumbers?.length && !profile.addresses?.length" class="text-sm text-muted-foreground italic">
-              {{ t('common.noData') }}
-            </div>
+            <EmptyState
+              v-if="!profile.phoneNumbers?.length && !profile.addresses?.length"
+              compact
+              :message="t('common.noData')"
+            />
           </div>
         </div>
 
@@ -159,14 +162,12 @@ watch(() => props.open, (isOpen) => {
             <div v-for="(contact, idx) in profile.emergencyContacts" :key="idx" class="rounded-lg border p-3 flex flex-col gap-1 bg-muted/20">
               <div class="flex items-center justify-between font-medium">
                 <span class="truncate">{{ contact.name }}</span>
-                <span v-if="contact.callSign" class="text-xs bg-primary/10 text-primary px-1.5 py-0.5 rounded">{{ contact.callSign }}</span>
+                <StatusBadge v-if="contact.callSign" tone="primary">{{ contact.callSign }}</StatusBadge>
               </div>
               <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
             </div>
           </div>
-          <div v-else class="text-sm text-muted-foreground italic">
-            {{ t('common.noData') }}
-          </div>
+          <EmptyState v-else compact :message="t('common.noData')" />
         </div>
       </div>
     </SheetContent>

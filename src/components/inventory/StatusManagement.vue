@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, Edit, Loader2, Plus, Save, Tags, Trash2, X } from 'lucide-vue-next'
+import { Check, Edit, Loader2, Plus, Tags, Trash2 } from 'lucide-vue-next'
+import {
+  ConfirmDialog,
+  EmptyState,
+  FormField,
+  FormSheet,
+  SectionHeader,
+  StatusBadge,
+} from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -21,6 +28,7 @@ interface EquipmentStatus {
 }
 
 const { t } = useI18n()
+const defaultFieldId = useId()
 
 const statuses = ref<EquipmentStatus[]>([])
 const isLoading = ref(true)
@@ -128,30 +136,20 @@ onMounted(fetchStatuses)
 
 <template>
   <div>
-    <div class="flex items-center justify-between mb-4">
-      <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2">
-        <Tags class="h-4 w-4" />
-        {{ t('inventory.statuses') }}
-      </h3>
-      <Button
-        variant="outline"
-        size="sm"
-        @click="openCreateSheet"
-        :aria-label="t('inventory.createStatus')"
-      >
-        <Plus class="h-4 w-4 mr-2" />
-        {{ t('inventory.createStatus') }}
-      </Button>
-    </div>
+    <SectionHeader :icon="Tags" :title="t('inventory.statuses')">
+      <template #actions>
+        <Button variant="outline" size="sm" @click="openCreateSheet">
+          <Plus class="h-4 w-4 mr-2" />
+          {{ t('inventory.createStatus') }}
+        </Button>
+      </template>
+    </SectionHeader>
 
     <div v-if="isLoading" class="flex items-center justify-center py-12">
       <Loader2 class="h-6 w-6 animate-spin text-muted-foreground" />
     </div>
 
-    <div v-else-if="statuses.length === 0" class="text-center py-8">
-      <Tags class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-      <p class="text-sm text-muted-foreground">{{ t('common.noData') }}</p>
-    </div>
+    <EmptyState v-else-if="statuses.length === 0" :icon="Tags" :message="t('common.noData')" />
 
     <div v-else class="space-y-1">
       <div
@@ -166,13 +164,10 @@ onMounted(fetchStatuses)
 
         <span class="font-medium text-sm flex-1 truncate">{{ status.name }}</span>
 
-        <span
-          v-if="status.isDefault"
-          class="inline-flex items-center gap-1 text-xs bg-muted px-2 py-0.5 rounded-full text-muted-foreground"
-        >
-          <Check class="h-3 w-3" />
+        <StatusBadge v-if="status.isDefault">
+          <template #icon><Check aria-hidden="true" /></template>
           {{ t('inventory.defaultStatus') }}
-        </span>
+        </StatusBadge>
 
         <span class="text-xs text-muted-foreground">
           #{{ status.sortOrder }}
@@ -201,89 +196,60 @@ onMounted(fetchStatuses)
       </div>
     </div>
 
-    <Sheet :open="isSheetOpen" @update:open="isSheetOpen = $event">
-      <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-        <SheetHeader>
-          <SheetTitle>
-            {{ isEditing ? t('inventory.editStatus') : t('inventory.createStatus') }}
-          </SheetTitle>
-          <SheetDescription>{{ t('inventory.statuses') }}</SheetDescription>
-        </SheetHeader>
+    <FormSheet
+      v-model:open="isSheetOpen"
+      :title="isEditing ? t('inventory.editStatus') : t('inventory.createStatus')"
+      :description="t('inventory.statuses')"
+      novalidate
+      :submitting="isSaving"
+      :submit-disabled="!formName.trim()"
+      @submit="handleSave"
+    >
+      <FormField v-slot="{ field }" :label="t('inventory.statusName')" required>
+        <Input v-bind="field" v-model="formName" autofocus />
+      </FormField>
 
-        <div class="space-y-4 py-4 px-1">
-          <div class="space-y-2">
-            <Label>{{ t('inventory.statusName') }} *</Label>
-            <Input v-model="formName" autofocus />
-          </div>
-
-          <div class="space-y-2">
-            <Label>{{ t('inventory.statusColor') }}</Label>
-            <div class="flex items-center gap-3">
-              <input
-                type="color"
-                v-model="formColor"
-                class="h-9 w-12 rounded-md border border-border cursor-pointer bg-transparent"
-              />
-              <Input
-                v-model="formColor"
-                class="flex-1 font-mono text-sm"
-                maxlength="7"
-              />
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <Label>{{ t('inventory.sortOrder') }}</Label>
-            <Input v-model.number="formSortOrder" type="number" min="0" />
-          </div>
-
-          <label class="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" v-model="formIsDefault" class="h-4 w-4 rounded border-input" />
-            <span class="text-sm">{{ t('inventory.defaultStatus') }}</span>
-          </label>
+      <FormField v-slot="{ field, labelId }" :label="t('inventory.statusColor')">
+        <div class="flex items-center gap-3">
+          <input
+            v-model="formColor"
+            type="color"
+            :aria-labelledby="labelId"
+            class="h-9 w-12 rounded-md border border-border cursor-pointer bg-transparent"
+          />
+          <Input
+            v-bind="field"
+            v-model="formColor"
+            class="flex-1 font-mono text-sm"
+            maxlength="7"
+          />
         </div>
+      </FormField>
 
-        <div class="trac-sheet-actions">
-          <Button variant="outline" class="trac-sheet-btn" @click="isSheetOpen = false" :disabled="isSaving">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            class="trac-sheet-btn"
-            @click="handleSave"
-            :disabled="!formName.trim() || isSaving"
-          >
-            <Save class="h-4 w-4 mr-2" />
-            {{ isSaving ? t('common.saving') : t('common.save') }}
-          </Button>
-        </div>
-      </SheetContent>
-    </Sheet>
+      <FormField v-slot="{ field }" :label="t('inventory.sortOrder')">
+        <Input v-bind="field" v-model.number="formSortOrder" type="number" min="0" />
+      </FormField>
 
-    <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('inventory.deleteStatus') }}</DialogTitle>
-          <DialogDescription>
-            {{ deletingStatus?.name }}
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="outline"
-            @click="handleDelete"
-            :disabled="isDeleting"
-            class="trac-btn-destructive-outlined"
-          >
-            <Trash2 class="h-4 w-4 mr-2" />
-            {{ isDeleting ? t('common.loading') : t('common.delete') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+      <div class="flex items-center gap-2">
+        <Checkbox
+          :id="defaultFieldId"
+          :model-value="formIsDefault"
+          @update:model-value="(v) => (formIsDefault = v === true)"
+        />
+        <Label :for="defaultFieldId" class="font-normal cursor-pointer">
+          {{ t('inventory.defaultStatus') }}
+        </Label>
+      </div>
+    </FormSheet>
+
+    <ConfirmDialog
+      v-model:open="showDeleteDialog"
+      :title="t('inventory.deleteStatus')"
+      :description="deletingStatus?.name"
+      :confirm-label="t('common.delete')"
+      destructive
+      :loading="isDeleting"
+      @confirm="handleDelete"
+    />
   </div>
 </template>

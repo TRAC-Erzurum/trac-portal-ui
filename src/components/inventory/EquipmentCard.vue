@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ChevronRight, Edit, EyeOff, Trash2, User } from 'lucide-vue-next'
+import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { getUploadedFileUrl } from '@/composables'
 
@@ -126,13 +127,10 @@ const categoryPathParts = computed(() => {
       <span v-if="quantity != null" class="text-xs text-muted-foreground truncate">
         · {{ quantity }} {{ t('inventory.quantity') }}
       </span>
-      <span
-        v-if="!isVisible"
-        class="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground shrink-0"
-      >
-        <EyeOff class="h-3 w-3 inline-block mr-0.5" />
+      <StatusBadge v-if="!isVisible" size="sm" class="shrink-0">
+        <template #icon><EyeOff aria-hidden="true" /></template>
         {{ t('inventory.hidden') }}
-      </span>
+      </StatusBadge>
     </div>
 
     <div class="mt-auto flex items-center justify-between gap-2 pt-1.5 pb-0 border-t border-border/30">
@@ -141,7 +139,7 @@ const categoryPathParts = computed(() => {
           v-if="ownerCallSign && operatorId"
           variant="outline"
           size="sm"
-          class="h-7 px-2 text-[10px]"
+          class="h-7 px-2 text-3xs"
           @click.stop="goToOperator"
         >
           <User class="h-3.5 w-3.5 mr-1.5" />
@@ -159,7 +157,7 @@ const categoryPathParts = computed(() => {
       <Button
         variant="outline"
         size="sm"
-        class="h-7 px-2 text-[10px]"
+        class="h-7 px-2 text-3xs"
         @click.stop="emit('click', id)"
       >
         <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
@@ -169,7 +167,7 @@ const categoryPathParts = computed(() => {
         v-if="showActions"
         variant="outline"
         size="sm"
-        class="h-7 px-2 text-[10px]"
+        class="h-7 px-2 text-3xs"
         @click.stop="emit('edit', id)"
       >
         <Edit class="h-3.5 w-3.5 mr-1.5" />
@@ -179,7 +177,7 @@ const categoryPathParts = computed(() => {
         v-if="showActions"
         variant="outline"
         size="sm"
-        class="h-7 px-2 text-[10px] trac-btn-destructive-outlined"
+        class="h-7 px-2 text-3xs trac-btn-destructive-outlined"
         @click.stop="emit('delete', id)"
       >
         <Trash2 class="h-3.5 w-3.5 mr-1.5" />

@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Key } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
-import { SearchInput } from '@/components/shared'
+import { EmptyState, FilterBar, LoadMoreButton, SearchInput, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   Select,
@@ -18,7 +18,7 @@ import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
-import { getRoleBadgeClass } from '@/lib/ui-helpers'
+import { roleTone } from '@/lib/status-tones'
 
 interface UserListItem {
   id: string
@@ -146,12 +146,10 @@ onMounted(() => {
 
 <template>
   <AppLayout :title="t('nav.userManagement')">
-    <div class="flex flex-wrap items-center gap-2 mb-6">
-      <SearchInput
-        v-model="search"
-        :placeholder="t('userManagement.searchPlaceholder')"
-        class="w-full sm:flex-1 sm:max-w-xs"
-      />
+    <FilterBar layout="inline" class="mb-6">
+      <template #search>
+        <SearchInput v-model="search" :placeholder="t('userManagement.searchPlaceholder')" />
+      </template>
       <Select v-model="operatorFilter">
         <SelectTrigger class="flex-1 sm:flex-none sm:w-[180px]">
           <SelectValue :placeholder="t('userManagement.operatorFilter')" />
@@ -162,15 +160,13 @@ onMounted(() => {
           <SelectItem value="without">{{ t('userManagement.operatorWithout') }}</SelectItem>
         </SelectContent>
       </Select>
-    </div>
+    </FilterBar>
 
     <div v-if="isLoading" class="space-y-3">
       <div v-for="i in 6" :key="i" class="h-24 rounded-lg border border-border bg-muted/30 animate-pulse" />
     </div>
 
-    <div v-else-if="users.length === 0" class="py-8 text-center text-muted-foreground">
-      {{ t('userManagement.empty') }}
-    </div>
+    <EmptyState v-else-if="users.length === 0" :message="t('userManagement.empty')" />
 
     <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
       <div
@@ -196,31 +192,17 @@ onMounted(() => {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <span
-            class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
-            :class="getRoleBadgeClass(user.role)"
-          >
-            {{ roleLabel(user.role) }}
-          </span>
-          <span
+          <StatusBadge :tone="roleTone(user.role)">{{ roleLabel(user.role) }}</StatusBadge>
+          <StatusBadge
             v-if="user.globalRole && user.globalRole !== user.role"
-            class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
-            :class="getRoleBadgeClass(user.globalRole)"
+            :tone="roleTone(user.globalRole)"
           >
             {{ roleLabel(user.globalRole) }}
-          </span>
-          <span
-            v-if="user.operator?.callSign"
-            class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-primary/10 text-primary font-mono"
-          >
+          </StatusBadge>
+          <StatusBadge v-if="user.operator?.callSign" tone="primary" class="font-mono">
             {{ user.operator.callSign }}
-          </span>
-          <span
-            v-else
-            class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium bg-muted text-muted-foreground"
-          >
-            {{ t('userManagement.noOperator') }}
-          </span>
+          </StatusBadge>
+          <StatusBadge v-else>{{ t('userManagement.noOperator') }}</StatusBadge>
         </div>
 
         <p class="text-xs text-muted-foreground">
@@ -230,14 +212,7 @@ onMounted(() => {
     </div>
 
     <div v-if="hasMore && !isLoading" class="pt-4 pb-16 lg:pb-0">
-      <Button
-        variant="outline"
-        class="w-full lg:w-auto lg:px-8"
-        :disabled="isLoadingMore"
-        @click="loadMore"
-      >
-        {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-      </Button>
+      <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
     </div>
 
     <ResetPasswordSheet

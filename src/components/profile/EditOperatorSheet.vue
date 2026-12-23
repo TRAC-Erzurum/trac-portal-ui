@@ -2,12 +2,8 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, X } from 'lucide-vue-next'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { Button } from '@/components/ui/button'
+import { FormField, FormSheet, LocationField } from '@/components/shared'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { LocationField } from '@/components/shared'
 import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -118,49 +114,30 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('profile.editOperator') }}</SheetTitle>
-        <SheetDescription>{{ t('profile.editOperatorDesc') }}</SheetDescription>
-      </SheetHeader>
+  <FormSheet
+    :open="open"
+    :title="t('profile.editOperator')"
+    :description="t('profile.editOperatorDesc')"
+    body-class="space-y-6"
+    :submitting="isLoading"
+    :submit-disabled="isInitializing"
+    @update:open="emit('update:open', $event)"
+    @submit="handleSubmit"
+  >
+    <FormField id="dmrId" v-slot="{ field }" :label="t('profile.dmrId')" :hint="t('profile.dmrIdHint')">
+      <Input v-bind="field" v-model.number="dmrId" type="number" placeholder="2860001" />
+    </FormField>
 
-      <form @submit.prevent="handleSubmit" class="space-y-6 pb-6">
-        <div class="space-y-2">
-          <Label for="dmrId">{{ t('profile.dmrId') }}</Label>
-          <Input
-            id="dmrId"
-            v-model.number="dmrId"
-            type="number"
-            placeholder="2860001"
-          />
-          <p class="text-xs text-muted-foreground">{{ t('profile.dmrIdHint') }}</p>
-        </div>
-
-        <div class="space-y-2">
-          <Label>{{ t('profile.qth') }}</Label>
-          <LocationField
-            v-if="location"
-            v-model="location"
-            id-prefix="editOperatorLocation"
-            :standalone="false"
-          />
-          <p v-else-if="isInitializing" role="status" class="text-xs text-muted-foreground">
-            {{ t('common.loading') }}
-          </p>
-        </div>
-
-        <div class="trac-sheet-actions">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-            <X class="h-4 w-4 mr-2" />
-            {{ t('common.cancel') }}
-          </Button>
-          <Button type="submit" class="trac-sheet-btn" :disabled="isLoading || isInitializing">
-            <Check class="h-4 w-4 mr-2" />
-            {{ isLoading ? t('common.loading') : t('common.save') }}
-          </Button>
-        </div>
-      </form>
-    </SheetContent>
-  </Sheet>
+    <FormField :label="t('profile.qth')" group>
+      <LocationField
+        v-if="location"
+        v-model="location"
+        id-prefix="editOperatorLocation"
+        :standalone="false"
+      />
+      <p v-else-if="isInitializing" role="status" class="text-xs text-muted-foreground">
+        {{ t('common.loading') }}
+      </p>
+    </FormField>
+  </FormSheet>
 </template>

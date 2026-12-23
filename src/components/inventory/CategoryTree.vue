@@ -3,6 +3,7 @@ import type { Ref } from 'vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, ChevronRight, Edit, FolderOpen, Trash2 } from 'lucide-vue-next'
+import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { getUploadedFileUrl } from '@/composables'
 
@@ -115,12 +116,9 @@ function getCategoryPhotoUrl(category: Category): string | null {
 
         <span class="font-medium text-sm flex-1 truncate">{{ category.name }}</span>
 
-        <span
-          v-if="category.propertyDefinitions?.length"
-          class="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full"
-        >
+        <StatusBadge v-if="category.propertyDefinitions?.length">
           {{ category.propertyDefinitions.length }} {{ t('inventory.property').toLowerCase() }}
-        </span>
+        </StatusBadge>
 
         <span
           v-if="category.equipmentCount"

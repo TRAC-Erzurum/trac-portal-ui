@@ -3,16 +3,24 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Award, Building2, Calendar, ChevronDown, ChevronRight, Ear, Edit, History, Key, Mail, Package, Radio, Signal, Trash2, TrendingUp, UserCircle, Users, X } from 'lucide-vue-next'
+import { Award, Building2, Calendar, ChevronRight, Ear, Edit, History, Key, Mail, Package, Radio, Signal, Trash2, TrendingUp, UserCircle, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
 import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import BranchMembershipCard from '@/components/shared/BranchMembershipCard.vue'
-import { LocatorMapPreview, SearchInput } from '@/components/shared'
+import {
+  ConfirmDialog,
+  EmptyState,
+  FilterBar,
+  LoadMoreButton,
+  LocatorMapPreview,
+  SearchInput,
+  SectionHeader,
+  StatusBadge,
+} from '@/components/shared'
 import { usePersistedFilters } from '@/composables'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -582,18 +590,17 @@ onMounted(async () => {
 
               <!-- Inline Expertise Areas -->
               <div v-if="operator.user?.expertiseAreas?.length" class="mt-3 space-y-1.5">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.expertiseAreas') }}</p>
+                <p class="text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.expertiseAreas') }}</p>
                 <div class="flex flex-wrap gap-1.5">
-                  <div v-for="area in operator.user.expertiseAreas" :key="area"
-                    class="inline-flex items-center rounded-md border border-primary/20 bg-primary/5 px-2 py-0.5 text-[11px] font-medium text-primary">
+                  <StatusBadge v-for="area in operator.user.expertiseAreas" :key="area" tone="primary">
                     {{ area }}
-                  </div>
+                  </StatusBadge>
                 </div>
               </div>
 
               <!-- Inline Trainings -->
               <div v-if="operator.user?.trainings?.length" class="mt-4 space-y-1.5">
-                <p class="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.trainings') }}</p>
+                <p class="text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.trainings') }}</p>
                 <div class="flex flex-wrap gap-3">
                   <div v-for="(training, idx) in operator.user.trainings" :key="idx" 
                     class="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-2 py-1 rounded-md border border-border/50">
@@ -637,10 +644,7 @@ onMounted(async () => {
 
         <template v-if="formerCallSigns.length">
           <section>
-            <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-              <History class="h-4 w-4" />
-              {{ t('account.formerCallSignsPublic') }}
-            </h3>
+            <SectionHeader :icon="History" :title="t('account.formerCallSignsPublic')" />
             <ul class="space-y-1 text-sm">
               <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period) }}</li>
             </ul>
@@ -676,10 +680,7 @@ onMounted(async () => {
         <Separator v-if="canViewSensitive" class="my-8" />
 
         <section>
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-            <TrendingUp class="h-4 w-4" />
-            {{ t('operators.netStatistics') }}
-          </h3>
+          <SectionHeader :icon="TrendingUp" :title="t('operators.netStatistics')" />
           
           <div v-if="isLoadingStats" class="grid grid-cols-3 sm:grid-cols-5 gap-4">
             <div v-for="i in 5" :key="i" class="text-center">
@@ -730,42 +731,39 @@ onMounted(async () => {
         <Separator class="my-8" />
 
         <section>
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-            <Radio class="h-4 w-4" />
-            {{ t('operators.recentNets') }}
-          </h3>
+          <SectionHeader :icon="Radio" :title="t('operators.recentNets')" />
 
-          <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-            <div class="w-full lg:w-1/2 lg:min-w-0 grid grid-cols-1 lg:grid-cols-[2fr_1fr_1fr] gap-2 items-center">
-              <SearchInput
-                v-model="netsSearch"
-                :placeholder="t('nets.searchPlaceholder')"
-              />
-              <Select v-model="netsBranchFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
-                  <SelectValue :placeholder="t('nets.branchFilter')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('nets.branchFilterAll') }}</SelectItem>
-                  <SelectItem v-for="b in approvedBranches" :key="b.id" :value="b.id">
-                    {{ b.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <Select v-model="netsRoleFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('nets.roleAll') }}</SelectItem>
-                  <SelectItem value="managed">{{ t('operators.managed') }}</SelectItem>
-                  <SelectItem value="attended">{{ t('operators.attended') }}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div class="trac-top-actions">
-            </div>
-          </div>
+          <FilterBar>
+            <template #search>
+              <div class="grid w-full grid-cols-1 items-center gap-2 lg:w-1/2 lg:grid-cols-[2fr_1fr_1fr]">
+                <SearchInput
+                  v-model="netsSearch"
+                  :placeholder="t('nets.searchPlaceholder')"
+                />
+                <Select v-model="netsBranchFilter" class="w-full min-w-0">
+                  <SelectTrigger class="w-full">
+                    <SelectValue :placeholder="t('nets.branchFilter')" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{{ t('nets.branchFilterAll') }}</SelectItem>
+                    <SelectItem v-for="b in approvedBranches" :key="b.id" :value="b.id">
+                      {{ b.name }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+                <Select v-model="netsRoleFilter" class="w-full min-w-0">
+                  <SelectTrigger class="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{{ t('nets.roleAll') }}</SelectItem>
+                    <SelectItem value="managed">{{ t('operators.managed') }}</SelectItem>
+                    <SelectItem value="attended">{{ t('operators.attended') }}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </template>
+          </FilterBar>
 
           <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <div v-for="i in 6" :key="i" class="p-4 rounded-lg border border-border/50 space-y-2">
@@ -774,9 +772,11 @@ onMounted(async () => {
             </div>
           </div>
 
-          <div v-else-if="filteredNets.length === 0" class="py-4 text-center">
-            <p class="text-sm text-muted-foreground">{{ recentNets.length === 0 ? t('operators.noNets') : t('common.noResults') }}</p>
-          </div>
+          <EmptyState
+            v-else-if="filteredNets.length === 0"
+            compact
+            :message="recentNets.length === 0 ? t('operators.noNets') : t('common.noResults')"
+          />
 
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <button
@@ -808,15 +808,7 @@ onMounted(async () => {
               {{ filteredNets.length }}{{ hasMoreNets && recentNets.length > 0 ? '+' : '' }}/{{ recentNets.length }} {{ t('nets.name') }}
             </p>
             <div v-if="hasMoreNets && filteredNets.length > 0" class="order-1 lg:order-2 w-full lg:w-auto">
-              <Button
-                variant="outline"
-                class="trac-load-more-btn"
-                :disabled="isLoadingMoreNets"
-                @click="loadMoreNets"
-              >
-                <ChevronDown v-if="!isLoadingMoreNets" class="h-4 w-4 mr-2" />
-                {{ isLoadingMoreNets ? t('common.loading') : t('common.loadMore') }}
-              </Button>
+              <LoadMoreButton :loading="isLoadingMoreNets" @load-more="loadMoreNets" />
             </div>
           </div>
         </section>
@@ -824,19 +816,14 @@ onMounted(async () => {
         <Separator class="my-8" />
 
         <section>
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-            <Award class="h-4 w-4" />
-            {{ t('profile.certificatesTitle') }}
-          </h3>
+          <SectionHeader :icon="Award" :title="t('profile.certificatesTitle')" />
           <div v-if="isLoadingCertificates" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <div v-for="i in 3" :key="i" class="p-4 rounded-lg border border-border/50 space-y-2">
               <div class="h-5 w-48 bg-muted animate-pulse rounded" />
               <div class="h-4 w-24 bg-muted animate-pulse rounded" />
             </div>
           </div>
-          <div v-else-if="certificates.length === 0" class="py-4 text-center">
-            <p class="text-sm text-muted-foreground">{{ t('profile.certificatesEmpty') }}</p>
-          </div>
+          <EmptyState v-else-if="certificates.length === 0" compact :message="t('profile.certificatesEmpty')" />
           <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
             <div
               v-for="cert in certificates"
@@ -888,10 +875,7 @@ onMounted(async () => {
           <Separator class="my-8" />
 
           <section>
-            <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-              <Package class="h-4 w-4" />
-              {{ t('inventory.title') }}
-            </h3>
+            <SectionHeader :icon="Package" :title="t('inventory.title')" />
 
             <div v-if="equipmentLoading" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
               <EquipmentCardSkeleton v-for="i in 3" :key="i" />
@@ -930,42 +914,41 @@ onMounted(async () => {
         </template>
 
         <section v-if="operator">
-          <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-            <Building2 class="h-4 w-4" />
-            {{ t('memberships.operatorBranches') }}
-          </h3>
+          <SectionHeader :icon="Building2" :title="t('memberships.operatorBranches')" />
 
-          <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-            <div class="w-full lg:w-1/2 lg:min-w-0 grid grid-cols-1 lg:grid-cols-[1fr_160px] gap-2 items-center">
-              <SearchInput
-                v-model="membershipSearch"
-                :placeholder="t('memberships.searchPlaceholder')"
-              />
-              <Select v-model="membershipRoleFilter" class="w-full min-w-0">
-                <SelectTrigger class="w-full">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('operators.roleAll') }}</SelectItem>
-                  <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
-                  <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
-                  <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
-                  <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div class="trac-top-actions">
-            </div>
-          </div>
+          <FilterBar>
+            <template #search>
+              <div class="grid w-full grid-cols-1 items-center gap-2 lg:w-1/2 lg:grid-cols-[1fr_160px]">
+                <SearchInput
+                  v-model="membershipSearch"
+                  :placeholder="t('memberships.searchPlaceholder')"
+                />
+                <Select v-model="membershipRoleFilter" class="w-full min-w-0">
+                  <SelectTrigger class="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">{{ t('operators.roleAll') }}</SelectItem>
+                    <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
+                    <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
+                    <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
+                    <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </template>
+          </FilterBar>
 
           <div v-if="isLoadingMemberships" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div v-for="i in 2" :key="i" class="h-20 bg-muted rounded-lg animate-pulse" />
           </div>
 
-          <div v-else-if="approvedMemberships.length === 0" class="text-center py-4">
-            <Building2 class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-            <p class="text-sm text-muted-foreground">{{ memberships.length === 0 ? t('memberships.noMemberships') : t('common.noResults') }}</p>
-          </div>
+          <EmptyState
+            v-else-if="approvedMemberships.length === 0"
+            compact
+            :icon="Building2"
+            :message="memberships.length === 0 ? t('memberships.noMemberships') : t('common.noResults')"
+          />
 
           <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <BranchMembershipCard
@@ -1020,51 +1003,25 @@ onMounted(async () => {
         @deleted="handleEquipmentDeleted"
       />
 
-      <Dialog :open="showEquipmentDeleteDialog" @update:open="showEquipmentDeleteDialog = $event">
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{{ t('inventory.deleteEquipment') }}</DialogTitle>
-            <DialogDescription>
-              {{ deletingEquipment?.label || deletingEquipment?.category?.name }}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" @click="showEquipmentDeleteDialog = false" :disabled="isDeletingEquipment">
-              <X class="h-4 w-4 mr-2" />
-              {{ t('common.cancel') }}
-            </Button>
-            <Button
-              variant="outline"
-              @click="confirmEquipmentDelete"
-              :disabled="isDeletingEquipment"
-              class="trac-btn-destructive-outlined"
-            >
-              <Trash2 v-if="!isDeletingEquipment" class="h-4 w-4 mr-2" />
-              {{ isDeletingEquipment ? t('common.loading') : t('common.delete') }}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        v-model:open="showEquipmentDeleteDialog"
+        :title="t('inventory.deleteEquipment')"
+        :description="deletingEquipment?.label || deletingEquipment?.category?.name"
+        :confirm-label="t('common.delete')"
+        destructive
+        :loading="isDeletingEquipment"
+        @confirm="confirmEquipmentDelete"
+      />
 
-      <Dialog v-model:open="showDeleteDialog">
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{{ t('operators.deleteOperator') }}</DialogTitle>
-            <DialogDescription>
-              {{ t('operators.deleteOperatorConfirm') }}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter class="gap-2 sm:gap-0">
-            <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-              {{ t('common.cancel') }}
-            </Button>
-            <Button variant="outline" class="trac-btn-destructive-outlined" @click="confirmDelete" :disabled="isDeleting">
-              <Trash2 v-if="!isDeleting" class="h-4 w-4 mr-2" />
-              {{ isDeleting ? t('common.loading') : t('common.delete') }}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        v-model:open="showDeleteDialog"
+        :title="t('operators.deleteOperator')"
+        :description="t('operators.deleteOperatorConfirm')"
+        :confirm-label="t('common.delete')"
+        destructive
+        :loading="isDeleting"
+        @confirm="confirmDelete"
+      />
 
       <CertificatePreviewDialog
         :open="!!certificatePreviewDialogCert"
@@ -1078,7 +1035,7 @@ onMounted(async () => {
 
       <section v-if="operatorId" aria-labelledby="profile-awards-heading">
         <Separator class="my-8" />
-        <h3 id="profile-awards-heading" class="text-sm font-medium text-muted-foreground mb-4">{{ t('contests.awardsHeading') }}</h3>
+        <SectionHeader heading-id="profile-awards-heading" :title="t('contests.awardsHeading')" />
         <ContestAwardList :operator-id="operatorId" />
       </section>
     </div>
