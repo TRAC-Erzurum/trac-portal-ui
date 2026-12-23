@@ -322,6 +322,7 @@
     "callSignPlaceholder": "Enter call sign",
     "optionalLabel": "optional",
     "validation": {
+      "invalidUrl": "Enter a valid address",
       "required": "This field is required",
       "invalid": "Invalid value"
     }
@@ -772,6 +773,7 @@
     "administration": "Administration"
   },
   "logbook": {
+    "imported": "Entries imported",
     "from": "From",
     "to": "To",
     "filterAll": "All",
@@ -1183,6 +1185,7 @@
     "allPlaceholdersAdded": "All fields have been added"
   },
   "scheduler": {
+    "updateSuccess": "Plan updated",
     "title": "Net schedule",
     "name": "schedule",
     "sectionSubtitle": "Recurring plans that create nets",
@@ -1287,6 +1290,7 @@
     "headquartersNameFixed": "The headquarters name cannot be changed"
   },
   "attendeeImport": {
+    "success": "Attendees imported",
     "title": "Import attendees from Excel",
     "description": "Select a file with call signs. Existing and invalid rows are skipped.",
     "selectFile": "Select file (.xlsx, .xls, .csv)",
@@ -1330,6 +1334,7 @@
     }
   },
   "netDetail": {
+    "attendeeAdded": "Attendee added",
     "cancelledAt": "Cancelled: {date}",
     "start": "Start",
     "end": "End",
@@ -1510,6 +1515,7 @@
     "noImportableRows": "No valid rows to import"
   },
   "inventory": {
+    "photoDeleted": "Photo deleted",
     "title": "Inventory",
     "inventoryManagement": "Inventory Management",
     "myInventory": "My Inventory",
@@ -2042,6 +2048,7 @@
       "enabledHint": "While enabled, observations added are sent automatically with their photos. While disabled nothing is sent; what was already sent is not withdrawn."
     },
     "history": {
+      "retryStarted": "Delivery restarted",
       "title": "Sharing history",
       "syncAll": "Send all again",
       "syncHint": "Sends the failed records and the observations never sent before (archived disasters included), once. Records already sent are left alone. Each record is its own request; failed ones are not retried by themselves.",

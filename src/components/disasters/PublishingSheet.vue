@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { PUBLICATION_STATUS_TONE } from '@/lib/status-tones'
@@ -138,6 +138,7 @@ watch(
   () => props.open,
   (isOpen) => {
     if (isOpen) {
+      resetValidation()
       void load()
       startRefreshing()
     } else {
@@ -148,11 +149,22 @@ watch(
 
 onBeforeUnmount(stopRefreshing)
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    name: [(value: string) => !!value.trim() || t('form.validation.required')],
+    intakeUrl: [
+      (value: string) => !!value.trim() || t('form.validation.required'),
+      (value: string) => URL.canParse(value.trim()) || t('form.validation.invalidUrl'),
+    ],
+    sharedSecret: [
+      (value: string) => !!state.value?.target || !!value.trim() || t('error.publishTargetKeyRequired'),
+    ],
+  },
+  { name, intakeUrl, sharedSecret },
+)
+
 async function save() {
-  if (!state.value?.target && !sharedSecret.value.trim()) {
-    toast.error(t('error.publishTargetKeyRequired'))
-    return
-  }
+  if (!submitForm()) return
   isSaving.value = true
   try {
     const body: SaveDisasterPublishing = {
@@ -191,6 +203,7 @@ async function retryOne(item: PublicationHistoryItem) {
   retryingId.value = item.id
   try {
     await api.post(`/disaster/${props.disasterId}/publishing/history/${item.id}/retry`, {})
+    toast.success(t('publishing.history.retryStarted'))
     await refresh()
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
@@ -235,11 +248,11 @@ function statusLabel(item: PublicationHistoryItem): string {
     </div>
 
     <div v-else class="space-y-8">
-      <form id="publishing-settings-form" class="space-y-5" @submit.prevent="save">
+      <form id="publishing-settings-form" class="space-y-5" novalidate @submit.prevent="save">
         <SectionHeader size="sm" :title="t('publishing.settings.title')" class="mb-0" />
 
-        <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')">
-          <Input v-bind="field" v-model="name" maxlength="200" required />
+          <FormField id="publishing-name" v-slot="{ field }" :label="t('publishing.settings.name')" required :error="errorOf('name')" @blur="touchField('name')">
+            <Input v-bind="field" v-model="name" maxlength="200" />
         </FormField>
 
         <FormField
@@ -247,6 +260,9 @@ function statusLabel(item: PublicationHistoryItem): string {
           v-slot="{ field }"
           :label="t('publishing.settings.address')"
           :hint="t('publishing.settings.addressHint')"
+            required
+            :error="errorOf('intakeUrl')"
+            @blur="touchField('intakeUrl')"
         >
           <Input
             v-bind="field"
@@ -254,7 +270,6 @@ function statusLabel(item: PublicationHistoryItem): string {
             type="url"
             inputmode="url"
             :placeholder="INTAKE_URL_EXAMPLE"
-            required
           />
         </FormField>
 
@@ -263,22 +278,28 @@ function statusLabel(item: PublicationHistoryItem): string {
           v-slot="{ field }"
           :label="t('publishing.settings.key')"
           :hint="hasTarget ? t('publishing.settings.keyKeepHint') : t('publishing.settings.keyHint')"
+            :required="!hasTarget"
+            :error="errorOf('sharedSecret')"
+            @blur="touchField('sharedSecret')"
         >
           <Input
             v-bind="field"
             v-model="sharedSecret"
             type="password"
             autocomplete="off"
-            :required="!hasTarget"
           />
         </FormField>
 
-        <div class="flex items-start gap-3">
-          <Checkbox id="publishing-enabled" v-model="enabled" class="mt-0.5" />
-          <div class="space-y-1">
-            <Label for="publishing-enabled">{{ t('publishing.settings.enabled') }}</Label>
-            <p class="text-xs text-muted-foreground">{{ t('publishing.settings.enabledHint') }}</p>
-          </div>
+        <FormField
+          id="publishing-enabled"
+          v-slot="{ field }"
+          inline
+          :label="t('publishing.settings.enabled')"
+          :hint="t('publishing.settings.enabledHint')"
+        >
+          <Checkbox v-bind="field" v-model="enabled" />
+        </FormField>
+
         </div>
       </form>
 

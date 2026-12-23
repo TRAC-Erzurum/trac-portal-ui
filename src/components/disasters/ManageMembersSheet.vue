@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Search, Trash2, UserPlus } from 'lucide-vue-next'
 import { ConfirmDialog, DetailSheet, EmptyState, FormField, IconButton } from '@/components/shared'
+import { requiredRule, useFormValidation } from '@/composables'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
@@ -73,12 +74,18 @@ function userDisplay(user: UserListItem): string {
   return user.operator?.callSign ? `${user.operator.callSign} · ${base}` : base
 }
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  { userId: [(value) => requiredRule(t('form.validation.required'))(value)] },
+  { userId: userIdInput },
+)
+
 watch(() => props.open, (isOpen) => {
   if (isOpen) {
     selectedRole.value = 'FIELD_OFFICER'
     userIdInput.value = ''
     userSearch.value = ''
     userSuggestions.value = []
+    resetValidation()
   }
 })
 
@@ -129,11 +136,8 @@ function memberLabel(member: DisasterMembership): string {
 }
 
 async function handleAddMember() {
+  if (!submitForm()) return
   const userId = userIdInput.value.trim()
-  if (!userId) {
-    toast.error(t('form.validation.required'))
-    return
-  }
 
   isAdding.value = true
   try {
@@ -144,6 +148,7 @@ async function handleAddMember() {
     toast.success(t('disaster.memberAdded'))
     userIdInput.value = ''
     userSearch.value = ''
+    resetValidation()
     emit('updated')
   } catch (e) {
     const error = e as ApiError
@@ -253,6 +258,9 @@ async function confirmRemove() {
         id="member-user-search"
         v-slot="{ field }"
         :label="t('disaster.userIdOrEmail')"
+            required
+            :error="errorOf('userId')"
+            @blur="touchField('userId')"
       >
         <div class="relative">
           <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -284,7 +292,15 @@ async function confirmRemove() {
         </div>
       </FormField>
 
-      <FormField v-else id="member-user-id" v-slot="{ field }" :label="t('disaster.userIdOrEmail')">
+          <FormField
+            v-else
+            id="member-user-id"
+            v-slot="{ field }"
+            :label="t('disaster.userIdOrEmail')"
+            required
+            :error="errorOf('userId')"
+            @blur="touchField('userId')"
+          >
         <Input
           v-bind="field"
           v-model="userIdInput"
@@ -293,7 +309,7 @@ async function confirmRemove() {
         />
       </FormField>
 
-      <FormField id="member-role" v-slot="{ field }" :label="t('disaster.memberRole')">
+          <FormField id="member-role" v-slot="{ field }" :label="t('disaster.memberRole')" required>
         <Select v-model="selectedRole">
           <SelectTrigger v-bind="field" class="w-full">
             <SelectValue />

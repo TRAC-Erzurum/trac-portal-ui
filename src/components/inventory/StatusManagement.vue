@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, useId } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Check, Edit, Plus, Tags, Trash2 } from 'lucide-vue-next'
@@ -15,8 +15,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
+import { requiredRule, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -30,7 +30,6 @@ interface EquipmentStatus {
 }
 
 const { t } = useI18n()
-const defaultFieldId = useId()
 
 const statuses = ref<EquipmentStatus[]>([])
 const isLoading = ref(true)
@@ -47,6 +46,11 @@ const formName = ref('')
 const formColor = ref('#6b7280')
 const formSortOrder = ref(0)
 const formIsDefault = ref(false)
+
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  { name: [(value) => requiredRule(t('form.validation.required'))(value)] },
+  { name: formName },
+)
 
 async function fetchStatuses() {
   isLoading.value = true
@@ -68,6 +72,7 @@ function openCreateSheet() {
   formColor.value = '#6b7280'
   formSortOrder.value = 0
   formIsDefault.value = false
+  resetValidation()
   isSheetOpen.value = true
 }
 
@@ -78,6 +83,7 @@ function openEditSheet(status: EquipmentStatus) {
   formColor.value = status.color || '#6b7280'
   formSortOrder.value = status.sortOrder
   formIsDefault.value = status.isDefault
+  resetValidation()
   isSheetOpen.value = true
 }
 
@@ -87,7 +93,7 @@ function openDeleteDialog(status: EquipmentStatus) {
 }
 
 async function handleSave() {
-  if (!formName.value.trim() || isSaving.value) return
+  if (isSaving.value || !submitForm()) return
 
   isSaving.value = true
   try {
@@ -203,10 +209,15 @@ onMounted(fetchStatuses)
       :description="t('inventory.statuses')"
       novalidate
       :submitting="isSaving"
-      :submit-disabled="!formName.trim()"
       @submit="handleSave"
     >
-      <FormField v-slot="{ field }" :label="t('inventory.statusName')" required>
+      <FormField
+        v-slot="{ field }"
+        :label="t('inventory.statusName')"
+        required
+        :error="errorOf('name')"
+        @blur="touchField('name')"
+      >
         <Input v-bind="field" v-model="formName" autofocus />
       </FormField>
 
@@ -231,16 +242,13 @@ onMounted(fetchStatuses)
         <Input v-bind="field" v-model.number="formSortOrder" type="number" min="0" />
       </FormField>
 
-      <div class="flex items-center gap-2">
+      <FormField v-slot="{ field }" :label="t('inventory.defaultStatus')" inline>
         <Checkbox
-          :id="defaultFieldId"
+          v-bind="field"
           :model-value="formIsDefault"
           @update:model-value="(v) => (formIsDefault = v === true)"
         />
-        <Label :for="defaultFieldId" class="font-normal cursor-pointer">
-          {{ t('inventory.defaultStatus') }}
-        </Label>
-      </div>
+      </FormField>
     </FormSheet>
 
     <ConfirmDialog

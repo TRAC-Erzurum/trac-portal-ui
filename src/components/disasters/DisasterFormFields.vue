@@ -19,6 +19,13 @@ defineProps<{
   locationIdPrefix: string
   namePlaceholder?: string
   citiesPlaceholder?: string
+  /** Error shown under the name field. */
+  nameError?: string
+}>()
+
+const emit = defineEmits<{
+  /** The name field lost focus. */
+  nameBlur: []
 }>()
 
 const name = defineModel<string>('name', { required: true })
@@ -41,11 +48,18 @@ function formatMagnitude() {
 </script>
 
 <template>
-  <FormField :id="`${idPrefix}-name`" v-slot="{ field }" :label="t('disaster.name')">
+  <FormField
+    :id="`${idPrefix}-name`"
+    v-slot="{ field }"
+    :label="t('disaster.name')"
+    required
+    :error="nameError"
+    @blur="emit('nameBlur')"
+  >
     <Input v-bind="field" v-model="name" type="text" :placeholder="namePlaceholder" />
   </FormField>
 
-  <FormField :id="`${idPrefix}-type`" v-slot="{ field }" :label="t('disaster.type')">
+  <FormField :id="`${idPrefix}-type`" v-slot="{ field }" :label="t('disaster.type')" required>
     <Select v-model="type">
       <SelectTrigger v-bind="field" class="w-full">
         <SelectValue />

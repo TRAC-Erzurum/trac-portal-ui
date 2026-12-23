@@ -3,7 +3,8 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { FileText, Upload } from 'lucide-vue-next'
-import { FormSheet, SectionHeader } from '@/components/shared'
+import { FormField, FormSheet, SectionHeader } from '@/components/shared'
+import { useFormValidation } from '@/composables'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { api, type ApiError } from '@/lib/api'
@@ -28,12 +29,21 @@ const isImporting = ref(false)
 const result = ref<LogbookImportResponse | null>(null)
 const hasImported = ref(false)
 const isDragging = ref(false)
+/** Why the last chosen file was refused. */
+const fileError = ref<string | null>(null)
+
+const { errorOf, submitForm, touchField, resetValidation } = useFormValidation(
+  { file: [(value: File | null) => fileError.value ?? (!!value || t('form.validation.required'))] },
+  { file: selectedFile },
+)
 
 function resetState() {
   selectedFile.value = null
   selectedFileName.value = ''
   result.value = null
   hasImported.value = false
+  fileError.value = null
+  resetValidation()
   if (fileInput.value) fileInput.value.value = ''
 }
 
@@ -61,16 +71,20 @@ function handleDrop(event: DragEvent) {
 function acceptFile(file: File) {
   const lowerName = file.name.toLowerCase()
   if (!lowerName.endsWith('.adi') && !lowerName.endsWith('.adif')) {
-    toast.error(t('logbook.importInvalidFileType'))
+    fileError.value = t('logbook.importInvalidFileType')
+    touchField('file')
     return
   }
+  fileError.value = null
   selectedFile.value = file
   selectedFileName.value = file.name
   result.value = null
 }
 
 async function handleImport() {
-  if (!selectedFile.value || isImporting.value) return
+  if (isImporting.value || result.value) return
+  fileError.value = null
+  if (!submitForm() || !selectedFile.value) return
   isImporting.value = true
   try {
     const formData = new FormData()
@@ -78,6 +92,7 @@ async function handleImport() {
     const response = await api.post<LogbookImportResponse>('/logbook/import', formData)
     result.value = response
     hasImported.value = true
+    toast.success(t('logbook.imported'))
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
   } finally {
@@ -94,7 +109,7 @@ async function handleImport() {
     :description="t('logbook.importDescription')"
     novalidate
     :submitting="isImporting"
-    :submit-disabled="!selectedFile || !!result"
+    :submit-disabled="!!result"
     @update:open="emit('update:open', $event)"
     @submit="handleImport"
   >
@@ -105,7 +120,14 @@ async function handleImport() {
       accept=".adi,.adif"
       @change="handleFileSelect"
     />
+    <FormField
+      v-slot="{ field }"
+      :label="t('logbook.importFile')"
+      required
+      :error="errorOf('file')"
+    >
     <button
+      v-bind="field"
       type="button"
       class="flex w-full items-center gap-3 rounded-lg border border-dashed border-input p-4 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
       :class="isDragging ? 'border-primary bg-primary/5' : ''"
@@ -125,6 +147,7 @@ async function handleImport() {
       </span>
       <span v-if="selectedFileName" class="text-xs text-muted-foreground">{{ t('logbook.importChangeFile') }}</span>
     </button>
+    </FormField>
 
     <div v-if="result" role="status" class="space-y-3">
       <SectionHeader size="sm" class="mb-0" :title="t('logbook.importResultTitle')" />
@@ -159,7 +182,7 @@ async function handleImport() {
       <Button
         type="submit"
         variant="default"
-        :disabled="!selectedFile || !!result"
+        :disabled="!!result"
         :loading="submitting"
       >
         {{ t('logbook.importButton') }}

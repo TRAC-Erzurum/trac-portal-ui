@@ -8,7 +8,6 @@ import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { EmptyState, FormField, IconButton, LocationField, StatusBadge } from '@/components/shared'
 import { UserAvatar } from '@/components/ui/user-avatar'
@@ -275,12 +274,15 @@ const focusSearchInput = () => {
   }, 50)
 }
 
+const callSignError = ref('')
+watch(selectedEntry, () => { callSignError.value = '' })
+
 const submitEntry = async () => {
   if (!selectedEntry.value || isSubmitting.value) return
 
   const callSign = selectedEntry.value.callSign.trim()
   if (!isValidCallSignFormat(callSign, { allowSlashes: true })) {
-    toast.error(t('error.callSignInvalid'))
+    callSignError.value = t('error.callSignInvalid')
     return
   }
 
@@ -299,6 +301,7 @@ const submitEntry = async () => {
       operatorId: selectedEntry.value.operatorId || undefined
     })
     
+    toast.success(t('netDetail.attendeeAdded'))
     selectedEntry.value = null
     unvettedOperator.value = null
     searchQuery.value = ''
@@ -433,13 +436,16 @@ onUnmounted(() => {
   <div class="mb-6 p-4 rounded-lg border border-primary/30 bg-primary/5">
     <div v-if="!selectedEntry" class="space-y-3">
       <div ref="searchContainerRef" class="relative space-y-2">
-        <div class="flex items-center gap-3">
-          <Label class="shrink-0 text-sm font-semibold whitespace-nowrap">
-          {{ t('netDetail.addAttendeeOrderLabel', { order: nextAttendeeOrder }) }}
-          </Label>
+        <FormField
+          v-slot="{ field }"
+          class="flex items-center gap-3 space-y-0"
+          label-class="shrink-0 text-sm font-semibold whitespace-nowrap"
+          :label="t('netDetail.addAttendeeOrderLabel', { order: nextAttendeeOrder })"
+        >
           <div class="relative flex-1">
             <Search class="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground z-10 pointer-events-none" />
             <CallSignInput
+              v-bind="field"
               v-model="searchQuery"
               :placeholder="t('netDetail.searchOperator')"
               class="pl-9 pr-9"
@@ -456,7 +462,7 @@ onUnmounted(() => {
               <X class="size-4" />
             </IconButton>
           </div>
-        </div>
+        </FormField>
         <div
           v-if="showSuggestions && searchQuery.length >= 2 && (suggestions.length > 0 || canAddNew || isSearching)"
           class="absolute left-0 right-0 top-full mt-1 bg-background border rounded-lg shadow-md z-50 max-h-64 overflow-y-auto"
@@ -569,7 +575,9 @@ onUnmounted(() => {
         </IconButton>
       </div>
 
-      <div v-if="selectedEntry.isNew" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <p v-if="callSignError" role="alert" class="text-xs text-destructive">{{ callSignError }}</p>
+
+      <div v-if="selectedEntry.isNew" class="grid gap-4">
         <FormField v-slot="{ field }" :label="t('form.callSign')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
           <Input
             v-bind="field"
@@ -594,7 +602,7 @@ onUnmounted(() => {
         @update:model-value="onLocationChange"
       />
 
-      <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+      <div class="grid gap-4 sm:grid-cols-2">
         <FormField v-slot="{ field }" :label="t('operators.readability')" label-class="text-xs font-medium text-muted-foreground" class="space-y-1">
           <Select v-model="selectedEntry.readability">
             <SelectTrigger v-bind="field" class="w-full">

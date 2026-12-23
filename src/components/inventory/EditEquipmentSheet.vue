@@ -6,8 +6,8 @@ import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import { useEquipmentForm, type EquipmentPhoto } from '@/components/inventory/useEquipmentForm'
 import { EmptyState, FormSheet } from '@/components/shared'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { requiredRule, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -73,6 +73,7 @@ const {
   fetchCategories,
   fetchStatuses,
   fetchEffectiveProperties,
+  photoError,
   addPhotos,
   removePhoto,
   clearPhotos,
@@ -87,6 +88,7 @@ async function removeStoredPhoto(photoId: string) {
   if (!props.equipmentId) return
   try {
     await api.delete(`/equipment/${props.equipmentId}/photos/${photoId}`)
+    toast.success(t('inventory.photoDeleted'))
     storedPhotos.value = storedPhotos.value.filter((p) => p.id !== photoId)
     if (equipment.value) {
       equipment.value.photos = equipment.value.photos.filter((p) => p.id !== photoId)
@@ -178,8 +180,14 @@ async function applyRelationChanges() {
   }
 }
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  { statusId: [(value) => requiredRule(t('form.validation.required'))(value)] },
+  { statusId },
+)
+
 async function handleSave() {
-  if (!props.equipmentId || !statusId.value || isSaving.value) return
+  if (isSaving.value || isLoading.value || !equipment.value || !submitForm()) return
+  if (!props.equipmentId) return
 
   isSaving.value = true
   try {
@@ -223,6 +231,7 @@ watch(
   () => [props.open, props.equipmentId] as const,
   ([open, id]) => {
     if (open && id) {
+      resetValidation()
       fetchCategories()
       fetchStatuses()
       fetchEquipment()
@@ -239,7 +248,6 @@ watch(
     :description="t('inventory.equipment')"
     novalidate
     :submitting="isSaving"
-    :submit-disabled="isLoading || !equipment || !statusId"
     @update:open="handleOpenChange"
     @submit="handleSave"
   >
@@ -263,14 +271,16 @@ watch(
         :statuses="statuses"
         :effective-properties="effectiveProperties"
         :stored-photos="storedPhotos"
+        :photo-error="photoError"
         :new-photo-urls="photoPreviewUrls"
         :new-photo-count="photoFiles.length"
         @add-photos="addPhotos($event, storedPhotos.length)"
         @remove-new-photo="removePhoto"
         @remove-stored-photo="removeStoredPhoto"
+        :errors="{ statusId: errorOf('statusId') }"
+        @field-blur="touchField"
       />
 
-      <Separator class="my-4" />
       <EquipmentRelationsPanel
         v-if="equipment.id"
         :equipment-id="equipment.id"
@@ -284,6 +294,6 @@ watch(
         @update:relation-draft="relationSelection = $event"
         @updated="fetchEquipment"
       />
-    </template>
+    </div>
   </FormSheet>
 </template>

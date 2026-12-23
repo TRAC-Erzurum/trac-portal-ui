@@ -9,7 +9,7 @@ import { EmptyState, FormSheet, SectionHeader } from '@/components/shared'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
+import { requiredRule, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -52,6 +52,7 @@ const {
   fetchCategories,
   fetchStatuses,
   fetchEffectiveProperties,
+  photoError,
   addPhotos,
   removePhoto,
   clearPhotos,
@@ -154,8 +155,16 @@ watch(categoryId, (newId) => {
   }
 })
 
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
+  {
+    categoryId: [(value) => requiredRule(t('form.validation.required'))(value)],
+    statusId: [(value) => requiredRule(t('form.validation.required'))(value)],
+  },
+  { categoryId, statusId },
+)
+
 async function handleSave() {
-  if (!categoryId.value || !statusId.value || isSaving.value) return
+  if (isSaving.value || !submitForm()) return
 
   isSaving.value = true
   try {
@@ -216,6 +225,7 @@ function resetForm() {
   clearPhotos()
   relationSelection.value = {}
   relationSearchQuery.value = ''
+  resetValidation()
 }
 
 function handleOpenChange(value: boolean) {
@@ -245,7 +255,6 @@ onMounted(() => {
     :description="t('inventory.equipment')"
     novalidate
     :submitting="isSaving"
-    :submit-disabled="!categoryId || !statusId"
     @update:open="handleOpenChange"
     @submit="handleSave"
   >
@@ -260,17 +269,19 @@ onMounted(() => {
       :categories="categories"
       :statuses="statuses"
       :effective-properties="effectiveProperties"
+      :photo-error="photoError"
       :new-photo-urls="photoPreviewUrls"
       :new-photo-count="photoFiles.length"
       @add-photos="addPhotos($event)"
       @remove-new-photo="removePhoto"
+      :errors="{ categoryId: errorOf('categoryId'), statusId: errorOf('statusId') }"
+      @field-blur="touchField"
     >
       <template #after-details>
-        <Separator class="my-4" />
-        <div>
-          <SectionHeader size="sm" as="h4" :icon="Link2" :title="t('inventory.relatedEquipment')" />
+        <section class="space-y-4">
+          <SectionHeader size="sm" as="h3" :icon="Link2" :title="t('inventory.relatedEquipment')" />
 
-          <div class="relative mb-3">
+          <div class="relative">
             <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               v-model="relationSearchQuery"
@@ -331,7 +342,7 @@ onMounted(() => {
           </div>
 
           <EmptyState v-else compact :icon="Link2" :message="t('inventory.noRelationsYet')" />
-        </div>
+        </section>
       </template>
     </EquipmentFormFields>
   </FormSheet>

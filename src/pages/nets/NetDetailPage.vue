@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ApiError } from '@/lib/api'
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
@@ -652,7 +653,7 @@ const endNet = async () => {
     await fetchComparePrevious()
     toast.success(t('netDetail.netEnded'))
   } catch (error) {
-    toast.error(t('error.serverError'))
+    toast.error(translateError((error as ApiError).message))
   }
 }
 
@@ -692,7 +693,7 @@ const deleteAttendee = async (attendee: Attendee) => {
     if (net.value) net.value.attendeeCount = attendees.value.length
     toast.success(t('netDetail.attendeeDeleted'))
   } catch (error) {
-    toast.error(t('error.serverError'))
+    toast.error(translateError((error as ApiError).message))
   }
 }
 

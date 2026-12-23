@@ -5,7 +5,6 @@ import { Plus, X } from 'lucide-vue-next'
 import { FormField, IconButton } from '@/components/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type PropertyType = 'enum' | 'multi_select' | 'number' | 'number_array' | 'string' | 'boolean' | 'date'
@@ -106,34 +105,26 @@ function rangeHint(prop: PropertyDefinition): string {
 </script>
 
 <template>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+  <div class="space-y-4">
     <FormField
-      v-for="(prop, index) in sortedProperties"
+      v-for="prop in sortedProperties"
       :id="`prop-${prop.id}`"
       :key="prop.id"
       v-slot="{ field }"
-      :label="prop.type === 'boolean' ? undefined : prop.name"
+      :label="prop.name"
       :required="prop.isRequired"
       :hint="hint(prop)"
       :error="errors?.[prop.id]"
       :group="prop.type === 'multi_select' || prop.type === 'number_array'"
-      :class="[
-        'space-y-1.5',
-        sortedProperties.length % 2 === 1 && index === sortedProperties.length - 1 && 'sm:col-span-2',
-      ]"
+      :inline="prop.type === 'boolean'"
     >
       <!-- Boolean: the label sits next to the checkbox -->
-      <div v-if="prop.type === 'boolean'" class="flex items-center gap-2">
-        <Checkbox
-          v-bind="field"
-          :model-value="!!getValue(prop.id)"
-          @update:model-value="(v) => updateValue(prop.id, v === true)"
-        />
-        <Label :for="field.id" class="cursor-pointer gap-1">
-          {{ prop.name }}
-          <span v-if="prop.isRequired" class="text-destructive" aria-hidden="true">*</span>
-        </Label>
-      </div>
+      <Checkbox
+        v-if="prop.type === 'boolean'"
+        v-bind="field"
+        :model-value="!!getValue(prop.id)"
+        @update:model-value="(v) => updateValue(prop.id, v === true)"
+      />
 
       <Select
         v-else-if="prop.type === 'enum'"
@@ -151,18 +142,20 @@ function rangeHint(prop: PropertyDefinition): string {
       </Select>
 
       <div v-else-if="prop.type === 'multi_select'" class="flex flex-wrap gap-3 py-1">
-        <div
+        <FormField
           v-for="(option, optionIndex) in (prop.enumValues || [])"
+          :id="`${field.id}-${optionIndex}`"
           :key="option"
-          class="flex items-center gap-2"
+          v-slot="{ field: optionField }"
+          :label="option"
+          inline
         >
           <Checkbox
-            :id="`${field.id}-${optionIndex}`"
+            :id="optionField.id"
             :model-value="(getValue(prop.id) ?? []).includes(option)"
             @update:model-value="(v) => toggleOption(prop.id, option, v === true)"
           />
-          <Label :for="`${field.id}-${optionIndex}`" class="font-normal cursor-pointer">{{ option }}</Label>
-        </div>
+        </FormField>
       </div>
 
       <Input

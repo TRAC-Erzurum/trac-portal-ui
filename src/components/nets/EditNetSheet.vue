@@ -69,7 +69,6 @@ const startedAtTime = ref('')
 const endedAtDate = ref('')
 const endedAtTime = ref('')
 const isLoading = ref(false)
-const isSubmitted = ref(false)
 const branchDisplayName = ref('')
 
 /** The net's reference day (startedAt, else scheduledAt, else createdAt, else today), Europe/Istanbul. */
@@ -135,7 +134,7 @@ const validators = {
   ...form.validators,
 }
 
-const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormValidation(
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   validators,
   {
     name: name,
@@ -144,9 +143,6 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
     ...form.validatedFields,
   }
 )
-
-const errorOf = (fieldName: string) =>
-  shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
 
 function scheduledAtToTimeStr(iso: string | null | undefined): string {
   if (!iso) return '20:00'
@@ -181,8 +177,7 @@ function combineDateAndTime(dateValue: string, timeValue: string): string | unde
 
 watch(() => props.open, async (isOpen) => {
   if (isOpen && props.net) {
-    isSubmitted.value = false
-    fieldErrors.value = {}
+    resetValidation()
     name.value = props.net.name
     scheduledTime.value = scheduledAtToTimeStr(props.net.scheduledAt)
     estimatedDurationMinutes.value = props.net.estimatedDurationMinutes ?? 30
@@ -233,16 +228,13 @@ watch(() => props.open, async (isOpen) => {
 })
 
 async function handleSubmit() {
-  isSubmitted.value = true
-
   // Validate form
-  const isFormValid = validateForm()
+  const isFormValid = submitForm()
   if (!isFormValid) {
     return
   }
 
   const communicationChannels = form.buildChannelsPayload()
-  if (!communicationChannels) return
 
   if (!selectedOperator.value) {
     return
@@ -305,7 +297,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <NetFormFields :form="form" :error="errorOf" :has-branch="!!net.branch" :call-sign-locked="callSignLocked">
+    <NetFormFields :form="form" :error="errorOf" :touch="touchField" :has-branch="!!net.branch" :call-sign-locked="callSignLocked">
       <template #name>
         <FormField id="name" v-slot="{ field }" :label="t('nets.netName')" :error="errorOf('name')">
           <Input v-bind="field" v-model="name" type="text" :placeholder="t('nets.netNamePlaceholder')" />
@@ -314,7 +306,7 @@ async function handleSubmit() {
 
       <template #after-schedule>
         <!-- One error for a date and time pair, so it is not part of either field. -->
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid gap-4 sm:grid-cols-2">
           <FormField id="startedAtDate" v-slot="{ field }" :label="t('nets.startedAtDate')">
             <Input v-bind="field" v-model="startedAtDate" type="date" class="w-full" />
           </FormField>
@@ -324,7 +316,7 @@ async function handleSubmit() {
         </div>
         <p v-if="errorOf('startedAt')" class="text-xs text-destructive">{{ errorOf('startedAt') }}</p>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="grid gap-4 sm:grid-cols-2">
           <FormField id="endedAtDate" v-slot="{ field }" :label="t('nets.endedAtDate')">
             <Input v-bind="field" v-model="endedAtDate" type="date" class="w-full" />
           </FormField>

@@ -1,6 +1,5 @@
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { toast } from 'vue-sonner'
 import { api } from '@/lib/api'
 import { readFileAsDataUrl } from '@/lib/utils'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
@@ -66,6 +65,8 @@ export function useEquipmentForm() {
   const isVisible = ref(true)
   const propertyValues = ref<EquipmentPropertyValue[]>([])
   const photoFiles = ref<File[]>([])
+  /** Why the last picked files were not all added. */
+  const photoError = ref('')
   const photoPreviewUrls = ref<string[]>([])
 
   async function fetchCategories() {
@@ -97,14 +98,15 @@ export function useEquipmentForm() {
 
   /** Adds valid files up to the photo limit. `storedCount`: photos already saved on the equipment. */
   async function addPhotos(files: File[], storedCount = 0) {
+    photoError.value = ''
     const newFiles: File[] = []
     for (const file of files) {
       if (!VALID_PHOTO_TYPES.includes(file.type)) {
-        toast.error(t('error.invalidFileType'))
+        photoError.value = t('error.invalidFileType')
         continue
       }
       if (file.size > MAX_UPLOAD_BYTES) {
-        toast.error(t('error.fileTooLarge'))
+        photoError.value = t('error.fileTooLarge')
         continue
       }
       newFiles.push(file)
@@ -113,7 +115,7 @@ export function useEquipmentForm() {
     const limit = Math.max(MAX_EQUIPMENT_PHOTOS - storedCount, photoFiles.value.length)
     const combined = [...photoFiles.value, ...newFiles]
     if (combined.length + storedCount > MAX_EQUIPMENT_PHOTOS) {
-      toast.error(t('inventory.maxPhotosReached'))
+      photoError.value = t('inventory.maxPhotosReached')
     }
     photoFiles.value = combined.slice(0, limit)
     photoPreviewUrls.value = await Promise.all(photoFiles.value.map(readFileAsDataUrl))
@@ -126,6 +128,7 @@ export function useEquipmentForm() {
 
   function clearPhotos() {
     photoFiles.value = []
+    photoError.value = ''
     photoPreviewUrls.value = []
   }
 
@@ -159,6 +162,7 @@ export function useEquipmentForm() {
     fetchCategories,
     fetchStatuses,
     fetchEffectiveProperties,
+    photoError,
     addPhotos,
     removePhoto,
     clearPhotos,

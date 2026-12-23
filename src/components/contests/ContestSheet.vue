@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch, nextTick } from 'vue'
+import { ref, shallowRef, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, CalendarClock, Check, FileText, Target } from 'lucide-vue-next'
@@ -7,9 +7,7 @@ import { RadioGroupIndicator, RadioGroupItem, RadioGroupRoot } from 'reka-ui'
 import { Checkbox } from '@/components/ui/checkbox'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
 import { AlertBanner, FormField, FormSheet, SectionHeader } from '@/components/shared'
@@ -90,8 +88,7 @@ const isLoadingOrganizers = ref(false)
 const templates = ref<CertificateTemplate[]>([])
 const isLoadingTemplates = ref(false)
 const isLoading = ref(false)
-const isSubmitted = ref(false)
-const formBodyRef = ref<HTMLElement | null>(null)
+const formBodyRef = shallowRef<HTMLElement | null>(null)
 
 const isRecurring = computed(() => recurrence.value !== 'ONE_TIME')
 const recurringKind = computed(() => recurrence.value as RecurringRecurrence)
@@ -313,8 +310,7 @@ const reset = () => {
       lastPeriod.value = periodStartToValue(kind, periodStartContaining(kind, new Date(new Date(c.endsAt).getTime() - 1)))
     }
   }
-  isSubmitted.value = false
-  clearErrors()
+  resetValidation()
 }
 
 watch(() => props.open, async (open) => {
@@ -334,7 +330,7 @@ watch(() => props.open, async (open) => {
 // --- Validation -----------------------------------------------------------------
 
 
-const { validateForm, getFieldError, shouldShowError, clearErrors } = useFormValidation(
+const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
   {
     organizer: [() => (organizerId.value ? true : t('contests.selectOrganizer'))],
     name: [() => (name.value.trim() ? true : t('form.validation.required'))],
@@ -386,20 +382,15 @@ const { validateForm, getFieldError, shouldShowError, clearErrors } = useFormVal
   },
 )
 
-const showError = (field: string) => shouldShowError(field, isSubmitted.value)
-const fieldError = (field: string) => (showError(field) ? getFieldError(field) : undefined)
+const showError = (field: string) => !!errorOf(field)
+const fieldError = errorOf
 /** Exact start and end of the chosen period; the error message takes its place. */
 const periodHint = (field: string, value: string) => (showError(field) ? undefined : periodBounds(value))
 
 // --- Submit ----------------------------------------------------------------------
 
 const submit = async () => {
-  isSubmitted.value = true
-  if (!validateForm()) {
-    await nextTick()
-    formBodyRef.value?.querySelector('.text-destructive')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
-    return
-  }
+  if (!submitForm(formBodyRef.value)) return
   isLoading.value = true
   const editable = {
     name: name.value.trim(),
@@ -446,23 +437,40 @@ const submit = async () => {
     :description="t('contests.formDescription')"
     novalidate
     :submitting="isLoading"
-    :submit-disabled="isLoadingOrganizers"
     :submit-label="isEdit ? t('common.save') : t('contests.createButton')"
     @update:open="emit('update:open', $event)"
     @submit="submit"
   >
-    <div ref="formBodyRef" class="space-y-4">
+    <div ref="formBodyRef" class="space-y-6">
       <AlertBanner v-if="locked" tone="warning" size="sm" role="note" :message="t('contests.lockedHint')" />
 
-      <!-- General -->
-      <SectionHeader size="sm" :icon="FileText" :title="t('contests.sectionGeneral')" />
+      <section class="space-y-4">
+      <SectionHeader size="sm" as="h3" :icon="FileText" :title="t('contests.sectionGeneral')" />
+
+      <FormField
+        id="contest-name"
+        v-slot="{ field }"
+        :label="t('contests.name')"
+        required
+        :error="fieldError('name')"
+        @blur="touchField('name')"
+      >
+        <Input
+          v-bind="field"
+          v-model="name"
+          maxlength="150"
+          :placeholder="t('contests.namePlaceholder')"
+        />
+      </FormField>
 
       <FormField
         id="contest-organizer"
         v-slot="{ field }"
         :label="t('contests.organizer')"
         :group="!canPickOrganizer"
+        required
         :error="fieldError('organizer')"
+        @blur="touchField('organizer')"
       >
         <Skeleton v-if="isLoadingOrganizers" class="h-9 w-full" />
         <p v-else-if="fixedOrganizerName" class="flex h-9 items-center text-sm font-medium">{{ fixedOrganizerName }}</p>
@@ -477,15 +485,6 @@ const submit = async () => {
         </Select>
       </FormField>
 
-      <FormField id="contest-name" v-slot="{ field }" :label="t('contests.name')" :error="fieldError('name')">
-        <Input
-          v-bind="field"
-          v-model="name"
-          maxlength="150"
-          :placeholder="t('contests.namePlaceholder')"
-        />
-      </FormField>
-
       <FormField id="contest-desc">
         <template #label>
           {{ t('contests.description') }}
@@ -495,11 +494,10 @@ const submit = async () => {
           <Textarea v-bind="field" v-model="description" rows="2" class="min-h-16" />
         </template>
       </FormField>
+      </section>
 
-      <Separator />
-
-      <!-- Scoring -->
-      <SectionHeader size="sm" heading-id="contest-scoring-heading" :icon="Target" :title="t('contests.sectionScoring')" />
+      <section class="space-y-4">
+      <SectionHeader size="sm" as="h3" heading-id="contest-scoring-heading" :icon="Target" :title="t('contests.sectionScoring')" />
       <RadioGroupRoot
         v-model="metric"
         :disabled="locked"
@@ -522,13 +520,12 @@ const submit = async () => {
           </RadioGroupIndicator>
         </RadioGroupItem>
       </RadioGroupRoot>
+      </section>
 
-      <Separator />
+      <section class="space-y-4">
+      <SectionHeader size="sm" as="h3" :icon="CalendarClock" :title="t('contests.sectionTime')" />
 
-      <!-- Time -->
-      <SectionHeader size="sm" :icon="CalendarClock" :title="t('contests.sectionTime')" />
-
-      <FormField id="contest-recurrence" v-slot="{ labelId }" :label="t('contests.recurrence')" group>
+      <FormField id="contest-recurrence" v-slot="{ labelId }" :label="t('contests.recurrence')" group required>
         <SegmentedControl
           :model-value="recurrence"
           :options="recurrenceOptions"
@@ -539,7 +536,14 @@ const submit = async () => {
       </FormField>
 
       <template v-if="!isRecurring">
-        <FormField id="contest-start" v-slot="{ id, invalid }" :label="t('contests.start')" :error="fieldError('start')">
+        <FormField
+          id="contest-start"
+          v-slot="{ id, invalid }"
+          :label="t('contests.start')"
+          required
+          :error="fieldError('start')"
+          @blur="touchField('start')"
+        >
           <DateTimePicker
             :id="id"
             v-model="oneTimeStart"
@@ -549,7 +553,14 @@ const submit = async () => {
             :invalid="invalid"
           />
         </FormField>
-        <FormField id="contest-end" v-slot="{ id, invalid }" :label="t('contests.end')" :error="fieldError('end')">
+        <FormField
+          id="contest-end"
+          v-slot="{ id, invalid }"
+          :label="t('contests.end')"
+          required
+          :error="fieldError('end')"
+          @blur="touchField('end')"
+        >
           <DateTimePicker
             :id="id"
             v-model="oneTimeEnd"
@@ -566,8 +577,10 @@ const submit = async () => {
           id="contest-first-period"
           v-slot="{ field, id, invalid }"
           :label="t(`contests.firstPeriod.${recurrence}`)"
+          required
           :error="fieldError('start')"
           :hint="periodHint('start', firstPeriod)"
+          @blur="touchField('start')"
         >
           <DateTimePicker
             v-if="recurrence === 'WEEKLY'"
@@ -590,18 +603,19 @@ const submit = async () => {
         </FormField>
 
         <div class="space-y-2">
-          <div class="flex items-center gap-2">
-            <Checkbox id="contest-open-ended" v-model="openEnded" />
-            <Label for="contest-open-ended" class="font-normal">{{ t('contests.openEnded') }}</Label>
-          </div>
+          <FormField id="contest-open-ended" v-slot="{ field }" :label="t('contests.openEnded')" inline>
+            <Checkbox v-bind="field" v-model="openEnded" />
+          </FormField>
           <FormField
             v-if="!openEnded"
             id="contest-last-period"
             v-slot="{ field, id, invalid }"
             class="pt-1"
             :label="t(`contests.lastPeriod.${recurrence}`)"
+            required
             :error="fieldError('end')"
             :hint="periodHint('end', lastPeriod)"
+            @blur="touchField('end')"
           >
             <DateTimePicker
               v-if="recurrence === 'WEEKLY'"
@@ -626,11 +640,10 @@ const submit = async () => {
       <FormField id="contest-grace" v-slot="{ labelId }" :label="t('contests.grace')" :hint="t('contests.graceHelp')" group>
         <SegmentedControl v-model="graceHours" :options="graceOptions" :aria-labelledby="labelId" />
       </FormField>
+      </section>
 
-      <Separator />
-
-      <!-- Certificate -->
-      <SectionHeader size="sm" :icon="Award" :title="t('contests.sectionCertificate')" />
+      <section class="space-y-4">
+      <SectionHeader size="sm" as="h3" :icon="Award" :title="t('contests.sectionCertificate')" />
 
       <AlertBanner v-if="organizerId && !isLoadingTemplates && templates.length === 0" tone="warning" size="sm">
         {{ t('contests.noTemplates') }}
@@ -654,7 +667,7 @@ const submit = async () => {
           />
           <label for="contest-rank" class="cursor-pointer select-none">{{ t('contests.rankAfter') }}</label>
         </div>
-        <p v-if="showError('rankCount')" class="text-xs text-destructive">{{ getFieldError('rankCount') }}</p>
+        <p v-if="showError('rankCount')" class="text-xs text-destructive">{{ fieldError('rankCount') }}</p>
         <div v-if="rankEnabled" class="space-y-2 pl-6">
           <Select v-model="rankTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
             <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('rankTemplate') ? 'border-destructive' : ''">
@@ -664,7 +677,7 @@ const submit = async () => {
               <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
             </SelectContent>
           </Select>
-          <p v-if="showError('rankTemplate')" class="text-xs text-destructive">{{ getFieldError('rankTemplate') }}</p>
+          <p v-if="showError('rankTemplate')" class="text-xs text-destructive">{{ fieldError('rankTemplate') }}</p>
           <p class="text-xs text-muted-foreground">{{ t('contests.tieNote') }}</p>
         </div>
       </div>
@@ -684,7 +697,7 @@ const submit = async () => {
           />
           <label for="contest-threshold" class="cursor-pointer select-none">{{ t('contests.thresholdAfter') }}</label>
         </div>
-        <p v-if="showError('thresholdValue')" class="text-xs text-destructive">{{ getFieldError('thresholdValue') }}</p>
+        <p v-if="showError('thresholdValue')" class="text-xs text-destructive">{{ fieldError('thresholdValue') }}</p>
         <div v-if="thresholdEnabled" class="space-y-2 pl-6">
           <Select v-model="thresholdTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
             <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('thresholdTemplate') ? 'border-destructive' : ''">
@@ -694,11 +707,12 @@ const submit = async () => {
               <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
             </SelectContent>
           </Select>
-          <p v-if="showError('thresholdTemplate')" class="text-xs text-destructive">{{ getFieldError('thresholdTemplate') }}</p>
+          <p v-if="showError('thresholdTemplate')" class="text-xs text-destructive">{{ fieldError('thresholdTemplate') }}</p>
         </div>
       </div>
 
-      <p v-if="showError('certificate')" class="text-xs text-destructive">{{ getFieldError('certificate') }}</p>
+      <p v-if="showError('certificate')" class="text-xs text-destructive">{{ fieldError('certificate') }}</p>
+      </section>
     </div>
   </FormSheet>
 </template>

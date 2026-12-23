@@ -313,7 +313,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
               @update:model-value="(v) => updateElement(idx, { content: v == null ? undefined : String(v) })"
             />
           </FormField>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid gap-4 sm:grid-cols-2">
             <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="`${t('certificates.positionHorizontalTopLeft')} (%)`">
               <Input
                 v-bind="field"
@@ -339,7 +339,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
               />
             </FormField>
           </div>
-          <div class="grid grid-cols-2 gap-2">
+          <div class="grid gap-4 sm:grid-cols-2">
             <FormField v-slot="{ field }" class="space-y-1" label-class="text-xs" :label="`${t('certificates.boxWidth')} (%)`">
               <Input
                 v-bind="field"
