@@ -776,6 +776,7 @@
     "administration": "Yönetim"
   },
   "logbook": {
+    "importFile": "ADIF dosyası",
     "imported": "Kayıtlar içe aktarıldı",
     "from": "Başlangıç",
     "to": "Bitiş",
@@ -1337,6 +1338,7 @@
     }
   },
   "netDetail": {
+    "shareReport": "Paylaşım raporu",
     "attendeeAdded": "Katılımcı eklendi",
     "cancelledAt": "İptal edildi: {date}",
     "start": "Başlat",

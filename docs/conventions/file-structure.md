@@ -28,7 +28,7 @@ Check existing utilities before creating new ones:
 - `useTokenColor` (`@/composables`): color tokens as `rgb()` strings for ECharts and Leaflet
 - `cn` (`@/lib/utils`): class merging with `clsx` + `tailwind-merge`
 - `translateError` (`@/i18n`)
-- `DateTimePicker` (`@/components/ui/date-time-picker`): date or date + time input in the app UI language and the browser time zone. Do not use native `type="date"`/`"time"`/`"datetime-local"` inputs; they follow the browser language. Convert its local value with `localInputToIso` (`@/lib/local-date-time`) at the API boundary.
+- `DateTimePicker` (`@/components/ui/date-time-picker`): date or date + time input in the app UI language. Do not use native `type="date"`/`"time"`/`"datetime-local"` inputs; they follow the browser language. Its value is a wall-clock string; contest and QSO times are read as UTC and converted with `utcInputToIso` (`@/lib/local-date-time`) at the API boundary; mark such fields with a "UTC" hint.
 - `SegmentedControl` (`@/components/shared/SegmentedControl.vue`): a single choice among a few short options
 - Shared cards and design system components from `@/components/shared` (see the table in `components.md`)
 
