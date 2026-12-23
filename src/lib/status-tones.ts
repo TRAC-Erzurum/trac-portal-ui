@@ -18,22 +18,22 @@ import type { PublicationStatus } from '@/types/publishing'
  * pass the result to `<StatusBadge :tone>` or to the class maps in `tone.ts`.
  */
 export const CONTEST_PERIOD_STATUS_TONE: Readonly<Record<ContestPeriodStatus, Tone>> = {
-  UPCOMING: 'neutral',
+  UPCOMING: 'info',
   OPEN: 'success',
   GRACE: 'warning',
-  FINALIZED: 'info',
-  CANCELLED: 'danger',
+  FINALIZED: 'neutral',
+  CANCELLED: 'neutral',
 }
 
 export const LOGBOOK_ENTRY_STATUS_TONE: Readonly<Record<LogbookEntryStatus, Tone>> = {
-  UNCONFIRMED: 'neutral',
+  UNCONFIRMED: 'warning',
   CONFIRMED: 'success',
   NET_VERIFIED: 'success',
   NET_RECORD: 'success',
 }
 
 export const PUBLICATION_STATUS_TONE: Readonly<Record<PublicationStatus, Tone>> = {
-  PENDING: 'neutral',
+  PENDING: 'warning',
   DELIVERED: 'success',
   FAILED: 'danger',
 }
@@ -54,7 +54,7 @@ export const OBSERVATION_CONFIDENCE_TONE: Readonly<Record<ObservationConfidenceL
 
 /** An open record shows no badge. */
 export const OBSERVATION_STATUS_TONE: Readonly<Record<ObservationStatus, Tone>> = {
-  OPEN: 'neutral',
+  OPEN: 'success',
   CLOSED: 'neutral',
   REFUTED: 'danger',
 }
@@ -63,12 +63,12 @@ export const NET_STATUS_TONE: Readonly<Record<NetStatus, Tone>> = {
   active: 'success',
   pending: 'info',
   completed: 'neutral',
-  cancelled: 'warning',
+  cancelled: 'neutral',
 }
 
 /** Net plans. An active plan shows no badge. */
 export const NET_SCHEDULER_STATUS_TONE: Readonly<Record<NetSchedulerStatus, Tone>> = {
-  active: 'neutral',
+  active: 'success',
   paused: 'warning',
   ended: 'neutral',
 }
@@ -82,21 +82,28 @@ export const MEMBERSHIP_STATUS_TONE: Readonly<Record<MembershipStatus, Tone>> = 
 
 export const FEEDBACK_GITHUB_STATUS_TONE: Readonly<Record<FeedbackGithubStatus, Tone>> = {
   pending: 'warning',
-  sent: 'primary',
+  sent: 'success',
   failed: 'danger',
   skipped: 'neutral',
 }
 
 export const ROLE_TONE: Readonly<Record<UserRole, Tone>> = {
-  super_admin: 'danger',
-  president: 'danger',
-  admin: 'danger',
-  member: 'info',
-  volunteer: 'success',
+  super_admin: 'neutral',
+  president: 'neutral',
+  admin: 'neutral',
+  member: 'neutral',
+  volunteer: 'neutral',
   guest: 'neutral',
 }
 
 /** Tone of a user or branch role. API roles are often typed `string`; unknown ones are neutral. */
 export function roleTone(role?: string | null): Tone {
   return role && Object.hasOwn(ROLE_TONE, role) ? ROLE_TONE[role as UserRole] : 'neutral'
+}
+
+const SHIELD_ROLES: ReadonlySet<string> = new Set<UserRole>(['super_admin', 'president', 'admin'])
+
+/** Role badges of administrative roles show a `ShieldCheck` icon before the label. */
+export function roleShowsShield(role?: string | null): boolean {
+  return !!role && SHIELD_ROLES.has(role)
 }

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Key } from 'lucide-vue-next'
+import { Key, ShieldCheck } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
 import { EmptyState, FilterBar, IconButton, LoadMoreButton, SearchInput, StatusBadge } from '@/components/shared'
@@ -17,7 +17,7 @@ import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
-import { roleTone } from '@/lib/status-tones'
+import { roleShowsShield, roleTone } from '@/lib/status-tones'
 import { Card } from '@/components/ui/card'
 
 interface UserListItem {
@@ -187,16 +187,20 @@ onMounted(() => {
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <StatusBadge :tone="roleTone(user.role)">{{ roleLabel(user.role) }}</StatusBadge>
+          <StatusBadge :tone="roleTone(user.role)">
+            <template v-if="roleShowsShield(user.role)" #icon><ShieldCheck /></template>
+            {{ roleLabel(user.role) }}
+          </StatusBadge>
           <StatusBadge
             v-if="user.globalRole && user.globalRole !== user.role"
             :tone="roleTone(user.globalRole)"
           >
+            <template v-if="roleShowsShield(user.globalRole)" #icon><ShieldCheck /></template>
             {{ roleLabel(user.globalRole) }}
           </StatusBadge>
-          <StatusBadge v-if="user.operator?.callSign" tone="primary" class="font-mono">
+          <span v-if="user.operator?.callSign" class="font-mono font-medium">
             {{ user.operator.callSign }}
-          </StatusBadge>
+          </span>
           <StatusBadge v-else>{{ t('userManagement.noOperator') }}</StatusBadge>
         </div>
 

@@ -224,7 +224,7 @@ onMounted(fetchClients)
       >
         <div class="flex items-start justify-between gap-3">
           <p class="font-medium break-words min-w-0">{{ client.name }}</p>
-          <StatusBadge :tone="client.active ? 'primary' : 'neutral'" class="shrink-0">
+          <StatusBadge :tone="client.active ? 'success' : 'neutral'" class="shrink-0">
             {{ client.active ? t('oidc.clients.active') : t('oidc.clients.inactive') }}
           </StatusBadge>
         </div>
