@@ -63,3 +63,10 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 - Mobile: default (below 640px). `sm:` 640px, `md:` 768px, `lg:` 1024px, `xl:` 1280px.
 - Mobile only: `lg:hidden`. Desktop only: `hidden lg:flex`.
+
+## No horizontal scrolling
+
+- Content that does not fit wraps or reflows; it never scrolls sideways. Do not use `overflow-x-auto`, `overflow-x-scroll`, `snap-x` or CSS `overflow-x: auto`. Pages must work at 320px wide.
+- Carousels and photo galleries swipe sideways as their normal way of working; that is not overflow (`DashboardCarousel`).
+- A table that would not fit becomes a list of compact `Card`s, one per row, with the fields in `flex flex-wrap gap-x-3 gap-y-1` (import previews). A narrow table keeps only its key columns and puts the other values on a second line (`text-xs text-muted-foreground`), as in contest standings.
+- Long words, URLs and code wrap (`wrap-anywhere`; code blocks `white-space: pre-wrap; overflow-wrap: anywhere`). Toolbars and button rows use `flex flex-wrap`.

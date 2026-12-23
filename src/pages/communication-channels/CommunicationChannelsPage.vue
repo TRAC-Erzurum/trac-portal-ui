@@ -399,7 +399,7 @@ fetchChannels()
       :description="t('communicationChannels.tutorialDescription')"
       size="md"
     >
-      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
       <template #footer="{ close }">
         <Button variant="outline" @click="close">
           {{ t('common.close') }}
@@ -533,7 +533,7 @@ fetchChannels()
       :description="t('communicationChannels.tutorialDescription')"
       size="md"
     >
-      <div class="tutorial-content text-sm text-foreground" v-html="renderMarkdown(tutorialContent.content)" />
+      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
       <template #footer="{ close }">
         <Button variant="outline" @click="close">
           {{ t('common.close') }}

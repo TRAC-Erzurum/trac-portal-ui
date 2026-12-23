@@ -250,32 +250,33 @@ onMounted(() => fetchContest())
           <div v-if="isLoadingStandings" class="space-y-2">
             <div v-for="i in 4" :key="i" class="h-10 rounded-lg bg-muted animate-pulse" />
           </div>
-          <div v-else-if="standings && standings.standings.length > 0" class="overflow-x-auto">
+          <div v-else-if="standings && standings.standings.length > 0">
             <table class="w-full text-sm">
               <thead>
                 <tr class="text-left text-xs text-muted-foreground border-b">
                   <th class="py-2 pr-3">{{ t('contests.rank') }}</th>
-                  <th class="py-2 pr-3">{{ t('contests.callSign') }}</th>
-                  <th class="py-2 pr-3">{{ t('operators.name') }}</th>
-                  <th class="py-2 pr-3">{{ t('contests.score') }}</th>
-                  <th class="py-2">{{ t('contests.awards') }}</th>
+                  <th class="w-full py-2 pr-3">{{ t('contests.callSign') }}</th>
+                  <th class="py-2 text-right">{{ t('contests.score') }}</th>
                 </tr>
               </thead>
               <tbody>
                 <tr v-for="row in standings.standings" :key="row.operatorId" class="border-b cursor-pointer hover:bg-muted/40" @click="openBreakdown(row)">
-                  <td class="py-2 pr-3 font-medium">{{ row.rank }}</td>
-                  <td class="py-2 pr-3">
+                  <td class="py-2 pr-3 align-top font-medium">{{ row.rank }}</td>
+                  <td class="min-w-0 py-2 pr-3 align-top">
                     <RouterLink v-if="canOpenProfiles" :to="`/operators/${row.operatorId}`" class="font-mono text-primary hover:underline" @click.stop>{{ row.callSign }}</RouterLink>
                     <span v-else class="font-mono">{{ row.callSign }}</span>
+                    <div
+                      v-if="row.operatorName || row.awards.length > 0"
+                      class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
+                    >
+                      <span v-if="row.operatorName" class="wrap-anywhere">{{ row.operatorName }}</span>
+                      <StatusBadge v-for="a in row.awards" :key="a">
+                        <template #icon><component :is="a === 'RANK' ? Medal : Target" aria-hidden="true" /></template>
+                        {{ a === 'RANK' ? t('contests.awardTypeRank') : t('contests.awardTypeThreshold') }}
+                      </StatusBadge>
+                    </div>
                   </td>
-                  <td class="py-2 pr-3">{{ row.operatorName }}</td>
-                  <td class="py-2 pr-3">{{ row.score }}</td>
-                  <td class="py-2">
-                    <StatusBadge v-for="a in row.awards" :key="a" class="mr-1">
-                      <template #icon><component :is="a === 'RANK' ? Medal : Target" aria-hidden="true" /></template>
-                      {{ a === 'RANK' ? t('contests.awardTypeRank') : t('contests.awardTypeThreshold') }}
-                    </StatusBadge>
-                  </td>
+                  <td class="py-2 text-right align-top">{{ row.score }}</td>
                 </tr>
               </tbody>
             </table>

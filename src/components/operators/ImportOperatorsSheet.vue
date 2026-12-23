@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import { CheckCheck, FileType, Upload } from 'lucide-vue-next'
 import { FormField, FormSheet, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
@@ -235,23 +236,15 @@ function getMappedValue(rowIndex: number, field: string) {
     <!-- Preview -->
     <div v-if="isFileSelected && previewRows.length > 0" class="space-y-4 pt-4 border-t">
       <SectionHeader size="sm" :title="t('operators.preview')" />
-      <div class="overflow-x-auto border rounded-md">
-        <table class="w-full text-xs text-left">
-          <thead class="bg-muted">
-            <tr>
-              <th v-for="field in fields" :key="field" class="px-2 py-2 border-b whitespace-nowrap">
-                {{ t(`operators.fields.${field}`) }}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="(_, idx) in previewRows" :key="idx" class="hover:bg-muted/50 transition-colors">
-              <td v-for="field in fields" :key="field" class="px-2 py-2 border-b">
-                {{ getMappedValue(idx, field) }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="space-y-2">
+        <Card v-for="(_, idx) in previewRows" :key="idx" compact>
+          <div class="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+            <span v-for="field in fields" :key="field" class="min-w-0 wrap-anywhere">
+              <span class="text-muted-foreground">{{ t(`operators.fields.${field}`) }}:</span>
+              {{ getMappedValue(idx, field) }}
+            </span>
+          </div>
+        </Card>
       </div>
     </div>
   </FormSheet>
