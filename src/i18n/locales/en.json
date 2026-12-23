@@ -1330,6 +1330,7 @@
     }
   },
   "netDetail": {
+    "cancelledAt": "Cancelled: {date}",
     "start": "Start",
     "end": "End",
     "cancel": "Cancel",
@@ -1446,6 +1447,7 @@
     "rejectConfirmTitle": "Reject membership?",
     "rejectConfirmDescription": "The applicant will be notified. You can optionally provide a reason.",
     "approvePasswordResetConfirmTitle": "Set temporary password",
+    "approvePasswordResetSheetDescription": "Set a temporary password for {callSign}. The user must change it on first login.",
     "rejectPasswordResetConfirmTitle": "Reject password reset?",
     "rejectPasswordResetConfirmDescription": "The request will be cancelled.",
     "membershipRejected": "Membership request rejected",

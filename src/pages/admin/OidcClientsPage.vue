@@ -4,7 +4,16 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Copy, KeyRound, Plus, Power } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, FormField, FormSheet, IconButton, MobileFab, StatusBadge } from '@/components/shared'
+import {
+  ActionMenu,
+  EmptyState,
+  FormField,
+  FormSheet,
+  IconButton,
+  MobileFab,
+  StatusBadge,
+  type ActionMenuItem,
+} from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -84,6 +93,27 @@ async function createClient() {
   } finally {
     isCreating.value = false
   }
+}
+
+function clientActions(client: OidcClientItem): ActionMenuItem[] {
+  const busy = busyId.value === client.id
+  return [
+    {
+      key: 'rotate',
+      label: t('oidc.clients.rotateSecret'),
+      icon: KeyRound,
+      disabled: busy,
+      onSelect: () => rotateSecret(client),
+    },
+    {
+      key: 'deactivate',
+      label: t('oidc.clients.deactivate'),
+      icon: Power,
+      destructive: true,
+      disabled: busy,
+      onSelect: () => deactivate(client),
+    },
+  ]
 }
 
 async function rotateSecret(client: OidcClientItem) {
@@ -213,15 +243,8 @@ onMounted(fetchClients)
           {{ t('oidc.clients.createdAt') }}: {{ formatDateTime(client.createdAt, locale) }}
         </p>
 
-        <div v-if="client.active" class="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" :disabled="busyId === client.id" @click="rotateSecret(client)">
-            <KeyRound class="size-4" />
-            {{ t('oidc.clients.rotateSecret') }}
-          </Button>
-          <Button variant="destructive" size="sm" :disabled="busyId === client.id" @click="deactivate(client)">
-            <Power class="size-4" />
-            {{ t('oidc.clients.deactivate') }}
-          </Button>
+        <div v-if="client.active" class="flex justify-end">
+          <ActionMenu :actions="clientActions(client)" />
         </div>
       </Card>
     </div>

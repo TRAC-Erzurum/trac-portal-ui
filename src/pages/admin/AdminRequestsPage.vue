@@ -432,7 +432,7 @@ onMounted(fetchPending)
                     :aria-label="t('admin.rejectionReasonOptional')"
                   />
                   <Button
-                    variant="outline"
+                    variant="destructive"
                     size="sm"
                     class="h-8 w-full justify-start"
                     :disabled="processingMembershipId === m.id"
@@ -496,7 +496,7 @@ onMounted(fetchPending)
                 {{ t('admin.approve') }}
               </Button>
               <Button
-                variant="outline"
+                variant="destructive"
                 size="sm"
                 :disabled="processingCallSignId === req.id"
                 @click="openRejectCallSignDialog(req.id)"
@@ -543,7 +543,7 @@ onMounted(fetchPending)
                 {{ t('admin.approve') }}
               </Button>
               <Button
-                variant="outline"
+                variant="destructive"
                 size="sm"
                 :disabled="processingPasswordResetId === req.id"
                 @click="rejectPasswordReset(req.id)"

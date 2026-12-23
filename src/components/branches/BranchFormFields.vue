@@ -118,7 +118,7 @@ const {
               <Star class="size-4" />
             </IconButton>
           </div>
-          <IconButton
+          <IconButton variant="destructive"
             :label="t('branches.removeCallSign')"
             size="icon"
             @click="removeCallSign(index)"

@@ -64,7 +64,7 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
       :loading="action.loading"
       @click="action.onSelect()"
     >
-      <component :is="action.icon" v-if="action.icon && !action.loading" class="size-4" aria-hidden="true" />
+      <component :is="action.icon" v-if="action.icon" class="size-4" aria-hidden="true" />
       {{ action.label }}
     </Button>
     <DropdownMenu v-if="menuItems.length">
@@ -88,7 +88,8 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
         <DropdownMenuItem
           v-for="action in menuDestructive"
           :key="action.key"
-          class="cursor-pointer gap-2 text-destructive-strong"
+          variant="destructive"
+          class="cursor-pointer gap-2"
           :disabled="action.disabled || action.loading"
           @select="action.onSelect()"
         >

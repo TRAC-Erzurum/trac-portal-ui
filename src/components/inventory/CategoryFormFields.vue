@@ -165,7 +165,7 @@ function handlePhotoChange(event: Event) {
               >
                 <Edit class="size-3.5" />
               </IconButton>
-              <IconButton
+              <IconButton variant="destructive"
                 :label="t('inventory.deleteProperty')"
                 @click="handlePropertyDelete(getPropertyKey(prop))"
               >
@@ -189,7 +189,7 @@ function handlePhotoChange(event: Event) {
     <FormField :label="t('inventory.categoryPhoto')" group>
       <div v-if="photoUrl" class="relative size-32">
         <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border" />
-        <IconButton
+        <IconButton variant="destructive"
           :label="t('common.delete')"
           size="icon-xs"
           class="absolute -top-2 -right-2 rounded-full"

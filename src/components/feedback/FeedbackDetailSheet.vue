@@ -153,7 +153,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
             :loading="isForwarding"
             @click="forward"
           >
-            <Send v-if="!isForwarding" class="size-4" aria-hidden="true" />
+            <Send class="size-4" aria-hidden="true" />
             {{ t('feedback.admin.forward') }}
           </Button>
         </div>

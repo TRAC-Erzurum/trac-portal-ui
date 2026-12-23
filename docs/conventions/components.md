@@ -102,7 +102,7 @@ Placement and order:
 - Other header actions and card actions: `ActionMenu`. Headers show at most 2 buttons on wide screens (`:visible="2"`); cards show the first action (usually Düzenle). The rest go in the "⋯" menu (`common.moreActions`), destructive items last. Below `lg` every action is in "⋯".
 - Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24` (`trac-sheet-btn`); below `lg` each is `flex-1`, in one row, never stacked.
 - Footer buttons have no icons.
-- A sheet footer has no delete button; delete lives on the card or detail page.
+- No sheet footer contains a delete button. In an edit sheet, delete lives in the "⋯" menu in the sheet header, or in a "Tehlikeli bölge" row at the bottom of the sheet body (a `destructive` button with one line of explanation). Never in the footer.
 - An informational dialog has a single `outline` "Kapat" button.
 
 ## Editing: Sheet, not inline or separate pages

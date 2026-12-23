@@ -244,7 +244,7 @@ const {
                 <Checkbox v-model="tg.isStatic" />
                 <span class="text-3xs">{{ t('communicationChannels.static') }}</span>
               </label>
-              <IconButton
+              <IconButton variant="destructive"
                 :label="t('common.delete')"
                 @click="removeTalkgroup(index)"
               >

@@ -67,6 +67,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-destructive-solid: var(--destructive-solid);
   --color-destructive-strong: var(--destructive-strong);
   --color-success: var(--success);
   --color-success-strong: var(--success-strong);
@@ -112,6 +113,7 @@
   --accent-foreground: oklch(0.2 0 0);
   --destructive: oklch(0.577 0.245 27.33);
   --destructive-foreground: oklch(1 0 0);
+  --destructive-solid: var(--destructive);
   /* Status tokens: the base value is for dots, tints (bg-x/10, /15) and borders (border-x/30);
      the -strong value is text and icons, at least 4.5:1 on tints up to /20. */
   --destructive-strong: oklch(0.495 0.213 27.518);
@@ -158,6 +160,8 @@
   --accent-foreground: oklch(0.98 0 0);
   --destructive: oklch(0.704 0.191 22.22);
   --destructive-foreground: oklch(1 0 0);
+  /* Solid destructive button fill: the light red, so white text keeps 4.76:1 on the dark theme too. */
+  --destructive-solid: oklch(0.577 0.245 27.33);
   --destructive-strong: oklch(0.704 0.191 22.22);
   --success: oklch(0.723 0.219 149.579);
   --success-strong: oklch(0.792 0.209 151.711);

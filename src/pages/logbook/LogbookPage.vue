@@ -241,7 +241,7 @@ async function handleDelete() {
                   <IconButton :label="t('common.edit')" size="icon" class="size-8" @click="openEdit(item)">
                     <Pencil class="size-4" />
                   </IconButton>
-                  <IconButton :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
+                  <IconButton variant="destructive" :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
                     <Trash2 class="size-4" />
                   </IconButton>
                 </div>
@@ -277,7 +277,7 @@ async function handleDelete() {
               <IconButton :label="t('common.edit')" size="icon" class="size-8" @click="openEdit(item)">
                 <Pencil class="size-4" />
               </IconButton>
-              <IconButton :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
+              <IconButton variant="destructive" :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
                 <Trash2 class="size-4" />
               </IconButton>
             </div>

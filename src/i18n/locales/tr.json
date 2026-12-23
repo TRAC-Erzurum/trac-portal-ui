@@ -1330,6 +1330,7 @@
     }
   },
   "netDetail": {
+    "cancelledAt": "İptal edildi: {date}",
     "start": "Başlat",
     "end": "Bitir",
     "cancel": "İptal",
@@ -1446,6 +1447,7 @@
     "rejectConfirmTitle": "Üyeliği reddet?",
     "rejectConfirmDescription": "Başvuran bilgilendirilecek. İsteğe bağlı gerekçe yazabilirsiniz.",
     "approvePasswordResetConfirmTitle": "Geçici parola belirle",
+    "approvePasswordResetSheetDescription": "{callSign} için geçici parola belirleyin. Kullanıcı ilk girişte değiştirmek zorundadır.",
     "rejectPasswordResetConfirmTitle": "Parola sıfırlamayı reddet?",
     "rejectPasswordResetConfirmDescription": "Talep iptal edilecek.",
     "membershipRejected": "Üyelik talebi reddedildi",

@@ -226,19 +226,22 @@ async function submit() {
       </div>
 
       <SheetFooter
-        class="mt-0 shrink-0 flex-col gap-2 border-t px-0 pt-4 sm:flex-row sm:justify-end sm:gap-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        class="mt-0 shrink-0 flex-row justify-end gap-2 border-t px-0 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         <Button
           type="button"
           variant="outline"
+          class="trac-sheet-btn"
           @click="feedbackStore.closeSheet()"
         >
           {{ t('common.cancel') }}
         </Button>
         <Button
           type="button"
-          variant="outline"
-          :disabled="isSubmitting || !feedbackStore.category || !feedbackStore.summary.trim() || !feedbackStore.body.trim()"
+          variant="default"
+          class="trac-sheet-btn"
+          :loading="isSubmitting"
+          :disabled="!feedbackStore.category || !feedbackStore.summary.trim() || !feedbackStore.body.trim()"
           @click="submit"
         >
           {{ t('feedback.submit') }}

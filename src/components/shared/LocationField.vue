@@ -401,7 +401,8 @@ onBeforeUnmount(() => {
           <Button
             type="button"
             variant="outline"
-            :disabled="disabled || searching || !query.trim()"
+            :loading="searching"
+            :disabled="disabled || !query.trim()"
             @click="runSearch"
           >
             <Search class="size-4" aria-hidden="true" />

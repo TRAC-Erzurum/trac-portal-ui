@@ -27,6 +27,7 @@ Run `yarn dev` and open `/design-system` to see every token, primitive and share
 - The base token (`-500` shades) is for fills: `bg-success` dots, `bg-success/10` or `/15` tints, `border-success/30`.
 - The `-strong` token (`-600` to `-800` shades in light, `-200` to `-400` in dark) is for text and icons: `text-success-strong`. Do not use the base token for text. Two exceptions: `text-destructive` for form errors, required marks and delete actions on the plain page background, and large decorative icons with `aria-hidden`.
 - `-strong` text is at least 4.5:1 on its own tint up to `/20`, on `background` and `card`, in both themes. Do not put it on a stronger tint.
+- `destructive-solid` is the fill of the `destructive-solid` button only, with `destructive-foreground` (white) text. It equals `destructive` in light and keeps the light red in dark, so white text is 4.76:1 in both themes (the dark `destructive` would give 2.89:1). Do not use it elsewhere.
 - For grays use `muted`, `muted-foreground`, `accent` or `border`, not `zinc-*` or `slate-*`. For hues with no status meaning use `primary` or `chart-1` to `chart-5`.
 - Communication channel types reuse status tokens as category colors: repeater `info`, EchoLink `success`, APRS `severity-high` (`commChannelOptions.ts` and `CommunicationChannelCard`).
 

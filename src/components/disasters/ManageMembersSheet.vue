@@ -238,7 +238,7 @@ async function confirmRemove() {
                   <SelectItem value="FIELD_OFFICER">{{ t('disaster.roleFieldOfficer') }}</SelectItem>
                 </SelectContent>
               </Select>
-              <IconButton
+              <IconButton variant="destructive"
                 :label="t('disaster.removeMember')"
                 @click="promptRemove(member)"
               >
