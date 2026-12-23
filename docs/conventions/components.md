@@ -39,6 +39,7 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Actions of a card or detail header | `ActionMenu` (visible buttons on wide screens, the rest in "⋯") | rows of buttons plus a separate mobile copy |
 | Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |
 | One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
+| Opening an image (certificate, photo, screenshot) | `ImageViewer` (full screen, at every width) | a hand-built overlay, a `Dialog`, or a link to the file in a new tab |
 
 ```vue
 <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[period.status]">{{ label }}</StatusBadge>
@@ -66,6 +67,12 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 - `confirmLabel` is required and names the action ("Sil", "Ayrıl", "Devam et"). There is no generic fallback; never use "Tamam", "Evet" or `common.confirm`.
 - `loading` disables both buttons and blocks Escape. `confirmDisabled` blocks only the confirm button, for example until the user types a name.
 - Put extra content (a warning, a field) in the default slot. It does not close on an outside click, and focus starts on Cancel.
+
+`ImageViewer` notes:
+- Props: `open` (`v-model:open`), `images: { src, alt }[]`, `index` (`v-model:index`), optional `title`, `description` and `loading`. Every image needs a real `alt`; it names the dialog when there is no `title`.
+- The image sits centered (`object-contain`) on a black full-screen layer, with a white close button ("Kapat") top right. Escape closes it. With several images it shows previous/next arrows and a counter, and the arrow keys and a horizontal swipe change the image.
+- `#actions="{ buttonClass }"` adds toolbar buttons next to close, for example a download `IconButton` with `:class="buttonClass"`. The default slot replaces the `<img>` (for example a certificate with its texts, see `CertificateViewer`); it is rendered in a box sized to the image's aspect ratio.
+- It is the one modal allowed on top of a sheet (`z-[950]`, above sheets at 900). A thumbnail or an inline preview in a form or editor stays at its own size; a click on it opens `ImageViewer`. Make the thumbnail a `<button>` with an `aria-label` and `cursor-zoom-in`.
 
 ## Buttons
 

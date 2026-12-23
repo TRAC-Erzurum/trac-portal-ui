@@ -7,7 +7,7 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import { EmptyState, SearchInput, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
-import CertificatePreviewDialog from '@/components/certificates/CertificatePreviewDialog.vue'
+import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useAuthStore } from '@/stores/auth'
 import { api, API_BASE, type ApiError } from '@/lib/api'
@@ -366,7 +366,7 @@ const downloadAllCertificates = async () => {
       </section>
     </div>
 
-    <CertificatePreviewDialog
+    <CertificateViewer
       :open="!!certificatePreviewDialogCert"
       :certificate="certificatePreviewDialogCert"
       :preview="certificatePreviewDialogCert ? certificatePreviews[certificatePreviewDialogCert.attendeeId] ?? null : null"

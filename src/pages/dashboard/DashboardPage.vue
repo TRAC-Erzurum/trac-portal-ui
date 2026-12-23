@@ -20,7 +20,7 @@ import NetCardSkeleton from '@/components/shared/NetCardSkeleton.vue'
 import type { CommunicationChannel } from '@/types/communication-channel'
 import CommunicationChannelCard from '@/components/shared/CommunicationChannelCard.vue'
 import BranchCard from '@/components/shared/BranchCard.vue'
-import CertificatePreviewDialog from '@/components/certificates/CertificatePreviewDialog.vue'
+import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import { useCertificateAssets } from '@/composables/useCertificateAssets'
 import { api, type ApiError } from '@/lib/api'
 
@@ -402,7 +402,7 @@ onMounted(async () => {
       </aside>
     </div>
 
-    <CertificatePreviewDialog
+    <CertificateViewer
       :open="!!certificatePreviewDialogCert"
       :certificate="certificatePreviewDialogCert"
       :preview="certificatePreviewDialogCert ? certificatePreviews[certificatePreviewDialogCert.attendeeId] ?? null : null"
