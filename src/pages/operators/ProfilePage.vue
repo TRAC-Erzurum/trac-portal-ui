@@ -664,7 +664,7 @@ onMounted(async () => {
               <UserCircle class="size-8" />
             </div>
             <div class="min-w-0 flex-1 text-left">
-              <SectionHeader :title="t('account.detailedInfo')" class="mb-0" />
+              <SectionHeader :title="t('account.detailedInfo')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
               <p class="text-sm text-muted-foreground mt-0.5">
                 {{ t('account.detailedInfoProfileDesc') }}
               </p>

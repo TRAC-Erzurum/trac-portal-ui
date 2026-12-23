@@ -373,7 +373,7 @@ watch(
           <div class="min-w-0 flex-1 w-full space-y-3">
             <div class="min-w-0">
               <SectionHeader as="h2" :title="displayName" class="mb-0 break-words" />
-              <p v-if="hasOperator && profile.fullName" class="text-lg text-muted-foreground break-words">{{ profile.fullName }}</p>
+              <p v-if="hasOperator && profile.fullName" class="text-sm text-muted-foreground break-words">{{ profile.fullName }}</p>
             </div>
             <div class="flex flex-col gap-y-2 text-sm text-muted-foreground">
               <span v-if="memberSince" class="flex items-center gap-1.5">
@@ -694,7 +694,7 @@ watch(
               <UserCircle class="size-8" />
             </div>
             <div class="min-w-0 flex-1">
-              <SectionHeader :title="t('account.viewProfile')" class="mb-0" />
+              <SectionHeader :title="t('account.viewProfile')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
               <p class="text-sm text-muted-foreground mt-0.5">
                 {{ t('account.viewProfileDesc') }}
               </p>
