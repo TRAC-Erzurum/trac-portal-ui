@@ -83,7 +83,7 @@ async function handleLogout() {
         </DropdownMenuItem>
       </template>
       <DropdownMenuSeparator />
-      <DropdownMenuItem @click="handleLogout" class="cursor-pointer text-destructive focus:text-destructive">
+      <DropdownMenuItem @click="handleLogout" variant="destructive" class="cursor-pointer">
         <LogOut class="mr-2 size-4" />
         {{ t('auth.logout') }}
       </DropdownMenuItem>

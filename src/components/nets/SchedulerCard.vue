@@ -317,7 +317,7 @@ const branchCallSign = computed(
             {{ t('scheduler.end') }}
           </DropdownMenuItem>
           <DropdownMenuSeparator v-if="!isEnded" />
-          <DropdownMenuItem class="gap-2 cursor-pointer text-destructive-strong" @select="openAction('delete')">
+          <DropdownMenuItem variant="destructive" class="gap-2 cursor-pointer" @select="openAction('delete')">
             <Trash2 class="size-4" />
             {{ t('common.delete') }}
           </DropdownMenuItem>

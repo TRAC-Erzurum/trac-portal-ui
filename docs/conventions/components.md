@@ -11,7 +11,9 @@
 ## Primitives
 
 - Use the existing shadcn-vue primitives from `@/components/ui/` (Button, Input, Select, Sheet, Dialog, DropdownMenu, Checkbox, Skeleton, Separator, Avatar, ...).
-- `src/components/ui/` started from shadcn-vue but contains project changes: every `Button` variant is outlined, `Sheet` uses `z-[900]`, menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input` and `user-avatar` are our own. Do not regenerate these files from upstream, and do not edit them as part of feature work.
+- `src/components/ui/` started from shadcn-vue but contains project changes: every `Button` variant is outlined, `Sheet` uses `z-[900]`, menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input` and `user-avatar` are our own. Do not regenerate these files from upstream.
+- `src/components/ui/**` owns the design system: the primitives and their project styling live there, and design-system changes are made there. Feature work does not edit `ui/` and does not override a primitive's look from feature code (colors, borders, shadows, radius, padding). Layout classes (width, margin, flex/grid placement, padding that makes room for an inner icon) are allowed. Use a variant or prop instead (for example `DropdownMenuItem variant="destructive"`).
+- `/design-system` shows every primitive and shared component with its variants, sizes and states in both themes; use it as the reference for examples.
 - Do not add a new UI library. Do not use `Card` for page sections.
 
 ## Which component to use when
@@ -29,7 +31,7 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Label, hint and error around a control | `FormField` | separate `Label` and error `p` |
 | Create or edit form | `FormSheet` | `Sheet` with a hand-built footer |
 | Details, or several independent forms in one panel | `Sheet` | `FormSheet` |
-| Title row of a section | `SectionHeader` | an `h3` with repeated classes |
+| Title row of a section | `SectionHeader` (`size="md"` page section, `size="sm"` inside a card, panel, sheet or form) | an `h2`/`h3` with repeated classes |
 | Next page of a list | `LoadMoreButton` | a hand-built button |
 | Create action on mobile | `MobileFab` | a fixed `Button` |
 | Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |

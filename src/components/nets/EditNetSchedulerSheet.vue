@@ -307,7 +307,7 @@ async function handleSubmit() {
 
     <template v-else-if="scheduler">
       <FormField id="branch" v-slot="{ field }" :label="t('nets.branch')">
-        <Input v-bind="field" :model-value="branchDisplayName" type="text" disabled class="w-full bg-muted" />
+        <Input v-bind="field" :model-value="branchDisplayName" type="text" disabled class="w-full" />
       </FormField>
 
       <FormField id="callSign" v-slot="{ field }" :label="t('nets.branchCallSign')" :error="errorOf('callSign')">
@@ -366,7 +366,7 @@ async function handleSubmit() {
         :label="t('scheduler.startDate')"
         :hint="t('error.schedulerStartDateImmutable')"
       >
-        <Input v-bind="field" :model-value="scheduler.startDate" type="date" disabled class="w-full bg-muted" />
+        <Input v-bind="field" :model-value="scheduler.startDate" type="date" disabled class="w-full" />
       </FormField>
 
       <FormField id="recurrence" v-slot="{ field }" :label="t('scheduler.recurrence')">

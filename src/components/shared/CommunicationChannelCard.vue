@@ -321,7 +321,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
         </div>
 
         <!-- 2) Description (separator before section) -->
-        <Separator v-if="displayDescription" class="my-1 h-px bg-border/50" />
+        <Separator v-if="displayDescription" class="my-1" />
         <p
           v-if="displayDescription"
           class="text-xs text-muted-foreground leading-relaxed break-words whitespace-pre-wrap"
@@ -331,7 +331,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
 
         <!-- 3) Location – block (separator + content) at bottom; space grows before it -->
         <div v-if="hasLocation" class="mt-auto flex flex-col pb-0.5">
-          <Separator class="my-1 h-px bg-border/50" />
+          <Separator class="my-1" />
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <template v-if="locationParts.length > 0">
               <button

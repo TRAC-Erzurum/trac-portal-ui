@@ -433,7 +433,7 @@ onUnmounted(() => {
     <div v-if="!selectedEntry" class="space-y-3">
       <div ref="searchContainerRef" class="relative space-y-2">
         <div class="flex items-center gap-3">
-          <Label class="shrink-0 text-sm font-semibold text-foreground whitespace-nowrap">
+          <Label class="shrink-0 text-sm font-semibold whitespace-nowrap">
           {{ t('netDetail.addAttendeeOrderLabel', { order: nextAttendeeOrder }) }}
           </Label>
           <div class="relative flex-1">
@@ -575,7 +575,7 @@ onUnmounted(() => {
           <Input
             v-bind="field"
             :model-value="selectedEntry.callSign"
-            class="uppercase bg-muted/50"
+            class="uppercase"
             readonly
             disabled
           />

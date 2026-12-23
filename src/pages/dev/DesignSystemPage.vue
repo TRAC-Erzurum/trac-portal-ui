@@ -19,14 +19,25 @@ import {
 } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
+import StatCard from '@/components/dashboard/StatCard.vue'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import { UserAvatar } from '@/components/ui/user-avatar'
 import { useConfirm, useTokenColor } from '@/composables'
 import type { ColorToken } from '@/lib/css-color'
 import {
@@ -59,6 +70,15 @@ const TOKENS: ColorToken[] = [
   'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
 ]
 const swatches = computed(() => TOKENS.map((name) => ({ name, value: tokenColor(name) })))
+
+const ICON_SIZES = [
+  ['size-3.5', 'yoğun kart, rozet'],
+  ['size-4', 'standart'],
+  ['size-5', 'vurgulu başlık'],
+  ['size-6', 'MobileFab'],
+  ['size-8', 'kart içi yer tutucu'],
+  ['size-12', 'sayfa düzeyi durum'],
+] as const
 
 const TYPE_SCALE = [
   ['text-3xs', '10px, yoğun kart etiketleri'],
@@ -442,11 +462,84 @@ async function askTwice() {
           <Button variant="outline" size="sm">Tümünü gör</Button>
         </template>
       </SectionHeader>
+      <SectionHeader size="sm" title="SectionHeader size=&quot;sm&quot;, kart içi alt başlık" :icon="Package" />
       <SectionHeader as="h2" title="LoadMoreButton" />
       <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
       <p class="mt-4 text-sm text-muted-foreground lg:hidden">MobileFab sağ altta görünür.</p>
       <p class="mt-4 hidden text-sm text-muted-foreground lg:block">MobileFab yalnızca lg altında görünür.</p>
       <MobileFab label="Yeni kayıt" @click="openSheet('md')" />
+    </section>
+
+    <Separator class="my-8" />
+
+    <section class="space-y-6">
+      <SectionHeader as="h2" title="Gölge, köşe ve ikon boyutu" />
+      <div class="space-y-2">
+        <SectionHeader size="sm" title="Gölge: yalnızca yüzen katmanlar, shadow-md" class="mb-0" />
+        <div class="flex flex-wrap gap-4">
+          <div class="rounded-lg border bg-popover p-4 text-sm shadow-md">Yüzen katman (shadow-md)</div>
+          <div class="rounded-lg border bg-background p-4 text-sm">Kutu (gölge yok)</div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <SectionHeader size="sm" title="Köşe" class="mb-0" />
+        <div class="flex flex-wrap items-center gap-4 text-xs">
+          <div class="rounded-lg border p-4">rounded-lg · kutu</div>
+          <div class="rounded-md border px-3 py-2">rounded-md · kontrol</div>
+          <div class="rounded-md border bg-muted p-0.75"><div class="rounded-sm bg-background px-2 py-1">rounded-sm · iç segment</div></div>
+          <span class="rounded-full bg-primary px-3 py-1 text-primary-foreground">rounded-full · rozet</span>
+          <div class="rounded-t-xl border px-4 py-2">rounded-t-xl · alt sheet</div>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <SectionHeader size="sm" title="İkon boyutu" class="mb-0" />
+        <div class="flex flex-wrap items-end gap-6 text-xs text-muted-foreground">
+          <span v-for="[cls, usage] in ICON_SIZES" :key="cls" class="flex flex-col items-center gap-1">
+            <Package :class="cls" aria-hidden="true" />
+            {{ cls }} · {{ usage }}
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="StatCard" />
+      <div class="grid gap-4 md:grid-cols-2">
+        <StatCard title="height=&quot;md&quot;" :icon="Clock" height="md">
+          <div class="size-full rounded-md border border-dashed" />
+        </StatCard>
+        <StatCard title="height=&quot;lg&quot;" :icon="Clock" height="lg">
+          <div class="size-full rounded-md border border-dashed" />
+        </StatCard>
+        <StatCard title="loading" loading />
+        <StatCard title="error" error />
+      </div>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="Diğer primitifler" />
+      <div class="flex flex-wrap items-center gap-6">
+        <DropdownMenu>
+          <DropdownMenuTrigger as-child>
+            <Button variant="outline">DropdownMenu</Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>Etiket</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem><Radio class="size-4" />Öğe</DropdownMenuItem>
+            <DropdownMenuItem disabled>Devre dışı</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <UserAvatar class="size-10" />
+        <div class="w-48 space-y-2">
+          <Skeleton class="h-4 w-full" />
+          <Skeleton class="h-4 w-2/3" />
+        </div>
+      </div>
     </section>
   </main>
 </template>
