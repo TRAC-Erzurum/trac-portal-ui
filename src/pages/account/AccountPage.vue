@@ -21,7 +21,7 @@ import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useDateFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { AlertBanner, LocatorMapPreview, SectionHeader, StatusBadge } from '@/components/shared'
+import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge } from '@/components/shared'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
@@ -355,14 +355,17 @@ watch(
                 <div v-if="isUploadingAvatar"
                   class="size-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                 <template v-else>
-                  <Button variant="ghost" size="icon-sm" @click="triggerFileInput" class="trac-avatar-overlay-btn"
-                    :title="t('profile.changeAvatar')" :aria-label="t('profile.changeAvatar')">
+                  <IconButton :label="t('profile.changeAvatar')" @click="triggerFileInput" class="trac-avatar-overlay-btn">
                     <Camera class="size-4 text-white" />
-                  </Button>
-                  <Button v-if="profile.picture" variant="ghost" size="icon-sm" @click="deleteAvatar"
-                    class="trac-avatar-overlay-btn-danger" :title="t('profile.deleteAvatar')" :aria-label="t('profile.deleteAvatar')">
+                  </IconButton>
+                  <IconButton
+                    v-if="profile.picture"
+                    :label="t('profile.deleteAvatar')"
+                    @click="deleteAvatar"
+                    class="trac-avatar-overlay-btn-danger"
+                  >
                     <Trash2 class="size-4 text-white" />
-                  </Button>
+                  </IconButton>
                 </template>
               </div>
               <input ref="fileInputRef" type="file" accept="image/jpeg,image/png,image/webp" class="hidden"
@@ -397,15 +400,14 @@ watch(
         <AlertBanner v-if="callSignStatus" tone="neutral" role="note" :icon="null">
           <p class="font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{{ callSignStatus.text }}</span>
-            <button
+            <Button
               v-if="callSignStatus.cancellable"
-              type="button"
-              class="text-primary underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
-              :disabled="isCancellingRequest"
+              variant="link"
+              :loading="isCancellingRequest"
               @click="cancelPendingCallSignRequest"
             >
               {{ t('account.cancelRequest') }}
-            </button>
+            </Button>
           </p>
           <p v-if="callSignStatus.reason" class="mt-1 text-muted-foreground">
             {{ t('account.rejectionReason', { reason: callSignStatus.reason }) }}
@@ -427,23 +429,19 @@ watch(
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showSetOperator = true"
-                :title="t('account.setOperatorAction')"
                 :aria-label="t('account.setOperatorAction')"
               >
-                <Radio class="size-4 mr-2" />
+                <Radio class="size-4" />
                 {{ t('account.setOperatorAction') }}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showChangePassword = true"
-                :title="t('profile.changePassword')"
                 :aria-label="t('profile.changePassword')"
               >
-                <Key class="size-4 mr-2" />
+                <Key class="size-4" />
                 {{ t('profile.changePassword') }}
               </Button>
             </div>
@@ -460,35 +458,29 @@ watch(
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="openOperatorSheet"
-                :title="t('profile.editOperatorAction')"
                 :aria-label="t('profile.editOperatorAction')"
               >
-                <Edit class="size-4 mr-2" />
+                <Edit class="size-4" />
                 {{ t('common.edit') }}
               </Button>
               <Button
                 v-if="canChangeCallSign"
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showRenewCallSign = true"
-                :title="t('account.renewCallSign')"
                 :aria-label="t('account.renewCallSign')"
               >
-                <RefreshCw class="size-4 mr-2" />
+                <RefreshCw class="size-4" />
                 {{ t('account.renewCallSign') }}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showChangePassword = true"
-                :title="t('profile.changePassword')"
                 :aria-label="t('profile.changePassword')"
               >
-                <Key class="size-4 mr-2" />
+                <Key class="size-4" />
                 {{ t('profile.changePassword') }}
               </Button>
             </div>
@@ -503,12 +495,11 @@ watch(
                   v-if="canChangeCallSign"
                   variant="outline"
                   size="sm"
-                  class="shrink-0 w-full sm:w-auto"
+                  class="shrink-0"
                   @click="showAddFormerCallSign = true"
-                  :title="t('account.addFormerCallSign')"
                   :aria-label="t('account.addFormerCallSign')"
                 >
-                  <Plus class="size-4 mr-2" />
+                  <Plus class="size-4" />
                   {{ t('account.addFormerCallSign') }}
                 </Button>
               </template>
@@ -535,8 +526,8 @@ watch(
           <div class="space-y-4 rounded-lg border p-5">
             <SectionHeader :icon="Phone" :title="t('account.contactInfo')" class="mb-0">
               <template #actions>
-                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                  @click="showEditContact = true" :title="t('account.contactInfo')"
+                <Button variant="outline" size="sm" class="shrink-0"
+                  @click="showEditContact = true"
                   :aria-label="t('account.contactInfo')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
@@ -575,8 +566,8 @@ watch(
           <div class="space-y-4 rounded-lg border p-5">
             <SectionHeader :icon="UserCircle" :title="t('account.personalInfo')" class="mb-0">
               <template #actions>
-                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                  @click="showEditPersonalBasics = true" :title="t('account.personalInfo')"
+                <Button variant="outline" size="sm" class="shrink-0"
+                  @click="showEditPersonalBasics = true"
                   :aria-label="t('account.personalInfo')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
@@ -612,8 +603,8 @@ watch(
           <div class="space-y-4 rounded-lg border p-5 md:col-span-2">
             <SectionHeader :icon="HeartPulse" :title="t('account.emergencyContacts')" class="mb-0">
               <template #actions>
-                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                  @click="showEditEmergency = true" :title="t('account.emergencyContacts')"
+                <Button variant="outline" size="sm" class="shrink-0"
+                  @click="showEditEmergency = true"
                   :aria-label="t('account.emergencyContacts')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
@@ -639,8 +630,8 @@ watch(
           <div class="space-y-6 rounded-lg border p-5 md:col-span-2">
             <SectionHeader :icon="GraduationCap" :title="t('account.expertise')" class="mb-0">
               <template #actions>
-                <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
-                  @click="showEditExpertise = true" :title="t('account.editExpertise')"
+                <Button variant="outline" size="sm" class="shrink-0"
+                  @click="showEditExpertise = true"
                   :aria-label="t('account.editExpertise')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}

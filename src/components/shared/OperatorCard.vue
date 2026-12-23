@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { ChevronRight, MapPin, Radio, Trash2, Users } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useI18n } from 'vue-i18n'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
+import ActionMenu, { type ActionMenuItem } from './ActionMenu.vue'
 import { getMapLocatorUrl } from '@/lib/maidenhead'
 import { formatCallSign, type CallSignParts } from '@/lib/formatters'
 import { roleTone } from '@/lib/status-tones'
@@ -43,6 +43,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const router = useRouter()
 const detailLink = computed(() => `/operators/${props.id}`)
 
 const formattedCallSign = computed(() => {
@@ -61,6 +62,17 @@ const badgeRole = computed(() =>
 const qth = computed(() => {
   const parts = [props.district, props.city].filter(Boolean)
   return parts.join(', ')
+})
+
+const cardActions = computed<ActionMenuItem[]>(() => {
+  const actions: ActionMenuItem[] = []
+  const url = mapLocatorUrl.value
+  if (url) actions.push({ key: 'map', label: t('map.showOnMap'), icon: MapPin, onSelect: () => window.open(url, '_blank', 'noopener,noreferrer') })
+  if (props.showDelete) {
+    actions.push({ key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, loading: props.isDeleting, onSelect: () => emit('delete', props.id) })
+  }
+  if (props.showChevron) actions.push({ key: 'detail', label: t('common.detail'), icon: ChevronRight, onSelect: () => { emit('click', props.id); router.push(detailLink.value) } })
+  return actions
 })
 
 const mapLocatorUrl = computed(() => {
@@ -112,39 +124,7 @@ const mapLocatorUrl = computed(() => {
         <p v-for="reason in deleteBlockedReasons" :key="reason">{{ reason }}</p>
       </div>
       <slot name="actions" />
-      <Button
-        v-if="mapLocatorUrl"
-        as-child
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-3xs"
-      >
-        <a
-          :href="mapLocatorUrl"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <MapPin class="size-3.5 mr-1.5" />
-          {{ t('map.showOnMap') }}
-        </a>
-      </Button>
-      <Button
-        v-if="showDelete"
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-3xs trac-btn-destructive-outlined"
-        :disabled="isDeleting"
-        @click.stop="emit('delete', props.id)"
-      >
-        <Trash2 class="size-3.5 mr-1.5" />
-        {{ isDeleting ? t('common.loading') : t('common.delete') }}
-      </Button>
-      <Button v-if="showChevron" as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
-        <RouterLink :to="detailLink" @click="emit('click', props.id)">
-          <ChevronRight class="size-3.5 mr-1.5" />
-          {{ t('common.detail') }}
-        </RouterLink>
-      </Button>
+      <ActionMenu :actions="cardActions" @click.stop />
     </div>
   </Card>
 </template>

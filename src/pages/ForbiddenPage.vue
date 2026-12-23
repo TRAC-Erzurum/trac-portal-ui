@@ -21,7 +21,7 @@ const goHome = () => {
       <h1 class="text-3xl font-bold mb-2">{{ t('error.forbidden') }}</h1>
       <p class="text-muted-foreground mb-8">{{ t('error.forbiddenDescription') }}</p>
       <Button variant="outline" @click="goHome">
-        <Home class="size-4 mr-2" />
+        <Home class="size-4" />
         {{ t('common.goHome') }}
       </Button>
     </div>

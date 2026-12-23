@@ -38,8 +38,8 @@ import NetHeader from '@/components/nets/NetHeader.vue'
 import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
 import ImportAttendeesSheet from '@/components/nets/ImportAttendeesSheet.vue'
-import { ConfirmDialog, EmptyState, SectionHeader } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { ActionMenu, type ActionMenuItem, ConfirmDialog, EmptyState, SectionHeader } from '@/components/shared'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
 import QRCode from 'qrcode'
@@ -398,6 +398,33 @@ const geographicDistribution = computed(() => {
 })
 
 const geographicTab = ref<'country' | 'city' | 'district'>('city')
+
+const attendeeActions = computed<ActionMenuItem[]>(() => {
+  const actions: ActionMenuItem[] = []
+  const status = netStatus.value
+  if (canManageNet.value && status === 'completed' && !showAddAttendeeForm.value) {
+    actions.push({ key: 'add', label: t('netDetail.addAttendee'), icon: Plus, onSelect: () => { showAddAttendeeForm.value = true } })
+  }
+  if (canManageNet.value && (status === 'active' || status === 'completed')) {
+    actions.push({ key: 'import', label: t('netDetail.importFromExcel'), icon: FileUp, onSelect: () => { isImportSheetOpen.value = true } })
+  }
+  const mine = myAttendee.value
+  if (showDownloadMyCertificate.value && mine) {
+    actions.push({ key: 'my-certificate', label: t('netDetail.downloadMyCertificate'), icon: Award, onSelect: () => downloadCertificate(mine) })
+  }
+  if (attendees.value.length > 0) {
+    actions.push(
+      { key: 'excel', label: t('netDetail.exportExcelTooltip'), icon: FileSpreadsheet, disabled: isExporting.value, onSelect: exportToExcel },
+      { key: 'pdf', label: t('netDetail.exportPdfTooltip'), icon: Printer, disabled: isExporting.value, onSelect: exportToPdf },
+      { key: 'png', label: t('netDetail.exportPngTooltip'), icon: Image, disabled: isExporting.value, onSelect: exportToPng },
+      { key: 'share', label: t('netDetail.shareReportAsPng'), icon: Share2, disabled: isSharing.value || isExporting.value, onSelect: openShareFlow },
+    )
+    if (net.value?.certificateTemplate && status === 'completed') {
+      actions.push({ key: 'certificates', label: t('certificates.downloadAll'), icon: Award, disabled: isExporting.value, onSelect: exportCertificates })
+    }
+  }
+  return actions
+})
 const leftStatsRef = ref<Element | null>(null)
 const leftStatsHeight = ref<number>(0)
 
@@ -1066,23 +1093,16 @@ const fetchComparePrevious = async () => {
                   <MapPin class="size-4" />
                   {{ t('netDetail.geographicSpread') }}
                 </p>
-                <div class="flex gap-1 mb-2 shrink-0">
-                  <button type="button" class="px-2 py-1 text-xs rounded-md border transition-colors"
-                    :class="geographicTab === 'country' ? 'border-primary text-primary' : 'hover:bg-muted/30'"
-                    @click="geographicTab = 'country'">
-                    {{ t('dashboard.stats.countries') }}
-                  </button>
-                  <button type="button" class="px-2 py-1 text-xs rounded-md border transition-colors"
-                    :class="geographicTab === 'city' ? 'border-primary text-primary' : 'hover:bg-muted/30'"
-                    @click="geographicTab = 'city'">
-                    {{ t('dashboard.stats.cities') }}
-                  </button>
-                  <button type="button" class="px-2 py-1 text-xs rounded-md border transition-colors"
-                    :class="geographicTab === 'district' ? 'border-primary text-primary' : 'hover:bg-muted/30'"
-                    @click="geographicTab = 'district'">
-                    {{ t('dashboard.stats.districts') }}
-                  </button>
-                </div>
+                <SegmentedControl
+                  v-model="geographicTab"
+                  :options="[
+                    { value: 'country', label: t('dashboard.stats.countries') },
+                    { value: 'city', label: t('dashboard.stats.cities') },
+                    { value: 'district', label: t('dashboard.stats.districts') },
+                  ]"
+                  :aria-label="t('netDetail.geographicSpread')"
+                  class="mb-2 h-8 shrink-0"
+                />
                 <div class="flex-1 min-h-0 overflow-y-auto space-y-1.5">
                   <template v-if="geographicTab === 'country'">
                     <div v-for="(item, i) in geographicDistribution.byCountry" :key="item.label"
@@ -1185,111 +1205,7 @@ const fetchComparePrevious = async () => {
           @download-certificate="downloadCertificate"
         >
           <template #actions>
-            <div v-if="canManageNet && netStatus === 'completed' && !showAddAttendeeForm" class="w-full sm:w-auto">
-              <Button
-                size="sm"
-                variant="outline"
-                class="w-full gap-2 justify-center sm:w-auto"
-                @click="showAddAttendeeForm = true"
-              >
-                <Plus class="size-4" />
-                {{ t('netDetail.addAttendee') }}
-              </Button>
-            </div>
-
-            <div v-if="canManageNet && (netStatus === 'active' || netStatus === 'completed')" class="w-full sm:w-auto">
-              <Button
-                size="sm"
-                variant="outline"
-                class="w-full gap-2 justify-center sm:w-auto"
-                @click="isImportSheetOpen = true"
-              >
-                <FileUp class="size-4" />
-                {{ t('netDetail.importFromExcel') }}
-              </Button>
-            </div>
-
-            <div v-if="showDownloadMyCertificate && myAttendee" class="w-full sm:w-auto">
-              <Button
-                variant="outline"
-                size="sm"
-                class="w-full gap-2 justify-center sm:w-auto"
-                @click="downloadCertificate(myAttendee)"
-              >
-                <Award class="size-4" />
-                {{ t('netDetail.downloadMyCertificate') }}
-              </Button>
-            </div>
-
-            <template v-if="attendees.length > 0">
-              <div class="grid w-full grid-cols-2 gap-2 sm:w-auto sm:grid-cols-4">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="w-full gap-2 justify-center"
-                  :disabled="isExporting"
-                  @click="exportToExcel"
-                  :title="t('netDetail.exportExcelTooltip')"
-                  :aria-label="t('netDetail.exportExcelTooltip')"
-                >
-                  <FileSpreadsheet class="size-4" />
-                  Excel
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="w-full gap-2 justify-center"
-                  :disabled="isExporting"
-                  @click="exportToPdf"
-                  :title="t('netDetail.exportPdfTooltip')"
-                  :aria-label="t('netDetail.exportPdfTooltip')"
-                >
-                  <Printer class="size-4" />
-                  PDF
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="w-full gap-2 justify-center"
-                  :disabled="isExporting"
-                  @click="exportToPng"
-                  :title="t('netDetail.exportPngTooltip')"
-                  :aria-label="t('netDetail.exportPngTooltip')"
-                >
-                  <Image class="size-4" />
-                  PNG
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  class="w-full gap-2 justify-center"
-                  :disabled="isSharing || isExporting"
-                  @click="openShareFlow"
-                  :title="t('netDetail.shareReportAsPng')"
-                  :aria-label="t('netDetail.shareReportAsPng')"
-                >
-                  <Share2 class="size-4" />
-                  {{ t('netDetail.share') }}
-                </Button>
-              </div>
-
-              <template v-if="net?.certificateTemplate && netStatus === 'completed'">
-                <div class="w-full sm:w-auto">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    class="w-full gap-2 justify-center sm:w-auto"
-                    :disabled="isExporting"
-                    @click="exportCertificates"
-                    :title="t('certificates.downloadAll')"
-                    :aria-label="t('certificates.downloadAll')"
-                  >
-                    <Award class="size-4" />
-                    {{ t('certificates.downloadAll') }}
-                  </Button>
-                </div>
-              </template>
-            </template>
+            <ActionMenu :actions="attendeeActions" :visible="2" />
           </template>
         </AttendeeList>
       </div>

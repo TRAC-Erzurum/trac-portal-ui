@@ -2,30 +2,9 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import {
-  Award,
-  Building2,
-  Calendar,
-  CalendarRange,
-  Clock,
-  Edit,
-  MoreHorizontal,
-  Pause,
-  Play,
-  Repeat,
-  Square,
-  Trash2,
-} from 'lucide-vue-next'
-import { ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { Award, Building2, Calendar, CalendarRange, Clock, Edit, Pause, Play, Repeat, Square, Trash2 } from 'lucide-vue-next'
+import { ActionMenu, type ActionMenuItem, ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
 import { Card } from '@/components/ui/card'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
@@ -96,6 +75,21 @@ const isDestructiveAction = computed(
 const openAction = (action: PendingAction) => {
   pendingAction.value = action
 }
+
+const cardActions = computed<ActionMenuItem[]>(() => {
+  const actions: ActionMenuItem[] = []
+  if (!isEnded.value) actions.push({ key: 'edit', label: t('common.edit'), icon: Edit, onSelect: () => emit('edit', props.scheduler.id) })
+  if (status.value === 'active') {
+    actions.push(
+      { key: 'planned', label: t('scheduler.plannedNets'), icon: Calendar, onSelect: () => { plannedSheetOpen.value = true } },
+      { key: 'pause', label: t('scheduler.pause'), icon: Pause, onSelect: () => openAction('pause') },
+    )
+  }
+  if (isPaused.value) actions.push({ key: 'resume', label: t('scheduler.resume'), icon: Play, onSelect: () => openAction('resume') })
+  if (!isEnded.value) actions.push({ key: 'end', label: t('scheduler.end'), icon: Square, onSelect: () => openAction('end') })
+  actions.push({ key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: () => openAction('delete') })
+  return actions
+})
 
 const runAction = async () => {
   const action = pendingAction.value
@@ -271,59 +265,8 @@ const branchCallSign = computed(
       </div>
     </div>
     <div v-if="showEditButton" class="mt-auto pt-2 pb-0 border-t">
-      <div class="trac-mobile-action-row">
-      <Button
-        v-if="status === 'active'"
-        variant="outline"
-        size="sm"
-        class="trac-page-action-btn"
-        @click="plannedSheetOpen = true"
-      >
-        <Calendar class="size-3.5 mr-1.5" />
-        {{ t('scheduler.plannedNets') }}
-      </Button>
-      <Button
-        v-if="!isEnded"
-        variant="outline"
-        size="sm"
-        class="trac-page-action-btn"
-        @click="emit('edit', scheduler.id)"
-      >
-        <Edit class="size-3.5 mr-1.5" />
-        {{ t('common.edit') }}
-      </Button>
-      <DropdownMenu>
-        <DropdownMenuTrigger as-child>
-          <Button
-            variant="outline"
-            size="sm"
-            class="trac-page-action-btn"
-            :aria-label="t('common.moreActions')"
-            :title="t('common.moreActions')"
-          >
-            <MoreHorizontal class="size-3.5" aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem v-if="status === 'active'" class="gap-2 cursor-pointer" @select="openAction('pause')">
-            <Pause class="size-4" />
-            {{ t('scheduler.pause') }}
-          </DropdownMenuItem>
-          <DropdownMenuItem v-if="isPaused" class="gap-2 cursor-pointer" @select="openAction('resume')">
-            <Play class="size-4" />
-            {{ t('scheduler.resume') }}
-          </DropdownMenuItem>
-          <DropdownMenuItem v-if="!isEnded" class="gap-2 cursor-pointer" @select="openAction('end')">
-            <Square class="size-4" />
-            {{ t('scheduler.end') }}
-          </DropdownMenuItem>
-          <DropdownMenuSeparator v-if="!isEnded" />
-          <DropdownMenuItem variant="destructive" class="gap-2 cursor-pointer" @select="openAction('delete')">
-            <Trash2 class="size-4" />
-            {{ t('common.delete') }}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <div class="flex justify-end">
+        <ActionMenu :actions="cardActions" />
       </div>
     </div>
   </Card>

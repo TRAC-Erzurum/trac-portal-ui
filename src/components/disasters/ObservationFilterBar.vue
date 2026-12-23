@@ -151,7 +151,7 @@ function reset() {
         </SelectContent>
       </Select>
 
-      <Button v-if="hasActiveFilter" variant="ghost" size="sm" class="px-2" @click="reset">
+      <Button v-if="hasActiveFilter" variant="outline" size="sm" @click="reset">
         {{ t('disaster.filters.reset') }}
       </Button>
     </div>

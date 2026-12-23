@@ -2,8 +2,8 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, Search, Trash2 } from 'lucide-vue-next'
-import { ConfirmDialog, EmptyState, FormField } from '@/components/shared'
+import { Search, Trash2, UserPlus } from 'lucide-vue-next'
+import { ConfirmDialog, EmptyState, FormField, IconButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -238,15 +238,12 @@ async function confirmRemove() {
                   <SelectItem value="FIELD_OFFICER">{{ t('disaster.roleFieldOfficer') }}</SelectItem>
                 </SelectContent>
               </Select>
-              <Button
-                variant="outline"
-                size="sm"
-                class="size-8 p-0"
-                :aria-label="t('disaster.removeMember')"
+              <IconButton variant="destructive"
+                :label="t('disaster.removeMember')"
                 @click="promptRemove(member)"
               >
                 <Trash2 class="size-4" />
-              </Button>
+              </IconButton>
             </div>
           </li>
         </ul>
@@ -314,9 +311,9 @@ async function confirmRemove() {
             </Select>
           </FormField>
 
-          <Button variant="outline" class="w-full" :disabled="isAdding" @click="handleAddMember">
-            <Check class="size-4 mr-2" />
-            {{ isAdding ? t('common.loading') : t('disaster.addMember') }}
+          <Button variant="outline" class="w-full" :loading="isAdding" @click="handleAddMember">
+            <UserPlus class="size-4" />
+            {{ t('disaster.addMember') }}
           </Button>
         </div>
       </div>

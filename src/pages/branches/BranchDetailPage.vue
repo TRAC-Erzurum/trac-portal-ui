@@ -36,6 +36,8 @@ import {
   SearchInput,
   SectionHeader,
   StatusBadge,
+  ActionMenu,
+  type ActionMenuItem,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -643,6 +645,22 @@ const openDeleteDialog = () => {
   showDeleteDialog.value = true
 }
 
+const headerActions = computed<ActionMenuItem[]>(() => {
+  const b = branch.value
+  if (!b?.isActive) return []
+  const items: ActionMenuItem[] = []
+  if (canJoin.value) {
+    items.push({ key: 'join', label: t('branches.joinBranch'), icon: Users, loading: isJoining.value, onSelect: joinBranch })
+  }
+  if (canManage.value) {
+    items.push({ key: 'edit', label: t('branches.edit'), icon: Edit, onSelect: openEdit })
+  }
+  if (canDeleteBranch.value && !b.isHeadquarters) {
+    items.push({ key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: openDeleteDialog })
+  }
+  return items
+})
+
 const deleteBranch = async () => {
   if (!branch.value || isDeleting.value) return
   if (deleteBranchNameConfirm.value.trim() !== branch.value.name.trim()) return
@@ -1005,30 +1023,9 @@ onMounted(() => {
               </div>
               <h1 class="text-2xl font-bold">{{ branch.name }}</h1>
             </div>
-            <div class="hidden sm:flex items-center gap-2 shrink-0">
-              <Button v-if="canJoin && branch.isActive" @click="joinBranch" :disabled="isJoining" variant="outline" size="sm" :title="t('branches.joinBranch')" :aria-label="t('branches.joinBranch')">
-                <Users class="size-4 mr-2" />
-                {{ t('branches.joinBranch') }}
-              </Button>
+            <div class="flex items-center gap-2 shrink-0">
               <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
-              <template v-if="canManage && branch.isActive">
-                <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
-                  <Edit class="size-4 mr-2" />
-                  {{ t('branches.edit') }}
-                </Button>
-              </template>
-              <Button
-                v-if="canDeleteBranch && branch.isActive && !branch.isHeadquarters"
-                variant="outline"
-                size="sm"
-                class="trac-btn-destructive-outlined"
-                @click="openDeleteDialog"
-                :title="t('common.delete')"
-                :aria-label="t('common.delete')"
-              >
-                <Trash2 class="size-4 mr-2" />
-                {{ t('common.delete') }}
-              </Button>
+              <ActionMenu v-if="headerActions.length" :actions="headerActions" :visible="2" />
             </div>
           </div>
           <div v-if="branch.address || branch.phone || branch.email" class="flex flex-col gap-y-1.5 text-sm text-muted-foreground">
@@ -1054,32 +1051,6 @@ onMounted(() => {
           <span v-if="!branch.isActive" class="text-xs font-medium text-destructive-strong">
             {{ t('branches.deleted') }}
           </span>
-          <!-- Mobile action buttons -->
-          <div class="flex sm:hidden flex-wrap items-center gap-2">
-            <Button v-if="canJoin && branch.isActive" @click="joinBranch" :disabled="isJoining" variant="outline" size="sm" :title="t('branches.joinBranch')" :aria-label="t('branches.joinBranch')">
-              <Users class="size-4 mr-2" />
-              {{ t('branches.joinBranch') }}
-            </Button>
-            <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending">{{ t('memberships.pending') }}</StatusBadge>
-            <template v-if="canManage && branch.isActive">
-              <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
-                <Edit class="size-4 mr-2" />
-                {{ t('branches.edit') }}
-              </Button>
-            </template>
-            <Button
-              v-if="canDeleteBranch && branch.isActive && !branch.isHeadquarters"
-              variant="outline"
-              size="sm"
-              class="trac-btn-destructive-outlined"
-              @click="openDeleteDialog"
-              :title="t('common.delete')"
-              :aria-label="t('common.delete')"
-            >
-              <Trash2 class="size-4 mr-2" />
-              {{ t('common.delete') }}
-            </Button>
-          </div>
         </div>
       </div>
 
@@ -1106,12 +1077,12 @@ onMounted(() => {
         <section>
           <SectionHeader :icon="Package" :title="t('inventory.title')">
             <template #actions>
-              <router-link :to="`/branches/${route.params.id}/inventory`">
-              <Button variant="outline" size="sm" class="trac-page-action-btn">
-                {{ t('inventory.viewInventory') }}
-                <ChevronRight class="size-4 ml-1" />
+              <Button as-child variant="outline" size="sm">
+                <router-link :to="`/branches/${route.params.id}/inventory`">
+                  {{ t('inventory.viewInventory') }}
+                  <ChevronRight class="size-4" />
+                </router-link>
               </Button>
-            </router-link>
             </template>
           </SectionHeader>
 
@@ -1178,9 +1149,6 @@ onMounted(() => {
               variant="outline"
               size="sm"
               @click="isCreateChannelSheetOpen = true"
-              class="trac-page-action-btn"
-              :title="t('communicationChannels.create')"
-              :aria-label="t('communicationChannels.create')"
             >
               <Plus class="size-4" />
               {{ t('communicationChannels.create') }}
@@ -1247,9 +1215,6 @@ onMounted(() => {
                 variant="outline"
                 size="sm"
                 @click="showAddMemberSheet = true"
-                  class="trac-card-action-btn"
-                  :title="t('branches.addMember')"
-                  :aria-label="t('branches.addMember')"
               >
                 <Plus class="size-4" />
                 {{ t('branches.addMember') }}
@@ -1299,9 +1264,6 @@ onMounted(() => {
             variant="outline"
             size="sm"
             @click="isCreateCertificateTemplateSheetOpen = true"
-            class="trac-card-action-btn"
-            :title="t('certificates.create')"
-            :aria-label="t('certificates.create')"
           >
             <Plus class="size-4" />
             {{ t('certificates.create') }}
@@ -1397,9 +1359,6 @@ onMounted(() => {
               variant="outline"
               size="sm"
               @click="isCreateNetSheetOpen = true"
-              class="trac-card-action-btn"
-              :title="t('nets.createNet')"
-              :aria-label="t('nets.createNet')"
             >
               <Plus class="size-4" />
               {{ t('nets.createNet') }}

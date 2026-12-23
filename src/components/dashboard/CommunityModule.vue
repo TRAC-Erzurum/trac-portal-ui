@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { BarChart3, ChevronRight, Mic2, Radio, Star, TrendingUp, Users } from 'lucide-vue-next'
 import { RouterLink } from 'vue-router'
 import { SectionHeader } from '@/components/shared'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Card } from '@/components/ui/card'
 
@@ -161,7 +162,7 @@ const periodLabel = (p: Period) => {
   }
 }
 
-const periods: Period[] = ['all', '30d', '7d']
+const periodOptions = computed(() => (['all', '30d', '7d'] as Period[]).map((p) => ({ value: p, label: periodLabel(p) })))
 
 const setPeriod = (p: Period) => {
   emit('update:period', p)
@@ -181,18 +182,13 @@ const setPeriod = (p: Period) => {
     <template v-else-if="effectiveBlock">
       <SectionHeader size="sm" :icon="TrendingUp" :title="effectiveBlock.title">
         <template v-if="showPeriodFilter" #actions>
-          <div class="flex gap-1">
-            <button
-              v-for="p in periods"
-              :key="p"
-              type="button"
-              class="px-2 py-1 text-xs rounded-md border transition-colors"
-              :class="period === p ? 'border-primary text-primary' : 'hover:bg-muted/30'"
-              @click="setPeriod(p)"
-            >
-              {{ periodLabel(p) }}
-            </button>
-          </div>
+          <SegmentedControl
+            :model-value="period"
+            :options="periodOptions"
+            :aria-label="t('dashboard.periodGroup')"
+            class="h-8 w-auto"
+            @update:model-value="setPeriod"
+          />
         </template>
       </SectionHeader>
 

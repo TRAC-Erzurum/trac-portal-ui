@@ -56,6 +56,7 @@ function handleAllowNecessary() {
             {{ t('cookies.allowNecessary') }}
           </Button>
           <Button
+            variant="outline"
             size="sm"
             class="flex-1 sm:flex-none order-1 sm:order-2"
             @click="handleAllowAll"

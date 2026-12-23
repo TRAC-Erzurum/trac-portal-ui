@@ -184,7 +184,6 @@ async function handleSubmit() {
     :title="t('disaster.addInformation')"
     :description="t('disaster.addInformationDescription')"
     :submitting="isLoading"
-    :submitting-label="t('common.loading')"
     :submit-disabled="!canSubmit"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"

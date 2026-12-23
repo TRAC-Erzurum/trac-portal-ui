@@ -1,22 +1,13 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import {
-  MapPin,
-  Search,
-  X,
-  Ruler,
-  Mountain,
-  Navigation,
-  Loader2,
-  LocateFixed,
-  Trash2,
-  ArrowRight,
-} from 'lucide-vue-next'
+import { MapPin, Search, X, Mountain, Navigation, Loader2, LocateFixed, Trash2, ArrowRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import EmptyState from '@/components/shared/EmptyState.vue'
+import IconButton from './IconButton.vue'
+import SegmentedControl from './SegmentedControl.vue'
 import { api } from '@/lib/api'
 import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasurement'
 
@@ -138,31 +129,15 @@ const elevationDiffDisplay = computed(() => {
 <template>
   <div class="flex flex-col h-full overflow-hidden">
     <!-- Tab bar -->
-    <div class="flex border-b shrink-0">
-      <button
-        :class="[
-          'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors',
-          activeTab === 'search'
-            ? 'border-b-2 border-primary text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
+    <div class="shrink-0 border-b p-2">
+      <SegmentedControl
+        v-model="activeTab"
+        :options="[
+          { value: 'search', label: t('mapSearch.searchTab') },
+          { value: 'measure', label: t('mapSearch.measureTab') },
         ]"
-        @click="activeTab = 'search'"
-      >
-        <Search class="size-4" />
-        {{ t('mapSearch.searchTab') }}
-      </button>
-      <button
-        :class="[
-          'flex-1 flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors',
-          activeTab === 'measure'
-            ? 'border-b-2 border-primary text-foreground'
-            : 'text-muted-foreground hover:text-foreground',
-        ]"
-        @click="activeTab = 'measure'"
-      >
-        <Ruler class="size-4" />
-        {{ t('mapSearch.measureTab') }}
-      </button>
+        :aria-label="t('mapSearch.tabsAria')"
+      />
     </div>
 
     <!-- Search Tab -->
@@ -180,15 +155,15 @@ const elevationDiffDisplay = computed(() => {
             :placeholder="t('mapSearch.searchPlaceholder')"
             :class="['pl-9 w-full', searchQuery ? 'pr-9' : '']"
           />
-          <button
+          <IconButton
             v-if="searchQuery"
-            type="button"
-            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-            :aria-label="t('common.clear')"
+            :label="t('common.clear')"
+            size="icon-xs"
+            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             @click="clearSearch"
           >
             <X class="size-4" />
-          </button>
+          </IconButton>
         </div>
         <p class="mt-2 text-xs text-muted-foreground">
           {{ t('mapSearch.searchHint') }}
@@ -248,23 +223,21 @@ const elevationDiffDisplay = computed(() => {
                 v-if="!pointA"
                 variant="outline"
                 size="sm"
-                class="h-7 text-xs"
-                :class="selectingPoint === 'A' ? 'border-primary text-primary' : ''"
+                class="h-7 text-xs aria-pressed:border-primary aria-pressed:text-primary"
+                :aria-pressed="selectingPoint === 'A'"
                 @click="startSelectPoint('A')"
               >
-                <LocateFixed class="size-3.5 mr-1" />
+                <LocateFixed class="size-3.5" />
                 {{ selectingPoint === 'A' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
-              <Button
+              <IconButton
                 v-if="pointA"
-                variant="ghost"
-                size="icon-sm"
-                class="size-7 text-muted-foreground hover:text-destructive"
-                :aria-label="t('common.clear')"
+                :label="t('common.clear')"
+                class="size-7 text-muted-foreground"
                 @click="clearPoint('A')"
               >
                 <X class="size-3.5" aria-hidden="true" />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <div v-if="pointA" class="space-y-1">
@@ -296,23 +269,21 @@ const elevationDiffDisplay = computed(() => {
                 v-if="!pointB"
                 variant="outline"
                 size="sm"
-                class="h-7 text-xs"
-                :class="selectingPoint === 'B' ? 'border-primary text-primary' : ''"
+                class="h-7 text-xs aria-pressed:border-primary aria-pressed:text-primary"
+                :aria-pressed="selectingPoint === 'B'"
                 @click="startSelectPoint('B')"
               >
-                <LocateFixed class="size-3.5 mr-1" />
+                <LocateFixed class="size-3.5" />
                 {{ selectingPoint === 'B' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
-              <Button
+              <IconButton
                 v-if="pointB"
-                variant="ghost"
-                size="icon-sm"
-                class="size-7 text-muted-foreground hover:text-destructive"
-                :aria-label="t('common.clear')"
+                :label="t('common.clear')"
+                class="size-7 text-muted-foreground"
                 @click="clearPoint('B')"
               >
                 <X class="size-3.5" aria-hidden="true" />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <div v-if="pointB" class="space-y-1">
@@ -362,12 +333,12 @@ const elevationDiffDisplay = computed(() => {
         <!-- Clear measurement -->
         <div v-if="pointA || pointB" class="pt-1">
           <Button
-            variant="outline"
+            variant="destructive"
             size="sm"
-            class="w-full trac-btn-destructive-outlined"
+            class="w-full"
             @click="clearMeasurement"
           >
-            <Trash2 class="size-4 mr-2" aria-hidden="true" />
+            <Trash2 class="size-4" aria-hidden="true" />
             {{ t('mapSearch.clearMeasurement') }}
           </Button>
         </div>

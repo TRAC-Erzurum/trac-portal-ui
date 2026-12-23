@@ -12,8 +12,7 @@ import {
   type EquipmentPropertyValue,
   type EquipmentStatusOption,
 } from '@/components/inventory/useEquipmentForm'
-import { FormField } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { FormField, IconButton } from '@/components/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -150,16 +149,13 @@ function handlePhotoChange(event: Event) {
             alt=""
             class="size-20 rounded-md object-cover border"
           />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="absolute -top-2 -right-2 size-5 p-0 rounded-full"
-            :aria-label="t('common.delete')"
+          <IconButton variant="destructive"
+            :label="t('common.delete')"
+            class="absolute -top-2 -right-2 size-5 rounded-full"
             @click="emit('remove-stored-photo', photo.id)"
           >
             <X class="size-3.5" />
-          </Button>
+          </IconButton>
         </div>
         <div v-for="(_, idx) in newPhotoCount" :key="`new-${idx}`" class="relative size-20">
           <img
@@ -167,16 +163,13 @@ function handlePhotoChange(event: Event) {
             alt=""
             class="size-20 rounded-md object-cover border"
           />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="absolute -top-2 -right-2 size-5 p-0 rounded-full"
-            :aria-label="t('common.delete')"
+          <IconButton variant="destructive"
+            :label="t('common.delete')"
+            class="absolute -top-2 -right-2 size-5 rounded-full"
             @click="emit('remove-new-photo', idx)"
           >
             <X class="size-3.5" />
-          </Button>
+          </IconButton>
         </div>
       </div>
 

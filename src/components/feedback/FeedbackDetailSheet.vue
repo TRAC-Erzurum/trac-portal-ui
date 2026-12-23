@@ -150,12 +150,11 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
         <div v-if="canForward">
           <Button
             variant="outline"
-            class="trac-page-action-btn"
-            :disabled="isForwarding"
+            :loading="isForwarding"
             @click="forward"
           >
             <Send class="size-4" aria-hidden="true" />
-            {{ isForwarding ? t('feedback.admin.forwarding') : t('feedback.admin.forward') }}
+            {{ t('feedback.admin.forward') }}
           </Button>
         </div>
 

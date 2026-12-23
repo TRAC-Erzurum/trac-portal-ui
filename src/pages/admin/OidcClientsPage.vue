@@ -4,7 +4,16 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Copy, KeyRound, Plus, Power } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, FormField, FormSheet, StatusBadge } from '@/components/shared'
+import {
+  ActionMenu,
+  EmptyState,
+  FormField,
+  FormSheet,
+  IconButton,
+  MobileFab,
+  StatusBadge,
+  type ActionMenuItem,
+} from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -84,6 +93,27 @@ async function createClient() {
   } finally {
     isCreating.value = false
   }
+}
+
+function clientActions(client: OidcClientItem): ActionMenuItem[] {
+  const busy = busyId.value === client.id
+  return [
+    {
+      key: 'rotate',
+      label: t('oidc.clients.rotateSecret'),
+      icon: KeyRound,
+      disabled: busy,
+      onSelect: () => rotateSecret(client),
+    },
+    {
+      key: 'deactivate',
+      label: t('oidc.clients.deactivate'),
+      icon: Power,
+      destructive: true,
+      disabled: busy,
+      onSelect: () => deactivate(client),
+    },
+  ]
 }
 
 async function rotateSecret(client: OidcClientItem) {
@@ -170,12 +200,12 @@ onMounted(fetchClients)
     </Card>
 
     <div class="flex flex-wrap gap-2 mb-6">
-      <Button @click="openCreate">
-        <Plus class="size-4 mr-2" />
+      <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
+        <Plus class="size-4" />
         {{ t('oidc.clients.add') }}
       </Button>
-      <Button variant="outline" :disabled="busyId === 'key'" @click="rotateKey">
-        <KeyRound class="size-4 mr-2" />
+      <Button variant="outline" :loading="busyId === 'key'" @click="rotateKey">
+        <KeyRound class="size-4" />
         {{ t('oidc.clients.rotateKey') }}
       </Button>
     </div>
@@ -213,15 +243,8 @@ onMounted(fetchClients)
           {{ t('oidc.clients.createdAt') }}: {{ formatDateTime(client.createdAt, locale) }}
         </p>
 
-        <div v-if="client.active" class="flex flex-wrap gap-2">
-          <Button variant="outline" size="sm" :disabled="busyId === client.id" @click="rotateSecret(client)">
-            <KeyRound class="size-4 mr-2" />
-            {{ t('oidc.clients.rotateSecret') }}
-          </Button>
-          <Button variant="destructive" size="sm" :disabled="busyId === client.id" @click="deactivate(client)">
-            <Power class="size-4 mr-2" />
-            {{ t('oidc.clients.deactivate') }}
-          </Button>
+        <div v-if="client.active" class="flex justify-end">
+          <ActionMenu :actions="clientActions(client)" />
         </div>
       </Card>
     </div>
@@ -231,7 +254,6 @@ onMounted(fetchClients)
       :title="t('oidc.clients.add')"
       :description="t('oidc.clients.description')"
       :submit-label="t('oidc.clients.create')"
-      :submitting-label="t('oidc.clients.creating')"
       :submitting="isCreating"
       @submit="createClient"
     >
@@ -267,25 +289,27 @@ onMounted(fetchClients)
             <p class="text-muted-foreground">{{ t('oidc.clients.clientId') }}</p>
             <div class="flex items-start gap-2">
               <p class="font-mono break-all select-all flex-1 min-w-0">{{ revealed.client.clientId }}</p>
-              <Button variant="outline" size="sm" :aria-label="t('oidc.clients.copy')" @click="copy(revealed.client.clientId)">
+              <IconButton :label="t('oidc.clients.copy')" @click="copy(revealed.client.clientId)">
                 <Copy class="size-4" />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <div class="space-y-1">
             <p class="text-muted-foreground">{{ t('oidc.clients.clientSecret') }}</p>
             <div class="flex items-start gap-2">
               <p class="font-mono break-all select-all flex-1 min-w-0">{{ revealed.clientSecret }}</p>
-              <Button variant="outline" size="sm" :aria-label="t('oidc.clients.copy')" @click="copy(revealed.clientSecret)">
+              <IconButton :label="t('oidc.clients.copy')" @click="copy(revealed.clientSecret)">
                 <Copy class="size-4" />
-              </Button>
+              </IconButton>
             </div>
           </div>
         </div>
         <DialogFooter>
-          <Button @click="revealed = null">{{ t('oidc.clients.done') }}</Button>
+          <Button variant="outline" @click="revealed = null">{{ t('oidc.clients.done') }}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    <MobileFab :label="t('oidc.clients.add')" @click="openCreate" />
   </AppLayout>
 </template>

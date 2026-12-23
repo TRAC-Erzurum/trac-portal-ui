@@ -2,8 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, X } from 'lucide-vue-next'
-import { FormField } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { FormField, IconButton } from '@/components/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -187,27 +186,23 @@ function rangeHint(prop: PropertyDefinition): string {
               :aria-label="`${prop.name} ${idx + 1}`"
               @update:model-value="(v: string | number) => updateNumberArrayElement(prop.id, idx, String(v))"
             />
-            <button
-              type="button"
-              class="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-              :aria-label="t('common.delete')"
+            <IconButton
+              :label="t('common.delete')"
+              size="icon-xs"
+              class="absolute right-0.5 top-1/2 -translate-y-1/2 text-muted-foreground"
               @click="removeNumberArrayElement(prop.id, idx)"
             >
               <X class="size-3.5" />
-            </button>
+            </IconButton>
           </div>
         </template>
-        <Button
+        <IconButton
           v-if="!prop.numberArrayMaxLength || getNumberArrayValue(prop.id).length < prop.numberArrayMaxLength"
-          type="button"
-          variant="outline"
-          size="sm"
-          class="size-9 p-0"
-          :aria-label="t('common.add')"
+          :label="t('common.add')"
           @click="addNumberArrayElement(prop.id, prop.numberArrayMaxLength)"
         >
           <Plus class="size-4" />
-        </Button>
+        </IconButton>
       </div>
 
       <Input

@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 import { Radio, Users } from 'lucide-vue-next'
 import StatCard from '../StatCard.vue'
 import { EmptyState } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/formatters'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
@@ -68,34 +68,15 @@ watch([() => props.scope, () => props.branchId], fetchData)
     :error="error"
   >
     <template #actions>
-      <div
-        class="flex items-center gap-1 shrink-0"
-        role="group"
-        :aria-label="t('dashboard.statsScopeGroup')"
-      >
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 px-2 text-xs"
-          :class="listScope === 'attended' ? 'border-primary text-primary bg-primary/10' : ''"
-          :aria-pressed="listScope === 'attended'"
-          @click="listScope = 'attended'"
-        >
-          {{ t('dashboard.lastNetsAttended') }}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 px-2 text-xs"
-          :class="listScope === 'managed' ? 'border-primary text-primary bg-primary/10' : ''"
-          :aria-pressed="listScope === 'managed'"
-          @click="listScope = 'managed'"
-        >
-          {{ t('dashboard.lastNetsManaged') }}
-        </Button>
-      </div>
+      <SegmentedControl
+        v-model="listScope"
+        :options="[
+          { value: 'attended', label: t('dashboard.lastNetsAttended') },
+          { value: 'managed', label: t('dashboard.lastNetsManaged') },
+        ]"
+        :aria-label="t('dashboard.lastNetsGroup')"
+        class="h-8 w-auto shrink-0"
+      />
     </template>
     <template v-if="data">
       <div

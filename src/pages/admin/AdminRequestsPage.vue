@@ -384,12 +384,12 @@ onMounted(fetchPending)
                   <!-- Sütun 1 - Satır 2: Detay butonu -->
                   <Button
                     v-if="getOperatorProfilePath(m)"
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    class="h-8 w-full justify-start px-2 text-xs -ml-2"
+                    class="self-start"
                     @click="goToOperatorProfile(m)"
                   >
-                    <ChevronRight class="size-3.5 mr-1.5" />
+                    <ChevronRight class="size-3.5" />
                     {{ t('common.detail') }}
                   </Button>
                   <div v-else class="h-8" />
@@ -418,7 +418,7 @@ onMounted(fetchPending)
                     :disabled="processingMembershipId === m.id || !hasSelectedRole(m.id)"
                     @click="approveMembership(branch.branchId, m.id)"
                   >
-                    <Check class="size-4 mr-2" />
+                    <Check class="size-4" />
                     {{ t('admin.approve') }}
                   </Button>
                 </div>
@@ -432,13 +432,13 @@ onMounted(fetchPending)
                     :aria-label="t('admin.rejectionReasonOptional')"
                   />
                   <Button
-                    variant="outline"
+                    variant="destructive"
                     size="sm"
                     class="h-8 w-full justify-start"
                     :disabled="processingMembershipId === m.id"
                     @click="rejectMembership(branch.branchId, m.id)"
                   >
-                    <X class="size-4 mr-2" />
+                    <X class="size-4" />
                     {{ t('admin.reject') }}
                   </Button>
                 </div>
@@ -492,16 +492,16 @@ onMounted(fetchPending)
                 :disabled="processingCallSignId === req.id || isCallSignConflict(req)"
                 @click="approveCallSignRequest(req)"
               >
-                <Check class="size-4 mr-2" />
+                <Check class="size-4" />
                 {{ t('admin.approve') }}
               </Button>
               <Button
-                variant="outline"
+                variant="destructive"
                 size="sm"
                 :disabled="processingCallSignId === req.id"
                 @click="openRejectCallSignDialog(req.id)"
               >
-                <X class="size-4 mr-2" />
+                <X class="size-4" />
                 {{ t('admin.reject') }}
               </Button>
             </div>
@@ -539,16 +539,16 @@ onMounted(fetchPending)
                 :disabled="processingPasswordResetId === req.id"
                 @click="openApprovePwSheet(req.id)"
               >
-                <Check class="size-4 mr-2" />
+                <Check class="size-4" />
                 {{ t('admin.approve') }}
               </Button>
               <Button
-                variant="outline"
+                variant="destructive"
                 size="sm"
                 :disabled="processingPasswordResetId === req.id"
                 @click="rejectPasswordReset(req.id)"
               >
-                <X class="size-4 mr-2" />
+                <X class="size-4" />
                 {{ t('admin.reject') }}
               </Button>
             </div>
@@ -574,7 +574,7 @@ onMounted(fetchPending)
         </FormField>
         <DialogFooter>
           <Button variant="outline" @click="showRejectCallSignDialog = false">{{ t('common.cancel') }}</Button>
-          <Button variant="outline" @click="confirmRejectCallSignRequest">
+          <Button variant="destructive-solid" @click="confirmRejectCallSignRequest">
             {{ t('admin.reject') }}
           </Button>
         </DialogFooter>
@@ -586,8 +586,9 @@ onMounted(fetchPending)
       v-model:open="showApprovePwSheet"
       :title="t('admin.approvePasswordResetConfirmTitle')"
       :description="t('admin.approvePasswordResetSheetDescription', { callSign: passwordResetRequests.find(r => r.id === pendingApprovePwId)?.callSign || '' })"
-      :submit-label="processingPasswordResetId ? t('common.loading') : t('admin.approve')"
-      :submit-disabled="processingPasswordResetId !== null || !approvePwNewPassword || !approvePwConfirmPassword"
+      :submit-label="t('admin.approve')"
+      :submitting="processingPasswordResetId !== null"
+      :submit-disabled="!approvePwNewPassword || !approvePwConfirmPassword"
       @submit="confirmApprovePasswordReset"
     >
       <!-- Enter does not submit: setting someone else's password takes an explicit button press. -->

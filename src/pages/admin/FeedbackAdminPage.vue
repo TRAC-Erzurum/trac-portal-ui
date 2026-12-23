@@ -155,8 +155,7 @@ onMounted(() => {
         <template #actions>
           <Button
             variant="outline"
-            class="trac-page-action-btn"
-            :disabled="isForwardingPending"
+            :loading="isForwardingPending"
             @click="forwardPending"
           >
             <Send class="size-4" aria-hidden="true" />

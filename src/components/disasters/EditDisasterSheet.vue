@@ -93,7 +93,6 @@ async function handleSubmit() {
     :title="t('disaster.edit')"
     :description="t('disaster.editDescription')"
     :submitting="isLoading"
-    :submitting-label="t('common.loading')"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
   >

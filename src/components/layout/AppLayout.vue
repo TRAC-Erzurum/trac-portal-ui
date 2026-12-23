@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IconButton } from '@/components/shared'
 import { computed, onMounted, provide, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -79,15 +80,14 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
         style="line-height: 1"
       >
         <div class="flex items-center gap-3 min-w-0 flex-1">
-          <Button
-            variant="outline"
+          <IconButton
+            :label="t('nav.menu')"
             size="icon"
-            class="lg:hidden shrink-0"
-            :aria-label="t('nav.menu')"
+            class="lg:hidden"
             @click="mobileSidebarOpen = true"
           >
             <Menu class="size-4" />
-          </Button>
+          </IconButton>
           <div class="hidden lg:block min-w-0 flex-1">
             <h1 v-if="title" class="text-2xl lg:text-3xl font-bold truncate">{{ title }}</h1>
             <slot v-else name="title" />

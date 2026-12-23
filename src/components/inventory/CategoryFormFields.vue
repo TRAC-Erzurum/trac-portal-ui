@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Edit, ImagePlus, Plus, Settings2, Trash2, X } from 'lucide-vue-next'
 import CategoryPropertyEditor from '@/components/inventory/CategoryPropertyEditor.vue'
 import { NO_PARENT_VALUE, type CategoryPropertyDraft } from '@/components/inventory/useCategoryForm'
-import { EmptyState, FormField, SectionHeader, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, IconButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -118,7 +118,7 @@ function handlePhotoChange(event: Event) {
       <SectionHeader size="sm" as="h4" :icon="Settings2" :title="t('inventory.categoryProperties')">
         <template #actions>
           <Button type="button" variant="outline" size="sm" @click="showAddProperty = true">
-            <Plus class="size-4 mr-2" />
+            <Plus class="size-4" />
             {{ t('inventory.addProperty') }}
           </Button>
         </template>
@@ -159,26 +159,18 @@ function handlePhotoChange(event: Event) {
               </div>
             </div>
             <div class="flex items-center gap-1 ml-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                class="size-7 p-0"
-                :aria-label="t('inventory.editProperty')"
+              <IconButton
+                :label="t('inventory.editProperty')"
                 @click="editingPropertyKey = getPropertyKey(prop)"
               >
                 <Edit class="size-3.5" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                class="size-7 p-0"
-                :aria-label="t('inventory.deleteProperty')"
+              </IconButton>
+              <IconButton variant="destructive"
+                :label="t('inventory.deleteProperty')"
                 @click="handlePropertyDelete(getPropertyKey(prop))"
               >
                 <Trash2 class="size-3.5" />
-              </Button>
+              </IconButton>
             </div>
           </div>
         </div>
@@ -197,16 +189,14 @@ function handlePhotoChange(event: Event) {
     <FormField :label="t('inventory.categoryPhoto')" group>
       <div v-if="photoUrl" class="relative size-32">
         <img :src="photoUrl" alt="" class="size-32 rounded-md object-cover border" />
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="absolute -top-2 -right-2 size-6 p-0 rounded-full"
-          :aria-label="t('common.delete')"
+        <IconButton variant="destructive"
+          :label="t('common.delete')"
+          size="icon-xs"
+          class="absolute -top-2 -right-2 rounded-full"
           @click="emit('photo-removed')"
         >
           <X class="size-3.5" />
-        </Button>
+        </IconButton>
       </div>
       <label
         v-else

@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { Plus, X } from 'lucide-vue-next'
-import { AlertBanner, EmptyState, FormField, LocationField, SectionHeader } from '@/components/shared'
+import { AlertBanner, EmptyState, FormField, IconButton, LocationField, SectionHeader } from '@/components/shared'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -150,21 +151,12 @@ const {
     </template>
 
     <template v-if="showRepeaterFields">
-      <FormField group :label="t('communicationChannels.repeaterMode')">
-        <div class="flex overflow-hidden rounded-lg border">
-          <button
-            v-for="mode in (['analog', 'digital', 'mixed'] as const)"
-            :key="mode"
-            type="button"
-            class="flex-1 px-3 py-2 text-xs font-medium transition-colors"
-            :class="repeaterMode === mode
-              ? 'bg-primary text-primary-foreground'
-              : 'bg-background text-muted-foreground hover:bg-muted'"
-            @click="repeaterMode = mode"
-          >
-            {{ t(`communicationChannels.repeaterModes.${mode}`) }}
-          </button>
-        </div>
+      <FormField v-slot="{ labelId }" group :label="t('communicationChannels.repeaterMode')">
+        <SegmentedControl
+          v-model="repeaterMode"
+          :options="(['analog', 'digital', 'mixed'] as const).map((mode) => ({ value: mode, label: t(`communicationChannels.repeaterModes.${mode}`) }))"
+          :aria-labelledby="labelId"
+        />
       </FormField>
 
       <template v-if="showDmrFields">
@@ -208,8 +200,8 @@ const {
           <div class="space-y-3">
             <SectionHeader size="sm" as="h4" class="mb-3" :title="t('communicationChannels.talkgroups')">
               <template #actions>
-                <Button type="button" size="sm" @click="addTalkgroup">
-                  <Plus class="mr-1 size-3.5" />
+                <Button type="button" variant="outline" size="sm" @click="addTalkgroup">
+                  <Plus class="size-3.5" />
                   {{ t('common.add') }}
                 </Button>
               </template>
@@ -252,16 +244,12 @@ const {
                 <Checkbox v-model="tg.isStatic" />
                 <span class="text-3xs">{{ t('communicationChannels.static') }}</span>
               </label>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                class="size-7 shrink-0 p-0"
-                :aria-label="t('common.delete')"
+              <IconButton variant="destructive"
+                :label="t('common.delete')"
                 @click="removeTalkgroup(index)"
               >
                 <X class="size-3.5" />
-              </Button>
+              </IconButton>
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Edit, FileImage, Trash2 } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
+import { ActionMenu, type ActionMenuItem } from '@/components/shared'
 import { Card } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import {
@@ -33,6 +33,11 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const cardActions = computed<ActionMenuItem[]>(() => [
+  { key: 'edit', label: t('common.edit'), icon: Edit, onSelect: () => emit('edit', props.template) },
+  { key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: () => emit('delete', props.template) },
+])
 
 const imageUrl = computed(() => {
   const path = props.template?.imagePath
@@ -136,25 +141,8 @@ onUnmounted(() => {
         {{ template.name }}
       </p>
       <Separator class="my-0.5" />
-      <div v-if="canManage" class="flex items-center gap-1.5 mt-auto pt-1">
-        <Button
-          variant="outline"
-          size="sm"
-          class="flex-1 h-8 text-xs"
-          @click="emit('edit', template)"
-        >
-          <Edit class="size-3.5 mr-1.5" />
-          {{ t('common.edit') }}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          class="h-8 text-xs shrink-0 trac-btn-destructive-outlined"
-          @click="emit('delete', template)"
-        >
-          <Trash2 class="size-3.5 mr-1.5" />
-          {{ t('common.delete') }}
-        </Button>
+      <div v-if="canManage" class="mt-auto flex justify-end pt-1">
+        <ActionMenu :actions="cardActions" />
       </div>
     </div>
   </Card>

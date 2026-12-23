@@ -46,7 +46,7 @@ const detailLink = computed(() => `/branches/${props.branchId}`)
       <slot name="actions" />
       <Button as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
-          <ChevronRight class="size-3.5 mr-1.5" />
+          <ChevronRight class="size-3.5" />
           {{ t('common.detail') }}
         </RouterLink>
       </Button>

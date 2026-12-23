@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
-import { Clock, Package, Plus, Radio, Save, Search, Trash2 } from 'lucide-vue-next'
+import { Clock, Download, Package, Pencil, Plus, Radio, Save, Search, Trash2, X } from 'lucide-vue-next'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import {
   AlertBanner,
@@ -11,6 +11,7 @@ import {
   FilterBar,
   FormField,
   FormSheet,
+  IconButton,
   LoadMoreButton,
   MobileFab,
   SearchInput,
@@ -106,7 +107,7 @@ const STATUS_MAPPINGS = [
 ]
 
 const BUTTON_VARIANTS: NonNullable<ButtonVariants['variant']>[] = [
-  'outline', 'default', 'destructive', 'secondary', 'ghost', 'link',
+  'default', 'outline', 'destructive', 'destructive-solid', 'link',
 ]
 
 const cardOptions = ['Seçenek A', 'Seçenek B', 'Seçenek C'] as const
@@ -122,6 +123,12 @@ const city = ref('')
 const segment = ref('a')
 const showErrors = ref(true)
 const error = computed(() => (showErrors.value ? 'Bu alan zorunludur' : undefined))
+
+const isButtonBusy = ref(false)
+function busyButton() {
+  isButtonBusy.value = true
+  window.setTimeout(() => (isButtonBusy.value = false), 1500)
+}
 
 const isLoadingMore = ref(false)
 function loadMore() {
@@ -166,14 +173,14 @@ async function ask(destructive: boolean) {
   const ok = await confirm(
     destructive
       ? { title: 'Kaydı sil', description: 'Bu işlem geri alınamaz.', confirmLabel: 'Sil', destructive: true }
-      : 'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?',
+      : { description: 'Kaydedilmemiş değişiklikler var. Sayfadan ayrılmak istiyor musunuz?', confirmLabel: 'Ayrıl' },
   )
   confirmResult.value = String(ok)
 }
 async function askTwice() {
-  const first = confirm('Birinci soru')
+  const first = confirm({ description: 'Birinci soru', confirmLabel: 'Devam et' })
   await new Promise((resolve) => window.setTimeout(resolve, 600))
-  const second = confirm('İkinci soru, birincinin yerini aldı')
+  const second = confirm({ description: 'İkinci soru, birincinin yerini aldı', confirmLabel: 'Devam et' })
   confirmResult.value = `birinci: ${await first}, ikinci: ${await second}`
 }
 </script>
@@ -229,18 +236,32 @@ async function askTwice() {
 
     <section class="space-y-4">
       <SectionHeader as="h2" title="Button" />
+      <p class="text-sm text-muted-foreground">
+        Bir görünümde tek bir default buton. ghost yalnızca ikon butonlarında, metinsiz.
+      </p>
       <div class="flex flex-wrap items-center gap-2">
         <Button v-for="variant in BUTTON_VARIANTS" :key="variant" :variant="variant">{{ variant }}</Button>
-        <Button variant="outline" disabled>disabled</Button>
+        <IconButton label="ghost"><Pencil /></IconButton>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <Button variant="outline" size="sm"><Save class="mr-2 size-4" />sm</Button>
-        <Button variant="outline">default</Button>
-        <Button variant="outline" size="lg">lg</Button>
-        <Button variant="outline" size="icon" aria-label="Ekle"><Plus /></Button>
-        <Button variant="outline" class="trac-btn-destructive-outlined">
-          <Trash2 class="mr-2 size-4" />trac-btn-destructive-outlined
-        </Button>
+        <Button v-for="variant in BUTTON_VARIANTS" :key="variant" :variant="variant" disabled>{{ variant }}</Button>
+        <IconButton label="ghost" disabled><Pencil /></IconButton>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm"><Save />sm</Button>
+        <Button variant="outline"><Save />default</Button>
+        <Button variant="outline" size="lg"><Save />lg</Button>
+        <IconButton label="icon-xs" size="icon-xs"><X /></IconButton>
+        <IconButton label="icon-sm"><Plus /></IconButton>
+        <IconButton label="icon" size="icon"><Plus /></IconButton>
+        <IconButton label="icon-lg" size="icon-lg"><Plus /></IconButton>
+        <IconButton label="Sil" variant="destructive"><Trash2 /></IconButton>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="default" :loading="isButtonBusy" @click="busyButton">Kaydet</Button>
+        <Button variant="outline" :loading="isButtonBusy" @click="busyButton"><Download />Dışa aktar</Button>
+        <Button variant="destructive-solid" :loading="isButtonBusy" @click="busyButton">Sil</Button>
+        <span class="text-xs text-muted-foreground">loading</span>
       </div>
     </section>
 
@@ -493,7 +514,7 @@ async function askTwice() {
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
         <template #actions>
-          <Button variant="outline" class="trac-page-action-btn"><Plus class="size-4" />Oluştur</Button>
+          <Button variant="default" class="hidden lg:inline-flex"><Plus class="size-4" />Oluştur</Button>
         </template>
       </FilterBar>
       <p class="mb-2 text-xs text-muted-foreground">inline</p>

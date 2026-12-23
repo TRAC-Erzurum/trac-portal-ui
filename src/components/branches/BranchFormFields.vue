@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 import { Plus, Star, Trash2 } from 'lucide-vue-next'
-import { FormField, LocationField } from '@/components/shared'
+import { FormField, IconButton, LocationField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Input } from '@/components/ui/input'
@@ -89,7 +89,7 @@ const {
         <div class="flex items-center justify-between">
           <Label :id="labelId" as="span">{{ t('branches.callSigns') }}</Label>
           <Button type="button" variant="outline" size="sm" class="h-8" @click="addCallSign">
-            <Plus class="mr-1 size-3.5" />
+            <Plus class="size-3.5" />
             {{ t('branches.addCallSign') }}
           </Button>
         </div>
@@ -100,33 +100,31 @@ const {
               v-model="callSign.callSign"
               :class="invalid ? 'border-destructive' : ''"
             />
-            <button
+            <span
               v-if="callSign.isDefault"
-              type="button"
-              class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"
+              role="img"
+              class="absolute right-2 top-1/2 -translate-y-1/2"
               :aria-label="t('branches.defaultCallSign')"
             >
-              <Star class="size-4 fill-warning text-warning" />
-            </button>
-            <button
+              <Star class="size-4 fill-warning text-warning" aria-hidden="true" />
+            </span>
+            <IconButton
               v-else
-              type="button"
-              class="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer text-muted-foreground transition-colors hover:text-warning"
-              :aria-label="t('branches.setDefault')"
+              :label="t('branches.setDefault')"
+              size="icon-xs"
+              class="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-warning"
               @click="setDefaultCallSign(index)"
             >
               <Star class="size-4" />
-            </button>
+            </IconButton>
           </div>
-          <Button
-            type="button"
-            variant="outline"
+          <IconButton variant="destructive"
+            :label="t('branches.removeCallSign')"
             size="icon"
-            :aria-label="t('branches.removeCallSign')"
             @click="removeCallSign(index)"
           >
             <Trash2 class="size-4" />
-          </Button>
+          </IconButton>
         </div>
       </FormField>
     </template>

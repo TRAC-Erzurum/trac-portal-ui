@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { IconButton } from '@/components/shared'
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -840,23 +841,19 @@ watch(selectedLatLng, (latlng) => {
         class="shrink-0"
         @click="goBack"
       >
-        <ArrowLeft class="size-4 mr-2" aria-hidden="true" />
+        <ArrowLeft class="size-4" aria-hidden="true" />
         {{ t('common.back') }}
       </Button>
       <span class="text-sm font-medium text-muted-foreground truncate">
         {{ t('map.title') }}
       </span>
       <div class="flex shrink-0 items-center gap-1">
-        <Button
-          variant="outline"
-          size="icon-sm"
-          class="shrink-0"
-          :aria-label="mapBaseLayerLabel"
-          :title="mapBaseLayerLabel"
+        <IconButton
+          :label="mapBaseLayerLabel"
           @click="cycleMapBaseLayer"
         >
           <Layers class="size-4" aria-hidden="true" />
-        </Button>
+        </IconButton>
       </div>
     </div>
 
@@ -875,13 +872,9 @@ watch(selectedLatLng, (latlng) => {
           class="hidden lg:flex flex-col w-80 shrink-0 border-r bg-background z-[500] relative"
         >
           <div class="absolute top-2 right-2 z-10">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              @click="desktopPanelOpen = false"
-            >
+            <IconButton :label="t('common.close')" @click="desktopPanelOpen = false">
               <X class="size-4" />
-            </Button>
+            </IconButton>
           </div>
           <MapSearchPanel
             :visible="desktopPanelOpen"
@@ -892,16 +885,14 @@ watch(selectedLatLng, (latlng) => {
 
       <div class="flex-1 min-h-0 relative">
       <!-- Open button (only when sidebar/sheet is closed) -->
-      <Button
+      <IconButton
         v-if="!desktopPanelOpen && !mobileSheetOpen"
-        variant="outline"
-        size="icon-sm"
+        :label="t('mapSearch.openSearch')"
         class="absolute top-3 left-3 z-[500] bg-background/90 border shadow-md"
-        :aria-label="t('mapSearch.openSearch')"
         @click="openSearchPanel"
       >
         <Search class="size-4" />
-      </Button>
+      </IconButton>
       <!-- A/B nokta seçim banner'ı (haritanın üstünde, header'ın altında) -->
       <div
         v-if="selectingPoint"
@@ -945,15 +936,15 @@ watch(selectedLatLng, (latlng) => {
             ]"
             :aria-label="t('map.searchPlaceholder')"
           />
-          <button
+          <IconButton
             v-if="locatorSearchQuery"
-            type="button"
-            class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            :aria-label="t('common.clear')"
+            :label="t('common.clear')"
+            size="icon-xs"
+            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
             @click="clearSelection"
           >
             <X class="size-4" aria-hidden="true" />
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -991,9 +982,9 @@ watch(selectedLatLng, (latlng) => {
               <div class="flex items-center gap-1.5">
                 <Crosshair class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="font-mono text-xs font-medium min-w-0 flex-1 truncate">{{ selectedLocator }}</span>
-                <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs" :aria-label="t('map.copyLocatorA11y')" @click="copyLocator">
+                <IconButton :label="t('map.copyLocatorA11y')" size="icon-xs" @click="copyLocator">
                   <Copy class="size-3.5" aria-hidden="true" />
-                </Button>
+                </IconButton>
               </div>
               <!-- Adres -->
               <div class="flex items-center gap-1.5 mt-1 text-2xs leading-tight">
@@ -1007,9 +998,9 @@ watch(selectedLatLng, (latlng) => {
                 <MapPin v-if="!coordModeDMS" class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <Compass v-else class="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
                 <span class="text-xs font-medium tabular-nums min-w-0 flex-1 truncate">{{ coordModeDMS ? popupDMS : popupDecimalDisplay }}</span>
-                <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs" :aria-label="t('map.copyCoordA11y')" @click.stop="copyActiveCoord">
+                <IconButton :label="t('map.copyCoordA11y')" size="icon-xs" @click.stop="copyActiveCoord">
                   <Copy class="size-3.5" aria-hidden="true" />
-                </Button>
+                </IconButton>
               </div>
               <!-- Timezone + Yükseklik aynı satır -->
               <div class="flex items-center gap-3 mt-1 text-2xs leading-tight">
@@ -1028,16 +1019,16 @@ watch(selectedLatLng, (latlng) => {
               <!-- Aksiyon butonları -->
               <div class="flex justify-between items-center">
                 <div class="flex items-center gap-1">
-                  <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs" :aria-label="t('map.measureFromHere')" :title="t('map.measureFromHere')" @click="startMeasureFromPopup">
+                  <IconButton :label="t('map.measureFromHere')" size="icon-xs" @click="startMeasureFromPopup">
                     <Ruler class="size-3.5" aria-hidden="true" />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs" :aria-label="t('map.shareMapA11y')" @click="shareMapLink">
+                  </IconButton>
+                  <IconButton :label="t('map.shareMapA11y')" size="icon-xs" @click="shareMapLink">
                     <Share2 class="size-3.5" aria-hidden="true" />
-                  </Button>
+                  </IconButton>
                 </div>
-                <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs trac-btn-icon-destructive" :aria-label="t('common.close')" @click="clearSelection">
+                <IconButton :label="t('common.close')" variant="destructive" size="icon-xs" @click="clearSelection">
                   <X class="size-3.5" aria-hidden="true" />
-                </Button>
+                </IconButton>
               </div>
             </div>
             <!-- Mobile popup -->
@@ -1075,19 +1066,19 @@ watch(selectedLatLng, (latlng) => {
               <!-- Aksiyon butonları -->
               <div class="flex justify-between items-center">
                 <div class="flex items-center gap-0.5">
-                  <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs" :aria-label="t('map.measureFromHere')" @click="startMeasureFromPopup">
+                  <IconButton :label="t('map.measureFromHere')" size="icon-xs" @click="startMeasureFromPopup">
                     <Ruler class="size-3.5" aria-hidden="true" />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs" :aria-label="t('map.copyLocatorA11y')" @click="copyLocator">
+                  </IconButton>
+                  <IconButton :label="t('map.copyLocatorA11y')" size="icon-xs" @click="copyLocator">
                     <Copy class="size-3.5" aria-hidden="true" />
-                  </Button>
-                  <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs" :aria-label="t('map.shareMapA11y')" @click="shareMapLink">
+                  </IconButton>
+                  <IconButton :label="t('map.shareMapA11y')" size="icon-xs" @click="shareMapLink">
                     <Share2 class="size-3.5" aria-hidden="true" />
-                  </Button>
+                  </IconButton>
                 </div>
-                <Button variant="ghost" size="icon-sm" class="trac-icon-btn-xs trac-btn-icon-destructive" :aria-label="t('common.close')" @click="clearSelection">
+                <IconButton :label="t('common.close')" variant="destructive" size="icon-xs" @click="clearSelection">
                   <X class="size-3.5" aria-hidden="true" />
-                </Button>
+                </IconButton>
               </div>
             </div>
           </LPopup>

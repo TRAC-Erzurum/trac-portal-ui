@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, RefreshCw, RotateCcw, X } from 'lucide-vue-next'
+import { RefreshCw, RotateCcw } from 'lucide-vue-next'
 import { EmptyState, FormField, LoadMoreButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -278,12 +278,10 @@ function statusLabel(item: PublicationHistoryItem): string {
 
           <div class="trac-sheet-actions">
             <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-              <X class="size-4 mr-2" />
               {{ t('common.cancel') }}
             </Button>
-            <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isSaving">
-              <Check class="size-4 mr-2" />
-              {{ isSaving ? t('common.loading') : t('common.save') }}
+            <Button type="submit" variant="default" class="trac-sheet-btn" :loading="isSaving">
+              {{ t('common.save') }}
             </Button>
           </div>
         </form>
@@ -292,7 +290,7 @@ function statusLabel(item: PublicationHistoryItem): string {
           <SectionHeader size="sm" :title="t('publishing.history.title')" class="mb-0">
             <template #actions>
               <Button type="button" variant="outline" size="sm" :disabled="!canSend || isSyncing" @click="syncAll">
-                <RefreshCw class="size-4 mr-2" :class="{ 'animate-spin': isSyncing }" />
+                <RefreshCw class="size-4" :class="{ 'animate-spin': isSyncing }" />
                 {{ t('publishing.history.syncAll') }}
               </Button>
             </template>
@@ -336,7 +334,7 @@ function statusLabel(item: PublicationHistoryItem): string {
                   :disabled="!canSend || retryingId === item.id"
                   @click="retryOne(item)"
                 >
-                  <RotateCcw class="size-4 mr-2" />
+                  <RotateCcw class="size-4" />
                   {{ t('publishing.history.retry') }}
                 </Button>
               </div>

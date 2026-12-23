@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { IconButton } from '@/components/shared'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Globe } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
 import { useLocaleStore, type LocaleMode } from '@/stores/locale'
 
 const { t } = useI18n()
@@ -28,8 +28,8 @@ const currentLabel = computed(() => t(`locale.${localeStore.mode}`))
 </script>
 
 <template>
-  <Button variant="ghost" size="icon-sm" @click="cycleLocale" :title="currentLabel" :aria-label="currentLabel">
+  <IconButton :label="currentLabel" @click="cycleLocale">
     <Globe v-if="currentLocale?.isSystem" class="size-4" />
     <span v-else class="text-xs font-semibold" aria-hidden="true">{{ currentLocale?.label }}</span>
-  </Button>
+  </IconButton>
 </template>

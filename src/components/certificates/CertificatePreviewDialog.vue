@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Award, Download, Loader2 } from 'lucide-vue-next'
+import { Award, Loader2 } from 'lucide-vue-next'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -77,12 +77,10 @@ const close = () => emit('update:open', false)
       <DialogFooter>
         <Button
           variant="outline"
-          class="w-full gap-2 sm:w-auto"
-          :disabled="!certificate || isDownloading"
+          :disabled="!certificate"
+          :loading="isDownloading"
           @click="emit('download')"
         >
-          <Loader2 v-if="isDownloading" class="size-4 animate-spin" />
-          <Download v-else class="size-4" />
           {{ downloadLabel || t('certificates.download') }}
         </Button>
       </DialogFooter>

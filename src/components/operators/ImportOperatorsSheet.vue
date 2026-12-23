@@ -171,7 +171,6 @@ function getMappedValue(rowIndex: number, field: string) {
     size="lg"
     body-class="space-y-6"
     :submit-label="t('operators.import')"
-    :submitting-label="t('common.loading')"
     :submitting="isLoading"
     :submit-disabled="!isFileSelected || !isCallSignMapped"
     @update:open="emit('update:open', $event)"
@@ -197,7 +196,7 @@ function getMappedValue(rowIndex: number, field: string) {
         <div v-else class="flex flex-col items-center gap-2 text-primary">
           <FileType class="size-12" />
           <p class="font-medium">{{ selectedFile.name }}</p>
-          <Button type="button" variant="ghost" size="sm" @click.stop="reset" class="mt-2">
+          <Button type="button" variant="outline" size="sm" class="mt-2" @click.stop="reset">
             {{ t('common.cancel') }}
           </Button>
         </div>

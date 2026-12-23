@@ -1,9 +1,9 @@
 <script setup lang="ts">
+import { IconButton } from '@/components/shared'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { ImagePlus, X } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { readFileAsDataUrl } from '@/lib/utils'
@@ -77,16 +77,13 @@ function removePhoto(index: number) {
           alt=""
           class="size-20 rounded-md object-cover border"
         />
-        <Button
-          variant="outline"
-          size="sm"
-          type="button"
-          class="absolute -top-2 -right-2 size-5 p-0 rounded-full"
-          :aria-label="t('common.delete')"
+        <IconButton variant="destructive"
+          :label="t('common.delete')"
+          class="absolute -top-2 -right-2 size-5 rounded-full"
           @click="removePhoto(idx)"
         >
           <X class="size-3.5" />
-        </Button>
+        </IconButton>
       </div>
     </div>
 

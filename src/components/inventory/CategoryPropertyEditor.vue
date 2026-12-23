@@ -2,7 +2,7 @@
 import { ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Plus, Save, X } from 'lucide-vue-next'
-import { FormField } from '@/components/shared'
+import { FormField, IconButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -155,14 +155,9 @@ function handleSave() {
             class="inline-flex items-center gap-1 text-xs bg-muted px-2 py-0.5 rounded-full"
           >
             {{ val }}
-            <button
-              type="button"
-              class="hover:text-destructive"
-              @click="removeEnumValue(idx)"
-              :aria-label="t('common.delete')"
-            >
+            <IconButton :label="t('common.delete')" size="icon-xs" class="size-5" @click="removeEnumValue(idx)">
               <X class="size-3.5" />
-            </button>
+            </IconButton>
           </span>
         </div>
         <div class="flex gap-2">
@@ -172,17 +167,13 @@ function handleSave() {
             class="h-8 text-sm flex-1"
             @keyup.enter="addEnumValue"
           />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="h-8"
-            :aria-label="t('common.add')"
+          <IconButton
+            :label="t('common.add')"
             @click="addEnumValue"
             :disabled="!newEnumValue.trim()"
           >
             <Plus class="size-3.5" />
-          </Button>
+          </IconButton>
         </div>
       </FormField>
     </template>
@@ -225,7 +216,7 @@ function handleSave() {
 
     <div class="flex items-center justify-end gap-2 pt-2">
       <Button type="button" variant="outline" size="sm" class="h-7" @click="emit('cancel')">
-        <X class="size-3.5 mr-1" />
+        <X class="size-3.5" />
         {{ t('common.cancel') }}
       </Button>
       <Button
@@ -236,7 +227,7 @@ function handleSave() {
         @click="handleSave"
         :disabled="!name.trim()"
       >
-        <Save class="size-3.5 mr-1" />
+        <Save class="size-3.5" />
         {{ t('common.save') }}
       </Button>
     </div>

@@ -7,7 +7,7 @@ import { Separator } from '@/components/ui/separator'
 import { Checkbox } from '@/components/ui/checkbox'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import CreateBranchSheet from '@/components/branches/CreateBranchSheet.vue'
-import { BranchCard, BranchCardSkeleton, EmptyState, FilterBar, LoadMoreButton, SearchInput } from '@/components/shared'
+import { BranchCard, BranchCardSkeleton, EmptyState, FilterBar, LoadMoreButton, MobileFab, SearchInput } from '@/components/shared'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
@@ -172,7 +172,7 @@ onMounted(() => {
           </div>
         </template>
         <template #actions>
-          <Button v-if="canCreate" variant="outline" @click="showCreateSheet = true" class="trac-page-action-btn">
+          <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
             <Plus class="size-4" />
             {{ t('branches.create') }}
           </Button>
@@ -214,5 +214,7 @@ onMounted(() => {
       v-model:open="showCreateSheet"
       @created="handleBranchCreated"
     />
+
+    <MobileFab v-if="canCreate" :label="t('branches.create')" @click="showCreateSheet = true" />
   </AppLayout>
 </template>

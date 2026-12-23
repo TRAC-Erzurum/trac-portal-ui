@@ -9,7 +9,7 @@ import {
   normalizeCertificateTemplateElement,
   type CertificateTemplateElement,
 } from '@/components/certificates/certificate-template-defaults'
-import { FormField, SectionHeader } from '@/components/shared'
+import { FormField, IconButton, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -223,7 +223,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
         :disabled="disabled || !imagePath"
         @click="addStaticText"
       >
-        <Type class="size-4 mr-2" />
+        <Type class="size-4" />
         {{ t('certificates.addStaticText') }}
       </Button>
       <DropdownMenu>
@@ -234,9 +234,9 @@ const CERTIFICATE_BOX_FRAME_CLASS =
             size="sm"
             :disabled="disabled || !imagePath || availablePlaceholderKeys.length === 0"
           >
-            <Plus class="size-4 mr-2" />
+            <Plus class="size-4" />
             {{ t('certificates.addPlaceholder') }}
-            <ChevronDown class="size-4 ml-2" />
+            <ChevronDown class="size-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">
@@ -266,17 +266,15 @@ const CERTIFICATE_BOX_FRAME_CLASS =
             <ChevronDown class="size-4 shrink-0 transition-transform group-open:rotate-180 text-muted-foreground" />
             {{ elementCardTitle(el) }}
           </span>
-          <Button
+          <IconButton
             v-if="!isSerialElement(el)"
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            class="shrink-0 text-muted-foreground hover:text-destructive"
+            :label="t('common.delete')"
+            variant="destructive"
             :disabled="disabled"
             @click.stop="removeElement(idx)"
           >
             <Trash2 class="size-4" />
-          </Button>
+          </IconButton>
           <span v-else class="text-xs text-muted-foreground shrink-0" :title="t('certificates.serialNoCannotDelete')">
             {{ t('certificates.serialNoFixed') }}
           </span>

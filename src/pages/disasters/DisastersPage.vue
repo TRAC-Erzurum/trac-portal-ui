@@ -7,6 +7,7 @@ import CreateDisasterSheet from '@/components/disasters/CreateDisasterSheet.vue'
 import DisasterCard from '@/components/disasters/DisasterCard.vue'
 import DisasterCardSkeleton from '@/components/disasters/DisasterCardSkeleton.vue'
 import { EmptyState, LoadMoreButton, MobileFab, SectionHeader } from '@/components/shared'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { useAsyncStaleGuard } from '@/composables'
@@ -91,40 +92,20 @@ onMounted(() => {
   <AppLayout :title="t('nav.disasters').toLocaleUpperCase(locale)">
     <div class="space-y-4">
       <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 mb-4">
-        <div
-          role="tablist"
-          class="inline-flex bg-muted p-1 rounded-lg"
-        >
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="statusTab === 'active'"
-            class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-            :class="statusTab === 'active'
-              ? 'bg-background text-foreground '
-              : 'text-muted-foreground hover:text-foreground'"
-            @click="statusTab = 'active'"
-          >
-            {{ t('disaster.activeTab') }}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            :aria-selected="statusTab === 'archived'"
-            class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
-            :class="statusTab === 'archived'
-              ? 'bg-background text-foreground '
-              : 'text-muted-foreground hover:text-foreground'"
-            @click="statusTab = 'archived'"
-          >
-            {{ t('disaster.archivedTab') }}
-          </button>
-        </div>
-        <div class="trac-top-actions">
+        <SegmentedControl
+          v-model="statusTab"
+          :options="[
+            { value: 'active', label: t('disaster.activeTab') },
+            { value: 'archived', label: t('disaster.archivedTab') },
+          ]"
+          :aria-label="t('disaster.statusTabsAria')"
+          class="w-auto self-start"
+        />
+        <div v-if="canCreate" class="hidden lg:flex">
           <Button
             v-if="canCreate"
-            variant="outline"
-            class="trac-page-action-btn hidden lg:flex"
+            variant="default"
+            class="hidden lg:inline-flex"
             @click="showCreateSheet = true"
           >
             <Plus class="size-4" />

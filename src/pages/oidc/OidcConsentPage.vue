@@ -112,7 +112,7 @@ onMounted(loadContext)
           <Button variant="outline" class="flex-1" :disabled="isSubmitting" @click="decide('deny')">
             {{ t('oidc.consent.deny') }}
           </Button>
-          <Button class="flex-1" :disabled="isSubmitting" @click="decide('approve')">
+          <Button variant="default" class="flex-1" :disabled="isSubmitting" @click="decide('approve')">
             {{ t('oidc.consent.approve') }}
           </Button>
         </div>

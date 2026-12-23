@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { FormField, LocationField, StatusBadge } from '@/components/shared'
+import { FormField, IconButton, LocationField, StatusBadge } from '@/components/shared'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { api } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
@@ -388,7 +388,7 @@ const handleBeforeUnload = (event: BeforeUnloadEvent) => {
 // The router waits for the promise, so the page stays until the user has answered.
 onBeforeRouteLeave(() => {
   if (!hasPendingEntry.value) return true
-  return confirm(t('netDetail.leaveAddAttendeeConfirm'))
+  return confirm({ description: t('netDetail.leaveAddAttendeeConfirm'), confirmLabel: t('common.leave') })
 })
 
 const handleGlobalEntryHotkeys = (e: KeyboardEvent) => {
@@ -445,15 +445,15 @@ onUnmounted(() => {
               @keydown="handleSearchKeyDown"
               @focus="showSuggestions = searchQuery.length >= 2 && !selectedEntry"
             />
-            <button
+            <IconButton
               v-if="searchQuery"
-              type="button"
-              class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring z-10"
-              :aria-label="t('common.clear')"
+              :label="t('common.clear')"
+              size="icon-xs"
+              class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground z-10"
               @click="searchQuery = ''"
             >
               <X class="size-4" />
-            </button>
+            </IconButton>
           </div>
         </div>
         <div
@@ -565,9 +565,9 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        <Button variant="ghost" size="icon-sm" @click="clearEntry" :title="'ESC'" aria-label="Clear">
+        <IconButton label="Clear" @click="clearEntry">
           <X class="size-4" />
-        </Button>
+        </IconButton>
       </div>
 
       <div v-if="selectedEntry.isNew" class="grid grid-cols-1 sm:grid-cols-2 gap-3">

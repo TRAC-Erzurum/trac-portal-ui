@@ -2,8 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch, type Component, type PropType } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
-import { EmptyState } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { EmptyState, IconButton } from '@/components/shared'
 import DashboardWidget from './DashboardWidget.vue'
 import type { RouteLocationRaw } from 'vue-router'
 
@@ -255,28 +254,24 @@ onUnmounted(() => {
           @mouseleave="isHovering = false; maybeStartCarousel()"
         >
           <div v-if="hasCarousel" class="hidden sm:flex absolute left-0 top-1/2 -translate-y-1/2 z-10 -ml-1">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              class="size-9 p-0 rounded-full bg-background/90 shadow-md"
-              :aria-label="t('dashboard.carouselPrev')"
+            <IconButton
+              :label="t('dashboard.carouselPrev')"
+              size="icon"
+              class="rounded-full bg-background/90 shadow-md"
               @click="scrollPrev"
             >
               <ChevronLeft class="size-4" />
-            </Button>
+            </IconButton>
           </div>
           <div v-if="hasCarousel" class="hidden sm:flex absolute right-0 top-1/2 -translate-y-1/2 z-10 -mr-1">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              class="size-9 p-0 rounded-full bg-background/90 shadow-md"
-              :aria-label="t('dashboard.carouselNext')"
+            <IconButton
+              :label="t('dashboard.carouselNext')"
+              size="icon"
+              class="rounded-full bg-background/90 shadow-md"
               @click="scrollNext"
             >
               <ChevronRight class="size-4" />
-            </Button>
+            </IconButton>
           </div>
 
           <div

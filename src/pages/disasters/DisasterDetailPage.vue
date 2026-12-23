@@ -13,8 +13,15 @@ import EditDisasterSheet from '@/components/disasters/EditDisasterSheet.vue'
 import ManageMembersSheet from '@/components/disasters/ManageMembersSheet.vue'
 import PublishingSheet from '@/components/disasters/PublishingSheet.vue'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
-import { AlertBanner, ConfirmDialog, EmptyState, ObservationCard, StatusBadge } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import {
+  ActionMenu,
+  AlertBanner,
+  ConfirmDialog,
+  EmptyState,
+  ObservationCard,
+  StatusBadge,
+  type ActionMenuItem,
+} from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuthStore } from '@/stores/auth'
@@ -65,6 +72,20 @@ const isArchiving = ref(false)
 
 const isArchived = computed(() => !!disaster.value?.archivedAt)
 const readOnly = computed(() => isArchived.value)
+
+const headerActions = computed<ActionMenuItem[]>(() => {
+  if (!isDisasterAdmin.value) return []
+  const actions: ActionMenuItem[] = []
+  if (!isArchived.value) {
+    actions.push({ key: 'edit', label: t('disaster.edit'), icon: Pencil, onSelect: () => (showEditSheet.value = true) })
+    actions.push({ key: 'archive', label: t('disaster.archive'), icon: Archive, onSelect: () => (showArchiveDialog.value = true) })
+  } else {
+    actions.push({ key: 'reactivate', label: t('disaster.reactivate'), icon: RotateCcw, onSelect: () => (showReactivateDialog.value = true) })
+  }
+  actions.push({ key: 'members', label: t('disaster.manageMembers'), icon: Users, onSelect: () => (showManageMembersSheet.value = true) })
+  actions.push({ key: 'publishing', label: t('publishing.disaster.title'), icon: Send, onSelect: () => (showPublishingSheet.value = true) })
+  return actions
+})
 
 const rootObservations = computed(() =>
   allObservations.value.filter(o => !o.parentObservationId),
@@ -333,28 +354,7 @@ onMounted(() => {
         </p>
       </div>
 
-      <div v-if="isDisasterAdmin" class="flex flex-wrap gap-2">
-        <Button v-if="!isArchived" variant="outline" size="sm" @click="showEditSheet = true">
-          <Pencil class="size-4 mr-2" />
-          {{ t('disaster.edit') }}
-        </Button>
-        <Button v-if="!isArchived" variant="outline" size="sm" @click="showArchiveDialog = true">
-          <Archive class="size-4 mr-2" />
-          {{ t('disaster.archive') }}
-        </Button>
-        <Button v-if="isArchived" variant="outline" size="sm" @click="showReactivateDialog = true">
-          <RotateCcw class="size-4 mr-2" />
-          {{ t('disaster.reactivate') }}
-        </Button>
-        <Button variant="outline" size="sm" @click="showManageMembersSheet = true">
-          <Users class="size-4 mr-2" />
-          {{ t('disaster.manageMembers') }}
-        </Button>
-        <Button variant="outline" size="sm" @click="showPublishingSheet = true">
-          <Send class="size-4 mr-2" />
-          {{ t('publishing.disaster.title') }}
-        </Button>
-      </div>
+      <ActionMenu v-if="isDisasterAdmin" :actions="headerActions" :visible="2" />
 
       <AlertBanner v-if="isArchived" tone="warning" role="note" :message="t('disaster.archivedReadOnly')" />
 

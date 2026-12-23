@@ -1,8 +1,8 @@
 <script setup lang="ts">
+import { IconButton } from '@/components/shared'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Monitor, Moon, Sun } from 'lucide-vue-next'
-import { Button } from '@/components/ui/button'
 import { useThemeStore, type ThemeMode } from '@/stores/theme'
 
 const { t } = useI18n()
@@ -23,9 +23,9 @@ const currentLabel = computed(() => t(`theme.${themeStore.mode}`))
 </script>
 
 <template>
-  <Button variant="ghost" size="icon-sm" @click="cycleTheme" :title="currentLabel" :aria-label="currentLabel">
+  <IconButton :label="currentLabel" @click="cycleTheme">
     <Monitor v-if="themeStore.mode === 'system'" class="size-4" />
     <Moon v-else-if="themeStore.mode === 'dark'" class="size-4" />
     <Sun v-else class="size-4" />
-  </Button>
+  </IconButton>
 </template>

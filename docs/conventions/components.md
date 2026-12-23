@@ -11,7 +11,7 @@
 ## Primitives
 
 - Use the existing shadcn-vue primitives from `@/components/ui/` (Button, Input, Select, Sheet, Dialog, DropdownMenu, Checkbox, Skeleton, Separator, Avatar, ...).
-- `src/components/ui/` started from shadcn-vue but contains project changes: every `Button` variant is outlined, `Sheet` uses `z-[900]`, menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input` and `user-avatar` are our own. Do not regenerate these files from upstream.
+- `src/components/ui/` started from shadcn-vue but contains project changes: `Button` has the project variant set (see Buttons) and a `loading` prop, `Sheet` uses `z-[900]`, menus and selects use `z-[1000]`, and `date-time-picker`, `call-sign-input`, `password-input`, `tooltip` and `user-avatar` are our own. `App.vue` wraps the app in `TooltipProvider`. Do not regenerate these files from upstream.
 - `Card` has project props (`compact`, `interactive`, `selected`, `as`); see Lists below.
 - `src/components/ui/**` owns the design system: the primitives and their project styling live there, and design-system changes are made there. Feature work does not edit `ui/` and does not override a primitive's look from feature code (colors, borders, shadows, radius, padding). Layout classes (width, margin, flex/grid placement, padding that makes room for an inner icon) are allowed. Use a variant or prop instead (for example `DropdownMenuItem variant="destructive"`).
 - `/design-system` shows every primitive and shared component with its variants, sizes and states in both themes; use it as the reference for examples.
@@ -35,6 +35,8 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Title row of a section | `SectionHeader` (`size="md"` page section, `size="sm"` inside a card, panel, sheet or form) | an `h2`/`h3` with repeated classes |
 | Next page of a list | `LoadMoreButton` | a hand-built button |
 | Create action on mobile | `MobileFab` | a fixed `Button` |
+| Icon-only button | `IconButton` (`label` gives the `aria-label` and the tooltip) | `Button size="icon"` with `title` |
+| Actions of a card or detail header | `ActionMenu` (visible buttons on wide screens, the rest in "⋯") | rows of buttons plus a separate mobile copy |
 | Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |
 | One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
 
@@ -61,14 +63,47 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 - With a `#label` or `#hint` slot, put the control in `<template #default="{ field }">`.
 
 `ConfirmDialog` notes:
+- `confirmLabel` is required and names the action ("Sil", "Ayrıl", "Devam et"). There is no generic fallback; never use "Tamam", "Evet" or `common.confirm`.
 - `loading` disables both buttons and blocks Escape. `confirmDisabled` blocks only the confirm button, for example until the user types a name.
 - Put extra content (a warning, a field) in the default slot. It does not close on an outside click, and focus starts on Cancel.
 
 ## Buttons
 
-- Every button uses `variant="outline"`. Solid (`default`) buttons are not used in pages or feature components.
-- Edit and secondary actions: `variant="outline" size="sm"` with an icon and text.
-- Destructive actions: `trac-btn-destructive-outlined`.
+Variants (`@/components/ui/button`):
+
+| Variant | Look | Use |
+|---|---|---|
+| `default` | solid primary | the one primary action of a screen (list below) |
+| `outline` | bordered | every other action with text: secondary, edit, header and card actions, `EmptyState` actions |
+| `ghost` | no border | icon-only buttons, through `IconButton` |
+| `destructive` | red outline | delete and other destructive actions on pages, cards and menus |
+| `destructive-solid` | solid red | the confirm button of a destructive `ConfirmDialog` |
+| `link` | text link | inline text actions; no height or padding |
+
+There is no `secondary` variant. Sizes: `sm`, `default`, `lg`, and `icon-xs` (`size-6`), `icon-sm`, `icon`, `icon-lg` for icon-only buttons.
+
+`default` (solid) is used only for:
+- the `FormSheet` submit (and the primary submit of a sheet with a custom footer);
+- the `ConfirmDialog` confirm (`destructive-solid` when `destructive`);
+- a list page's create button (`hidden lg:inline-flex`) and its `MobileFab`;
+- the auth page submits and the OIDC consent "allow" button;
+- the guest "Giriş yap" button.
+
+Rules:
+- `loading` prop: shows a spinner (it replaces a leading icon), keeps the label, disables the button and sets `aria-busy`. Do not swap the label to "…ing"/"Yükleniyor" text. `FormSheet` (`submitting`), `ConfirmDialog` (`loading`) and `LoadMoreButton` pass it.
+- Icons inside a button need no margin (`mr-*`/`ml-*`); the button's `gap` spaces them.
+- Icon-only buttons use `IconButton` (ghost, or `variant="destructive"`), with a `label`. It sets `aria-label` and shows a tooltip. Do not put `title` on buttons.
+- Toggles use `SegmentedControl` (or `aria-pressed`/`aria-checked` styling with `aria-*:` variants), never a selected state through a conditional class.
+- A raw `<button>` is allowed only for: clickable card or list-row roots, selection tiles (`role="radio"` inside a `role="radiogroup"`), image thumbnails, carousel dots and file drop zones. Everything else uses `Button` or `IconButton`.
+- No `w-full sm:w-auto` on buttons. Do not override a button's colors, borders or radius from feature code; pick a variant.
+
+Placement and order:
+- List page create: `variant="default" class="hidden lg:inline-flex"` in the `FilterBar` actions, plus `MobileFab` below `lg`.
+- Other header actions and card actions: `ActionMenu`. Headers show at most 2 buttons on wide screens (`:visible="2"`); cards show the first action (usually Düzenle). The rest go in the "⋯" menu (`common.moreActions`), destructive items last. Below `lg` every action is in "⋯".
+- Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24` (`trac-sheet-btn`); below `lg` each is `flex-1`, in one row, never stacked.
+- Footer buttons have no icons.
+- No sheet footer contains a delete button. In an edit sheet, delete lives in the "⋯" menu in the sheet header, or in a "Tehlikeli bölge" row at the bottom of the sheet body (a `destructive` button with one line of explanation). Never in the footer.
+- An informational dialog has a single `outline` "Kapat" button.
 
 ## Editing: Sheet, not inline or separate pages
 
@@ -120,7 +155,7 @@ Root element:
 - Confirmation: `useConfirm()`, or `ConfirmDialog` when the dialog must stay open during a request. Never use native `confirm()`.
 - `useConfirm()` resolves to `false` on Cancel, Escape or when another request replaces it. It also works in `onBeforeRouteLeave`, which accepts a promise. It cannot be used in `beforeunload`.
 - Success, info and error feedback: `toast` from `vue-sonner`. Error text goes through `translateError()` (see `i18n.md`).
-- Show loading state with a `ref<boolean>` and `try/catch/finally`; disable the triggering control while busy.
+- Show loading state with a `ref<boolean>` and `try/catch/finally`; pass it to the triggering button's `loading` prop.
 
 ## Forms
 

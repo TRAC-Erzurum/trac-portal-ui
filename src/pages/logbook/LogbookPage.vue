@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { BookOpen, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, StatusBadge } from '@/components/shared'
+import { ConfirmDialog, EmptyState, FilterBar, IconButton, LoadMoreButton, MobileFab, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
@@ -168,11 +168,11 @@ async function handleDelete() {
           </SelectContent>
         </Select>
         <template #actions>
-          <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
+          <Button variant="outline" @click="showImportSheet = true">
             <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
           </Button>
-          <Button variant="outline" class="trac-page-action-btn" @click="openCreate">
+          <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
             <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
@@ -192,11 +192,11 @@ async function handleDelete() {
       <!-- Empty -->
       <EmptyState v-else-if="items.length === 0" :icon="BookOpen" :message="t('logbook.empty')">
         <template #action>
-          <Button variant="outline" class="trac-page-action-btn" @click="openCreate">
+          <Button variant="outline" @click="openCreate">
             <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
-          <Button variant="outline" class="trac-page-action-btn" @click="showImportSheet = true">
+          <Button variant="outline" @click="showImportSheet = true">
             <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
           </Button>
@@ -238,12 +238,12 @@ async function handleDelete() {
               </td>
               <td class="px-3 py-2">
                 <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-                  <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.edit')" @click="openEdit(item)">
+                  <IconButton :label="t('common.edit')" size="icon" class="size-8" @click="openEdit(item)">
                     <Pencil class="size-4" />
-                  </Button>
-                  <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
+                  </IconButton>
+                  <IconButton variant="destructive" :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
                     <Trash2 class="size-4" />
-                  </Button>
+                  </IconButton>
                 </div>
                 <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="size-4 text-muted-foreground" aria-hidden="true" /></span>
               </td>
@@ -274,12 +274,12 @@ async function handleDelete() {
               <span v-if="rstDisplay(item)" class="text-xs text-muted-foreground"> · RST {{ rstDisplay(item) }}</span>
             </span>
             <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-              <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.edit')" @click="openEdit(item)">
+              <IconButton :label="t('common.edit')" size="icon" class="size-8" @click="openEdit(item)">
                 <Pencil class="size-4" />
-              </Button>
-              <Button variant="ghost" size="icon" class="size-8" :aria-label="t('common.delete')" @click="deletingEntry = item">
+              </IconButton>
+              <IconButton variant="destructive" :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
                 <Trash2 class="size-4" />
-              </Button>
+              </IconButton>
             </div>
             <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="size-4 text-muted-foreground" aria-hidden="true" /></span>
           </div>
@@ -308,5 +308,7 @@ async function handleDelete() {
 
     <LogbookEntrySheet v-model:open="showEntrySheet" :entry="editingEntry" @saved="fetchLogbook(true)" />
     <ImportAdifSheet v-model:open="showImportSheet" @imported="fetchLogbook(true)" />
+
+    <MobileFab :label="t('logbook.addEntry')" @click="openCreate" />
   </AppLayout>
 </template>

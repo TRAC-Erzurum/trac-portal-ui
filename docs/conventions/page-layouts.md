@@ -20,7 +20,8 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 **Filter bar**
 - Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters, `#actions` for page actions. `layout="stacked"` (default) puts the search above the filters; `layout="inline"` keeps them in one wrapping row.
 - Select filters: `w-full sm:w-auto flex-1 min-w-30` (NetsPage), or `flex-1 sm:flex-none sm:w-30` to `sm:w-45` when a fixed width reads better. Keep widths consistent within one page. No `[Npx]` widths (see Spacing in `design-system.md`).
-- The create button in `#actions` uses `trac-page-action-btn` with `variant="outline"` and an icon with `gap-2`.
+- The create button in `#actions` is the page's primary action: `variant="default" class="hidden lg:inline-flex"` with a `Plus` icon. Below `lg` the `MobileFab` replaces it.
+- Other page actions (import, export) are `variant="outline"`. EmptyState actions are `outline` too.
 - Some pages place filters in two rows on desktop; if you do, keep the same `gap-2` rhythm.
 
 **Count line**
@@ -37,14 +38,14 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 **Mobile FAB** (create action only; mobile only)
 - `<MobileFab :label="t('...')" @click="..." />`. The icon defaults to `Plus`.
-- Hidden on desktop. Omit it on pages without a create action.
+- Every list page with a create action has one; it shows below `lg` and the header create button shows from `lg` up, so exactly one is visible. Omit it on pages without a create action.
 
 ## 2. Detail page
 
 - Wrapper `div` with `space-y-6`.
 - Header: `AppLayout` with the `title` prop or a custom `#title` slot, plus `:breadcrumb-label` set to the record name or identifier.
 - A custom title slot is acceptable when badges or status are needed (e.g. `BranchDetailPage`). A page-specific header component (e.g. `NetHeader`) is also acceptable.
-- Action buttons: in the header (`variant="outline" size="sm"`, `flex-shrink-0`) or in a section header.
+- Header actions: one `ActionMenu` (`:visible="2"`): at most two `outline` buttons on wide screens, the rest in "⋯", everything in "⋯" below `lg`. Do not keep a second copy of the buttons for mobile. Section-level actions go in the `SectionHeader` `#actions` slot as `variant="outline" size="sm"`.
 - Sections: `<section>` blocks separated by `<Separator class="my-8" />`. Section titles use `SectionHeader`.
 - Info grids: `grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8`, each field a label (`text-xs text-muted-foreground`) over a value (`font-medium`).
 - Filtered list sections (e.g. members, memberships): section header with the action on the right, then a filter row `flex flex-wrap items-center gap-2 mb-4` with a search input (`flex-1 min-w-50`) and fixed-width selects.

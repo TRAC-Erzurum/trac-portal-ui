@@ -39,14 +39,13 @@ function handleSelect(type: ObservationType) {
     <div
       v-if="variant === 'card'"
       class="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2"
-      role="listbox"
+      role="group"
       :aria-label="listboxLabel"
     >
       <button
         v-for="obsType in types"
         :key="obsType"
         type="button"
-        role="option"
         class="w-full h-20 flex flex-col items-center justify-center gap-1 p-1.5 text-center rounded-lg border bg-background hover:bg-muted/50 active:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-colors"
         :aria-label="t(`disaster.observationType.${obsType}`)"
         @click="handleSelect(obsType)"
@@ -65,14 +64,13 @@ function handleSelect(type: ObservationType) {
     <div
       v-else
       class="flex flex-wrap gap-2"
-      role="listbox"
+      role="group"
       :aria-label="listboxLabel"
     >
       <button
         v-for="obsType in types"
         :key="obsType"
         type="button"
-        role="option"
         class="inline-flex items-center gap-1.5 min-h-9 px-2.5 py-1.5 rounded-md border bg-background hover:bg-muted/50 active:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-colors"
         :aria-label="t(`disaster.observationType.${obsType}`)"
         @click="handleSelect(obsType)"

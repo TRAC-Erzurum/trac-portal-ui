@@ -20,11 +20,9 @@ const router = useRouter()
       <Button
         variant="outline"
         size="sm"
-        :title="t('dashboard.noOperatorBanner.action')"
-        :aria-label="t('dashboard.noOperatorBanner.action')"
         @click="router.push('/account?edit=operator')"
       >
-        <Radio class="size-4 mr-2" aria-hidden="true" />
+        <Radio class="size-4" aria-hidden="true" />
         {{ t('dashboard.noOperatorBanner.action') }}
       </Button>
     </template>

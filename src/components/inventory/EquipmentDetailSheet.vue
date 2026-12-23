@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Loader2, X } from 'lucide-vue-next'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
+import { IconButton } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { getUploadedFileUrl } from '@/composables'
@@ -346,14 +347,14 @@ watch(enlargedPhotoUrl, (url) => {
         @click.self="enlargedPhotoUrl = null"
         @keydown.escape="enlargedPhotoUrl = null"
       >
-        <button
-          type="button"
-          class="absolute right-4 top-4 rounded-md p-1 text-white opacity-70 hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-white"
-          :aria-label="t('common.close')"
+        <IconButton
+          :label="t('common.close')"
+          size="icon"
+          class="absolute right-4 top-4 text-white hover:bg-white/20 hover:text-white"
           @click="enlargedPhotoUrl = null"
         >
           <X class="size-5" />
-        </button>
+        </IconButton>
         <img
           :src="enlargedPhotoUrl"
           :alt="t('inventory.photos')"

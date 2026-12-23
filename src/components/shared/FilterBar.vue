@@ -21,7 +21,7 @@ defineSlots<{
   search?: () => unknown
   /** Filter controls (`Select`, toggles) */
   default?: () => unknown
-  /** Page actions on the right, e.g. the create button with `trac-page-action-btn` */
+  /** Page actions on the right, e.g. the create button (`variant="default"`, `hidden lg:inline-flex`) */
   actions?: () => unknown
 }>()
 </script>
@@ -48,7 +48,7 @@ defineSlots<{
     </div>
     <div
       v-if="$slots.actions"
-      :class="cn('trac-top-actions', props.layout === 'inline' && 'lg:w-auto lg:shrink-0')"
+      :class="cn('flex w-full flex-wrap items-center justify-end gap-2 empty:hidden lg:w-1/2', props.layout === 'inline' && 'lg:w-auto lg:shrink-0')"
     >
       <slot name="actions" />
     </div>

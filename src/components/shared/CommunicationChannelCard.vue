@@ -8,6 +8,8 @@ import { Separator } from '@/components/ui/separator'
 import { formatFrequency } from '@/lib/formatters'
 import { getMapLocatorUrl, WGS84ToMaidenhead } from '@/lib/maidenhead'
 import type { CommunicationChannel } from '@/types/communication-channel'
+import ActionMenu, { type ActionMenuItem } from './ActionMenu.vue'
+import IconButton from './IconButton.vue'
 import { DEFAULT_COUNTRY } from '@/types/location'
 
 const props = withDefaults(
@@ -30,6 +32,14 @@ const emit = defineEmits<{
 const { t } = useI18n()
 
 const c = computed(() => props.channel)
+
+const cardActions = computed<ActionMenuItem[]>(() => [
+  { key: 'edit', label: t('common.edit'), icon: Edit, onSelect: () => emit('edit', c.value) },
+  c.value.isActive
+    ? { key: 'deactivate', label: t('communicationChannels.deactivate'), icon: PowerOff, destructive: true, onSelect: () => emit('toggleStatus', c.value) }
+    : { key: 'activate', label: t('communicationChannels.activate'), icon: Power, onSelect: () => emit('toggleStatus', c.value) },
+  { key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: () => emit('delete', c.value) },
+])
 const branchName = computed(() => props.branchName ?? props.channel.branch?.name)
 const branchCity = computed(() => props.branchCity ?? props.channel.branch?.city)
 
@@ -336,15 +346,16 @@ const showActions = computed(() => c.value.isActive || props.canManage)
           <Separator class="my-1" />
           <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
             <template v-if="locationParts.length > 0">
-              <button
+              <Button
                 v-if="mapLocatorUrl"
                 type="button"
-                class="inline-flex items-center gap-1 hover:text-primary hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-md"
+                variant="link"
+                class="gap-1 whitespace-normal text-left text-xs font-normal"
                 @click.stop="openMap"
               >
                 <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{{ locationParts.join(', ') }}</span>
-              </button>
+              </Button>
               <span v-else class="inline-flex items-center gap-1">
                 <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
                 <span>{{ locationParts.join(', ') }}</span>
@@ -363,42 +374,15 @@ const showActions = computed(() => c.value.isActive || props.canManage)
     </div>
 
     <div v-if="showActions" class="mt-auto flex items-center justify-between gap-2 flex-wrap pt-1.5 pb-0 border-t">
-      <Button
+      <IconButton
         v-if="c.isActive"
-        variant="outline"
-        size="icon"
-        class="size-7 shrink-0"
-        :title="t('communicationChannels.howToConnect')"
+        :label="t('communicationChannels.howToConnect')"
         @click.stop="emit('openTutorial', c)"
       >
         <BookOpen class="size-3.5" aria-hidden="true" />
-      </Button>
+      </IconButton>
       <div v-else class="w-7" aria-hidden="true" />
-      <div v-if="canManage" class="flex items-center justify-end gap-1 flex-wrap">
-        <Button variant="outline" size="sm" class="h-7 px-2 text-xs" @click.stop="emit('edit', c)">
-          <Edit class="size-3.5 mr-1.5" />
-          {{ t('common.edit') }}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          class="h-7 px-2 text-xs"
-          @click.stop="emit('toggleStatus', c)"
-        >
-          <Power v-if="c.isActive" class="size-3.5 mr-1.5" />
-          <PowerOff v-else class="size-3.5 mr-1.5" />
-          {{ c.isActive ? t('communicationChannels.deactivate') : t('communicationChannels.activate') }}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          class="h-7 px-2 text-xs trac-btn-destructive-outlined"
-          @click.stop="emit('delete', c)"
-        >
-          <Trash2 class="size-3.5 mr-1.5" />
-          {{ t('common.delete') }}
-        </Button>
-      </div>
+      <ActionMenu v-if="canManage" :actions="cardActions" @click.stop />
     </div>
   </Card>
 </template>

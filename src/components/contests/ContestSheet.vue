@@ -449,7 +449,6 @@ const submit = async () => {
     :submitting="isLoading"
     :submit-disabled="isLoadingOrganizers"
     :submit-label="isEdit ? t('common.save') : t('contests.createButton')"
-    :submitting-label="t('common.loading')"
     @update:open="emit('update:open', $event)"
     @submit="submit"
   >

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { Upload } from 'lucide-vue-next'
 import { FormField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -38,10 +39,11 @@ const fileInputRef = ref<HTMLInputElement>()
       type="button"
       variant="outline"
       class="w-full"
-      :disabled="isUploading"
+      :loading="isUploading"
       @click="fileInputRef?.click()"
     >
-      {{ isUploading ? t('common.loading') : t('certificates.uploadImage') }}
+      <Upload class="size-4" aria-hidden="true" />
+      {{ t('certificates.uploadImage') }}
     </Button>
     <p v-if="imagePath" class="truncate text-xs text-muted-foreground">
       {{ imagePath }}

@@ -142,7 +142,6 @@ async function handleSubmit() {
     :description="t('account.renewCallSignDesc')"
     body-class="space-y-6"
     :submit-label="t('account.sendRequest')"
-    :submitting-label="t('common.loading')"
     :submitting="isLoading"
     @update:open="handleOpenChange"
     @submit="handleSubmit"

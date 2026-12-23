@@ -401,10 +401,11 @@ onBeforeUnmount(() => {
           <Button
             type="button"
             variant="outline"
-            :disabled="disabled || searching || !query.trim()"
+            :loading="searching"
+            :disabled="disabled || !query.trim()"
             @click="runSearch"
           >
-            <Search class="size-4 mr-2" aria-hidden="true" />
+            <Search class="size-4" aria-hidden="true" />
             {{ t('location.search') }}
           </Button>
         </div>
@@ -495,7 +496,7 @@ onBeforeUnmount(() => {
                       :disabled="pending?.status === 'loading'"
                       @click="confirmPending"
                     >
-                      {{ t('common.confirm') }}
+                      {{ t('location.useLocation') }}
                     </Button>
                   </div>
                 </div>
@@ -603,13 +604,14 @@ onBeforeUnmount(() => {
       </FormField>
     </div>
 
-    <button
+    <Button
       v-if="canClear && !disabled"
       type="button"
-      class="rounded-md text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      variant="link"
+      class="text-xs text-muted-foreground hover:text-foreground"
       @click="clearLocation"
     >
       {{ t('location.clear') }}
-    </button>
+    </Button>
   </div>
 </template>

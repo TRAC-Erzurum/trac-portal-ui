@@ -8,6 +8,7 @@ import {
   EmptyState,
   FormField,
   FormSheet,
+  IconButton,
   SectionHeader,
   StatusBadge,
 } from '@/components/shared'
@@ -139,7 +140,7 @@ onMounted(fetchStatuses)
     <SectionHeader size="sm" :icon="Tags" :title="t('inventory.statuses')">
       <template #actions>
         <Button variant="outline" size="sm" @click="openCreateSheet">
-          <Plus class="size-4 mr-2" />
+          <Plus class="size-4" />
           {{ t('inventory.createStatus') }}
         </Button>
       </template>
@@ -174,24 +175,19 @@ onMounted(fetchStatuses)
         </span>
 
         <div class="flex items-center gap-1 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            class="size-7 p-0"
+          <IconButton
+            :label="t('inventory.editStatus')"
             @click="openEditSheet(status)"
-            :aria-label="t('inventory.editStatus')"
           >
             <Edit class="size-3.5" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            class="size-7 p-0 trac-btn-destructive-outlined"
+          </IconButton>
+          <IconButton
+            :label="t('inventory.deleteStatus')"
+            variant="destructive"
             @click="openDeleteDialog(status)"
-            :aria-label="t('inventory.deleteStatus')"
           >
             <Trash2 class="size-3.5" />
-          </Button>
+          </IconButton>
         </div>
       </div>
     </div>

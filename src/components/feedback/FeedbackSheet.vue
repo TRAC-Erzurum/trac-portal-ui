@@ -21,7 +21,6 @@ import {
 } from '@/stores/feedback'
 import { useAppVersion } from '@/composables'
 import { api } from '@/lib/api'
-import { cn } from '@/lib/utils'
 import type { FeedbackSubmitResponse } from '@/types/feedback'
 
 const { t } = useI18n()
@@ -137,12 +136,7 @@ async function submit() {
               type="button"
               role="radio"
               :aria-checked="feedbackStore.category === item.value"
-              :class="cn(
-                'flex items-start gap-2 rounded-lg border p-3 text-left transition-colors',
-                feedbackStore.category === item.value
-                  ? 'border-primary bg-primary/5'
-                  : 'hover:bg-muted/40',
-              )"
+              class="flex items-start gap-2 rounded-lg border p-3 text-left transition-colors hover:bg-muted/40 aria-checked:border-primary aria-checked:bg-primary/5 aria-checked:hover:bg-primary/5"
               @click="feedbackStore.category = item.value"
             >
               <component :is="item.icon" class="size-4 mt-0.5 shrink-0 text-muted-foreground" />
@@ -232,21 +226,22 @@ async function submit() {
       </div>
 
       <SheetFooter
-        class="mt-0 shrink-0 flex-col gap-2 border-t px-0 pt-4 sm:flex-row sm:justify-end sm:gap-2 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+        class="mt-0 shrink-0 flex-row justify-end gap-2 border-t px-0 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
       >
         <Button
           type="button"
           variant="outline"
-          class="w-full sm:w-auto"
+          class="trac-sheet-btn"
           @click="feedbackStore.closeSheet()"
         >
           {{ t('common.cancel') }}
         </Button>
         <Button
           type="button"
-          variant="outline"
-          class="w-full sm:w-auto"
-          :disabled="isSubmitting || !feedbackStore.category || !feedbackStore.summary.trim() || !feedbackStore.body.trim()"
+          variant="default"
+          class="trac-sheet-btn"
+          :loading="isSubmitting"
+          :disabled="!feedbackStore.category || !feedbackStore.summary.trim() || !feedbackStore.body.trim()"
           @click="submit"
         >
           {{ t('feedback.submit') }}

@@ -159,12 +159,12 @@ const scheduledLabel = computed(() => {
       <div class="flex items-center gap-1 ml-auto">
         <Button
           as-child
-          variant="ghost"
+          variant="outline"
           size="sm"
           class="h-7 px-2 text-3xs"
         >
           <RouterLink :to="netDetailLink" @click="emit('click', props.id)">
-            <ChevronRight class="size-3.5 mr-1.5" />
+            <ChevronRight class="size-3.5" />
             {{ t('common.detail') }}
           </RouterLink>
         </Button>
