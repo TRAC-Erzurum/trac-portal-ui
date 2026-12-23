@@ -6,8 +6,8 @@ import { toast } from 'vue-sonner'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
+import { FormField } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -141,17 +141,14 @@ async function setNewPassword() {
             <h2 class="font-semibold">{{ t('auth.googleLinkConfirmTitle') }}</h2>
             <p class="text-sm text-muted-foreground">{{ t('auth.googleLinkConfirmDescription') }}</p>
           </div>
-          <div class="space-y-2">
-            <Label for="currentPassword">{{ t('form.password') }}</Label>
-            <PasswordInput
-              id="currentPassword"
-              v-model="currentPassword"
-              :class="confirmSubmitted && currentPasswordError() ? 'border-destructive' : ''"
-            />
-            <p v-if="confirmSubmitted && currentPasswordError()" class="text-xs text-destructive">
-              {{ currentPasswordError() }}
-            </p>
-          </div>
+          <FormField
+            id="currentPassword"
+            v-slot="{ field }"
+            :label="t('form.password')"
+            :error="confirmSubmitted ? currentPasswordError() : null"
+          >
+            <PasswordInput v-bind="field" v-model="currentPassword" />
+          </FormField>
 
           <Captcha ref="captchaRef" v-model="captchaToken" />
 
@@ -171,30 +168,30 @@ async function setNewPassword() {
             <h2 class="font-semibold">{{ t('auth.googleLinkNewTitle') }}</h2>
             <p class="text-sm text-muted-foreground">{{ t('auth.googleLinkNewDescription') }}</p>
           </div>
-          <div class="space-y-2">
-            <Label for="newPassword">{{ t('admin.newPassword') }}</Label>
+          <FormField
+            id="newPassword"
+            v-slot="{ field }"
+            :label="t('admin.newPassword')"
+            :error="newSubmitted ? newPasswordError() : null"
+          >
             <PasswordInput
-              id="newPassword"
+              v-bind="field"
               v-model="newPassword"
               :placeholder="t('admin.newPasswordPlaceholder')"
-              :class="newSubmitted && newPasswordError() ? 'border-destructive' : ''"
             />
-            <p v-if="newSubmitted && newPasswordError()" class="text-xs text-destructive">
-              {{ newPasswordError() }}
-            </p>
-          </div>
-          <div class="space-y-2">
-            <Label for="confirmPassword">{{ t('admin.confirmPassword') }}</Label>
+          </FormField>
+          <FormField
+            id="confirmPassword"
+            v-slot="{ field }"
+            :label="t('admin.confirmPassword')"
+            :error="newSubmitted ? confirmPasswordError() : null"
+          >
             <PasswordInput
-              id="confirmPassword"
+              v-bind="field"
               v-model="confirmPassword"
               :placeholder="t('admin.confirmPasswordPlaceholder')"
-              :class="newSubmitted && confirmPasswordError() ? 'border-destructive' : ''"
             />
-            <p v-if="newSubmitted && confirmPasswordError()" class="text-xs text-destructive">
-              {{ confirmPasswordError() }}
-            </p>
-          </div>
+          </FormField>
 
           <Button type="submit" variant="outline" class="w-full" :disabled="isLoading">
             {{ t('auth.googleLinkNewSubmit') }}

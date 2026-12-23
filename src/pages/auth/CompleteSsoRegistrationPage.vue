@@ -6,8 +6,9 @@ import { toast } from 'vue-sonner'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Checkbox } from '@/components/ui/checkbox'
 import { CallSignInput } from '@/components/ui/call-sign-input'
+import { FormField } from '@/components/shared'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -96,57 +97,51 @@ async function handleSubmit() {
         @submit.prevent="handleSubmit"
         class="space-y-4"
       >
-        <div class="space-y-2">
-          <Label for="email">{{ t('form.email') }}</Label>
+        <FormField id="email" v-slot="{ field }" :label="t('form.email')">
           <Input
-            id="email"
+            v-bind="field"
             :model-value="pending.email"
             type="email"
             disabled
             class="bg-muted"
           />
-        </div>
+        </FormField>
 
-        <div class="space-y-2">
-          <Label for="fullName">{{ t('form.fullName') }}</Label>
-          <Input
-            id="fullName"
-            v-model="fullName"
-            type="text"
-          />
-        </div>
+        <FormField id="fullName" v-slot="{ field }" :label="t('form.fullName')">
+          <Input v-bind="field" v-model="fullName" type="text" />
+        </FormField>
 
-        <div class="space-y-2">
-          <Label for="callSign">{{ t('form.callSign') }} {{ t('form.required') }}</Label>
-          <CallSignInput
-            id="callSign"
-            v-model="callSign"
-            :class="shouldShowError('callSign', isSubmitted) ? 'border-destructive' : ''"
-            required
-          />
-          <p v-if="shouldShowError('callSign', isSubmitted)" class="text-xs text-destructive">
-            {{ getFieldError('callSign') }}
-          </p>
-        </div>
+        <FormField
+          id="callSign"
+          v-slot="{ field }"
+          :label="t('form.callSign')"
+          required
+          :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
+        >
+          <CallSignInput v-bind="field" v-model="callSign" required />
+        </FormField>
 
-        <div class="flex items-start gap-2">
-          <input
-            id="privacy"
-            v-model="privacyAccepted"
-            type="checkbox"
-            :class="['h-4 w-4 rounded border-border bg-background text-primary focus:ring-primary focus:ring-offset-background mt-0.5', shouldShowError('privacyAccepted', isSubmitted) ? 'border-destructive' : '']"
-          />
-          <label for="privacy" class="text-sm cursor-pointer select-none">
-            {{ t('auth.privacyConsentCheckboxPrefix') }}
-            <router-link to="/privacy" target="_blank" class="text-primary hover:underline" @click.stop>
-              {{ t('auth.privacyLink') }}
-            </router-link>
-            {{ t('auth.privacyConsentCheckboxSuffix') }}
-          </label>
-        </div>
-        <p v-if="shouldShowError('privacyAccepted', isSubmitted)" class="text-xs text-destructive">
-          {{ getFieldError('privacyAccepted') }}
-        </p>
+        <FormField
+          id="privacy"
+          v-slot="{ field }"
+          :error="shouldShowError('privacyAccepted', isSubmitted) ? getFieldError('privacyAccepted') : null"
+        >
+          <div class="flex items-start gap-2">
+            <Checkbox
+              v-bind="field"
+              :model-value="privacyAccepted"
+              class="mt-0.5"
+              @update:model-value="privacyAccepted = $event === true"
+            />
+            <label for="privacy" class="text-sm cursor-pointer select-none">
+              {{ t('auth.privacyConsentCheckboxPrefix') }}
+              <router-link to="/privacy" target="_blank" class="text-primary hover:underline" @click.stop>
+                {{ t('auth.privacyLink') }}
+              </router-link>
+              {{ t('auth.privacyConsentCheckboxSuffix') }}
+            </label>
+          </div>
+        </FormField>
 
         <Button
           type="submit"

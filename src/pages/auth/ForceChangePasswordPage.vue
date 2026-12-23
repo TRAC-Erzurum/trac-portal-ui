@@ -3,10 +3,9 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { AlertTriangle } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
 import { PasswordInput } from '@/components/ui/password-input'
+import { AlertBanner, FormField } from '@/components/shared'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
@@ -78,49 +77,50 @@ async function handleSubmit() {
         </p>
       </div>
 
-      <div class="flex items-center gap-2 p-3 mb-6 bg-amber-500/10 border border-amber-500/30 rounded-lg">
-        <AlertTriangle class="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0" />
-        <p class="text-sm text-amber-700 dark:text-amber-300">
-          {{ t('auth.temporaryPasswordNotice') }}
-        </p>
-      </div>
+      <AlertBanner tone="warning" role="note" class="mb-6" :message="t('auth.temporaryPasswordNotice')" />
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
-        <div class="space-y-2">
-          <Label for="currentPassword">{{ t('auth.temporaryPassword') }}</Label>
-          <PasswordInput 
-            id="currentPassword" 
+        <FormField
+          id="currentPassword"
+          v-slot="{ field }"
+          :label="t('auth.temporaryPassword')"
+          :error="shouldShowError('currentPassword', isSubmitted) ? getFieldError('currentPassword') : null"
+        >
+          <PasswordInput
+            v-bind="field"
             v-model="currentPassword"
             :placeholder="t('auth.temporaryPasswordPlaceholder')"
-            :class="shouldShowError('currentPassword', isSubmitted) ? 'border-destructive' : ''"
             required
           />
-          <p v-if="shouldShowError('currentPassword', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('currentPassword') }}</p>
-        </div>
+        </FormField>
 
-        <div class="space-y-2">
-          <Label for="newPassword">{{ t('admin.newPassword') }}</Label>
-          <PasswordInput 
-            id="newPassword" 
+        <FormField
+          id="newPassword"
+          v-slot="{ field }"
+          :label="t('admin.newPassword')"
+          :error="shouldShowError('newPassword', isSubmitted) ? getFieldError('newPassword') : null"
+        >
+          <PasswordInput
+            v-bind="field"
             v-model="newPassword"
             :placeholder="t('admin.newPasswordPlaceholder')"
-            :class="shouldShowError('newPassword', isSubmitted) ? 'border-destructive' : ''"
             required
           />
-          <p v-if="shouldShowError('newPassword', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('newPassword') }}</p>
-        </div>
-        
-        <div class="space-y-2">
-          <Label for="confirmPassword">{{ t('admin.confirmPassword') }}</Label>
-          <PasswordInput 
-            id="confirmPassword" 
+        </FormField>
+
+        <FormField
+          id="confirmPassword"
+          v-slot="{ field }"
+          :label="t('admin.confirmPassword')"
+          :error="shouldShowError('confirmPassword', isSubmitted) ? getFieldError('confirmPassword') : null"
+        >
+          <PasswordInput
+            v-bind="field"
             v-model="confirmPassword"
             :placeholder="t('admin.confirmPasswordPlaceholder')"
-            :class="shouldShowError('confirmPassword', isSubmitted) ? 'border-destructive' : ''"
             required
           />
-          <p v-if="shouldShowError('confirmPassword', isSubmitted)" class="text-xs text-destructive">{{ getFieldError('confirmPassword') }}</p>
-        </div>
+        </FormField>
 
         <Button type="submit" class="w-full" :disabled="isLoading">
           {{ isLoading ? t('common.loading') : t('auth.changePassword') }}
