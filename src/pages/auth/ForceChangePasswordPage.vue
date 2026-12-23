@@ -122,8 +122,8 @@ async function handleSubmit() {
           />
         </FormField>
 
-        <Button type="submit" class="w-full" :disabled="isLoading">
-          {{ isLoading ? t('common.loading') : t('auth.changePassword') }}
+        <Button type="submit" variant="default" class="w-full" :loading="isLoading">
+          {{ t('auth.changePassword') }}
         </Button>
       </form>
     </div>

@@ -232,12 +232,12 @@ const downloadAllCertificates = async () => {
           <Button
             variant="outline"
             size="sm"
-            class="w-full gap-2 whitespace-nowrap lg:w-auto"
-            :disabled="isDownloadingAll || isLoadingCertificates || !certificates.length"
+            class="self-start whitespace-nowrap lg:self-auto"
+            :loading="isDownloadingAll"
+            :disabled="isLoadingCertificates || !certificates.length"
             @click="downloadAllCertificates"
           >
-            <Loader2 v-if="isDownloadingAll" class="size-4 animate-spin" />
-            <Download v-else class="size-4" />
+            <Download class="size-4" />
             {{ t('certificates.downloadAll') }}
           </Button>
         </div>

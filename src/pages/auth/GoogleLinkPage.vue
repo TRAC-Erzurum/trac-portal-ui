@@ -152,7 +152,7 @@ async function setNewPassword() {
 
           <Captcha ref="captchaRef" v-model="captchaToken" />
 
-          <Button type="submit" class="w-full" :disabled="isLoading">
+          <Button type="submit" variant="default" class="w-full" :loading="isLoading">
             {{ t('auth.googleLinkConfirmSubmit') }}
           </Button>
         </form>

@@ -2,7 +2,6 @@
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { UserPlus, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { EmptyState, FormField, FormSheet, SearchInput } from '@/components/shared'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -268,11 +267,9 @@ const handleOpenChange = (open: boolean) => {
 
     <template #footer="{ cancel, submitting }">
       <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
-        <X class="size-4" />
         {{ t('common.cancel') }}
       </Button>
-      <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="!selected || submitting">
-        <UserPlus class="size-4" />
+      <Button type="submit" variant="default" class="trac-sheet-btn" :disabled="!selected" :loading="submitting">
         {{ t('common.add') }}
       </Button>
     </template>

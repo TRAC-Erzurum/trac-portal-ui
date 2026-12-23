@@ -144,11 +144,11 @@ async function handleSubmit() {
 
         <Button
           type="submit"
-          variant="outline"
+          variant="default"
           class="w-full"
-          :disabled="isLoading"
+          :loading="isLoading"
         >
-          {{ isLoading ? t('auth.registering') : t('auth.completeSsoSubmit') }}
+          {{ t('auth.completeSsoSubmit') }}
         </Button>
       </form>
 

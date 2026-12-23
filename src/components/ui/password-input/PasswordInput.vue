@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, type HTMLAttributes } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { Eye, EyeOff } from 'lucide-vue-next'
@@ -17,6 +18,7 @@ const props = defineProps<{
   class?: HTMLAttributes['class']
 }>()
 
+const { t } = useI18n()
 const showPassword = ref(false)
 
 function togglePassword() {
@@ -40,6 +42,8 @@ function togglePassword() {
       variant="ghost"
       size="icon"
       class="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+      :aria-label="showPassword ? t('common.hidePassword') : t('common.showPassword')"
+      :aria-pressed="showPassword"
       @click="togglePassword"
     >
       <Eye v-if="!showPassword" class="size-4 text-muted-foreground" />

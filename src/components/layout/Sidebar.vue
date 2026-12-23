@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner'
 import type { Component } from 'vue'
 import { Award, BarChart3, Building2, ClipboardList, Map, MessageSquareText, PanelLeft, PanelLeftClose, Radio, Siren, TowerControl, Trophy, Users } from 'lucide-vue-next'
 import IconButton from '@/components/shared/IconButton.vue'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
 
@@ -170,22 +171,25 @@ function openFeedbackSheet() {
     </nav>
 
     <div class="border-t border-sidebar-border flex-shrink-0 p-2 space-y-2">
-      <button
-        v-if="authStore.isAuthenticated"
-        type="button"
-        :class="[
-          'flex w-full items-center gap-3 rounded-md text-left text-sm font-normal transition-colors cursor-pointer',
-          effectiveExpanded ? 'px-3 py-2' : 'justify-center px-2 py-2',
-          'text-sidebar-foreground hover:bg-sidebar-accent/50',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
-        ]"
-        :aria-label="t('feedback.openSheet')"
-        :title="!effectiveExpanded ? t('feedback.openSheet') : undefined"
-        @click="openFeedbackSheet"
-      >
-        <MessageSquareText class="size-5 flex-shrink-0" aria-hidden="true" />
-        <span v-if="effectiveExpanded" class="truncate">{{ t('feedback.openSheet') }}</span>
-      </button>
+      <Tooltip v-if="authStore.isAuthenticated" :disabled="effectiveExpanded">
+        <TooltipTrigger as-child>
+          <button
+            type="button"
+            :class="[
+              'flex w-full items-center gap-3 rounded-md text-left text-sm font-normal transition-colors cursor-pointer',
+              effectiveExpanded ? 'px-3 py-2' : 'justify-center px-2 py-2',
+              'text-sidebar-foreground hover:bg-sidebar-accent/50',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
+            ]"
+            :aria-label="t('feedback.openSheet')"
+            @click="openFeedbackSheet"
+          >
+            <MessageSquareText class="size-5 flex-shrink-0" aria-hidden="true" />
+            <span v-if="effectiveExpanded" class="truncate">{{ t('feedback.openSheet') }}</span>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">{{ t('feedback.openSheet') }}</TooltipContent>
+      </Tooltip>
       <IconButton
         :label="isMobile ? t('nav.closeMenu') : (collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar'))"
         size="icon"

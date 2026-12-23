@@ -4,8 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
-import { ConfirmDialog, EmptyState, SectionHeader, StatusBadge } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { ActionMenu, ConfirmDialog, EmptyState, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
@@ -150,6 +149,21 @@ const canDelete = computed(() =>
   !!contest.value && new Date(contest.value.startsAt).getTime() > Date.now(),
 )
 
+const headerActions = computed<ActionMenuItem[]>(() => {
+  const c = contest.value
+  if (!c?.canManage) return []
+  const items: ActionMenuItem[] = [
+    { key: 'edit', label: t('contests.edit'), icon: Pencil, onSelect: () => { isEditSheetOpen.value = true } },
+  ]
+  if (!c.cancelledAt) {
+    items.push({ key: 'cancel', label: t('contests.cancel'), icon: XCircle, onSelect: () => { showCancelDialog.value = true } })
+  }
+  if (canDelete.value) {
+    items.push({ key: 'delete', label: t('contests.delete'), icon: Trash2, destructive: true, onSelect: () => { showDeleteDialog.value = true } })
+  }
+  return items
+})
+
 onMounted(() => fetchContest())
 </script>
 
@@ -183,20 +197,7 @@ onMounted(() => fetchContest())
                   {{ t('contests.periodCancelled') }}
                 </StatusBadge>
               </div>
-              <div v-if="contest.canManage" class="flex flex-wrap items-center gap-2 shrink-0">
-                <Button variant="outline" size="sm" @click="isEditSheetOpen = true">
-                  <Pencil class="size-4" />
-                  {{ t('contests.edit') }}
-                </Button>
-                <Button v-if="!contest.cancelledAt" variant="outline" size="sm" @click="showCancelDialog = true">
-                  <XCircle class="size-4" />
-                  {{ t('contests.cancel') }}
-                </Button>
-                <Button v-if="canDelete" variant="outline" size="sm" class="trac-btn-destructive-outlined" @click="showDeleteDialog = true">
-                  <Trash2 class="size-4" />
-                  {{ t('contests.delete') }}
-                </Button>
-              </div>
+              <ActionMenu v-if="headerActions.length" :actions="headerActions" :visible="2" />
             </div>
             <p v-if="contest.description" class="text-sm whitespace-pre-line">{{ contest.description }}</p>
             <dl class="grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8">

@@ -400,15 +400,14 @@ watch(
         <AlertBanner v-if="callSignStatus" tone="neutral" role="note" :icon="null">
           <p class="font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{{ callSignStatus.text }}</span>
-            <button
+            <Button
               v-if="callSignStatus.cancellable"
-              type="button"
-              class="text-primary underline underline-offset-2 hover:opacity-80 disabled:opacity-50"
-              :disabled="isCancellingRequest"
+              variant="link"
+              :loading="isCancellingRequest"
               @click="cancelPendingCallSignRequest"
             >
               {{ t('account.cancelRequest') }}
-            </button>
+            </Button>
           </p>
           <p v-if="callSignStatus.reason" class="mt-1 text-muted-foreground">
             {{ t('account.rejectionReason', { reason: callSignStatus.reason }) }}
@@ -431,7 +430,6 @@ watch(
                 variant="outline"
                 size="sm"
                 @click="showSetOperator = true"
-                :title="t('account.setOperatorAction')"
                 :aria-label="t('account.setOperatorAction')"
               >
                 <Radio class="size-4" />
@@ -441,7 +439,6 @@ watch(
                 variant="outline"
                 size="sm"
                 @click="showChangePassword = true"
-                :title="t('profile.changePassword')"
                 :aria-label="t('profile.changePassword')"
               >
                 <Key class="size-4" />
@@ -462,7 +459,6 @@ watch(
                 variant="outline"
                 size="sm"
                 @click="openOperatorSheet"
-                :title="t('profile.editOperatorAction')"
                 :aria-label="t('profile.editOperatorAction')"
               >
                 <Edit class="size-4" />
@@ -473,7 +469,6 @@ watch(
                 variant="outline"
                 size="sm"
                 @click="showRenewCallSign = true"
-                :title="t('account.renewCallSign')"
                 :aria-label="t('account.renewCallSign')"
               >
                 <RefreshCw class="size-4" />
@@ -483,7 +478,6 @@ watch(
                 variant="outline"
                 size="sm"
                 @click="showChangePassword = true"
-                :title="t('profile.changePassword')"
                 :aria-label="t('profile.changePassword')"
               >
                 <Key class="size-4" />
@@ -503,7 +497,6 @@ watch(
                   size="sm"
                   class="shrink-0"
                   @click="showAddFormerCallSign = true"
-                  :title="t('account.addFormerCallSign')"
                   :aria-label="t('account.addFormerCallSign')"
                 >
                   <Plus class="size-4" />
@@ -534,7 +527,7 @@ watch(
             <SectionHeader :icon="Phone" :title="t('account.contactInfo')" class="mb-0">
               <template #actions>
                 <Button variant="outline" size="sm" class="shrink-0"
-                  @click="showEditContact = true" :title="t('account.contactInfo')"
+                  @click="showEditContact = true"
                   :aria-label="t('account.contactInfo')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
@@ -574,7 +567,7 @@ watch(
             <SectionHeader :icon="UserCircle" :title="t('account.personalInfo')" class="mb-0">
               <template #actions>
                 <Button variant="outline" size="sm" class="shrink-0"
-                  @click="showEditPersonalBasics = true" :title="t('account.personalInfo')"
+                  @click="showEditPersonalBasics = true"
                   :aria-label="t('account.personalInfo')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
@@ -611,7 +604,7 @@ watch(
             <SectionHeader :icon="HeartPulse" :title="t('account.emergencyContacts')" class="mb-0">
               <template #actions>
                 <Button variant="outline" size="sm" class="shrink-0"
-                  @click="showEditEmergency = true" :title="t('account.emergencyContacts')"
+                  @click="showEditEmergency = true"
                   :aria-label="t('account.emergencyContacts')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
@@ -638,7 +631,7 @@ watch(
             <SectionHeader :icon="GraduationCap" :title="t('account.expertise')" class="mb-0">
               <template #actions>
                 <Button variant="outline" size="sm" class="shrink-0"
-                  @click="showEditExpertise = true" :title="t('account.editExpertise')"
+                  @click="showEditExpertise = true"
                   :aria-label="t('account.editExpertise')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}

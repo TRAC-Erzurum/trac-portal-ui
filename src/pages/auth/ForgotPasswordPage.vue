@@ -78,8 +78,8 @@ async function handleSubmit() {
 
         <Captcha ref="captchaRef" v-model="captchaToken" />
 
-        <Button type="submit" class="w-full" :disabled="isLoading">
-          {{ isLoading ? t('auth.sendingRequest') : t('auth.sendRequest') }}
+        <Button type="submit" variant="default" class="w-full" :loading="isLoading">
+          {{ t('auth.sendRequest') }}
         </Button>
 
         <div class="text-center text-sm text-muted-foreground">

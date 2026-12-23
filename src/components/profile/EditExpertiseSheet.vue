@@ -106,7 +106,7 @@ async function handleSubmit() {
           {{ area }}
           <IconButton
             :label="t('common.delete')"
-            class="trac-chip-remove-btn"
+            size="icon-xs"
             @click="removeExpertise(idx)"
           >
             <X class="size-3.5" />

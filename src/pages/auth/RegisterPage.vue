@@ -299,8 +299,8 @@ function handleGoogleLogin() {
 
         <Captcha ref="captchaRef" v-model="captchaToken" />
 
-        <Button type="submit" class="w-full" :disabled="isLoading">
-          {{ isLoading ? t('auth.registering') : t('auth.register') }}
+        <Button type="submit" variant="default" class="w-full" :loading="isLoading">
+          {{ t('auth.register') }}
         </Button>
       </form>
       

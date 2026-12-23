@@ -514,7 +514,7 @@ async function askTwice() {
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
         <template #actions>
-          <Button variant="outline" class="trac-page-action-btn"><Plus class="size-4" />Oluştur</Button>
+          <Button variant="default" class="hidden lg:inline-flex"><Plus class="size-4" />Oluştur</Button>
         </template>
       </FilterBar>
       <p class="mb-2 text-xs text-muted-foreground">inline</p>

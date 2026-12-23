@@ -200,7 +200,6 @@ onMounted(() => {
             v-if="authStore.canManageRequestQueues"
             variant="outline"
             size="sm"
-            class="trac-page-action-btn"
             @click="isImportSheetOpen = true"
           >
             <Upload class="size-4" />

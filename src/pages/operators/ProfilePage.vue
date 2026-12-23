@@ -19,6 +19,8 @@ import {
   SearchInput,
   SectionHeader,
   StatusBadge,
+  ActionMenu,
+  type ActionMenuItem,
 } from '@/components/shared'
 import { usePersistedFilters } from '@/composables'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -329,6 +331,22 @@ const handleDeleteClick = () => {
   showDeleteDialog.value = true
 }
 
+const headerActions = computed<ActionMenuItem[]>(() => {
+  const op = operator.value
+  if (!op) return []
+  const items: ActionMenuItem[] = []
+  if (canEdit.value) {
+    items.push({ key: 'edit', label: t('common.edit'), icon: Edit, onSelect: handleEditClick })
+  }
+  if (authStore.hasRole('admin') && op.user?.id) {
+    items.push({ key: 'resetPassword', label: t('admin.resetPassword'), icon: Key, onSelect: () => { showResetPasswordSheet.value = true } })
+  }
+  if (canEdit.value && (op.deleteBlockers?.length ?? 0) === 0) {
+    items.push({ key: 'delete', label: t('operators.deleteOperator'), icon: Trash2, destructive: true, loading: isDeleting.value, onSelect: handleDeleteClick })
+  }
+  return items
+})
+
 const confirmDelete = async () => {
   if (!operator.value) return
   isDeleting.value = true
@@ -533,33 +551,7 @@ onMounted(async () => {
                   <h1 class="text-2xl font-bold">{{ formattedCallSign }}</h1>
                   <p class="text-lg text-muted-foreground">{{ displayName }}</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 shrink-0">
-                  <Button
-                    v-if="canEdit && (operator.deleteBlockers?.length ?? 0) === 0"
-                    variant="outline"
-                    size="sm"
-                    class="trac-card-action-btn trac-btn-destructive-outlined"
-                    :disabled="isDeleting"
-                    @click="handleDeleteClick"
-                    :title="t('operators.deleteOperator')"
-                    :aria-label="t('operators.deleteOperator')"
-                  >
-                    <Trash2 class="size-4" />
-                    {{ t('common.delete') }}
-                  </Button>
-                  <Button
-                    v-if="canEdit"
-                    variant="outline"
-                    size="sm"
-                    class="trac-card-action-btn"
-                    @click="handleEditClick"
-                    :title="t('common.edit')"
-                    :aria-label="t('common.edit')"
-                  >
-                    <Edit class="size-4" />
-                    {{ t('common.edit') }}
-                  </Button>
-                </div>
+                <ActionMenu v-if="headerActions.length" :actions="headerActions" :visible="2" />
               </div>
               <div v-if="canEdit && operator.deleteBlockers?.length" class="text-xs text-muted-foreground">
                 <p v-for="blocker in operator.deleteBlockers" :key="blocker">{{ t(`operators.deleteBlocked.${blocker}`) }}</p>
@@ -575,18 +567,6 @@ onMounted(async () => {
                     {{ operator.user.email }}
                   </span>
                 </div>
-                <Button
-                  v-if="authStore.hasRole('admin') && operator.user?.id"
-                  variant="outline"
-                  size="sm"
-                  class="trac-card-action-btn text-foreground"
-                  @click="showResetPasswordSheet = true"
-                  :title="t('admin.resetPassword')"
-                  :aria-label="t('admin.resetPassword')"
-                >
-                  <Key class="size-4" />
-                  {{ t('admin.resetPassword') }}
-                </Button>
               </div>
 
               <!-- Inline Expertise Areas -->
@@ -624,10 +604,7 @@ onMounted(async () => {
                 v-if="canEdit"
                 variant="outline"
                 size="sm"
-                class="trac-card-action-btn"
                 @click="showEditSheet = true"
-                :title="t('common.edit')"
-                :aria-label="t('common.edit')"
               >
                 <Edit class="size-4" />
                 {{ t('common.edit') }}
