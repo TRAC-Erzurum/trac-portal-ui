@@ -13,10 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import { useAsyncStaleGuard } from '@/composables'
+import { useAsyncStaleGuard, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import { roleShowsShield, roleTone } from '@/lib/status-tones'
 import { Card } from '@/components/ui/card'
 
@@ -39,7 +38,8 @@ interface UsersListResponse {
 
 type OperatorFilter = 'all' | 'with' | 'without'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const users = ref<UserListItem[]>([])
 const total = ref(0)
@@ -205,7 +205,7 @@ onMounted(() => {
         </div>
 
         <p class="text-xs text-muted-foreground">
-          {{ t('userManagement.registeredAt') }}: {{ formatDateTime(user.createdAt, locale) }}
+          {{ t('userManagement.registeredAt') }}: {{ dateTime(user.createdAt) }}
         </p>
       </Card>
     </div>

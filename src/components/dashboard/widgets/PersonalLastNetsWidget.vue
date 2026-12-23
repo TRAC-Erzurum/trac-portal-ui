@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { Card } from '@/components/ui/card'
 
 import { Radio, Users } from 'lucide-vue-next'
@@ -8,7 +9,6 @@ import StatCard from '../StatCard.vue'
 import { EmptyState } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { api } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
 
 interface LastNetInfo {
@@ -29,6 +29,7 @@ const props = withDefaults(defineProps<{ scope?: StatsScope; branchId?: string |
 })
 
 const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const data = ref<Data | null>(null)
 const loading = ref(true)
@@ -96,7 +97,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
           <Radio v-else class="size-4 text-muted-foreground shrink-0" />
           <div class="min-w-0 flex-1">
             <p class="font-medium text-sm truncate">{{ net.name }}</p>
-            <p class="text-xs text-muted-foreground">{{ formatDateTime(net.date) }}</p>
+            <p class="text-xs text-muted-foreground">{{ dateTime(net.date) }}</p>
           </div>
         </Card>
       </div>

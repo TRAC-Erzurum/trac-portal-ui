@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { Radio, UserPlus, Activity as ActivityIcon } from 'lucide-vue-next'
 import { EmptyState, LoadMoreButton, SectionHeader } from '@/components/shared'
 
@@ -32,21 +33,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-
-const formatTime = (dateString: string) => {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diffMs = now.getTime() - date.getTime()
-  const diffMins = Math.floor(diffMs / 60000)
-  const diffHours = Math.floor(diffMins / 60)
-  const diffDays = Math.floor(diffHours / 24)
-
-  if (diffMins < 1) return t('dashboard.timeNow')
-  if (diffMins < 60) return t('dashboard.timeMinutes', { count: diffMins })
-  if (diffHours < 24) return t('dashboard.timeHours', { count: diffHours })
-  if (diffDays === 1) return t('dashboard.timeYesterday')
-  return t('dashboard.timeDays', { count: diffDays })
-}
+const { relative } = useFormat()
 
 const getActivityIcon = (type: string) => {
   if (type.startsWith('net.')) return Radio
@@ -123,7 +110,7 @@ const getActivityText = (activity: Activity) => {
           />
           <div class="flex-1 min-w-0">
             <p class="text-sm leading-snug">{{ getActivityText(activity) }}</p>
-            <p class="text-xs text-muted-foreground mt-0.5">{{ formatTime(activity.createdAt) }}</p>
+            <p class="text-xs text-muted-foreground mt-0.5">{{ relative(activity.createdAt) }}</p>
           </div>
         </div>
 

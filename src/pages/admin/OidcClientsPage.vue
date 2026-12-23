@@ -25,14 +25,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { useConfirm } from '@/composables'
+import { useConfirm, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import type { OidcClientItem, OidcClientWithSecret } from '@/types/oidc'
 import { Card } from '@/components/ui/card'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const confirm = useConfirm()
 
 const clients = ref<OidcClientItem[]>([])
@@ -240,7 +240,7 @@ onMounted(fetchClients)
         </div>
 
         <p class="text-xs text-muted-foreground">
-          {{ t('oidc.clients.createdAt') }}: {{ formatDateTime(client.createdAt, locale) }}
+          {{ t('oidc.clients.createdAt') }}: {{ dateTime(client.createdAt) }}
         </p>
 
         <div v-if="client.active" class="flex justify-end">

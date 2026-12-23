@@ -6,7 +6,7 @@ import { Loader2, X } from 'lucide-vue-next'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import { DetailSheet, IconButton } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
-import { getUploadedFileUrl } from '@/composables'
+import { EMPTY_VALUE, getUploadedFileUrl, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -73,6 +73,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const { date } = useFormat()
 
 const equipment = ref<Equipment | null>(null)
 const isLoading = ref(false)
@@ -146,11 +147,8 @@ function formatPropertyValue(value: any, type: string): string {
   if (type === 'boolean') return value ? '✓' : '—'
   if (type === 'number_array' && Array.isArray(value)) return value.join(' × ')
   if (type === 'date' && typeof value === 'string') {
-    try {
-      return new Date(value).toLocaleDateString()
-    } catch {
-      return String(value)
-    }
+    const formatted = date(value)
+    return formatted === EMPTY_VALUE ? String(value) : formatted
   }
   return String(value)
 }

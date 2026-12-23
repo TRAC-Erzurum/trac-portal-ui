@@ -16,7 +16,8 @@ import {
 } from '@/components/nets/useNetForm'
 import { translateError, i18n as i18nInstance } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { getTodayIstanbul } from '@/lib/scheduler-name'
+import { nameTemplateDateParts, shiftDateStr } from '@/lib/scheduler-name'
+import { istanbulDay } from '@/lib/istanbul-day'
 import { useBranchStore, type Branch } from '@/stores/branch'
 import { useAuthStore } from '@/stores/auth'
 import { useFormValidation } from '@/composables'
@@ -68,7 +69,7 @@ const availableBranches = ref<Branch[]>([])
 
 const form = useNetForm({
   branchId: () => selectedBranchId.value || undefined,
-  searchDate: getTodayIstanbul,
+  searchDate: () => istanbulDay(),
   searchSelectedLabel: true,
 })
 const {
@@ -123,11 +124,8 @@ const { validateForm, getFieldError, shouldShowError, fieldErrors } = useFormVal
 const errorOf = (fieldName: string) =>
   shouldShowError(fieldName, isSubmitted.value) ? getFieldError(fieldName) : undefined
 
-const tomorrowISO = computed(() => {
-  const d = new Date()
-  d.setDate(d.getDate() + 1)
-  return d.toISOString().slice(0, 10)
-})
+/** Tomorrow (YYYY-MM-DD) by the API's Europe/Istanbul day boundary. */
+const tomorrowISO = computed(() => shiftDateStr(istanbulDay(), 1))
 const minStartDate = computed(() =>
   createMode.value === 'scheduled' ? tomorrowISO.value : undefined
 )
@@ -141,7 +139,8 @@ const getBranchForTemplate = () => {
   )
 }
 
-const formatTemplateString = (source: string, date: Date | null) => {
+/** Fills a name template for a calendar day (YYYY-MM-DD), with the API's month and day names. */
+const formatTemplateString = (source: string, dateStr: string | null) => {
   const branch = getBranchForTemplate()
   const branchName = branch?.name ?? ''
   const branchCallsign =
@@ -149,13 +148,9 @@ const formatTemplateString = (source: string, date: Date | null) => {
       ? manualCallSign.value.trim().toUpperCase()
       : (branchCallSigns.value.find(c => c.id === selectedCallSignId.value)?.callSign ??
         branchCallSigns.value[0]?.callSign ?? '')
-  const day = date ? String(date.getDate()).padStart(2, '0') : ''
-  const localeCode = locale.value ?? 'tr-TR'
-  const month = date
-    ? date.toLocaleDateString(localeCode, { month: 'long' })
-    : ''
-  const year = date ? String(date.getFullYear()) : ''
-  const dayOfWeek = date ? date.toLocaleDateString(localeCode, { weekday: 'long' }) : ''
+  const { day, month, year, dayOfWeek } = dateStr
+    ? nameTemplateDateParts(dateStr, locale.value)
+    : { day: '', month: '', year: '', dayOfWeek: '' }
   const time = scheduledTime.value || '20:00'
   const operatorCallsign = selectedOperator.value?.callSign ?? ''
   const operatorName = selectedOperator.value?.fullName ?? selectedOperator.value?.user?.fullName ?? ''
@@ -173,15 +168,13 @@ const formatTemplateString = (source: string, date: Date | null) => {
 }
 
 const namePreview = computed(() => {
-  const dateForPreview = createMode.value === 'today'
-    ? new Date()
-    : startDate.value ? new Date(startDate.value + 'T12:00:00') : null
+  const dateForPreview = createMode.value === 'today' ? istanbulDay() : startDate.value || null
   const source = createMode.value === 'today' ? namePlain.value : nameTemplate.value
   return formatTemplateString(source, dateForPreview)
 })
 
 const updateInstantName = () => {
-  namePlain.value = formatTemplateString(nameTemplate.value, new Date())
+  namePlain.value = formatTemplateString(nameTemplate.value, istanbulDay())
 }
 
 const loadAvailableBranches = async () => {
@@ -280,8 +273,7 @@ watch(() => props.open, async (isOpen) => {
     estimatedDurationMinutes.value = 30
     recurrence.value = 'one_time'
     endDate.value = ''
-    const today = new Date().toISOString().slice(0, 10)
-    startDate.value = today
+    startDate.value = istanbulDay()
     selectedOperator.value = null
     operatorSearch.value = ''
     operatorSuggestions.value = []
@@ -326,7 +318,7 @@ async function handleSubmit() {
   isLoading.value = true
   try {
     const isToday = createMode.value === 'today'
-    const startDateValue = isToday ? new Date().toISOString().slice(0, 10) : startDate.value
+    const startDateValue = isToday ? istanbulDay() : startDate.value
     const recurrenceValue = isToday ? 'one_time' : recurrence.value
 
     await api.post('/net-schedulers', {

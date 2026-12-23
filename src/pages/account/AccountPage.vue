@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
-import { useDateFormat } from '@/composables'
+import { useFormat } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge } from '@/components/shared'
@@ -72,10 +72,10 @@ interface Profile {
 }
 
 const { t } = useI18n()
+const { date } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const { formatDateLong } = useDateFormat()
 
 const profileUrl = computed(() => {
   const id = authStore.user?.operator?.id ?? profile.value?.operator?.id
@@ -207,7 +207,7 @@ function openOperatorSheet() {
   }
 }
 
-const memberSince = computed(() => formatDateLong(profile.value?.createdAt))
+const memberSince = computed(() => date(profile.value?.createdAt))
 
 async function fetchProfile() {
   isLoading.value = true
@@ -505,7 +505,7 @@ watch(
               </template>
             </SectionHeader>
             <ul v-if="endedCallSigns.length" class="space-y-1 text-sm">
-              <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period) }}</li>
+              <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
             </ul>
             <p v-else class="text-sm text-muted-foreground">{{ t('account.noFormerCallSigns') }}</p>
           </section>
@@ -586,7 +586,7 @@ watch(
                 <p class="text-xs text-muted-foreground">{{ t('account.birthDate') }}</p>
                 <p class="text-sm font-medium flex items-center gap-2">
                   <Calendar class="size-4 text-muted-foreground" />
-                  {{ profile.birthDate ? formatDateLong(profile.birthDate) : '-' }}
+                  {{ date(profile.birthDate) }}
                 </p>
               </div>
               <div class="space-y-1 sm:col-span-2">

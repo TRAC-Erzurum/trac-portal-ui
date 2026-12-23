@@ -36,6 +36,7 @@ import { withCartoApiKey } from '@/lib/carto'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { api } from '@/lib/api'
 import { usePlaceLookup } from '@/composables/usePlaceLookup'
+import { useFormat } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import {
   getZoomForLocatorLength,
@@ -110,6 +111,7 @@ function createClusterIcon(cluster: any): L.DivIcon {
 let channelClusterGroup: any = null
 
 const { t, locale } = useI18n()
+const { number } = useFormat()
 const { resolvePlace } = usePlaceLookup()
 const route = useRoute()
 const router = useRouter()
@@ -466,7 +468,7 @@ const popupElevationDisplay = computed(() => {
   const m = elevationMeters.value
   if (m == null) return ''
   const ft = Math.round(m * 3.28084)
-  return `${m} m / ${ft.toLocaleString()} ft`
+  return `${number(m)} m / ${number(ft)} ft`
 })
 
 async function fetchAddress(lat: number, lng: number) {

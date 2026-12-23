@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onBeforeUnmount, ref, render, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import L from 'leaflet'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -9,7 +10,6 @@ import 'leaflet.markercluster'
 import { EmptyState } from '@/components/shared'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
-import { formatTime } from '@/lib/formatters'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
 import type { ObservationType, RankedObservation } from '@/types/disaster'
@@ -46,7 +46,8 @@ const emit = defineEmits<{
   createAt: [payload: { lat: number; lng: number; type: ObservationType }]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { time } = useFormat()
 const themeStore = useThemeStore()
 
 const mapRef = ref<{ leafletObject: L.Map } | null>(null)
@@ -114,7 +115,7 @@ function buildPopup(obs: RankedObservation): HTMLElement {
   if (openCount > 1) {
     status.textContent = `${t('disaster.openReports', { n: openCount })} · ${statusText(obs) ?? ''}`.trim()
   } else if (obs.latestFollowUp) {
-    status.textContent = `${t(`disaster.observationType.${obs.latestFollowUp.type}`)} · ${formatTime(obs.latestFollowUp.eventTime, locale.value)}`
+    status.textContent = `${t(`disaster.observationType.${obs.latestFollowUp.type}`)} · ${time(obs.latestFollowUp.eventTime)}`
   } else {
     status.textContent = statusText(obs) ?? ''
   }

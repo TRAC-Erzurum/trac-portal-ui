@@ -7,10 +7,9 @@ import FeedbackGithubStatusBadge from '@/components/feedback/FeedbackGithubStatu
 import { AlertBanner, DetailSheet, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { getUploadedFileUrl, useAsyncStaleGuard } from '@/composables'
+import { getUploadedFileUrl, useAsyncStaleGuard, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { formatDateTime } from '@/lib/formatters'
 import type { FeedbackRecord } from '@/types/feedback'
 
 const props = defineProps<{
@@ -23,7 +22,8 @@ const emit = defineEmits<{
   updated: [record: FeedbackRecord]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const record = ref<FeedbackRecord | null>(null)
 const isLoading = ref(false)
@@ -84,7 +84,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
   <DetailSheet
     :open="open"
     :title="t('feedback.admin.detailTitle')"
-    :description="record ? formatDateTime(record.createdAt, locale) : undefined"
+    :description="record ? dateTime(record.createdAt) : undefined"
     @update:open="(value: boolean) => emit('update:open', value)"
   >
     <div v-if="isLoading" class="space-y-4" aria-busy="true">
@@ -95,7 +95,7 @@ watch(() => props.feedbackId, (id) => load(id), { immediate: true })
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8">
         <div>
           <p class="text-xs text-muted-foreground">{{ t('feedback.admin.createdAt') }}</p>
-          <p class="font-medium">{{ formatDateTime(record.createdAt, locale) }}</p>
+          <p class="font-medium">{{ dateTime(record.createdAt) }}</p>
         </div>
         <div>
           <p class="text-xs text-muted-foreground">{{ t('feedback.admin.callSign') }}</p>

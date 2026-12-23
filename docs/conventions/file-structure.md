@@ -20,7 +20,9 @@
 Check existing utilities before creating new ones:
 
 - `getAvatarUrl`, `useAvatarUrl` (`@/composables`)
-- `formatDateTime`, `formatDateShort`, `formatCallSign` (`@/lib/formatters`)
+- `useFormat` (`@/composables`): display dates, times and numbers (see `i18n.md`)
+- `istanbulDay` (`@/lib/istanbul-day`): calendar day (YYYY-MM-DD) in Europe/Istanbul, the API's day boundary
+- `formatCallSign`, `formatFrequency` (`@/lib/formatters`)
 - `roleTone` and the `*_TONE` maps (`@/lib/status-tones`): tone of a status, for `StatusBadge`.
 - `useConfirm` (`@/composables`): promise-based confirmation
 - `useTokenColor` (`@/composables`): color tokens as `rgb()` strings for ECharts and Leaflet

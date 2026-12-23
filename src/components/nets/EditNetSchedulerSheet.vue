@@ -10,6 +10,7 @@ import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
 import { useFormValidation } from '@/composables'
+import { nameTemplateDateParts } from '@/lib/scheduler-name'
 
 const SCHEDULER_PLACEHOLDER_KEYS = [
   'branch_name',
@@ -63,7 +64,7 @@ const emit = defineEmits<{
   'updated': []
 }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 
 const scheduler = ref<Scheduler | null>(null)
 const name = ref('')
@@ -74,11 +75,7 @@ const namePreview = computed(() => {
   if (!s?.startDate) return name.value.replace(/\{\{[^}]*\}\}/g, '')
   const branchName = s.branch?.name ?? ''
   const branchCallsign = branchCallSignDisplay.value
-  const date = new Date(s.startDate + 'T12:00:00')
-  const day = String(date.getDate()).padStart(2, '0')
-  const month = date.toLocaleDateString('tr-TR', { month: 'long' })
-  const year = String(date.getFullYear())
-  const dayOfWeek = date.toLocaleDateString('tr-TR', { weekday: 'long' })
+  const { day, month, year, dayOfWeek } = nameTemplateDateParts(s.startDate, locale.value)
   const time = (scheduledTime.value || (s.scheduledTime?.slice(0, 5) ?? '20:00'))
   const operatorCallsign = s.operator?.callSign ?? ''
   const operatorName = s.operator?.fullName ?? ''

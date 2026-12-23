@@ -11,7 +11,7 @@ import { Separator } from '@/components/ui/separator'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
-import { formatDateTime } from '@/lib/formatters'
+import { useFormat } from '@/composables'
 import { parseLocalInput as localDayStart } from '@/lib/local-date-time'
 import { LOGBOOK_ENTRY_STATUS_TONE } from '@/lib/status-tones'
 import { useAuthStore } from '@/stores/auth'
@@ -20,7 +20,8 @@ import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
 import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/types/logbook'
 import { Card } from '@/components/ui/card'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 const authStore = useAuthStore()
 
 const PAGE_SIZE = 20
@@ -220,7 +221,7 @@ async function handleDelete() {
           </thead>
           <tbody>
             <tr v-for="item in items" :key="`${item.kind}-${item.id}`" class="border-t hover:bg-muted/50 transition-colors">
-              <td class="px-3 py-2 whitespace-nowrap">{{ formatDateTime(item.qsoAt, locale) }}</td>
+              <td class="px-3 py-2 whitespace-nowrap">{{ dateTime(item.qsoAt, { utc: true }) }}</td>
               <td class="px-3 py-2">
                 <div class="font-medium">{{ item.counterpartCallSign }}</div>
                 <template v-if="item.netName">
@@ -258,7 +259,7 @@ async function handleDelete() {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="font-medium">{{ item.counterpartCallSign }}</div>
-              <div class="text-xs text-muted-foreground">{{ formatDateTime(item.qsoAt, locale) }}</div>
+              <div class="text-xs text-muted-foreground">{{ dateTime(item.qsoAt, { utc: true }) }}</div>
             </div>
             <StatusBadge class="shrink-0" :tone="LOGBOOK_ENTRY_STATUS_TONE[item.status]">{{ t(statusLabelKey(item.status)) }}</StatusBadge>
           </div>

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useFormat } from '@/composables'
 import { RouterLink } from 'vue-router'
 import { AlertTriangle, ChevronRight, Clock, Siren } from 'lucide-vue-next'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
-import { formatDateTime } from '@/lib/formatters'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
 import { OBSERVATION_SEVERITY_TONE } from '@/lib/status-tones'
 import { TONE_TEXT_CLASS } from '@/lib/tone'
@@ -21,7 +21,8 @@ const emit = defineEmits<{
   'add-observation': [disasterId: string, type: ObservationType]
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { dateTime } = useFormat()
 
 const typeLabel = computed(() => t(`disaster.disasterType.${props.disaster.type}`))
 
@@ -31,7 +32,7 @@ const stats = computed(() => props.disaster.stats)
 
 const lastUpdateLabel = computed(() => {
   if (stats.value.lastObservationAt) {
-    return formatDateTime(stats.value.lastObservationAt, locale.value)
+    return dateTime(stats.value.lastObservationAt)
   }
   return t('disaster.observationsEmpty')
 })
