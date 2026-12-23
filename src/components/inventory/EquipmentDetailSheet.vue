@@ -4,9 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Loader2, X } from 'lucide-vue-next'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
-import { IconButton } from '@/components/shared'
+import { DetailSheet, IconButton } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
-import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet'
 import { getUploadedFileUrl } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -212,156 +211,157 @@ watch(enlargedPhotoUrl, (url) => {
 </script>
 
 <template>
-  <Sheet :open="open" @update:open="handleClose">
-    <SheetContent class="sm:max-w-xl overflow-y-auto px-4 sm:px-6">
-      <SheetTitle class="sr-only">{{ sheetTitle }}</SheetTitle>
-      <SheetDescription class="sr-only">{{ sheetDescription }}</SheetDescription>
-      <template v-if="isLoading">
-        <div class="flex items-center justify-center py-20">
-          <Loader2 class="size-6 animate-spin text-muted-foreground" />
-        </div>
-      </template>
-
-      <template v-else-if="equipment">
-        <!-- Üstten boşluk -->
-        <div class="pt-8 pb-6 px-1 flex flex-col items-center">
-          <!-- Category photo: small, circular -->
-          <div v-if="categoryPhotoUrl" class="flex justify-center mb-4">
-            <div class="size-14 sm:size-16 rounded-full overflow-hidden border shrink-0">
-              <img
-                :src="categoryPhotoUrl"
-                :alt="categoryPath"
-                class="size-full object-cover"
-              />
-            </div>
-          </div>
-
-          <!-- Breadcrumb: parent -> parent -> **category** (centered) -->
-          <div class="flex flex-wrap items-center justify-center gap-1 text-sm mb-6">
-            <template v-for="(part, index) in categoryBreadcrumbParts" :key="index">
-              <span v-if="index > 0" class="text-muted-foreground">→</span>
-              <span :class="part.isLast ? 'font-semibold' : 'text-muted-foreground'">{{ part.name }}</span>
-            </template>
-          </div>
-        </div>
-
-        <Separator class="my-6" />
-
-        <!-- Etiket ve not sola yaslı -->
-        <div class="space-y-4 text-left">
-          <p v-if="equipment.label" class="font-medium">{{ equipment.label }}</p>
-
-          <!-- Fotoğraflar: label sonrası, tıklanınca büyüt -->
-          <div v-if="sortedPhotos.length" class="flex flex-wrap gap-2">
-            <button
-              v-for="photo in sortedPhotos"
-              :key="photo.id"
-              type="button"
-              class="rounded-md border overflow-hidden hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 size-20 shrink-0"
-              @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
-              :aria-label="t('inventory.photos')"
-            >
-              <img
-                :src="getUploadedFileUrl(photo.filePath)"
-                :alt="t('inventory.photos')"
-                class="size-full object-cover"
-              />
-            </button>
-          </div>
-
-          <div v-if="equipment.note" class="space-y-2">
-            <p class="text-sm font-medium text-foreground">{{ t('inventory.equipmentNote') }}</p>
-            <p class="text-sm text-muted-foreground leading-relaxed">{{ equipment.note }}</p>
-          </div>
-        </div>
-
-        <!-- Durum ve adet: düzenli iki sütun, daha okunaklı -->
-        <div class="grid grid-cols-2 gap-3 items-stretch mt-4">
-          <div
-            class="flex items-center gap-2 rounded-lg border-2 px-3 py-2.5 min-h-[2.75rem] bg-muted/20"
-            :style="{
-              borderColor: equipment.status.color || 'var(--border)',
-            }"
-          >
-            <span
-              class="size-2.5 rounded-full shrink-0"
-              :style="{ backgroundColor: equipment.status.color || 'var(--muted-foreground)' }"
-            />
-            <span
-              class="text-sm font-medium"
-              :style="{ color: equipment.status.color || 'var(--foreground)' }"
-            >
-              {{ equipment.status.name }}
-            </span>
-          </div>
-          <div class="flex items-center justify-end rounded-lg border-2 bg-muted/20 px-3 py-2.5 min-h-[2.75rem]">
-            <span class="text-sm font-medium text-foreground">
-              {{ equipment.quantity ?? 1 }} {{ t('inventory.quantity') }}
-            </span>
-          </div>
-        </div>
-
-        <!-- Özellikler: kart görünümü, max 2 per row -->
-        <template v-if="propertiesInRows.length">
-          <div class="mt-4 rounded-lg border bg-muted/20 p-3 space-y-2">
-            <template v-for="(row, rowIndex) in propertiesInRows" :key="rowIndex">
-              <div class="grid grid-cols-2 gap-3">
-                <div
-                  v-for="pv in row"
-                  :key="pv.id"
-                  class="flex items-baseline gap-2 min-w-0 rounded-md bg-background px-2.5 py-1.5 border"
-                >
-                  <span class="text-xs font-medium text-muted-foreground shrink-0">{{ pv.propertyDefinition.name }}:</span>
-                  <span class="text-sm truncate">{{ formatPropertyValue(pv.value, pv.propertyDefinition.type) }}</span>
-                </div>
-              </div>
-            </template>
-          </div>
-        </template>
-
-        <!-- İlişkili ekipmanlar: sadece varsa ayraç + panel -->
-        <template v-if="hasRelations && equipment.id">
-          <Separator class="my-6" />
-          <EquipmentRelationsPanel
-            :equipment-id="equipment.id"
-            :owner-type="equipment.ownerType"
-            :owner-id="(equipment.ownerType === 'operator' ? equipment.operatorId : equipment.branchId) || ''"
-            :relations-as-source="equipment.relationsAsSource"
-            :relations-as-target="equipment.relationsAsTarget"
-            :can-edit="false"
-            @updated="handleRelationsUpdated"
-            @open-detail="handleRelatedOpen"
-          />
-        </template>
-      </template>
-    </SheetContent>
-    <!-- Fotoğraf büyütme: sheet (z-[900]) üstünde görünsün diye z-[950] overlay -->
-    <Teleport to="body">
-      <div
-        v-if="enlargedPhotoUrl"
-        ref="photoOverlayRef"
-        tabindex="-1"
-        class="fixed inset-0 z-[950] flex items-center justify-center bg-black/80 p-4 outline-none"
-        role="dialog"
-        :aria-label="t('inventory.photos')"
-        @click.self="enlargedPhotoUrl = null"
-        @keydown.escape="enlargedPhotoUrl = null"
-      >
-        <IconButton
-          :label="t('common.close')"
-          size="icon"
-          class="absolute right-4 top-4 text-white hover:bg-white/20 hover:text-white"
-          @click="enlargedPhotoUrl = null"
-        >
-          <X class="size-5" />
-        </IconButton>
-        <img
-          :src="enlargedPhotoUrl"
-          :alt="t('inventory.photos')"
-          class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-md"
-          @click.stop
-        />
+  <DetailSheet
+    :open="open"
+    :title="sheetTitle"
+    :description="sheetDescription"
+    body-class="space-y-0"
+    @update:open="handleClose"
+  >
+    <template v-if="isLoading">
+      <div class="flex items-center justify-center py-20">
+        <Loader2 class="size-6 animate-spin text-muted-foreground" />
       </div>
-    </Teleport>
-  </Sheet>
+    </template>
+
+    <template v-else-if="equipment">
+      <div class="pb-6 flex flex-col items-center">
+        <!-- Category photo: small, circular -->
+        <div v-if="categoryPhotoUrl" class="flex justify-center mb-4">
+          <div class="size-14 sm:size-16 rounded-full overflow-hidden border shrink-0">
+            <img
+              :src="categoryPhotoUrl"
+              :alt="categoryPath"
+              class="size-full object-cover"
+            />
+          </div>
+        </div>
+
+        <!-- Breadcrumb: parent -> parent -> **category** (centered) -->
+        <div class="flex flex-wrap items-center justify-center gap-1 text-sm mb-6">
+          <template v-for="(part, index) in categoryBreadcrumbParts" :key="index">
+            <span v-if="index > 0" class="text-muted-foreground">→</span>
+            <span :class="part.isLast ? 'font-semibold' : 'text-muted-foreground'">{{ part.name }}</span>
+          </template>
+        </div>
+      </div>
+
+      <Separator class="my-6" />
+
+      <!-- Etiket ve not sola yaslı -->
+      <div class="space-y-4 text-left">
+        <p v-if="equipment.label" class="font-medium">{{ equipment.label }}</p>
+
+        <!-- Fotoğraflar: label sonrası, tıklanınca büyüt -->
+        <div v-if="sortedPhotos.length" class="flex flex-wrap gap-2">
+          <button
+            v-for="photo in sortedPhotos"
+            :key="photo.id"
+            type="button"
+            class="rounded-md border overflow-hidden hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 size-20 shrink-0"
+            @click="enlargedPhotoUrl = getUploadedFileUrl(photo.filePath)"
+            :aria-label="t('inventory.photos')"
+          >
+            <img
+              :src="getUploadedFileUrl(photo.filePath)"
+              :alt="t('inventory.photos')"
+              class="size-full object-cover"
+            />
+          </button>
+        </div>
+
+        <div v-if="equipment.note" class="space-y-2">
+          <p class="text-sm font-medium text-foreground">{{ t('inventory.equipmentNote') }}</p>
+          <p class="text-sm text-muted-foreground leading-relaxed">{{ equipment.note }}</p>
+        </div>
+      </div>
+
+      <!-- Durum ve adet: düzenli iki sütun, daha okunaklı -->
+      <div class="grid grid-cols-2 gap-3 items-stretch mt-4">
+        <div
+          class="flex items-center gap-2 rounded-lg border-2 px-3 py-2.5 min-h-[2.75rem] bg-muted/20"
+          :style="{
+            borderColor: equipment.status.color || 'var(--border)',
+          }"
+        >
+          <span
+            class="size-2.5 rounded-full shrink-0"
+            :style="{ backgroundColor: equipment.status.color || 'var(--muted-foreground)' }"
+          />
+          <span
+            class="text-sm font-medium"
+            :style="{ color: equipment.status.color || 'var(--foreground)' }"
+          >
+            {{ equipment.status.name }}
+          </span>
+        </div>
+        <div class="flex items-center justify-end rounded-lg border-2 bg-muted/20 px-3 py-2.5 min-h-[2.75rem]">
+          <span class="text-sm font-medium text-foreground">
+            {{ equipment.quantity ?? 1 }} {{ t('inventory.quantity') }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Özellikler: kart görünümü, max 2 per row -->
+      <template v-if="propertiesInRows.length">
+        <div class="mt-4 rounded-lg border bg-muted/20 p-3 space-y-2">
+          <template v-for="(row, rowIndex) in propertiesInRows" :key="rowIndex">
+            <div class="grid grid-cols-2 gap-3">
+              <div
+                v-for="pv in row"
+                :key="pv.id"
+                class="flex items-baseline gap-2 min-w-0 rounded-md bg-background px-2.5 py-1.5 border"
+              >
+                <span class="text-xs font-medium text-muted-foreground shrink-0">{{ pv.propertyDefinition.name }}:</span>
+                <span class="text-sm truncate">{{ formatPropertyValue(pv.value, pv.propertyDefinition.type) }}</span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- İlişkili ekipmanlar: sadece varsa ayraç + panel -->
+      <template v-if="hasRelations && equipment.id">
+        <Separator class="my-6" />
+        <EquipmentRelationsPanel
+          :equipment-id="equipment.id"
+          :owner-type="equipment.ownerType"
+          :owner-id="(equipment.ownerType === 'operator' ? equipment.operatorId : equipment.branchId) || ''"
+          :relations-as-source="equipment.relationsAsSource"
+          :relations-as-target="equipment.relationsAsTarget"
+          :can-edit="false"
+          @updated="handleRelationsUpdated"
+          @open-detail="handleRelatedOpen"
+        />
+      </template>
+    </template>
+  </DetailSheet>
+  <!-- Fotoğraf büyütme: sheet (z-[900]) üstünde görünsün diye z-[950] overlay -->
+  <Teleport to="body">
+    <div
+      v-if="enlargedPhotoUrl"
+      ref="photoOverlayRef"
+      tabindex="-1"
+      class="fixed inset-0 z-[950] flex items-center justify-center bg-black/80 p-4 outline-none"
+      role="dialog"
+      :aria-label="t('inventory.photos')"
+      @click.self="enlargedPhotoUrl = null"
+      @keydown.escape="enlargedPhotoUrl = null"
+    >
+      <IconButton
+        :label="t('common.close')"
+        size="icon"
+        class="absolute right-4 top-4 text-white hover:bg-white/20 hover:text-white"
+        @click="enlargedPhotoUrl = null"
+      >
+        <X class="size-5" />
+      </IconButton>
+      <img
+        :src="enlargedPhotoUrl"
+        :alt="t('inventory.photos')"
+        class="max-h-[85vh] max-w-full w-auto object-contain rounded-md shadow-md"
+        @click.stop
+      />
+    </div>
+  </Teleport>
 </template>

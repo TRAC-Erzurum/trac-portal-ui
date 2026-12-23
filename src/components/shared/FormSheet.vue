@@ -61,9 +61,14 @@ const emit = defineEmits<{
   cancel: []
 }>()
 
-defineSlots<{
+const slots = defineSlots<{
   /** Form fields */
   default?: () => unknown
+  /**
+   * Actions next to the title, left of the close button, e.g. a "⋯" `ActionMenu` that holds
+   * delete (D11). Omit for a plain header.
+   */
+  'header-actions'?: () => unknown
   /**
    * Replaces the footer buttons; they are placed in `SheetFooter`, which sizes direct `Button`
    * children. A `type="submit"` button in it still submits the form.
@@ -91,7 +96,16 @@ function cancel() {
       :size="props.size"
       :class="props.class"
     >
-      <SheetHeader>
+      <SheetHeader v-if="slots['header-actions']" class="flex-row items-start gap-2">
+        <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+          <SheetTitle>{{ props.title }}</SheetTitle>
+          <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
+        </div>
+        <div class="-mt-1 shrink-0">
+          <slot name="header-actions" />
+        </div>
+      </SheetHeader>
+      <SheetHeader v-else>
         <SheetTitle>{{ props.title }}</SheetTitle>
         <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
       </SheetHeader>
