@@ -42,7 +42,7 @@ const detailLink = computed(() => `/disasters/${props.disaster.id}`)
       </div>
     </div>
     <div class="mt-auto flex items-center justify-end gap-2 pt-2 border-t border-border/30">
-      <Button as-child variant="ghost" size="sm" class="h-7 px-2 text-3xs">
+      <Button as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
         <RouterLink :to="detailLink">
           <ChevronRight class="h-3.5 w-3.5" />
           {{ t('common.detail') }}

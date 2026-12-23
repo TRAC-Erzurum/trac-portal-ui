@@ -1460,6 +1460,8 @@
     "saving": "Kaydediliyor...",
     "cancel": "İptal",
     "close": "Kapat",
+    "expand": "Genişlet",
+    "collapse": "Daralt",
     "delete": "Sil",
     "detail": "Detay",
     "edit": "Düzenle",

@@ -12,6 +12,8 @@ import {
   Minus,
   Quote,
 } from 'lucide-vue-next'
+import IconButton from '@/components/shared/IconButton.vue'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Label } from '@/components/ui/label'
 import {
   applyHeadingToFirstLine,
@@ -47,8 +49,6 @@ const previewHtml = computed(() => renderFeedbackMarkdown(props.modelValue))
 
 const isEmptyPreview = computed(() => !props.modelValue.trim())
 
-const toolBtnClass =
-  'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background disabled:pointer-events-none disabled:opacity-50'
 
 function focusTextarea(start: number, end: number) {
   nextTick(() => {
@@ -142,44 +142,15 @@ const hasFooter = computed(() => !!slots.footer)
       <div
         class="flex shrink-0 flex-col gap-2 border-b border-border px-2 py-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
       >
-        <div
-          class="flex items-stretch gap-0"
-          role="tablist"
+        <SegmentedControl
+          v-model="panel"
+          :options="[
+            { value: 'write', label: t('feedback.markdownWrite') },
+            { value: 'preview', label: t('feedback.markdownPreview') },
+          ]"
           :aria-label="t('feedback.markdownTabsAria')"
-        >
-          <button
-            :id="`${inputId}-tab-write`"
-            type="button"
-            role="tab"
-            :aria-selected="panel === 'write'"
-            :aria-controls="`${inputId}-panel-write`"
-            :class="cn(
-              'border-b-2 px-2.5 py-1.5 text-sm font-medium transition-colors -mb-px',
-              panel === 'write'
-                ? 'border-primary text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )"
-            @click="panel = 'write'"
-          >
-            {{ t('feedback.markdownWrite') }}
-          </button>
-          <button
-            :id="`${inputId}-tab-preview`"
-            type="button"
-            role="tab"
-            :aria-selected="panel === 'preview'"
-            :aria-controls="`${inputId}-panel-preview`"
-            :class="cn(
-              'border-b-2 px-2.5 py-1.5 text-sm font-medium transition-colors -mb-px',
-              panel === 'preview'
-                ? 'border-primary text-foreground'
-                : 'border-transparent text-muted-foreground hover:text-foreground',
-            )"
-            @click="panel = 'preview'"
-          >
-            {{ t('feedback.markdownPreview') }}
-          </button>
-        </div>
+          class="h-8 w-auto"
+        />
 
         <div
           v-show="panel === 'write'"
@@ -187,93 +158,66 @@ const hasFooter = computed(() => !!slots.footer)
           :aria-label="t('feedback.toolbarAria')"
           class="-mx-1 flex max-w-full flex-nowrap items-center justify-end gap-px overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible"
         >
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarHeading')"
-            :aria-label="t('feedback.toolbarHeading')"
+          <IconButton
+            :label="t('feedback.toolbarHeading')"
             @click="onToolbar(doHeading)"
           >
             <Heading2 class="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarBold')"
-            :aria-label="t('feedback.toolbarBold')"
+          </IconButton>
+          <IconButton
+            :label="t('feedback.toolbarBold')"
             @click="onToolbar(() => doWrap('**', '**'))"
           >
             <Bold class="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarItalic')"
-            :aria-label="t('feedback.toolbarItalic')"
+          </IconButton>
+          <IconButton
+            :label="t('feedback.toolbarItalic')"
             @click="onToolbar(() => doWrap('*', '*'))"
           >
             <Italic class="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarQuote')"
-            :aria-label="t('feedback.toolbarQuote')"
+          </IconButton>
+          <IconButton
+            :label="t('feedback.toolbarQuote')"
             @click="onToolbar(() => doBlock(quoteLines))"
           >
             <Quote class="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarCode')"
-            :aria-label="t('feedback.toolbarCode')"
+          </IconButton>
+          <IconButton
+            :label="t('feedback.toolbarCode')"
             @click="onToolbar(() => doWrap('`', '`'))"
           >
             <Code class="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarLink')"
-            :aria-label="t('feedback.toolbarLink')"
+          </IconButton>
+          <IconButton
+            :label="t('feedback.toolbarLink')"
             @click="onToolbar(doLink)"
           >
             <Link2 class="h-3.5 w-3.5" />
-          </button>
+          </IconButton>
 
           <span class="mx-0.5 hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
 
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarBulletList')"
-            :aria-label="t('feedback.toolbarBulletList')"
+          <IconButton
+            :label="t('feedback.toolbarBulletList')"
             @click="onToolbar(() => doBlock(bulletListLines))"
           >
             <List class="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarNumberedList')"
-            :aria-label="t('feedback.toolbarNumberedList')"
+          </IconButton>
+          <IconButton
+            :label="t('feedback.toolbarNumberedList')"
             @click="onToolbar(() => doBlock(numberedListLines))"
           >
             <ListOrdered class="h-3.5 w-3.5" />
-          </button>
+          </IconButton>
 
           <span class="mx-0.5 hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden="true" />
 
-          <button
-            type="button"
-            :class="toolBtnClass"
-            :title="t('feedback.toolbarDivider')"
-            :aria-label="t('feedback.toolbarDivider')"
+          <IconButton
+            :label="t('feedback.toolbarDivider')"
             @click="onToolbar(doHorizontalRule)"
           >
             <Minus class="h-3.5 w-3.5" />
-          </button>
+          </IconButton>
         </div>
       </div>
 
@@ -281,8 +225,6 @@ const hasFooter = computed(() => !!slots.footer)
         <div
           v-show="panel === 'write'"
           :id="`${inputId}-panel-write`"
-          role="tabpanel"
-          :aria-labelledby="`${inputId}-tab-write`"
           class="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
           <textarea
@@ -302,8 +244,8 @@ const hasFooter = computed(() => !!slots.footer)
         <div
           v-show="panel === 'preview'"
           :id="`${inputId}-panel-preview`"
-          role="tabpanel"
-          :aria-labelledby="`${inputId}-tab-preview`"
+          role="region"
+          :aria-label="t('feedback.markdownPreview')"
           :class="cn(
             'feedback-md-preview min-h-[140px] sm:min-h-[200px] max-h-[min(50vh,420px)] flex-1 overflow-y-auto px-3 py-3 text-sm',
           )"

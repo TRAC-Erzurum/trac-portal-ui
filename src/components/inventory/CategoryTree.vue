@@ -3,8 +3,7 @@ import type { Ref } from 'vue'
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, ChevronRight, Edit, FolderOpen, Trash2 } from 'lucide-vue-next'
-import { StatusBadge } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { IconButton, StatusBadge } from '@/components/shared'
 import { getUploadedFileUrl } from '@/composables'
 
 interface CategoryProperty {
@@ -92,14 +91,15 @@ function getCategoryPhotoUrl(category: Category): string | null {
         :class="{ 'cursor-pointer': category.children?.length }"
         @click="handleRowClick(category)"
       >
-        <button
+        <IconButton
           v-if="category.children && category.children.length > 0"
-          class="p-0.5 rounded hover:bg-accent"
-          :aria-label="isExpanded(category.id) ? t('common.close') : t('common.detail')"
+          :label="isExpanded(category.id) ? t('common.collapse') : t('common.expand')"
+          size="icon-xs"
+          :aria-expanded="isExpanded(category.id)"
         >
           <ChevronDown v-if="isExpanded(category.id)" class="h-4 w-4 text-muted-foreground" />
           <ChevronRight v-else class="h-4 w-4 text-muted-foreground" />
-        </button>
+        </IconButton>
         <div v-else class="w-5" />
 
         <img
@@ -128,24 +128,12 @@ function getCategoryPhotoUrl(category: Category): string | null {
         </span>
 
         <div class="flex items-center gap-1 shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            class="h-7 w-7 p-0"
-            @click.stop="emit('edit', category)"
-            :aria-label="t('inventory.editCategory')"
-          >
-            <Edit class="h-3 w-3" />
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            class="h-7 w-7 p-0 trac-btn-destructive-outlined"
-            @click.stop="emit('delete', category)"
-            :aria-label="t('inventory.deleteCategory')"
-          >
-            <Trash2 class="h-3 w-3" />
-          </Button>
+          <IconButton :label="t('inventory.editCategory')" @click.stop="emit('edit', category)">
+            <Edit class="h-4 w-4" />
+          </IconButton>
+          <IconButton :label="t('inventory.deleteCategory')" variant="destructive" @click.stop="emit('delete', category)">
+            <Trash2 class="h-4 w-4" />
+          </IconButton>
         </div>
       </div>
 

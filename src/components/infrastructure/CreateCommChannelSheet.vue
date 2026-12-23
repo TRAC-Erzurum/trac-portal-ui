@@ -190,12 +190,14 @@ async function handleSubmit() {
       :frequency-input-attrs="{ type: 'number', step: '0.0001' }"
     >
       <template #type>
-        <FormField group required :label="t('communicationChannels.type')" class="space-y-3">
-          <div class="grid grid-cols-2 gap-2">
+        <FormField v-slot="{ labelId }" group required :label="t('communicationChannels.type')" class="space-y-3">
+          <div class="grid grid-cols-2 gap-2" role="radiogroup" :aria-labelledby="labelId">
             <button
               v-for="opt in CHANNEL_TYPE_OPTIONS"
               :key="opt.value"
               type="button"
+              role="radio"
+              :aria-checked="type === opt.value"
               class="flex items-center gap-3 rounded-lg border-2 p-3 text-left transition-all"
               :class="type === opt.value ? opt.activeClass : 'border-border hover:border-muted-foreground/50'"
               @click="type = opt.value"

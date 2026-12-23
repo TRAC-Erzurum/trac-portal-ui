@@ -21,7 +21,6 @@ import {
 } from '@/stores/feedback'
 import { useAppVersion } from '@/composables'
 import { api } from '@/lib/api'
-import { cn } from '@/lib/utils'
 import type { FeedbackSubmitResponse } from '@/types/feedback'
 
 const { t } = useI18n()
@@ -137,12 +136,7 @@ async function submit() {
               type="button"
               role="radio"
               :aria-checked="feedbackStore.category === item.value"
-              :class="cn(
-                'flex items-start gap-2 rounded-lg border p-3 text-left transition-colors',
-                feedbackStore.category === item.value
-                  ? 'border-primary bg-primary/5'
-                  : 'border-border hover:bg-muted/40',
-              )"
+              class="flex items-start gap-2 rounded-lg border border-border p-3 text-left transition-colors hover:bg-muted/40 aria-checked:border-primary aria-checked:bg-primary/5 aria-checked:hover:bg-primary/5"
               @click="feedbackStore.category = item.value"
             >
               <component :is="item.icon" class="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />

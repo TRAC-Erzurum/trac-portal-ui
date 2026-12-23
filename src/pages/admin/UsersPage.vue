@@ -5,8 +5,7 @@ import { toast } from 'vue-sonner'
 import { Key } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
-import { EmptyState, FilterBar, LoadMoreButton, SearchInput, StatusBadge } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import { EmptyState, FilterBar, IconButton, LoadMoreButton, SearchInput, StatusBadge } from '@/components/shared'
 import {
   Select,
   SelectContent,
@@ -179,16 +178,12 @@ onMounted(() => {
             <p class="font-medium truncate">{{ user.fullName || user.email }}</p>
             <p class="text-sm text-muted-foreground truncate">{{ user.email }}</p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            class="shrink-0"
-            :title="t('admin.resetPassword')"
-            :aria-label="t('admin.resetPassword')"
+          <IconButton
+            :label="t('admin.resetPassword')"
             @click="openResetPassword(user)"
           >
             <Key class="h-4 w-4" />
-          </Button>
+          </IconButton>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

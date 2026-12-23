@@ -16,7 +16,7 @@ import {
   Square,
   Trash2,
 } from 'lucide-vue-next'
-import { ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
+import { ConfirmDialog, EmptyState, IconButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -293,15 +293,12 @@ const branchCallSign = computed(
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger as-child>
-          <Button
-            variant="outline"
-            size="sm"
+          <IconButton
+            :label="t('common.moreActions')"
             class="trac-page-action-btn"
-            :aria-label="t('common.moreActions')"
-            :title="t('common.moreActions')"
           >
             <MoreHorizontal class="h-3.5 w-3.5" aria-hidden="true" />
-          </Button>
+          </IconButton>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem v-if="status === 'active'" class="gap-2 cursor-pointer" @select="openAction('pause')">

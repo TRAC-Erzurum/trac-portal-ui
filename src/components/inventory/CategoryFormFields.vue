@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Edit, ImagePlus, Plus, Settings2, Trash2, X } from 'lucide-vue-next'
 import CategoryPropertyEditor from '@/components/inventory/CategoryPropertyEditor.vue'
 import { NO_PARENT_VALUE, type CategoryPropertyDraft } from '@/components/inventory/useCategoryForm'
-import { EmptyState, FormField, SectionHeader, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, IconButton, SectionHeader, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -159,26 +159,18 @@ function handlePhotoChange(event: Event) {
               </div>
             </div>
             <div class="flex items-center gap-1 ml-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                class="h-7 w-7 p-0"
-                :aria-label="t('inventory.editProperty')"
+              <IconButton
+                :label="t('inventory.editProperty')"
                 @click="editingPropertyKey = getPropertyKey(prop)"
               >
                 <Edit class="h-3 w-3" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                class="h-7 w-7 p-0"
-                :aria-label="t('inventory.deleteProperty')"
+              </IconButton>
+              <IconButton
+                :label="t('inventory.deleteProperty')"
                 @click="handlePropertyDelete(getPropertyKey(prop))"
               >
                 <Trash2 class="h-3 w-3" />
-              </Button>
+              </IconButton>
             </div>
           </div>
         </div>
@@ -197,16 +189,14 @@ function handlePhotoChange(event: Event) {
     <FormField :label="t('inventory.categoryPhoto')" group>
       <div v-if="photoUrl" class="relative w-32 h-32">
         <img :src="photoUrl" alt="" class="w-32 h-32 rounded-md object-cover border border-border" />
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="absolute -top-2 -right-2 h-6 w-6 p-0 rounded-full"
-          :aria-label="t('common.delete')"
+        <IconButton
+          :label="t('common.delete')"
+          size="icon-xs"
+          class="absolute -top-2 -right-2 rounded-full"
           @click="emit('photo-removed')"
         >
           <X class="h-3 w-3" />
-        </Button>
+        </IconButton>
       </div>
       <label
         v-else

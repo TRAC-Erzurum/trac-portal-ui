@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { ChevronRight, Edit, EyeOff, Trash2, User } from 'lucide-vue-next'
-import { StatusBadge } from '@/components/shared'
+import { ActionMenu, type ActionMenuItem, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { getUploadedFileUrl } from '@/composables'
 
@@ -40,6 +40,16 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+const cardActions = computed<ActionMenuItem[]>(() => {
+  const detail: ActionMenuItem = { key: 'detail', label: t('common.detail'), icon: ChevronRight, onSelect: () => emit('click', props.id) }
+  if (!props.showActions) return [detail]
+  return [
+    { key: 'edit', label: t('common.edit'), icon: Edit, onSelect: () => emit('edit', props.id) },
+    detail,
+    { key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: () => emit('delete', props.id) },
+  ]
+})
 const router = useRouter()
 
 function goToOperator() {
@@ -153,37 +163,7 @@ const categoryPathParts = computed(() => {
           <span class="font-mono font-medium">{{ ownerCallSign }}</span>
         </span>
       </div>
-      <div class="flex items-center shrink-0 gap-1">
-      <Button
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-3xs"
-        @click.stop="emit('click', id)"
-      >
-        <ChevronRight class="h-3.5 w-3.5" />
-        {{ t('common.detail') }}
-      </Button>
-      <Button
-        v-if="showActions"
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-3xs"
-        @click.stop="emit('edit', id)"
-      >
-        <Edit class="h-3.5 w-3.5" />
-        {{ t('common.edit') }}
-      </Button>
-      <Button
-        v-if="showActions"
-        variant="outline"
-        size="sm"
-        class="h-7 px-2 text-3xs trac-btn-destructive-outlined"
-        @click.stop="emit('delete', id)"
-      >
-        <Trash2 class="h-3.5 w-3.5" />
-        {{ t('common.delete') }}
-      </Button>
-      </div>
+      <ActionMenu :actions="cardActions" @click.stop />
     </div>
   </div>
 </template>

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Copy, KeyRound, Plus, Power } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, FormField, FormSheet, StatusBadge } from '@/components/shared'
+import { EmptyState, FormField, FormSheet, IconButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -266,18 +266,18 @@ onMounted(fetchClients)
             <p class="text-muted-foreground">{{ t('oidc.clients.clientId') }}</p>
             <div class="flex items-start gap-2">
               <p class="font-mono break-all select-all flex-1 min-w-0">{{ revealed.client.clientId }}</p>
-              <Button variant="outline" size="sm" :aria-label="t('oidc.clients.copy')" @click="copy(revealed.client.clientId)">
+              <IconButton :label="t('oidc.clients.copy')" @click="copy(revealed.client.clientId)">
                 <Copy class="h-4 w-4" />
-              </Button>
+              </IconButton>
             </div>
           </div>
           <div class="space-y-1">
             <p class="text-muted-foreground">{{ t('oidc.clients.clientSecret') }}</p>
             <div class="flex items-start gap-2">
               <p class="font-mono break-all select-all flex-1 min-w-0">{{ revealed.clientSecret }}</p>
-              <Button variant="outline" size="sm" :aria-label="t('oidc.clients.copy')" @click="copy(revealed.clientSecret)">
+              <IconButton :label="t('oidc.clients.copy')" @click="copy(revealed.clientSecret)">
                 <Copy class="h-4 w-4" />
-              </Button>
+              </IconButton>
             </div>
           </div>
         </div>

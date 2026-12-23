@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Check, RefreshCw, RotateCcw, X } from 'lucide-vue-next'
+import { RefreshCw, RotateCcw } from 'lucide-vue-next'
 import { EmptyState, FormField, LoadMoreButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -278,12 +278,10 @@ function statusLabel(item: PublicationHistoryItem): string {
 
           <div class="trac-sheet-actions">
             <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
-              <X class="h-4 w-4" />
               {{ t('common.cancel') }}
             </Button>
-            <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="isSaving">
-              <Check class="h-4 w-4" />
-              {{ isSaving ? t('common.loading') : t('common.save') }}
+            <Button type="submit" variant="default" class="trac-sheet-btn" :loading="isSaving">
+              {{ t('common.save') }}
             </Button>
           </div>
         </form>
