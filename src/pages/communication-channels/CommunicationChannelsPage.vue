@@ -2,11 +2,20 @@
 import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { ChevronDown, TowerControl } from 'lucide-vue-next'
+import { TowerControl } from 'lucide-vue-next'
 import EditCommChannelSheet from '@/components/infrastructure/EditCommChannelSheet.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import PublicPageLayout from '@/components/layout/PublicPageLayout.vue'
-import { CommunicationChannelCard, CommunicationChannelCardSkeleton, SearchInput } from '@/components/shared'
+import {
+  AlertBanner,
+  CommunicationChannelCard,
+  CommunicationChannelCardSkeleton,
+  ConfirmDialog,
+  EmptyState,
+  FilterBar,
+  LoadMoreButton,
+  SearchInput,
+} from '@/components/shared'
 import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
@@ -313,52 +322,48 @@ fetchChannels()
       <h1 class="text-2xl lg:text-3xl font-bold mb-4">
         {{ t('nav.communicationChannels').toLocaleUpperCase(locale) }}
       </h1>
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:w-1/2 lg:min-w-0 flex flex-col gap-2">
+      <FilterBar class="lg:w-1/2">
+        <template #search>
           <SearchInput
             v-model="searchQuery"
             :placeholder="t('communicationChannels.searchPlaceholder')"
           />
-          <div class="flex flex-wrap items-center gap-2">
-            <Select v-model="typeFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="opt in typeOptions"
-                  :key="opt.value"
-                  :value="opt.value"
-                >
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Select v-model="cityFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="option in cityOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Select v-model="districtFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="option in districtOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div class="trac-top-actions">
-        </div>
-      </div>
+        </template>
+        <Select v-model="typeFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="opt in typeOptions"
+              :key="opt.value"
+              :value="opt.value"
+            >
+              {{ opt.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="cityFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in cityOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="districtFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in districtOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FilterBar>
 
       <Separator />
 
@@ -366,10 +371,7 @@ fetchChannels()
         <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" />
       </div>
 
-      <div v-else-if="filteredChannels.length === 0" class="py-4 text-center">
-        <TowerControl class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-        <p class="text-sm text-muted-foreground">{{ t('communicationChannels.noInfrastructure') }}</p>
-      </div>
+      <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <CommunicationChannelCard
@@ -386,15 +388,7 @@ fetchChannels()
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
         <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <Button
-            variant="outline"
-            class="trac-load-more-btn"
-            :disabled="isLoadingMore"
-            @click="loadMore"
-          >
-            <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-            {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-          </Button>
+          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
         </div>
       </div>
     </div>
@@ -421,52 +415,48 @@ fetchChannels()
 
   <AppLayout v-else :title="t('nav.communicationChannels').toLocaleUpperCase(locale)">
     <div class="space-y-4">
-      <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-        <div class="w-full lg:w-1/2 lg:min-w-0 flex flex-col gap-2">
+      <FilterBar class="lg:w-1/2">
+        <template #search>
           <SearchInput
             v-model="searchQuery"
             :placeholder="t('communicationChannels.searchPlaceholder')"
           />
-          <div class="flex flex-wrap items-center gap-2">
-            <Select v-model="typeFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="opt in typeOptions"
-                  :key="opt.value"
-                  :value="opt.value"
-                >
-                  {{ opt.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Select v-model="cityFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="option in cityOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-            <Select v-model="districtFilter">
-              <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem v-for="option in districtOptions" :key="option.value" :value="option.value">
-                  {{ option.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
-        <div class="trac-top-actions">
-        </div>
-      </div>
+        </template>
+        <Select v-model="typeFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="opt in typeOptions"
+              :key="opt.value"
+              :value="opt.value"
+            >
+              {{ opt.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="cityFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in cityOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+        <Select v-model="districtFilter">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="option in districtOptions" :key="option.value" :value="option.value">
+              {{ option.label }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FilterBar>
 
       <Separator />
 
@@ -474,10 +464,7 @@ fetchChannels()
         <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" />
       </div>
 
-      <div v-else-if="filteredChannels.length === 0" class="py-4 text-center">
-        <TowerControl class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-        <p class="text-sm text-muted-foreground">{{ t('communicationChannels.noInfrastructure') }}</p>
-      </div>
+      <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
 
       <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <CommunicationChannelCard
@@ -497,15 +484,7 @@ fetchChannels()
           {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
         </p>
         <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <Button
-            variant="outline"
-            class="trac-load-more-btn"
-            :disabled="isLoadingMore"
-            @click="loadMore"
-          >
-            <ChevronDown v-if="!isLoadingMore" class="h-4 w-4 mr-2" />
-            {{ isLoadingMore ? t('common.loading') : t('common.loadMore') }}
-          </Button>
+          <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
         </div>
       </div>
     </div>
@@ -527,7 +506,7 @@ fetchChannels()
             <div v-if="isLoadingActiveNets" class="py-2">{{ t('common.loading') }}</div>
             <div v-else>
               <p>{{ t('communicationChannels.deleteConfirmDescription') }}</p>
-              <p v-if="activeNetsCount > 0" class="mt-2 text-amber-600 dark:text-amber-500 font-medium">
+              <p v-if="activeNetsCount > 0" class="mt-2 text-warning-strong font-medium">
                 {{ t('communicationChannels.cannotDeleteWithActiveNets', { count: activeNetsCount }) }}
               </p>
             </div>
@@ -550,35 +529,21 @@ fetchChannels()
       </DialogContent>
     </Dialog>
 
-    <Dialog :open="showDeactivateDialog" @update:open="showDeactivateDialog = $event">
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>{{ t('communicationChannels.deactivateConfirmTitle') }}</DialogTitle>
-          <DialogDescription>
-            <div v-if="isLoadingActiveNets" class="py-2">{{ t('common.loading') }}</div>
-            <div v-else>
-              <p>{{ t('communicationChannels.deactivateConfirmDescription') }}</p>
-              <p v-if="activeNetsCount > 0" class="mt-2 text-amber-600 dark:text-amber-500 font-medium">
-                {{ t('communicationChannels.activeNetsWarning', { count: activeNetsCount }) }}
-              </p>
-            </div>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogFooter>
-          <Button variant="outline" @click="showDeactivateDialog = false" :disabled="isDeactivating">
-            {{ t('common.cancel') }}
-          </Button>
-          <Button
-            variant="outline"
-            @click="confirmDeactivateChannel"
-            :disabled="isDeactivating"
-            class="text-amber-600 hover:text-amber-700"
-          >
-            {{ isDeactivating ? t('common.saving') : t('communicationChannels.deactivate') }}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <ConfirmDialog
+      v-model:open="showDeactivateDialog"
+      :title="t('communicationChannels.deactivateConfirmTitle')"
+      :description="isLoadingActiveNets ? t('common.loading') : t('communicationChannels.deactivateConfirmDescription')"
+      :confirm-label="t('communicationChannels.deactivate')"
+      :loading="isDeactivating"
+      @confirm="confirmDeactivateChannel"
+    >
+      <AlertBanner
+        v-if="!isLoadingActiveNets && activeNetsCount > 0"
+        tone="warning"
+        size="sm"
+        :message="t('communicationChannels.activeNetsWarning', { count: activeNetsCount })"
+      />
+    </ConfirmDialog>
 
     <Dialog :open="showTutorialDialog" @update:open="showTutorialDialog = $event">
       <DialogContent class="sm:max-w-2xl max-h-[80vh] overflow-y-auto">

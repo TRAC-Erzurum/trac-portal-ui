@@ -3,13 +3,12 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Building2, ChevronDown, Loader2, Package, Plus, Trash2, Users, X } from 'lucide-vue-next'
+import { Building2, Package, Plus, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { SearchInput } from '@/components/shared'
+import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, SearchInput, SectionHeader } from '@/components/shared'
 import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
 import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
@@ -366,47 +365,42 @@ onMounted(() => {
     <div class="space-y-4">
       <!-- Branch Equipment Section -->
       <section>
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-          <Building2 class="h-4 w-4" />
-          {{ t('inventory.branchInventory') }}
-        </h3>
+        <SectionHeader :icon="Building2" :title="t('inventory.branchInventory')" />
 
-        <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-          <div class="w-full lg:w-1/2 lg:min-w-0 flex flex-col gap-2">
+        <FilterBar>
+          <template #search>
             <SearchInput
               v-model="branchSearch"
               :placeholder="t('inventory.searchEquipment')"
             />
-            <div class="flex flex-wrap items-center gap-2">
-              <Select v-model="branchCategoryFilter">
-                <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                  <SelectValue :placeholder="t('inventory.allCategories')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('inventory.allCategories') }}</SelectItem>
-                  <SelectItem
-                    v-for="item in categoryOptions"
-                    :key="item.category.id"
-                    :value="item.category.id"
-                  >
-                    <span :style="{ paddingLeft: `${item.level * 12}px` }">{{ item.category.name }}</span>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <Select v-model="branchStatusFilter">
-                <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                  <SelectValue :placeholder="t('inventory.allStatuses')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('inventory.allStatuses') }}</SelectItem>
-                  <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
-                    {{ s.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-          <div class="trac-top-actions">
+          </template>
+          <Select v-model="branchCategoryFilter">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+              <SelectValue :placeholder="t('inventory.allCategories')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('inventory.allCategories') }}</SelectItem>
+              <SelectItem
+                v-for="item in categoryOptions"
+                :key="item.category.id"
+                :value="item.category.id"
+              >
+                <span :style="{ paddingLeft: `${item.level * 12}px` }">{{ item.category.name }}</span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="branchStatusFilter">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+              <SelectValue :placeholder="t('inventory.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('inventory.allStatuses') }}</SelectItem>
+              <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
+                {{ s.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <template #actions>
             <Button
               v-if="isBranchAdmin"
               variant="outline"
@@ -416,17 +410,14 @@ onMounted(() => {
               <Plus class="h-4 w-4" />
               {{ t('inventory.addEquipment') }}
             </Button>
-          </div>
-        </div>
+          </template>
+        </FilterBar>
 
         <div v-if="isLoadingBranch_" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <EquipmentCardSkeleton v-for="i in 6" :key="i" />
         </div>
 
-        <div v-else-if="branchEquipment.length === 0" class="py-8 text-center">
-          <Package class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-          <p class="text-sm text-muted-foreground">{{ t('inventory.noEquipmentYet') }}</p>
-        </div>
+        <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <EquipmentCard
@@ -450,16 +441,7 @@ onMounted(() => {
         </div>
 
         <div v-if="hasBranchMore && !isLoadingBranch_" class="pt-4">
-          <Button
-            variant="outline"
-            class="w-full lg:w-auto lg:px-8"
-            :disabled="isLoadingMoreBranch"
-            @click="loadMoreBranch"
-          >
-            <ChevronDown v-if="!isLoadingMoreBranch" class="h-4 w-4 mr-2" />
-            <Loader2 v-else class="h-4 w-4 mr-2 animate-spin" />
-            {{ isLoadingMoreBranch ? t('common.loading') : t('common.loadMore') }}
-          </Button>
+          <LoadMoreButton :loading="isLoadingMoreBranch" @load-more="loadMoreBranch" />
         </div>
       </section>
 
@@ -467,56 +449,48 @@ onMounted(() => {
 
       <!-- Member Equipment Section -->
       <section>
-        <h3 class="text-sm font-medium text-muted-foreground flex items-center gap-2 mb-4">
-          <Users class="h-4 w-4" />
-          {{ t('inventory.memberEquipment') }}
-        </h3>
+        <SectionHeader :icon="Users" :title="t('inventory.memberEquipment')" />
 
-        <div class="flex flex-col lg:flex-row lg:items-start lg:gap-4 gap-2 mb-4">
-          <div class="w-full lg:w-1/2 lg:min-w-0 flex flex-col gap-2">
+        <FilterBar class="lg:w-1/2">
+          <template #search>
             <SearchInput
               v-model="memberSearch"
               :placeholder="t('inventory.searchEquipment')"
             />
-            <div class="flex flex-wrap items-center gap-2">
-              <Select v-model="memberCategoryFilter">
-                <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                  <SelectValue :placeholder="t('inventory.allCategories')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('inventory.allCategories') }}</SelectItem>
-                  <SelectItem
-                    v-for="item in categoryOptions"
-                    :key="item.category.id"
-                    :value="item.category.id"
-                  >
-                    <span :style="{ paddingLeft: `${item.level * 12}px` }">{{ item.category.name }}</span>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-              <Select v-model="memberStatusFilter">
-                <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
-                  <SelectValue :placeholder="t('inventory.allStatuses')" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('inventory.allStatuses') }}</SelectItem>
-                  <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
-                    {{ s.name }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </div>
+          </template>
+          <Select v-model="memberCategoryFilter">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+              <SelectValue :placeholder="t('inventory.allCategories')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('inventory.allCategories') }}</SelectItem>
+              <SelectItem
+                v-for="item in categoryOptions"
+                :key="item.category.id"
+                :value="item.category.id"
+              >
+                <span :style="{ paddingLeft: `${item.level * 12}px` }">{{ item.category.name }}</span>
+              </SelectItem>
+            </SelectContent>
+          </Select>
+          <Select v-model="memberStatusFilter">
+            <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+              <SelectValue :placeholder="t('inventory.allStatuses')" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">{{ t('inventory.allStatuses') }}</SelectItem>
+              <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
+                {{ s.name }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FilterBar>
 
         <div v-if="isLoadingMember" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <EquipmentCardSkeleton v-for="i in 6" :key="i" />
         </div>
 
-        <div v-else-if="memberEquipment.length === 0" class="py-8 text-center">
-          <Package class="h-8 w-8 mx-auto text-muted-foreground/50 mb-2" />
-          <p class="text-sm text-muted-foreground">{{ t('inventory.emptyState') }}</p>
-        </div>
+        <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="t('inventory.emptyState')" />
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
           <EquipmentCard
@@ -540,16 +514,7 @@ onMounted(() => {
         </div>
 
         <div v-if="hasMemberMore && !isLoadingMember" class="pt-4 pb-16 lg:pb-0">
-          <Button
-            variant="outline"
-            class="w-full lg:w-auto lg:px-8"
-            :disabled="isLoadingMoreMember"
-            @click="loadMoreMember"
-          >
-            <ChevronDown v-if="!isLoadingMoreMember" class="h-4 w-4 mr-2" />
-            <Loader2 v-else class="h-4 w-4 mr-2 animate-spin" />
-            {{ isLoadingMoreMember ? t('common.loading') : t('common.loadMore') }}
-          </Button>
+          <LoadMoreButton :loading="isLoadingMoreMember" @load-more="loadMoreMember" />
         </div>
       </section>
 
@@ -578,31 +543,15 @@ onMounted(() => {
         @deleted="handleDeleted"
       />
 
-      <Dialog :open="showDeleteDialog" @update:open="showDeleteDialog = $event">
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{{ t('inventory.deleteEquipment') }}</DialogTitle>
-            <DialogDescription>
-              {{ deletingEquipment?.label || deletingEquipment?.category?.name }}
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" @click="showDeleteDialog = false" :disabled="isDeleting">
-              <X class="h-4 w-4 mr-2" />
-              {{ t('common.cancel') }}
-            </Button>
-            <Button
-              variant="outline"
-              @click="confirmDelete"
-              :disabled="isDeleting"
-              class="trac-btn-destructive-outlined"
-            >
-              <Trash2 class="h-4 w-4 mr-2" />
-              {{ isDeleting ? t('common.loading') : t('common.delete') }}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <ConfirmDialog
+        v-model:open="showDeleteDialog"
+        :title="t('inventory.deleteEquipment')"
+        :description="deletingEquipment?.label || deletingEquipment?.category?.name"
+        :confirm-label="t('common.delete')"
+        destructive
+        :loading="isDeleting"
+        @confirm="confirmDelete"
+      />
     </div>
   </AppLayout>
 </template>
