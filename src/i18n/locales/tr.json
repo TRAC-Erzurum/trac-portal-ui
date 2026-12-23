@@ -2023,7 +2023,7 @@
       "secretWarning": "Bu parola yalnızca bir kez gösterilir ve tekrar görüntülenemez. Kaybederseniz yenilemeniz gerekir.",
       "copy": "Kopyala",
       "copied": "Kopyalandı",
-      "done": "Kaydettim",
+      "copiedClose": "Kopyaladım, kapat",
       "discoveryUrl": "Keşif adresi",
       "rotateKey": "İmzalama anahtarını yenile",
       "rotateKeyConfirm": "Yeni bir imzalama anahtarı oluşturulacak ve yeni kimlik jetonları onunla imzalanacak. Eski anahtar 7 gün boyunca doğrulama için yayında kalır. Devam edilsin mi?",
