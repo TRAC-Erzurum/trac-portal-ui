@@ -755,6 +755,7 @@
     "dashboard": "Ana Sayfa",
     "home": "Ana Sayfa",
     "menu": "Menü",
+    "breadcrumb": "Gezinti yolu",
     "collapseSidebar": "Menüyü daralt",
     "expandSidebar": "Menüyü genişlet",
     "closeMenu": "Menüyü kapat",

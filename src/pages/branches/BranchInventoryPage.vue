@@ -355,11 +355,6 @@ onMounted(() => {
 <template>
   <AppLayout
     :title="t('inventory.branchInventory')"
-    :breadcrumb-items="[
-      { label: t('nav.home'), to: '/dashboard' },
-      { label: t('nav.branches'), to: '/branches' },
-      { label: branch?.name || '...', to: `/branches/${branchId}` },
-    ]"
     :breadcrumb-label="t('inventory.title')"
   >
     <div class="space-y-4">

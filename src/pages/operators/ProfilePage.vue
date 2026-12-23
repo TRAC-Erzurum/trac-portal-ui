@@ -526,7 +526,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <AppLayout :title="t('operators.profile')" :breadcrumb-label="formattedCallSign || '...'">
+  <AppLayout :title="formattedCallSign || t('operators.profile')" :breadcrumb-label="formattedCallSign || '...'">
     <div class="space-y-6">
       <template v-if="isLoading">
         <div class="animate-pulse flex flex-col sm:flex-row gap-6">
@@ -548,7 +548,7 @@ onMounted(async () => {
             <div class="min-w-0 flex-1 space-y-3">
               <div class="flex flex-wrap items-start justify-between gap-3">
                 <div class="min-w-0 flex-1">
-                  <h1 class="text-2xl font-bold">{{ formattedCallSign }}</h1>
+                  <p class="text-2xl font-bold">{{ formattedCallSign }}</p>
                   <p class="text-lg text-muted-foreground">{{ displayName }}</p>
                 </div>
                 <ActionMenu v-if="headerActions.length" :actions="headerActions" :visible="2" />

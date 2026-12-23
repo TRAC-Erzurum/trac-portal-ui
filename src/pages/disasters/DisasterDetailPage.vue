@@ -328,7 +328,7 @@ onMounted(() => {
 
 <template>
   <AppLayout
-    :title="disaster?.name?.toLocaleUpperCase(locale) ?? t('nav.disasters').toLocaleUpperCase(locale)"
+    :title="disaster?.name ?? t('nav.disasters')"
     :breadcrumb-label="disaster?.name"
   >
     <div v-if="isLoading" class="space-y-4">

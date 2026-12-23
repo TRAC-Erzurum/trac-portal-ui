@@ -63,7 +63,7 @@ type NetStatus = 'all' | 'active' | 'pending' | 'completed' | 'cancelled'
 type DateFilter = 'all' | 'week' | 'month' | '3months'
 type BranchFilterValue = 'my-branches' | 'all' | `branch:${string}`
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
@@ -375,7 +375,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <AppLayout :title="t('nav.nets').toLocaleUpperCase(locale)">
+  <AppLayout :title="t('nav.nets')">
     <div class="space-y-4">
       <FilterBar>
         <template #search>

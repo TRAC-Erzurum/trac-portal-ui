@@ -16,7 +16,7 @@ const logoLoaded = ref(false)
         <router-link to="/">
           <img src="/logo-s.svg" alt="TRAC" class="h-20 w-auto mx-auto mb-6" />
         </router-link>
-        <h1 class="text-4xl font-bold mb-4">{{ t('brand.portalTitle') }}</h1>
+        <p class="text-4xl font-bold mb-4">{{ t('brand.portalTitle') }}</p>
         <p class="text-lg text-muted-foreground">
           {{ t('brand.tracFull') }}<br>
           {{ t('brand.erzurumBranch') }}

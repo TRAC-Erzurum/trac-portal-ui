@@ -36,7 +36,7 @@ interface BranchesResponse {
   total: number
 }
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const authStore = useAuthStore()
 
 const branches = ref<Branch[]>([])
@@ -147,7 +147,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <AppLayout :title="t('nav.branches').toLocaleUpperCase(locale)">
+  <AppLayout :title="t('nav.branches')">
     <div class="space-y-4">
       <FilterBar>
         <template #search>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { IconButton } from '@/components/shared'
 import { computed, onMounted, provide, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ClipboardList, Menu } from 'lucide-vue-next'
 import AppFooter from './AppFooter.vue'
@@ -14,15 +14,11 @@ import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { api } from '@/lib/api'
 
-interface BreadcrumbItem {
-  label: string
-  to?: string
-}
-
-defineProps<{
+const props = defineProps<{
+  /** Page title. Falls back to `t(route.meta.titleKey)`; the `#title` slot overrides both. */
   title?: string
+  /** Current-page label in the breadcrumb (detail routes only). */
   breadcrumbLabel?: string
-  breadcrumbItems?: BreadcrumbItem[]
 }>()
 
 const sidebarCollapsed = ref(false)
@@ -33,6 +29,11 @@ const showPendingBanner = computed(() => authStore.isGuest && authStore.hasOpera
 const pendingRequestsCount = ref(0)
 const { t } = useI18n()
 const router = useRouter()
+const route = useRoute()
+
+const pageTitle = computed(
+  () => props.title || (route.meta.titleKey ? t(route.meta.titleKey) : '')
+)
 
 const showRequestsButton = computed(
   () => authStore.canManageRequestQueues && pendingRequestsCount.value > 0
@@ -88,9 +89,10 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
           >
             <Menu class="size-4" />
           </IconButton>
-          <div class="hidden lg:block min-w-0 flex-1">
-            <h1 v-if="title" class="text-2xl lg:text-3xl font-bold truncate">{{ title }}</h1>
-            <slot v-else name="title" />
+          <div class="min-w-0 flex-1">
+            <h1 class="text-lg font-bold truncate lg:text-3xl">
+              <slot name="title">{{ pageTitle }}</slot>
+            </h1>
           </div>
         </div>
         <div class="flex items-center gap-2 flex-shrink-0">
@@ -109,7 +111,7 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
         class="relative flex flex-col flex-1 min-h-0 overflow-y-auto pt-14.25 lg:pt-16.25 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
       >
         <div class="px-6 lg:px-8 pt-5 flex-1 flex flex-col min-h-0">
-          <Breadcrumb :items="breadcrumbItems" :current-label="breadcrumbLabel" class="mb-4 flex-shrink-0" />
+          <Breadcrumb :current-label="breadcrumbLabel" class="mb-4 flex-shrink-0" />
 
           <div class="flex-1 min-h-0">
             <slot />

@@ -18,7 +18,6 @@ import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { flattenCategoriesWithLevel } from '@/lib/category-utils'
-import { formatCallSign } from '@/lib/formatters'
 
 interface Operator {
   id: string
@@ -97,11 +96,6 @@ const showEditSheet = ref(false)
 const showDeleteDialog = ref(false)
 const deletingEquipment = ref<Equipment | null>(null)
 const isDeleting = ref(false)
-
-const formattedCallSign = computed(() => {
-  if (!operator.value) return '...'
-  return formatCallSign(operator.value)
-})
 
 function buildCategoryPath(category: Equipment['category']): string {
   const parts: string[] = []
@@ -283,11 +277,6 @@ onMounted(() => {
 <template>
   <AppLayout
     :title="t('inventory.operatorInventory')"
-    :breadcrumb-items="[
-      { label: t('nav.home'), to: '/dashboard' },
-      { label: t('nav.operators'), to: '/operators' },
-      { label: formattedCallSign, to: `/operators/${operatorId}` },
-    ]"
     :breadcrumb-label="t('inventory.title')"
   >
     <div class="space-y-4">
