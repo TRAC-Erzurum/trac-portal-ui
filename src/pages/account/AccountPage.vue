@@ -616,7 +616,7 @@ watch(
                 class="rounded-lg bg-muted/30 p-3 flex flex-col gap-1">
                 <div class="flex items-center justify-between font-medium">
                   <span class="truncate">{{ contact.name }}</span>
-                  <StatusBadge v-if="contact.callSign" tone="primary">{{ contact.callSign }}</StatusBadge>
+                  <span v-if="contact.callSign" class="font-mono font-medium">{{ contact.callSign }}</span>
                 </div>
                 <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
               </div>

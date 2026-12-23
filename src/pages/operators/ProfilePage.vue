@@ -573,7 +573,7 @@ onMounted(async () => {
               <div v-if="operator.user?.expertiseAreas?.length" class="mt-3 space-y-1.5">
                 <p class="text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.expertiseAreas') }}</p>
                 <div class="flex flex-wrap gap-1.5">
-                  <StatusBadge v-for="area in operator.user.expertiseAreas" :key="area" tone="primary">
+                  <StatusBadge v-for="area in operator.user.expertiseAreas" :key="area">
                     {{ area }}
                   </StatusBadge>
                 </div>

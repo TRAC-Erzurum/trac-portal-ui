@@ -2,14 +2,14 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { RouterLink, useRouter } from 'vue-router'
-import { ChevronRight, Trash2 } from 'lucide-vue-next'
+import { ChevronRight, ShieldCheck, Trash2 } from 'lucide-vue-next'
 import { Card } from '@/components/ui/card'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import ActionMenu, { type ActionMenuItem } from './ActionMenu.vue'
 import { formatCallSign } from '@/lib/formatters'
-import { roleTone } from '@/lib/status-tones'
+import { roleShowsShield, roleTone } from '@/lib/status-tones'
 
 interface Props {
   id: string
@@ -106,7 +106,10 @@ const cardActions = computed<ActionMenuItem[]>(() => {
             {{ displayName }}
           </RouterLink>
           <span v-else class="font-semibold">{{ displayName }}</span>
-          <StatusBadge :tone="roleTone(badgeRole)" size="sm">{{ t(`roles.${badgeRole}`) }}</StatusBadge>
+          <StatusBadge :tone="roleTone(badgeRole)" size="sm">
+            <template v-if="roleShowsShield(badgeRole)" #icon><ShieldCheck /></template>
+            {{ t(`roles.${badgeRole}`) }}
+          </StatusBadge>
         </div>
         <p v-if="userFullName" class="text-sm text-muted-foreground truncate">
           {{ userFullName }}

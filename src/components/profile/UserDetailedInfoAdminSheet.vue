@@ -90,7 +90,7 @@ watch(() => props.open, (isOpen) => {
             <p class="text-xs font-bold uppercase text-muted-foreground">{{ t('account.addresses') }}</p>
             <div v-for="(addr, idx) in profile.addresses" :key="idx" class="border p-3 rounded-lg bg-muted/20 space-y-2">
               <div class="flex items-center justify-between">
-                <StatusBadge tone="primary" class="uppercase">
+                <StatusBadge class="uppercase">
                   <template v-if="addr.type === 'home'">{{ t('account.addressHome') }}</template>
                   <template v-else-if="addr.type === 'work'">{{ t('account.addressWork') }}</template>
                   <template v-else>{{ t('account.addressOther') }}</template>
@@ -151,7 +151,7 @@ watch(() => props.open, (isOpen) => {
           <div v-for="(contact, idx) in profile.emergencyContacts" :key="idx" class="rounded-lg border p-3 flex flex-col gap-1 bg-muted/20">
             <div class="flex items-center justify-between font-medium">
               <span class="truncate">{{ contact.name }}</span>
-              <StatusBadge v-if="contact.callSign" tone="primary">{{ contact.callSign }}</StatusBadge>
+              <span v-if="contact.callSign" class="font-mono font-medium">{{ contact.callSign }}</span>
             </div>
             <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
           </div>

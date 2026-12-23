@@ -552,8 +552,8 @@ onUnmounted(() => {
           <UserAvatar :picture="selectedEntry.picture" class="size-10" />
           <div>
             <div class="flex items-center gap-2">
-              <div class="font-semibold">{{ selectedEntry.callSign }}</div>
-              <StatusBadge tone="primary">
+              <div class="font-mono font-medium">{{ selectedEntry.callSign }}</div>
+              <StatusBadge>
                 {{ t('netDetail.addAttendeeOrderLabel', { order: nextAttendeeOrder }) }}
               </StatusBadge>
             </div>
