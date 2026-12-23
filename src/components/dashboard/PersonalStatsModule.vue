@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Radio, TrendingUp, Users } from 'lucide-vue-next'
 import { EmptyState, SectionHeader } from '@/components/shared'
-import { Button } from '@/components/ui/button'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 
 interface PersonalStats {
   attendedNets: number
@@ -89,34 +89,15 @@ const displayTriple = computed(() => {
   <section class="rounded-lg border border-border/50 bg-background p-4">
     <SectionHeader :icon="TrendingUp" :title="t('dashboard.yourStats')">
       <template v-if="isBranchAware && hasStats && !isLoading" #actions>
-        <div
-          class="flex items-center gap-1 shrink-0"
-          role="group"
+        <SegmentedControl
+          v-model="statsScope"
+          :options="[
+            { value: 'branch', label: scopeBranchLabel },
+            { value: 'all', label: t('dashboard.statsScopeAll') },
+          ]"
           :aria-label="t('dashboard.statsScopeGroup')"
-        >
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="h-8 px-2 text-xs"
-            :class="statsScope === 'branch' ? 'border-primary text-primary bg-primary/10' : ''"
-            :aria-pressed="statsScope === 'branch'"
-            @click="statsScope = 'branch'"
-          >
-            {{ scopeBranchLabel }}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            class="h-8 px-2 text-xs"
-            :class="statsScope === 'all' ? 'border-primary text-primary bg-primary/10' : ''"
-            :aria-pressed="statsScope === 'all'"
-            @click="statsScope = 'all'"
-          >
-            {{ t('dashboard.statsScopeAll') }}
-          </Button>
-        </div>
+          class="h-8 w-auto shrink-0"
+        />
       </template>
     </SectionHeader>
 

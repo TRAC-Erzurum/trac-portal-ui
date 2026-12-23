@@ -2,9 +2,9 @@
 import { defineAsyncComponent, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import StatCard from '../StatCard.vue'
-import { Button } from '@/components/ui/button'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 
 type GeographyCountMode = 'total' | 'unique'
 
@@ -54,30 +54,15 @@ watch([() => props.scope, () => props.branchId], fetchData)
     :error="error"
   >
     <template #actions>
-      <div class="flex flex-wrap gap-1">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 px-2 text-xs"
-          :class="countMode === 'unique' ? 'border-primary text-primary bg-primary/10' : ''"
-          :aria-pressed="countMode === 'unique'"
-          @click="countMode = 'unique'"
-        >
-          {{ t('dashboard.stats.geographyUniqueParticipation') }}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          class="h-8 px-2 text-xs"
-          :class="countMode === 'total' ? 'border-primary text-primary bg-primary/10' : ''"
-          :aria-pressed="countMode === 'total'"
-          @click="countMode = 'total'"
-        >
-          {{ t('dashboard.stats.geographyTotalParticipation') }}
-        </Button>
-      </div>
+      <SegmentedControl
+        v-model="countMode"
+        :options="[
+          { value: 'unique', label: t('dashboard.stats.geographyUniqueParticipation') },
+          { value: 'total', label: t('dashboard.stats.geographyTotalParticipation') },
+        ]"
+        :aria-label="t('dashboard.geographyCountGroup')"
+        class="h-8 w-auto"
+      />
     </template>
     <template v-if="data">
       <p

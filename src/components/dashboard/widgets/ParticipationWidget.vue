@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Radio, Users, TrendingUp } from 'lucide-vue-next'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import StatCard from '../StatCard.vue'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
@@ -60,18 +61,12 @@ watch([() => props.scope, () => props.branchId], fetchData)
     :error="error"
   >
     <template v-if="data">
-      <div class="flex gap-1 mb-3">
-        <button
-          v-for="p in (['all', '30d', '7d'] as Period[])"
-          :key="p"
-          type="button"
-          class="px-2 py-1 text-xs rounded border transition-colors"
-          :class="period === p ? 'border-primary text-primary' : 'border-border hover:bg-muted/30'"
-          @click="period = p"
-        >
-          {{ periodLabel(p) }}
-        </button>
-      </div>
+      <SegmentedControl
+        v-model="period"
+        :options="(['all', '30d', '7d'] as Period[]).map((p) => ({ value: p, label: periodLabel(p) }))"
+        :aria-label="t('dashboard.periodGroup')"
+        class="mb-3 h-8 w-auto"
+      />
       <div class="grid grid-cols-3 gap-2">
         <div class="p-3 rounded-lg border border-border/50 text-center">
           <div class="flex items-center justify-center gap-1 text-lg font-bold">
