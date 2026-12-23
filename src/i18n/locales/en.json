@@ -320,7 +320,6 @@
     "districtPlaceholder": "Select district",
     "country": "Turkey",
     "callSignPlaceholder": "Enter call sign",
-    "required": "*",
     "optionalLabel": "optional",
     "validation": {
       "required": "This field is required",

@@ -320,7 +320,6 @@
     "districtPlaceholder": "İlçe seçin",
     "country": "Türkiye",
     "callSignPlaceholder": "Çağrı işareti girin",
-    "required": "*",
     "optionalLabel": "isteğe bağlı",
     "validation": {
       "required": "Bu alan zorunludur",
