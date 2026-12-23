@@ -145,6 +145,9 @@
   --sidebar-accent-foreground: oklch(0.2 0 0);
   --sidebar-border: oklch(0.9 0 0);
   --sidebar-ring: oklch(0.28 0.18 265);
+  --glass: oklch(1 0 0 / 0.6);
+  --glass-border: oklch(1 0 0 / 0.75);
+  --glass-highlight: oklch(1 0 0 / 0.85);
 }
 
 .dark {
@@ -191,6 +194,9 @@
   --sidebar-accent-foreground: oklch(0.98 0 0);
   --sidebar-border: oklch(0.3 0 0);
   --sidebar-ring: oklch(0.55 0.2 265);
+  --glass: oklch(0.24 0.01 265 / 0.55);
+  --glass-border: oklch(1 0 0 / 0.13);
+  --glass-highlight: oklch(1 0 0 / 0.15);
 }
 
 @layer base {
@@ -209,6 +215,24 @@
 }
 
 @layer components {
+  /* Translucent surface for floating chrome and short-lived floating surfaces. */
+  .trac-glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-md), inset 0 1px 0 var(--glass-highlight);
+  }
+
+  /* Opaque fallback: transparency off, reduced transparency or no backdrop-filter. */
+  .glass-off .trac-glass {
+    background: var(--popover);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-color: var(--border);
+    box-shadow: var(--shadow-md);
+  }
+
   .trac-load-more-btn {
     @apply w-full sm:w-auto sm:min-w-36;
   }
