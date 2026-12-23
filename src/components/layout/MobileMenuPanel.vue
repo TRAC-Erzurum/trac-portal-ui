@@ -8,7 +8,7 @@ import ThemeToggle from './ThemeToggle.vue'
 import { StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import { useMenuPanel } from '@/composables/useMenuPanel'
+import { MENU_STATE_KEY, menuEntryIsCurrent, useMenuPanel } from '@/composables/useMenuPanel'
 import { useNavItems } from '@/composables/useNavItems'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
@@ -25,14 +25,12 @@ const props = defineProps<{
   pendingRequestsCount: number
 }>()
 
-const MENU_STATE_KEY = 'menuPanel'
-
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const feedbackStore = useFeedbackStore()
-const { isOpen, close } = useMenuPanel()
+const { isOpen, close, navigate, isLeaving } = useMenuPanel()
 const { navItems, canOpen, isActive } = useNavItems()
 
 const panelRef = ref<HTMLElement | null>(null)
@@ -63,11 +61,10 @@ function hrefOf(path: string) {
   return router.resolve(path).href
 }
 
-/** Closes the panel and opens `path`; the menu history entry is replaced, not kept. */
+/** On the current page only the panel closes. */
 function go(path: string) {
-  const samePage = router.resolve(path).fullPath === route.fullPath
-  close()
-  if (!samePage) router.push(path)
+  if (router.resolve(path).fullPath === route.fullPath) close()
+  else navigate(router, path)
 }
 
 function openFeedback() {
@@ -83,10 +80,6 @@ async function logout() {
 
 // --- History entry -------------------------------------------------------
 
-function menuEntryIsCurrent() {
-  return window.history.state?.[MENU_STATE_KEY] === true
-}
-
 /** True while the router handles a popstate (browser back/forward). */
 let popping = false
 /** True between a navigation's first guard and its end. */
@@ -101,7 +94,7 @@ function onPopState() {
 
 const removeBeforeEach = router.beforeEach((to) => {
   navigating = true
-  if (popping || replacing || !menuEntryIsCurrent()) return
+  if (popping || replacing || isLeaving() || !menuEntryIsCurrent()) return
   // Leaving the menu entry by a push: replace it instead, and drop the marker.
   replacing = true
   close()
@@ -114,12 +107,12 @@ const removeBeforeEach = router.beforeEach((to) => {
   }
 })
 
-const removeAfterEach = router.afterEach(() => {
+const removeAfterEach = router.afterEach((_to, _from, failure) => {
   navigating = false
   popping = false
   replacing = false
-  // Browser forward onto a menu entry reopens the panel.
-  if (menuEntryIsCurrent() && !isOpen.value) isOpen.value = true
+  // Browser forward onto a menu entry reopens the panel; a refused `navigate` does not.
+  if (menuEntryIsCurrent() && !isOpen.value && !(failure && isLeaving())) isOpen.value = true
 })
 
 watch(isOpen, async (open) => {
@@ -143,7 +136,7 @@ watch(isOpen, async (open) => {
   // over the menu entry. Waits a task so a navigation started together with the close runs its
   // guard first and replaces the entry itself.
   setTimeout(() => {
-    if (!isOpen.value && !navigating && menuEntryIsCurrent()) router.back()
+    if (!isOpen.value && !navigating && !isLeaving() && menuEntryIsCurrent()) router.back()
   })
   const target = returnFocusTo
   returnFocusTo = null
