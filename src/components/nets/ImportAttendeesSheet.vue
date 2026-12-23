@@ -350,22 +350,19 @@ function close() {
         </div>
       </div>
 
-      <SheetFooter class="px-6 py-4 border-t trac-sheet-actions">
-        <div class="flex w-full justify-end gap-3">
-          <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isImporting" @click="close">
-            {{ t('common.close') }}
-          </Button>
-          <Button
-            type="button"
-            variant="default"
-            class="trac-sheet-btn"
-            :disabled="!hasValidRows || !!result"
-            :loading="isImporting"
-            @click="handleImport"
-          >
-            {{ t('attendeeImport.import') }}
-          </Button>
-        </div>
+      <SheetFooter>
+        <Button type="button" variant="outline" :disabled="isImporting" @click="close">
+          {{ t('common.close') }}
+        </Button>
+        <Button
+          type="button"
+          variant="default"
+          :disabled="!hasValidRows || !!result"
+          :loading="isImporting"
+          @click="handleImport"
+        >
+          {{ t('attendeeImport.import') }}
+        </Button>
       </SheetFooter>
     </SheetContent>
   </Sheet>

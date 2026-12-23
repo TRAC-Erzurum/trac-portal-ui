@@ -78,7 +78,6 @@ async function handleSubmit() {
     :open="open"
     :title="t('account.personalInfo')"
     :description="t('profile.editPersonalDesc')"
-    size="xl"
     body-class="space-y-6"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"

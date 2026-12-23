@@ -72,7 +72,6 @@ async function handleSubmit() {
     :open="open"
     :title="t('account.emergencyContacts')"
     :description="t('profile.editEmergencyDesc')"
-    size="xl"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"

@@ -276,11 +276,11 @@ function statusLabel(item: PublicationHistoryItem): string {
             </div>
           </div>
 
-          <div class="trac-sheet-actions">
-            <Button type="button" variant="outline" class="trac-sheet-btn" @click="emit('update:open', false)">
+          <div class="flex flex-row justify-end gap-3 pt-4">
+            <Button type="button" variant="outline" class="min-w-24 flex-1 lg:flex-none" @click="emit('update:open', false)">
               {{ t('common.cancel') }}
             </Button>
-            <Button type="submit" variant="default" class="trac-sheet-btn" :loading="isSaving">
+            <Button type="submit" variant="default" class="min-w-24 flex-1 lg:flex-none" :loading="isSaving">
               {{ t('common.save') }}
             </Button>
           </div>

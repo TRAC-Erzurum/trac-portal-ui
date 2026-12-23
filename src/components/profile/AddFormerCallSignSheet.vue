@@ -183,6 +183,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('account.addFormerCallSign')"
     :description="t('account.addFormerCallSignDesc')"
     body-class="space-y-6"
@@ -252,15 +253,15 @@ async function handleSubmit() {
         v-if="step === 'dates'"
         type="button"
         variant="outline"
-        class="trac-sheet-btn mr-auto"
+        class="mr-auto"
         @click="step = 'callSign'"
       >
         {{ t('common.back') }}
       </Button>
-      <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">
+      <Button type="button" variant="outline" @click="cancel">
         {{ t('common.cancel') }}
       </Button>
-      <Button type="submit" variant="default" class="trac-sheet-btn" :loading="isLoading">
+      <Button type="submit" variant="default" :loading="isLoading">
         {{ step === 'callSign' ? t('account.continue') : t('account.sendRequest') }}
       </Button>
     </template>

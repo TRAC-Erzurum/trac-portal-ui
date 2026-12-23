@@ -63,7 +63,6 @@ const handleSubmit = async () => {
     :open="open"
     :title="t('certificates.create')"
     :description="t('certificates.createDescription')"
-    size="lg"
     :submitting="isLoading"
     :submit-disabled="!isComplete"
     @update:open="emit('update:open', $event)"

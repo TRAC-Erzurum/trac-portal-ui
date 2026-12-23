@@ -73,6 +73,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('profile.changePassword')"
     :description="t('profile.changePasswordDesc')"
     :submit-label="t('profile.changePassword')"

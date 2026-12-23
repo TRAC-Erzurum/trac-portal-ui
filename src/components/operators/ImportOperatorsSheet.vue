@@ -168,7 +168,6 @@ function getMappedValue(rowIndex: number, field: string) {
     :open="open"
     :title="t('operators.importTitle')"
     :description="t('operators.importDescription')"
-    size="lg"
     body-class="space-y-6"
     :submit-label="t('operators.import')"
     :submitting="isLoading"

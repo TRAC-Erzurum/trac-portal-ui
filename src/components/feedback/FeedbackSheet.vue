@@ -225,13 +225,10 @@ async function submit() {
         <Captcha v-model="captchaToken" />
       </div>
 
-      <SheetFooter
-        class="mt-0 shrink-0 flex-row justify-end gap-2 border-t px-0 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
-      >
+      <SheetFooter>
         <Button
           type="button"
           variant="outline"
-          class="trac-sheet-btn"
           @click="feedbackStore.closeSheet()"
         >
           {{ t('common.cancel') }}
@@ -239,7 +236,6 @@ async function submit() {
         <Button
           type="button"
           variant="default"
-          class="trac-sheet-btn"
           :loading="isSubmitting"
           :disabled="!feedbackStore.category || !feedbackStore.summary.trim() || !feedbackStore.body.trim()"
           @click="submit"

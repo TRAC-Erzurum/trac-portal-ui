@@ -194,6 +194,7 @@ onMounted(fetchStatuses)
 
     <FormSheet
       v-model:open="isSheetOpen"
+      size="sm"
       :title="isEditing ? t('inventory.editStatus') : t('inventory.createStatus')"
       :description="t('inventory.statuses')"
       novalidate

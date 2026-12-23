@@ -91,6 +91,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('operators.editOperator')"
     :description="operator.callSign"
     body-class="space-y-6"

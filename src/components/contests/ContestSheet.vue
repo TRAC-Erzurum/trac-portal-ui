@@ -443,6 +443,7 @@ const submit = async () => {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="isEdit ? t('contests.editTitle') : t('contests.createTitle')"
     :description="t('contests.formDescription')"
     novalidate

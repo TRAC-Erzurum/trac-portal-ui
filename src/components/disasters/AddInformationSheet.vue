@@ -181,6 +181,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('disaster.addInformation')"
     :description="t('disaster.addInformationDescription')"
     :submitting="isLoading"

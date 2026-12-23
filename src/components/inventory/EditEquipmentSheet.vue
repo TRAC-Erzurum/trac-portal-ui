@@ -235,7 +235,6 @@ watch(
     :open="open"
     :title="t('inventory.editEquipment')"
     :description="t('inventory.equipment')"
-    size="xl"
     novalidate
     :submitting="isSaving"
     :submit-disabled="isLoading || !equipment || !statusId"

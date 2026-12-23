@@ -88,6 +88,7 @@ async function handleImport() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('logbook.importTitle')"
     :description="t('logbook.importDescription')"
     novalidate
@@ -153,13 +154,12 @@ async function handleImport() {
     </div>
 
     <template #footer="{ cancel, submitting }">
-      <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
+      <Button type="button" variant="outline" :disabled="submitting" @click="cancel">
         {{ t('common.close') }}
       </Button>
       <Button
         type="submit"
         variant="default"
-        class="trac-sheet-btn"
         :disabled="!selectedFile || !!result"
         :loading="submitting"
       >

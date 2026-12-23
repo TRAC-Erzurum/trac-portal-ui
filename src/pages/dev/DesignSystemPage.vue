@@ -7,6 +7,7 @@ import {
   AlertBanner,
   AutocompleteCombobox,
   ConfirmDialog,
+  DetailSheet,
   EmptyState,
   FilterBar,
   FormField,
@@ -136,13 +137,26 @@ function loadMore() {
   window.setTimeout(() => (isLoadingMore.value = false), 1200)
 }
 
-const sheetSize = ref<'md' | 'lg' | 'xl'>('md')
+type SheetSize = 'sm' | 'md' | 'lg'
+const SHEET_SIZES: SheetSize[] = ['sm', 'md', 'lg']
+const sheetSize = ref<SheetSize>('md')
 const sheetOpen = ref(false)
+const sheetDestructive = ref(false)
 const customFooterOpen = ref(false)
 const isSubmitting = ref(false)
-function openSheet(size: 'md' | 'lg' | 'xl') {
+function openSheet(size: SheetSize, destructive = false) {
   sheetSize.value = size
+  sheetDestructive.value = destructive
   sheetOpen.value = true
+}
+
+const detailSize = ref<SheetSize>('md')
+const detailSide = ref<'right' | 'bottom'>('right')
+const detailOpen = ref(false)
+function openDetail(size: SheetSize, side: 'right' | 'bottom' = 'right') {
+  detailSize.value = size
+  detailSide.value = side
+  detailOpen.value = true
 }
 function submitSheet() {
   isSubmitting.value = true
@@ -476,9 +490,10 @@ async function askTwice() {
     <section>
       <SectionHeader as="h2" title="FormSheet" />
       <div class="flex flex-wrap items-center gap-2">
-        <Button v-for="size in (['md', 'lg', 'xl'] as const)" :key="size" variant="outline" @click="openSheet(size)">
+        <Button v-for="size in SHEET_SIZES" :key="size" variant="outline" @click="openSheet(size)">
           {{ size }}
         </Button>
+        <Button variant="outline" @click="openSheet('sm', true)">destructive</Button>
         <Button variant="outline" @click="customFooterOpen = true">footer slotu</Button>
       </div>
       <FormSheet
@@ -486,6 +501,8 @@ async function askTwice() {
         title="Kayıt düzenle"
         description="Gövde kayar, alt bilgi sabit kalır."
         :size="sheetSize"
+        :destructive="sheetDestructive"
+        :submit-label="sheetDestructive ? 'Reddet' : undefined"
         :submitting="isSubmitting"
         @submit="submitSheet"
       >
@@ -497,9 +514,35 @@ async function askTwice() {
       <FormSheet v-model:open="customFooterOpen" title="Özel alt bilgi">
         <p class="text-sm">Açıklamasız sheet.</p>
         <template #footer="{ cancel }">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">Kapat</Button>
+          <Button type="button" variant="outline" @click="cancel">Kapat</Button>
         </template>
       </FormSheet>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="DetailSheet" />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button v-for="size in SHEET_SIZES" :key="size" variant="outline" @click="openDetail(size)">
+          {{ size }}
+        </Button>
+        <Button variant="outline" @click="openDetail('md', 'bottom')">bottom</Button>
+      </div>
+      <DetailSheet
+        v-model:open="detailOpen"
+        title="Kayıt ayrıntısı"
+        description="Başlık, gövde ve alt bilgi aynı sol kenarı paylaşır."
+        :size="detailSize"
+        :side="detailSide"
+      >
+        <p v-for="n in 12" :key="n" class="text-sm">
+          Satır {{ n }}: ayrıntılar, yardım içeriği, listeler ve birden fazla bağımsız eylem bu sheet'te durur.
+        </p>
+        <template #footer="{ close }">
+          <Button type="button" variant="outline" @click="close">Kapat</Button>
+        </template>
+      </DetailSheet>
     </section>
 
     <Separator class="my-8" />

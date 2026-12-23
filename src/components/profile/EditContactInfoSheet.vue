@@ -182,7 +182,6 @@ async function handleSubmit() {
     :open="open"
     :title="t('account.contactInfo')"
     :description="t('profile.editContactDesc')"
-    size="xl"
     body-class="space-y-10"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"

@@ -584,6 +584,7 @@ onMounted(fetchPending)
     <!-- Password reset approve: set temporary password -->
     <FormSheet
       v-model:open="showApprovePwSheet"
+      size="sm"
       :title="t('admin.approvePasswordResetConfirmTitle')"
       :description="t('admin.approvePasswordResetSheetDescription', { callSign: passwordResetRequests.find(r => r.id === pendingApprovePwId)?.callSign || '' })"
       :submit-label="t('admin.approve')"

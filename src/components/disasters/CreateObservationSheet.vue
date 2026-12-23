@@ -270,6 +270,7 @@ async function handleCreateAnyway() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="sheetTitle"
     :description="t('disaster.createObservationDescription')"
     :submitting="isLoading"

@@ -205,15 +205,6 @@
 }
 
 @layer components {
-  .trac-sheet-actions {
-    @apply flex flex-row justify-end gap-3 pt-4;
-  }
-
-  /* Footer button: natural width from lg up, equal halves below (never stacked). */
-  .trac-sheet-btn {
-    @apply min-w-24 flex-1 lg:flex-none;
-  }
-
   .trac-load-more-btn {
     @apply w-full sm:w-auto sm:min-w-36;
   }

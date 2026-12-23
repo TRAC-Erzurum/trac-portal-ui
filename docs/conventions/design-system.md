@@ -122,8 +122,7 @@ Shadow:
 Use these instead of re-declaring the same class strings:
 
 - `trac-load-more-btn`: "Load more" button width (applied by `LoadMoreButton`).
-- `trac-sheet-actions` and `trac-sheet-btn`: sheet footer row and buttons (applied by `FormSheet`; `trac-sheet-btn` is `min-w-24`, `flex-1` below `lg`).
 
-Button looks come from `Button` variants and sizes, not from classes: destructive actions use `variant="destructive"`, small icon buttons `size="icon-xs"`, and header and card action groups `ActionMenu` (see `components.md`). The former `trac-page-action-btn`, `trac-top-actions`, `trac-btn-destructive-outlined`, `trac-btn-icon-destructive`, `trac-mobile-action-row`, `trac-card-action-btn`, `trac-icon-btn-xs` and `trac-chip-remove-btn` classes are gone; do not bring them back.
+Button looks come from `Button` variants and sizes, not from classes: destructive actions use `variant="destructive"`, small icon buttons `size="icon-xs"`, and header and card action groups `ActionMenu` (see `components.md`). The former `trac-page-action-btn`, `trac-top-actions`, `trac-btn-destructive-outlined`, `trac-btn-icon-destructive`, `trac-mobile-action-row`, `trac-card-action-btn`, `trac-icon-btn-xs`, `trac-chip-remove-btn`, `trac-sheet-actions` and `trac-sheet-btn` classes are gone (sheet footers get their layout from `SheetFooter`); do not bring them back.
 
 Add a new `trac-*` class only when the same class string would otherwise repeat across several components.

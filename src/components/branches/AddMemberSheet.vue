@@ -172,6 +172,7 @@ const handleOpenChange = (open: boolean) => {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('branches.addMember')"
     :description="t('branches.addMemberDescription')"
     :submitting="isAdding"
@@ -266,10 +267,10 @@ const handleOpenChange = (open: boolean) => {
     </div>
 
     <template #footer="{ cancel, submitting }">
-      <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
+      <Button type="button" variant="outline" :disabled="submitting" @click="cancel">
         {{ t('common.cancel') }}
       </Button>
-      <Button type="submit" variant="default" class="trac-sheet-btn" :disabled="!selected" :loading="submitting">
+      <Button type="submit" variant="default" :disabled="!selected" :loading="submitting">
         {{ t('common.add') }}
       </Button>
     </template>

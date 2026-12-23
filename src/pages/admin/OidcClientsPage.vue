@@ -251,6 +251,7 @@ onMounted(fetchClients)
 
     <FormSheet
       v-model:open="showCreate"
+      size="sm"
       :title="t('oidc.clients.add')"
       :description="t('oidc.clients.description')"
       :submit-label="t('oidc.clients.create')"
