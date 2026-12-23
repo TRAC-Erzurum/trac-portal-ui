@@ -111,6 +111,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="props.open"
+    size="sm"
     :title="t('branches.edit')"
     :description="t('branches.editDescription')"
     :submitting="isLoading"

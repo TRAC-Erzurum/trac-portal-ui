@@ -134,7 +134,6 @@ async function handleSave() {
     :open="open"
     :title="t('inventory.editCategory')"
     :description="category.name"
-    size="lg"
     novalidate
     :submitting="isSaving"
     :submit-disabled="!name.trim()"

@@ -89,7 +89,6 @@ async function handleSubmit() {
     :open="open"
     :title="t('account.editExpertise')"
     :description="t('account.editExpertiseDesc')"
-    size="xl"
     body-class="space-y-10"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"

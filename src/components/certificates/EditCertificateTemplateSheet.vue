@@ -84,7 +84,6 @@ const handleSubmit = async () => {
     :open="open"
     :title="t('certificates.edit')"
     :description="t('certificates.editDescription')"
-    size="lg"
     :submitting="isLoading"
     :submit-disabled="!isComplete || !template"
     @update:open="emit('update:open', $event)"

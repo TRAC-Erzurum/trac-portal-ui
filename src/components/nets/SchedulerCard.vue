@@ -3,9 +3,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Building2, Calendar, CalendarRange, Clock, Edit, Pause, Play, Repeat, Square, Trash2 } from 'lucide-vue-next'
-import { ActionMenu, type ActionMenuItem, ConfirmDialog, EmptyState, StatusBadge } from '@/components/shared'
+import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailSheet, EmptyState, StatusBadge } from '@/components/shared'
 import { Card } from '@/components/ui/card'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useDateFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -271,49 +270,47 @@ const branchCallSign = computed(
     </div>
   </Card>
 
-  <Sheet :open="plannedSheetOpen" @update:open="plannedSheetOpen = $event">
-    <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-      <SheetHeader>
-        <SheetTitle>{{ t('scheduler.plannedNets') }}</SheetTitle>
-        <SheetDescription class="sr-only">{{ t('scheduler.plannedNets') }}</SheetDescription>
-      </SheetHeader>
-      <div class="mt-4 space-y-3 px-2 sm:px-4">
-        <div v-if="isLoadingPlanned" class="py-6 text-sm text-muted-foreground">
-          {{ t('common.loading') }}
-        </div>
-        <template v-else>
-          <EmptyState
-            v-if="displayedNets.length === 0"
-            compact
-            :message="endDateLabel ? t('scheduler.endsOnNoMoreNets', { date: endDateLabel }) : t('common.noResults')"
-          />
-          <div v-else class="space-y-2">
-            <div
-              v-for="item in displayedNets"
-              :key="item.date"
-              class="w-full text-left p-4 rounded-lg border bg-background flex flex-col gap-1"
-            >
-              <p class="font-semibold truncate">{{ item.name }}</p>
-              <p class="text-sm text-muted-foreground flex items-center gap-1">
-                <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
-                {{ formatScheduledAt(item.scheduledAt) }}
-              </p>
-            </div>
-          </div>
-          <div
-            v-if="hasMoreThanFive"
-            class="w-full rounded-lg border border-dashed bg-background flex items-center justify-center py-3 text-muted-foreground/60"
-            :aria-label="t('scheduler.plannedNetsMoreHint')"
-          >
-            <span class="text-lg tracking-widest" aria-hidden="true">⋯</span>
-          </div>
-          <p v-if="endDateLabel && lastListedDateLabel && !hasMoreThanFive" class="text-sm text-muted-foreground">
-            {{ t('scheduler.lastNetOn', { date: lastListedDateLabel }) }}
+  <DetailSheet
+    :open="plannedSheetOpen"
+    :title="t('scheduler.plannedNets')"
+    size="sm"
+    body-class="space-y-3"
+    @update:open="plannedSheetOpen = $event"
+  >
+    <div v-if="isLoadingPlanned" class="py-6 text-sm text-muted-foreground">
+      {{ t('common.loading') }}
+    </div>
+    <template v-else>
+      <EmptyState
+        v-if="displayedNets.length === 0"
+        compact
+        :message="endDateLabel ? t('scheduler.endsOnNoMoreNets', { date: endDateLabel }) : t('common.noResults')"
+      />
+      <div v-else class="space-y-2">
+        <div
+          v-for="item in displayedNets"
+          :key="item.date"
+          class="w-full text-left p-4 rounded-lg border bg-background flex flex-col gap-1"
+        >
+          <p class="font-semibold truncate">{{ item.name }}</p>
+          <p class="text-sm text-muted-foreground flex items-center gap-1">
+            <CalendarRange class="size-3.5 shrink-0 text-muted-foreground" />
+            {{ formatScheduledAt(item.scheduledAt) }}
           </p>
-        </template>
+        </div>
       </div>
-    </SheetContent>
-  </Sheet>
+      <div
+        v-if="hasMoreThanFive"
+        class="w-full rounded-lg border border-dashed bg-background flex items-center justify-center py-3 text-muted-foreground/60"
+        :aria-label="t('scheduler.plannedNetsMoreHint')"
+      >
+        <span class="text-lg tracking-widest" aria-hidden="true">⋯</span>
+      </div>
+      <p v-if="endDateLabel && lastListedDateLabel && !hasMoreThanFive" class="text-sm text-muted-foreground">
+        {{ t('scheduler.lastNetOn', { date: lastListedDateLabel }) }}
+      </p>
+        </template>
+  </DetailSheet>
 
   <ConfirmDialog
     :open="pendingAction !== null"

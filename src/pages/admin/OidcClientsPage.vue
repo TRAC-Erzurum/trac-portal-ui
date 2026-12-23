@@ -251,6 +251,7 @@ onMounted(fetchClients)
 
     <FormSheet
       v-model:open="showCreate"
+      size="sm"
       :title="t('oidc.clients.add')"
       :description="t('oidc.clients.description')"
       :submit-label="t('oidc.clients.create')"
@@ -279,7 +280,13 @@ onMounted(fetchClients)
     </FormSheet>
 
     <Dialog :open="!!revealed" @update:open="closeReveal">
-      <DialogContent v-if="revealed" class="sm:max-w-lg">
+      <DialogContent
+        v-if="revealed"
+        class="sm:max-w-lg"
+        :show-close="false"
+        @interact-outside.prevent
+        @escape-key-down.prevent
+      >
         <DialogHeader>
           <DialogTitle>{{ t('oidc.clients.secretTitle') }}</DialogTitle>
           <DialogDescription>{{ t('oidc.clients.secretWarning') }}</DialogDescription>
@@ -305,7 +312,7 @@ onMounted(fetchClients)
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" @click="revealed = null">{{ t('oidc.clients.done') }}</Button>
+          <Button variant="default" @click="revealed = null">{{ t('oidc.clients.copiedClose') }}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

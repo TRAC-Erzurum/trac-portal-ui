@@ -221,6 +221,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="isEdit ? t('logbook.editEntryTitle') : t('logbook.addEntryTitle')"
     :description="t('logbook.entryDescription')"
     novalidate

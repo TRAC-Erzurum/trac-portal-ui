@@ -5,7 +5,7 @@ import { extendTailwindMerge } from "tailwind-merge"
 // Custom font sizes from src/style.css. Without this, tailwind-merge reads `text-2xs` as a text
 // color and drops it when a real text color follows.
 const twMerge = extendTailwindMerge({
-  extend: { theme: { text: ["2xs", "3xs"] } },
+  extend: { theme: { text: ["2xs", "3xs", "4xs"], blur: ["2xs", "3xs"] } },
 })
 
 export function cn(...inputs: ClassValue[]) {

@@ -118,6 +118,7 @@ const handleSubmit = async () => {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('netDetail.editAttendee')"
     :description="attendee.callSign"
     :submitting="isSubmitting"

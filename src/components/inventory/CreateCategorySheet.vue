@@ -101,7 +101,6 @@ watch(() => props.open, (val) => {
     :open="open"
     :title="t('inventory.createCategory')"
     :description="t('inventory.categories')"
-    size="lg"
     novalidate
     :submitting="isSaving"
     :submit-disabled="!name.trim()"

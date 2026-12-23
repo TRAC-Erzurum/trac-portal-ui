@@ -288,6 +288,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('netDetail.editNet')"
     :description="t('netDetail.editNetDescription')"
     :submitting="isLoading"

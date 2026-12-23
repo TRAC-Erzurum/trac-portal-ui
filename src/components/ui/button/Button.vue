@@ -46,46 +46,41 @@ function hasLeadingIcon(): boolean {
   if (!first) return false
   return first.type === "svg" || typeof first.type === "object" || typeof first.type === "function"
 }
+
+/**
+ * How the spinner is shown. One `Primitive` renders every mode, so toggling `loading` keeps the
+ * same element (and keyboard focus) instead of swapping it.
+ */
+function spinnerMode(): "none" | "icon" | "overlay" {
+  if (props.asChild || !props.loading) return "none"
+  return hasLeadingIcon() ? "icon" : "overlay"
+}
 </script>
 
 <template>
   <Primitive
-    v-if="props.asChild || !props.loading"
     data-slot="button"
     :as="as"
     :as-child="asChild"
-    :class="cn(buttonVariants({ variant, size }), props.class)"
-    :disabled="props.disabled || props.loading || undefined"
-    :aria-busy="props.loading || undefined"
-  >
-    <slot />
-  </Primitive>
-  <Primitive
-    v-else-if="hasLeadingIcon()"
-    data-slot="button"
-    :as="as"
     :class="cn(
       buttonVariants({ variant, size }),
       // The spinner replaces the leading icon only, so the width stays the same.
-      '[&>[data-slot=button-spinner]+svg]:hidden',
+      spinnerMode() === 'icon' && '[&>[data-slot=button-spinner]+svg]:hidden',
+      spinnerMode() === 'overlay' && 'relative',
       props.class,
     )"
-    disabled
-    aria-busy="true"
+    :disabled="props.disabled || props.loading || undefined"
+    :aria-busy="props.loading || undefined"
   >
-    <Loader2 data-slot="button-spinner" class="size-4 animate-spin" aria-hidden="true" />
-    <slot />
-  </Primitive>
-  <Primitive
-    v-else
-    data-slot="button"
-    :as="as"
-    :class="cn(buttonVariants({ variant, size }), 'relative', props.class)"
-    disabled
-    aria-busy="true"
-  >
-    <Loader2 data-slot="button-spinner" class="absolute inset-0 m-auto size-4 animate-spin" aria-hidden="true" />
-    <!-- The label keeps its space (stable width) and stays in the accessibility tree; only its color is cleared. -->
-    <span class="contents text-transparent [&_svg]:invisible"><slot /></span>
+    <template v-if="spinnerMode() === 'icon'">
+      <Loader2 data-slot="button-spinner" class="size-4 animate-spin" aria-hidden="true" />
+      <slot />
+    </template>
+    <template v-else-if="spinnerMode() === 'overlay'">
+      <Loader2 data-slot="button-spinner" class="absolute inset-0 m-auto size-4 animate-spin" aria-hidden="true" />
+      <!-- The label keeps its space (stable width) and stays in the accessibility tree; only its color is cleared. -->
+      <span class="contents text-transparent [&_svg]:invisible"><slot /></span>
+    </template>
+    <slot v-else />
   </Primitive>
 </template>

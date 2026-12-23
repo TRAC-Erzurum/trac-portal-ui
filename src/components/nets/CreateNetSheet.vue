@@ -364,6 +364,7 @@ onMounted(() => {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('nets.createNet')"
     :description="t('nets.createDescription')"
     :submit-label="t('nets.create')"

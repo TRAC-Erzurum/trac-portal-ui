@@ -239,7 +239,6 @@ onMounted(() => {
     :open="open"
     :title="t('inventory.addEquipment')"
     :description="t('inventory.equipment')"
-    size="xl"
     novalidate
     :submitting="isSaving"
     :submit-disabled="!categoryId || !statusId"

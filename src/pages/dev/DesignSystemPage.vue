@@ -4,9 +4,11 @@ import { toast } from 'vue-sonner'
 import { Clock, Download, Package, Pencil, Plus, Radio, Save, Search, Trash2, X } from 'lucide-vue-next'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import {
+  ActionMenu,
   AlertBanner,
   AutocompleteCombobox,
   ConfirmDialog,
+  DetailSheet,
   EmptyState,
   FilterBar,
   FormField,
@@ -136,13 +138,34 @@ function loadMore() {
   window.setTimeout(() => (isLoadingMore.value = false), 1200)
 }
 
-const sheetSize = ref<'md' | 'lg' | 'xl'>('md')
+type SheetSize = 'sm' | 'md' | 'lg'
+const SHEET_SIZES: SheetSize[] = ['sm', 'md', 'lg']
+const sheetSize = ref<SheetSize>('md')
 const sheetOpen = ref(false)
+const sheetDestructive = ref(false)
 const customFooterOpen = ref(false)
+const sheetHeaderActions = ref(false)
 const isSubmitting = ref(false)
-function openSheet(size: 'md' | 'lg' | 'xl') {
+function openSheet(size: SheetSize, destructive = false, headerActions = false) {
   sheetSize.value = size
+  sheetDestructive.value = destructive
+  sheetHeaderActions.value = headerActions
   sheetOpen.value = true
+}
+const SHEET_HEADER_ACTIONS = [
+  { key: 'duplicate', label: 'Kopyala', onSelect: () => toast('Kopyalandı') },
+  { key: 'delete', label: 'Sil', icon: Trash2, destructive: true, onSelect: () => ask(true) },
+]
+
+const detailSize = ref<SheetSize>('md')
+const detailSide = ref<'right' | 'bottom'>('right')
+const detailOpen = ref(false)
+const detailHeaderActions = ref(false)
+function openDetail(size: SheetSize, side: 'right' | 'bottom' = 'right', headerActions = false) {
+  detailSize.value = size
+  detailSide.value = side
+  detailHeaderActions.value = headerActions
+  detailOpen.value = true
 }
 function submitSheet() {
   isSubmitting.value = true
@@ -476,19 +499,26 @@ async function askTwice() {
     <section>
       <SectionHeader as="h2" title="FormSheet" />
       <div class="flex flex-wrap items-center gap-2">
-        <Button v-for="size in (['md', 'lg', 'xl'] as const)" :key="size" variant="outline" @click="openSheet(size)">
+        <Button v-for="size in SHEET_SIZES" :key="size" variant="outline" @click="openSheet(size)">
           {{ size }}
         </Button>
+        <Button variant="outline" @click="openSheet('sm', true)">destructive</Button>
         <Button variant="outline" @click="customFooterOpen = true">footer slotu</Button>
+        <Button variant="outline" @click="openSheet('md', false, true)">header-actions</Button>
       </div>
       <FormSheet
         v-model:open="sheetOpen"
         title="Kayıt düzenle"
         description="Gövde kayar, alt bilgi sabit kalır."
         :size="sheetSize"
+        :destructive="sheetDestructive"
+        :submit-label="sheetDestructive ? 'Reddet' : undefined"
         :submitting="isSubmitting"
         @submit="submitSheet"
       >
+        <template v-if="sheetHeaderActions" #header-actions>
+          <ActionMenu :actions="SHEET_HEADER_ACTIONS" :visible="0" />
+        </template>
         <FormField v-for="n in 12" :key="n" v-slot="{ field }" :label="`Alan ${n}`">
           <Input v-bind="field" />
         </FormField>
@@ -497,9 +527,39 @@ async function askTwice() {
       <FormSheet v-model:open="customFooterOpen" title="Özel alt bilgi">
         <p class="text-sm">Açıklamasız sheet.</p>
         <template #footer="{ cancel }">
-          <Button type="button" variant="outline" class="trac-sheet-btn" @click="cancel">Kapat</Button>
+          <Button type="button" variant="outline" @click="cancel">Kapat</Button>
         </template>
       </FormSheet>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="DetailSheet" />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button v-for="size in SHEET_SIZES" :key="size" variant="outline" @click="openDetail(size)">
+          {{ size }}
+        </Button>
+        <Button variant="outline" @click="openDetail('md', 'bottom')">bottom</Button>
+        <Button variant="outline" @click="openDetail('md', 'right', true)">header-actions</Button>
+      </div>
+      <DetailSheet
+        v-model:open="detailOpen"
+        title="Kayıt ayrıntısı"
+        description="Başlık, gövde ve alt bilgi aynı sol kenarı paylaşır."
+        :size="detailSize"
+        :side="detailSide"
+      >
+        <template v-if="detailHeaderActions" #header-actions>
+          <ActionMenu :actions="SHEET_HEADER_ACTIONS" :visible="0" />
+        </template>
+        <p v-for="n in 12" :key="n" class="text-sm">
+          Satır {{ n }}: ayrıntılar, yardım içeriği, listeler ve birden fazla bağımsız eylem bu sheet'te durur.
+        </p>
+        <template #footer="{ close }">
+          <Button type="button" variant="outline" @click="close">Kapat</Button>
+        </template>
+      </DetailSheet>
     </section>
 
     <Separator class="my-8" />

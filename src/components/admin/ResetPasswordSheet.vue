@@ -56,6 +56,7 @@ const handleSubmit = async () => {
 <template>
   <FormSheet
     v-model:open="open"
+    size="sm"
     :title="t('admin.resetPassword')"
     :description="t('admin.resetPasswordDescription', { callSign })"
     :submit-label="t('admin.resetPassword')"

@@ -116,6 +116,7 @@ async function handleSubmit() {
 <template>
   <FormSheet
     :open="open"
+    size="sm"
     :title="t('profile.editOperator')"
     :description="t('profile.editOperatorDesc')"
     body-class="space-y-6"

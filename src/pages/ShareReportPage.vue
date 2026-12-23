@@ -203,7 +203,7 @@ onMounted(async () => {
       <img
         :src="imageUrl"
         alt=""
-        class="absolute inset-0 size-full object-cover object-center blur-[2px] opacity-95"
+        class="absolute inset-0 size-full object-cover object-center blur-2xs opacity-95"
         aria-hidden="true"
       />
       <div class="relative z-10 flex flex-col sm:flex-row items-center gap-3">
