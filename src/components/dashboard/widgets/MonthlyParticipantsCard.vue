@@ -99,10 +99,9 @@ const hasData = computed(() => monthlyData.value.length > 0)
     :loading="loading"
     :error="error"
     :icon="Users"
+    :height="hasData ? 'md' : undefined"
   >
-    <div v-if="hasData" class="w-full min-h-[200px] h-[220px] sm:h-[240px]">
-      <VChart class="size-full" :option="chartOption" autoresize />
-    </div>
+    <VChart v-if="hasData" class="size-full" :option="chartOption" autoresize />
     <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

@@ -129,7 +129,7 @@ onMounted(() => {
     <div class="space-y-4">
       <FilterBar>
         <Select v-model="categoryFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[140px]" :aria-label="t('feedback.admin.categoryFilter')">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-35" :aria-label="t('feedback.admin.categoryFilter')">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -140,7 +140,7 @@ onMounted(() => {
           </SelectContent>
         </Select>
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[140px]" :aria-label="t('feedback.admin.statusFilter')">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-35" :aria-label="t('feedback.admin.statusFilter')">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

@@ -291,7 +291,7 @@ const hasFooter = computed(() => !!slots.footer)
             :value="modelValue"
             :placeholder="placeholder"
             :class="cn(
-              'min-h-[140px] sm:min-h-[200px] w-full max-h-full flex-1 resize-none overflow-y-auto border-0 bg-transparent px-3 py-3 text-sm leading-relaxed',
+              'min-h-35 sm:min-h-50 w-full max-h-full flex-1 resize-none overflow-y-auto border-0 bg-transparent px-3 py-3 text-sm leading-relaxed',
               'placeholder:text-muted-foreground',
               'focus-visible:outline-none focus-visible:ring-0',
             )"
@@ -305,7 +305,7 @@ const hasFooter = computed(() => !!slots.footer)
           role="tabpanel"
           :aria-labelledby="`${inputId}-tab-preview`"
           :class="cn(
-            'feedback-md-preview min-h-[140px] sm:min-h-[200px] max-h-[min(50vh,420px)] flex-1 overflow-y-auto px-3 py-3 text-sm',
+            'feedback-md-preview min-h-35 sm:min-h-50 max-h-[min(50vh,420px)] flex-1 overflow-y-auto px-3 py-3 text-sm',
           )"
         >
           <p

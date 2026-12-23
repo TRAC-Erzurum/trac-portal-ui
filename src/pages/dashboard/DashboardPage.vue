@@ -381,14 +381,14 @@ onMounted(async () => {
           <MapPreviewWidget />
           <template #fallback>
             <div
-              class="rounded-lg border border-border bg-background overflow-hidden min-h-[420px] flex items-center justify-center text-sm text-muted-foreground">
+              class="rounded-lg border border-border bg-background overflow-hidden min-h-105 flex items-center justify-center text-sm text-muted-foreground">
               {{ t('common.loading') }}
             </div>
           </template>
         </Suspense>
       </div>
 
-      <aside class="lg:col-span-1 min-w-0 space-y-4 lg:sticky lg:top-[81px] lg:self-start">
+      <aside class="lg:col-span-1 min-w-0 space-y-4 lg:sticky lg:top-20.25 lg:self-start">
         <div class="hidden lg:block">
           <ProfileCard />
         </div>

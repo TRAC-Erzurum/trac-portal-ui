@@ -381,7 +381,7 @@ onMounted(async () => {
           <SearchInput v-model="search" :placeholder="t('nets.searchPlaceholder')" />
         </template>
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -393,7 +393,7 @@ onMounted(async () => {
           </SelectContent>
         </Select>
         <Select v-model="dateFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -404,7 +404,7 @@ onMounted(async () => {
           </SelectContent>
         </Select>
         <Select v-model="branchFilter" :disabled="isLoadingBranches">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue :placeholder="t('nets.branchFilter')" />
           </SelectTrigger>
           <SelectContent>

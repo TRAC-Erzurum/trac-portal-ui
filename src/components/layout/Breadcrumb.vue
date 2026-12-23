@@ -93,6 +93,6 @@ const displayCurrentLabel = computed(() => {
         class="size-3.5"
       />
     </template>
-    <span v-if="displayCurrentLabel" class="text-foreground truncate max-w-[200px] sm:max-w-none">{{ displayCurrentLabel }}</span>
+    <span v-if="displayCurrentLabel" class="text-foreground truncate max-w-50 sm:max-w-none">{{ displayCurrentLabel }}</span>
   </nav>
 </template>

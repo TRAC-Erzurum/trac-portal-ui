@@ -286,7 +286,7 @@ watch(
           :disabled="updatingEquipmentId === item.equipment.id"
           @update:model-value="(v) => { if (v != null) setRelation(item.equipment.id, String(v)) }"
         >
-          <SelectTrigger class="w-[180px] shrink-0 h-8">
+          <SelectTrigger class="w-45 shrink-0 h-8">
             <Loader2
               v-if="updatingEquipmentId === item.equipment.id"
               class="size-3.5 animate-spin mr-1.5"

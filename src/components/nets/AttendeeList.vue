@@ -176,7 +176,7 @@ onUnmounted(() => {
   <div
     v-else-if="useVirtualScroll"
     ref="containerRef"
-    class="max-h-[600px] overflow-y-auto"
+    class="max-h-150 overflow-y-auto"
     @scroll="handleScroll"
   >
     <div :style="{ height: `${totalHeight}px`, position: 'relative' }">

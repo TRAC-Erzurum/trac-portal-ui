@@ -1147,18 +1147,18 @@ const fetchComparePrevious = async () => {
           <p class="text-xs text-muted-foreground mb-4">
             {{ t('netDetail.participantsMapDesc') }}
           </p>
-          <div class="rounded-lg overflow-hidden border border-border/50 flex-1 min-h-[280px] lg:min-h-0 bg-muted/30">
+          <div class="rounded-lg overflow-hidden border border-border/50 flex-1 min-h-70 lg:min-h-0 bg-muted/30">
             <div v-if="mapLoading"
-              class="h-full min-h-[280px] flex items-center justify-center text-sm text-muted-foreground">
+              class="h-full min-h-70 flex items-center justify-center text-sm text-muted-foreground">
               {{ t('netDetail.mapLoading') }}
             </div>
             <EmptyState
               v-else-if="attendeePoints.length === 0"
-              class="flex h-full min-h-[280px] items-center justify-center"
+              class="flex h-full min-h-70 items-center justify-center"
               :message="t('netDetail.mapNoLocations')"
             />
             <LMap v-else ref="mapRef" :use-global-leaflet="true" :center="MAP_DEFAULT_CENTER" :zoom="MAP_DEFAULT_ZOOM"
-              class="size-full rounded-lg min-h-[280px] lg:min-h-0" :options="{ zoomControl: true }"
+              class="size-full rounded-lg min-h-70 lg:min-h-0" :options="{ zoomControl: true }"
               @ready="onMapReady">
               <LTileLayer :url="tileLayerUrl" :attribution="tileLayerAttribution" />
             </LMap>

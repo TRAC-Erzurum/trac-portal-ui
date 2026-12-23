@@ -92,7 +92,7 @@ function statusText(obs: RankedObservation): string | null {
 
 function buildPopup(obs: RankedObservation): HTMLElement {
   const el = document.createElement('div')
-  el.className = 'w-[190px]'
+  el.className = 'w-47.5'
 
   const title = document.createElement('p')
   title.className = 'flex items-center gap-1.5 pr-5 text-sm font-semibold text-foreground'
@@ -143,7 +143,7 @@ function buildPopup(obs: RankedObservation): HTMLElement {
 
 function buildCreatePopup(latlng: L.LatLng): HTMLElement {
   const el = document.createElement('div')
-  el.className = 'w-[260px] max-w-[80vw]'
+  el.className = 'w-65 max-w-[80vw]'
 
   const title = document.createElement('p')
   title.className = 'mb-2 pr-5 text-sm font-semibold text-foreground'

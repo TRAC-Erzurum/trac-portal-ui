@@ -296,7 +296,7 @@ onMounted(() => {
           <SearchInput v-model="search" :placeholder="t('inventory.searchEquipment')" />
         </template>
         <Select v-model="categoryFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue :placeholder="t('inventory.allCategories')" />
           </SelectTrigger>
           <SelectContent>
@@ -311,7 +311,7 @@ onMounted(() => {
           </SelectContent>
         </Select>
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue :placeholder="t('inventory.allStatuses')" />
           </SelectTrigger>
           <SelectContent>

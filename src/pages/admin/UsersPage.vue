@@ -151,7 +151,7 @@ onMounted(() => {
         <SearchInput v-model="search" :placeholder="t('userManagement.searchPlaceholder')" />
       </template>
       <Select v-model="operatorFilter">
-        <SelectTrigger class="flex-1 sm:flex-none sm:w-[180px]">
+        <SelectTrigger class="flex-1 sm:flex-none sm:w-45">
           <SelectValue :placeholder="t('userManagement.operatorFilter')" />
         </SelectTrigger>
         <SelectContent>

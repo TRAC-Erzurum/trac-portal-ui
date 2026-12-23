@@ -95,7 +95,7 @@ const getActivityText = (activity: Activity) => {
 </script>
 
 <template>
-  <section class="flex h-[310px] max-h-[310px] flex-col min-h-0 shrink-0">
+  <section class="flex h-77.5 max-h-77.5 flex-col min-h-0 shrink-0">
     <SectionHeader class="shrink-0" :icon="ActivityIcon" :title="t('dashboard.recentActivity')" />
     
     <div v-if="isLoading" class="space-y-3 shrink-0">

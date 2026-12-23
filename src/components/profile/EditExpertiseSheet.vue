@@ -97,7 +97,7 @@ async function handleSubmit() {
   >
     <!-- Expertise Areas -->
     <FormField v-slot="{ field }" :label="t('account.expertiseAreas')" label-class="text-base font-semibold" class="space-y-4">
-      <div class="flex flex-wrap gap-2 min-h-[40px] p-2 border rounded-md bg-muted/30">
+      <div class="flex flex-wrap gap-2 min-h-10 p-2 border rounded-md bg-muted/30">
         <div
           v-for="(area, idx) in expertiseAreas"
           :key="idx"

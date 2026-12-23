@@ -130,16 +130,14 @@ const hasSeries = computed(() => (data.value?.monthlySeries?.length ?? 0) > 0)
     :title="t('dashboard.stats.personalTrend')"
     :loading="loading"
     :error="error"
+    :height="data && hasSeries ? 'md' : undefined"
   >
-    <template v-if="data && hasSeries">
-      <div class="w-full min-h-[200px] h-[220px] sm:h-[240px]">
-        <VChart
-          class="size-full"
-          :option="chartOption"
-          autoresize
-        />
-      </div>
-    </template>
+    <VChart
+      v-if="data && hasSeries"
+      class="size-full"
+      :option="chartOption"
+      autoresize
+    />
     <EmptyState v-else-if="data && !hasSeries" compact :message="t('dashboard.noStats')" />
   </StatCard>
 </template>

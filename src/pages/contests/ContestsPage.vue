@@ -141,7 +141,7 @@ onMounted(() => {
           {{ tab === 'active' ? t('contests.tabActive') : tab === 'upcoming' ? t('contests.tabUpcoming') : t('contests.tabPast') }}
         </Button>
         <Select v-model="organizerFilter" @update:model-value="applyFilter()">
-          <SelectTrigger class="w-full sm:w-[220px]">
+          <SelectTrigger class="w-full sm:w-55">
             <SelectValue :placeholder="t('contests.allOrganizers')" />
           </SelectTrigger>
           <SelectContent>

@@ -236,7 +236,7 @@ onUnmounted(() => {
 <template>
   <DashboardWidget :icon="icon" :title="title" :action="{ to, text: buttonText }">
     <div class="flex-1 min-h-0 flex flex-col items-center justify-center p-3">
-      <div v-if="isLoading" class="h-full min-h-[160px] flex items-center justify-center text-sm text-muted-foreground">
+      <div v-if="isLoading" class="h-full min-h-40 flex items-center justify-center text-sm text-muted-foreground">
         <slot name="loading">
           {{ t('common.loading') }}
         </slot>

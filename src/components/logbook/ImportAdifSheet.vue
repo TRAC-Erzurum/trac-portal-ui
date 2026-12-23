@@ -105,7 +105,7 @@ async function handleImport() {
     />
     <button
       type="button"
-      class="flex w-full items-center gap-3 rounded-lg border border-dashed border-input p-4 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex w-full items-center gap-3 rounded-lg border border-dashed border-input p-4 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
       :class="isDragging ? 'border-primary bg-primary/5' : ''"
       :disabled="isImporting"
       @click="fileInput?.click()"

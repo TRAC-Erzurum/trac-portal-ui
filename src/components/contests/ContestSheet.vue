@@ -512,7 +512,7 @@ const submit = async () => {
           v-for="option in CONTEST_SCORING_OPTIONS"
           :key="option.value"
           :value="option.value"
-          class="group relative flex flex-col items-start gap-1 rounded-lg border border-input p-3 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent data-[state=checked]:border-primary data-[state=checked]:bg-primary/5 dark:data-[state=checked]:bg-primary/15"
+          class="group relative flex flex-col items-start gap-1 rounded-lg border border-input p-3 text-left outline-none transition-colors hover:bg-muted/40 focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent data-[state=checked]:border-primary data-[state=checked]:bg-primary/5 dark:data-[state=checked]:bg-primary/15"
         >
           <span class="flex w-full items-center gap-2 pr-5">
             <component :is="option.icon" class="size-4 shrink-0 text-muted-foreground group-data-[state=checked]:text-primary dark:group-data-[state=checked]:text-foreground" aria-hidden="true" />

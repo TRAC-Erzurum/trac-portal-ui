@@ -330,7 +330,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -344,7 +344,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -354,7 +354,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -423,7 +423,7 @@ fetchChannels()
           />
         </template>
         <Select v-model="typeFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -437,7 +437,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="cityFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -447,7 +447,7 @@ fetchChannels()
           </SelectContent>
         </Select>
         <Select v-model="districtFilter">
-          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-[120px]">
+          <SelectTrigger class="w-full sm:w-auto flex-1 min-w-30">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

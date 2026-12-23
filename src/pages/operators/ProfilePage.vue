@@ -832,7 +832,7 @@ onMounted(async () => {
             >
               <button
                 type="button"
-                class="min-h-[140px] flex items-center justify-center bg-muted/20 w-full cursor-pointer hover:bg-muted/30 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset rounded-t-lg"
+                class="min-h-35 flex items-center justify-center bg-muted/20 w-full cursor-pointer hover:bg-muted/30 transition-colors text-left focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset rounded-t-lg"
                 :aria-label="t('certificates.previewFull')"
                 @click="certificatePreviewDialogCert = cert"
               >

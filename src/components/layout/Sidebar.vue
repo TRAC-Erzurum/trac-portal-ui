@@ -129,7 +129,7 @@ function openFeedbackSheet() {
     props.mobileOpen ? 'flex lg:flex' : 'hidden lg:flex',
     effectiveExpanded ? 'w-64' : 'w-16'
   ]" @mouseenter="sidebarHovered = true" @mouseleave="sidebarHovered = false">
-    <div class="h-[57px] lg:h-[65px] flex items-center flex-shrink-0">
+    <div class="h-14.25 lg:h-16.25 flex items-center flex-shrink-0">
       <div :class="['flex items-center gap-3 py-2 text-sm font-medium', effectiveExpanded ? 'px-3' : 'justify-center px-0 w-full']" @click="$router.push('/dashboard')" style="user-select: none; cursor: pointer;">
         <img src="/logo-s.svg" alt="TRAC" class="size-7 flex-shrink-0" />
         <span v-if="effectiveExpanded" class="text-lg lg:text-xl font-extrabold tracking-wide truncate">TRAC</span>

@@ -153,7 +153,7 @@ async function handleDelete() {
           class="w-full sm:w-52"
         />
         <Select v-model="statusFilter">
-          <SelectTrigger class="w-full sm:w-auto sm:min-w-[200px]" :aria-label="t('logbook.statusPrefix')">
+          <SelectTrigger class="w-full sm:w-auto sm:min-w-50" :aria-label="t('logbook.statusPrefix')">
             <span class="flex min-w-0 items-center gap-1.5">
               <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
               <SelectValue />

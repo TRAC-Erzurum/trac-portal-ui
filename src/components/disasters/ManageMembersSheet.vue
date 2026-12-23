@@ -230,7 +230,7 @@ async function confirmRemove() {
                 :disabled="isUpdatingUserId === member.userId"
                 @update:model-value="(v) => handleRoleChange(member, v as DisasterRole)"
               >
-                <SelectTrigger class="w-[140px] h-8">
+                <SelectTrigger class="w-35 h-8">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

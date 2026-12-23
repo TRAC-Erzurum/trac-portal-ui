@@ -25,7 +25,7 @@ const emit = defineEmits<{
     :aria-labelledby="props.ariaLabelledby"
     orientation="horizontal"
     :class="cn(
-      'border-input dark:bg-input/30 flex h-9 w-full items-stretch gap-1 rounded-md border bg-transparent p-[3px] ',
+      'border-input dark:bg-input/30 flex h-9 w-full items-stretch gap-1 rounded-md border bg-transparent p-0.75 ',
       'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
       props.class,
     )"
@@ -35,7 +35,7 @@ const emit = defineEmits<{
       v-for="option in props.options"
       :key="String(option.value)"
       :value="option.value"
-      class="flex min-w-0 flex-1 items-center justify-center truncate rounded-sm border border-transparent px-2 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none data-[state=checked]:border-primary data-[state=checked]:bg-primary/5 data-[state=checked]:font-medium data-[state=checked]:text-primary dark:data-[state=checked]:bg-primary/15 dark:data-[state=checked]:text-foreground"
+      class="flex min-w-0 flex-1 items-center justify-center truncate rounded-sm border border-transparent px-2 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none data-[state=checked]:border-primary data-[state=checked]:bg-primary/5 data-[state=checked]:font-medium data-[state=checked]:text-primary dark:data-[state=checked]:bg-primary/15 dark:data-[state=checked]:text-foreground"
     >
       {{ option.label }}
     </RadioGroupItem>

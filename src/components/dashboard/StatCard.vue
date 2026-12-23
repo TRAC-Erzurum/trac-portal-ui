@@ -7,12 +7,20 @@ interface Props {
   loading?: boolean
   error?: boolean
   icon?: Component
+  /** Fixed body height for a chart: `md` for bar and line charts, `lg` for heatmaps. */
+  height?: 'md' | 'lg'
 }
 
 withDefaults(defineProps<Props>(), {
   loading: false,
   error: false,
+  height: undefined,
 })
+
+const HEIGHT_CLASS = {
+  md: 'h-56 sm:h-60',
+  lg: 'h-72 sm:h-80',
+} as const
 </script>
 
 <template>
@@ -28,6 +36,9 @@ withDefaults(defineProps<Props>(), {
     </div>
     <div v-else-if="error" class="text-sm text-muted-foreground py-2">
       {{ $t('common.error') }}
+    </div>
+    <div v-else-if="height" :class="['w-full', HEIGHT_CLASS[height]]">
+      <slot />
     </div>
     <slot v-else />
   </section>

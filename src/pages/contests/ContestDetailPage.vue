@@ -230,7 +230,7 @@ onMounted(() => fetchContest())
           <SectionHeader :icon="Trophy" :title="t('contests.standings')">
             <template v-if="periods.length > 1" #actions>
               <Select v-model="selectedPeriodKey">
-                <SelectTrigger class="w-auto min-w-[160px]"><SelectValue /></SelectTrigger>
+                <SelectTrigger class="w-auto min-w-40"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
                 </SelectContent>

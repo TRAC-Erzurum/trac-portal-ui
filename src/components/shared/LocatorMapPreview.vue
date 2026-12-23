@@ -212,7 +212,7 @@ const selectionSummary = computed(() => {
     @keydown.enter="interactive ? onMapClick() : undefined"
     @keydown.space.prevent="interactive ? onMapClick() : undefined"
   >
-    <div class="h-[300px] relative">
+    <div class="h-75 relative">
       <div
         class="absolute inset-0 z-0"
         :class="interactive ? 'cursor-pointer' : 'pointer-events-none'"

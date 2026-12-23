@@ -85,7 +85,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="flex flex-col rounded-lg border bg-card text-card-foreground overflow-hidden max-w-[240px]"
+    class="flex flex-col rounded-lg border bg-card text-card-foreground overflow-hidden max-w-60"
   >
     <!-- Önizleme: x,y % ile görselle aynı konumda -->
     <div

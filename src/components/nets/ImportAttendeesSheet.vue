@@ -212,7 +212,7 @@ function close() {
 
 <template>
   <Sheet :open="open" @update:open="emit('update:open', $event)">
-    <SheetContent class="sm:max-w-[640px] flex flex-col h-full">
+    <SheetContent class="sm:max-w-160 flex flex-col h-full">
       <SheetHeader class="px-6 py-4 border-b">
         <SheetTitle>{{ t('attendeeImport.title') }}</SheetTitle>
         <SheetDescription>

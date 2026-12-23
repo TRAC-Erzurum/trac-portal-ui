@@ -309,7 +309,7 @@ onMounted(() => {
                 :model-value="getRelationSelectionValue(eq.id)"
                 @update:model-value="(v) => { if (v != null) setRelationSelection(eq.id, String(v)) }"
               >
-                <SelectTrigger class="w-[180px] shrink-0 h-8">
+                <SelectTrigger class="w-45 shrink-0 h-8">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
