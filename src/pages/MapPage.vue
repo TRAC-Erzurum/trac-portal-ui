@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { IconButton } from '@/components/shared'
+import { DetailSheet, IconButton } from '@/components/shared'
 import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -30,12 +30,6 @@ import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasureme
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet'
 import { useCookieConsentStore } from '@/stores/cookieConsent'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
@@ -1105,18 +1099,18 @@ watch(selectedLatLng, (latlng) => {
 
 
       <!-- Mobile Sheet -->
-      <Sheet v-model:open="mobileSheetOpen">
-        <SheetContent side="bottom" class="h-[85vh] flex flex-col p-0 rounded-t-xl">
-          <SheetHeader class="px-4 pt-4 pb-0 shrink-0">
-            <SheetTitle>{{ t('mapSearch.openSearch') }}</SheetTitle>
-          </SheetHeader>
-          <MapSearchPanel
-            :visible="mobileSheetOpen"
-            @go-to="handleSearchGoTo"
-            @close="mobileSheetOpen = false"
-          />
-        </SheetContent>
-      </Sheet>
+      <DetailSheet
+        v-model:open="mobileSheetOpen"
+        :title="t('mapSearch.openSearch')"
+        side="bottom"
+        body-class="flex flex-col overflow-hidden"
+      >
+        <MapSearchPanel
+          :visible="mobileSheetOpen"
+          @go-to="handleSearchGoTo"
+          @close="mobileSheetOpen = false"
+        />
+      </DetailSheet>
     </div>
 
     <AppFooter class="bg-background/95 safe-area-inset px-4 py-3" />

@@ -4,10 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
-import { ActionMenu, ConfirmDialog, EmptyState, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
+import { ActionMenu, ConfirmDialog, DetailSheet, EmptyState, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
 import { translateError } from '@/i18n'
@@ -291,30 +290,29 @@ onMounted(() => fetchContest())
 
     <ContestSheet :open="isEditSheetOpen" :contest="contest" @update:open="isEditSheetOpen = $event" @saved="fetchContest()" />
 
-    <Sheet :open="!!breakdownOperator" @update:open="breakdownOperator = null">
-      <SheetContent class="sm:max-w-md overflow-y-auto px-4 sm:px-6">
-        <SheetHeader>
-          <SheetTitle>{{ breakdownOperator?.callSign }}</SheetTitle>
-          <SheetDescription>{{ breakdownOperator?.operatorName }}</SheetDescription>
-        </SheetHeader>
-        <div class="py-4 px-1 space-y-2">
-          <p v-if="isLoadingBreakdown" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
-          <EmptyState v-else-if="breakdownItems.length === 0" compact :message="t('contests.noBreakdown')" />
-          <div v-for="(item, i) in breakdownItems" :key="i" class="rounded-lg border p-3 text-sm">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
-              <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>
-            </div>
-            <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
-              {{ [item.netName, item.stationCallSign, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' — ') }}
-            </div>
-            <div v-else class="text-xs text-muted-foreground mt-1">
-              {{ [item.counterpart, item.band, item.mode, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' · ') }}
-            </div>
-          </div>
+    <DetailSheet
+      :open="!!breakdownOperator"
+      :title="breakdownOperator?.callSign ?? ''"
+      :description="breakdownOperator?.operatorName ?? undefined"
+      size="sm"
+      body-class="space-y-2"
+      @update:open="breakdownOperator = null"
+    >
+      <p v-if="isLoadingBreakdown" class="text-sm text-muted-foreground">{{ t('common.loading') }}</p>
+      <EmptyState v-else-if="breakdownItems.length === 0" compact :message="t('contests.noBreakdown')" />
+      <div v-for="(item, i) in breakdownItems" :key="i" class="rounded-lg border p-3 text-sm">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
+          <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>
         </div>
-      </SheetContent>
-    </Sheet>
+        <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
+          {{ [item.netName, item.stationCallSign, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' — ') }}
+        </div>
+        <div v-else class="text-xs text-muted-foreground mt-1">
+          {{ [item.counterpart, item.band, item.mode, item.at ? formatDateTime(item.at, locale) : ''].filter(Boolean).join(' · ') }}
+        </div>
+      </div>
+    </DetailSheet>
 
     <ConfirmDialog
       v-model:open="showCancelDialog"
