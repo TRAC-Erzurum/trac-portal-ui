@@ -84,19 +84,19 @@ async function handleSubmit() {
   >
     <FormField
       id="currentPassword"
-      v-slot="{ id }"
+      v-slot="{ field }"
       :label="t('profile.currentPassword')"
       :hint="t('profile.currentPasswordHint')"
     >
-      <PasswordInput :id="id" v-model="currentPassword" placeholder="••••••••" />
+      <PasswordInput v-bind="field" v-model="currentPassword" placeholder="••••••••" />
     </FormField>
 
-    <FormField id="newPassword" v-slot="{ id }" :label="t('profile.newPassword')">
-      <PasswordInput :id="id" v-model="newPassword" placeholder="••••••••" />
+    <FormField id="newPassword" v-slot="{ field }" :label="t('profile.newPassword')">
+      <PasswordInput v-bind="field" v-model="newPassword" placeholder="••••••••" />
     </FormField>
 
-    <FormField id="confirmPassword" v-slot="{ id }" :label="t('form.passwordConfirm')">
-      <PasswordInput :id="id" v-model="confirmPassword" placeholder="••••••••" />
+    <FormField id="confirmPassword" v-slot="{ field }" :label="t('form.passwordConfirm')">
+      <PasswordInput v-bind="field" v-model="confirmPassword" placeholder="••••••••" />
     </FormField>
   </FormSheet>
 </template>

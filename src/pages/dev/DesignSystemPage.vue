@@ -272,8 +272,8 @@ async function askTwice() {
           <FormField v-slot="{ field }" label="İl" :error="error">
             <AutocompleteCombobox v-bind="field" v-model="city" :options="['Ankara', 'Erzurum', 'İzmir']" />
           </FormField>
-          <FormField v-slot="{ id }" label="Parola" :error="error">
-            <PasswordInput :id="id" v-model="password" />
+          <FormField v-slot="{ field }" label="Parola" :error="error">
+            <PasswordInput v-bind="field" v-model="password" />
           </FormField>
           <FormField v-slot="{ labelId }" group label="Seçenek (group)" hint="Tek girdisi olmayan alanlar">
             <SegmentedControl
