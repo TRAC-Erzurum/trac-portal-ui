@@ -113,18 +113,16 @@ Shadow:
 - Icons in text, buttons, badges, fields and menus: `size-3.5` (dense cards and badges), `size-4` (standard), `size-5` (emphasized headings), `size-6` (`MobileFab`).
 - Placeholder and illustration icons (standing in for a missing image, or illustrating a page-level state): `size-8` inside cards and compact states, `size-12` at page level. `EmptyState` uses `size-6` (compact) and `size-8`.
 - Avatars and boxes keep their own sizes, written as `size-N`.
-- Icon before text inside a button: `mr-2` (or `gap-2` on the button).
-- Icon-only buttons need an accessible name (see `accessibility.md`).
+- Icons inside a button take no `mr-*`/`ml-*`; the button's built-in `gap` spaces icon and text.
+- Icon-only buttons use `IconButton`, which gives them an accessible name and a tooltip (see `accessibility.md`).
 
 ## Shared utility classes (`src/style.css`, `@layer components`)
 
 Use these instead of re-declaring the same class strings:
 
-- `trac-page-action-btn`: create/primary action in a page header.
-- `trac-top-actions`: right-hand action group in a list page header.
 - `trac-load-more-btn`: "Load more" button width (applied by `LoadMoreButton`).
-- `trac-sheet-actions` and `trac-sheet-btn`: sheet footer row and buttons (applied by `FormSheet`).
-- `trac-btn-destructive-outlined`, `trac-btn-icon-destructive`: destructive actions.
-- `trac-mobile-action-row`, `trac-card-action-btn`, `trac-icon-btn-xs`, `trac-chip-remove-btn`: card and chip actions.
+- `trac-sheet-actions` and `trac-sheet-btn`: sheet footer row and buttons (applied by `FormSheet`; `trac-sheet-btn` is `min-w-24`, `flex-1` below `lg`).
+
+Button looks come from `Button` variants and sizes, not from classes: destructive actions use `variant="destructive"`, small icon buttons `size="icon-xs"`, and header and card action groups `ActionMenu` (see `components.md`). The former `trac-page-action-btn`, `trac-top-actions`, `trac-btn-destructive-outlined`, `trac-btn-icon-destructive`, `trac-mobile-action-row`, `trac-card-action-btn`, `trac-icon-btn-xs` and `trac-chip-remove-btn` classes are gone; do not bring them back.
 
 Add a new `trac-*` class only when the same class string would otherwise repeat across several components.
