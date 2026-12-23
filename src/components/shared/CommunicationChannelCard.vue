@@ -374,7 +374,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
       <div v-else class="w-7" aria-hidden="true" />
       <div v-if="canManage" class="flex items-center justify-end gap-1 flex-wrap">
         <Button variant="outline" size="sm" class="h-7 px-2 text-xs" @click.stop="emit('edit', c)">
-          <Edit class="h-3.5 w-3.5 mr-1.5" />
+          <Edit class="h-3.5 w-3.5" />
           {{ t('common.edit') }}
         </Button>
         <Button
@@ -383,8 +383,8 @@ const showActions = computed(() => c.value.isActive || props.canManage)
           class="h-7 px-2 text-xs"
           @click.stop="emit('toggleStatus', c)"
         >
-          <Power v-if="c.isActive" class="h-3.5 w-3.5 mr-1.5" />
-          <PowerOff v-else class="h-3.5 w-3.5 mr-1.5" />
+          <Power v-if="c.isActive" class="h-3.5 w-3.5" />
+          <PowerOff v-else class="h-3.5 w-3.5" />
           {{ c.isActive ? t('communicationChannels.deactivate') : t('communicationChannels.activate') }}
         </Button>
         <Button
@@ -393,7 +393,7 @@ const showActions = computed(() => c.value.isActive || props.canManage)
           class="h-7 px-2 text-xs trac-btn-destructive-outlined"
           @click.stop="emit('delete', c)"
         >
-          <Trash2 class="h-3.5 w-3.5 mr-1.5" />
+          <Trash2 class="h-3.5 w-3.5" />
           {{ t('common.delete') }}
         </Button>
       </div>

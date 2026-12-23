@@ -142,7 +142,7 @@ const categoryPathParts = computed(() => {
           class="h-7 px-2 text-3xs"
           @click.stop="goToOperator"
         >
-          <User class="h-3.5 w-3.5 mr-1.5" />
+          <User class="h-3.5 w-3.5" />
           <span class="font-mono">{{ ownerCallSign }}</span>
         </Button>
         <span
@@ -160,7 +160,7 @@ const categoryPathParts = computed(() => {
         class="h-7 px-2 text-3xs"
         @click.stop="emit('click', id)"
       >
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+        <ChevronRight class="h-3.5 w-3.5" />
         {{ t('common.detail') }}
       </Button>
       <Button
@@ -170,7 +170,7 @@ const categoryPathParts = computed(() => {
         class="h-7 px-2 text-3xs"
         @click.stop="emit('edit', id)"
       >
-        <Edit class="h-3.5 w-3.5 mr-1.5" />
+        <Edit class="h-3.5 w-3.5" />
         {{ t('common.edit') }}
       </Button>
       <Button
@@ -180,7 +180,7 @@ const categoryPathParts = computed(() => {
         class="h-7 px-2 text-3xs trac-btn-destructive-outlined"
         @click.stop="emit('delete', id)"
       >
-        <Trash2 class="h-3.5 w-3.5 mr-1.5" />
+        <Trash2 class="h-3.5 w-3.5" />
         {{ t('common.delete') }}
       </Button>
       </div>

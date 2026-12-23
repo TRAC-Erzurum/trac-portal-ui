@@ -223,7 +223,7 @@ const CERTIFICATE_BOX_FRAME_CLASS =
         :disabled="disabled || !imagePath"
         @click="addStaticText"
       >
-        <Type class="h-4 w-4 mr-2" />
+        <Type class="h-4 w-4" />
         {{ t('certificates.addStaticText') }}
       </Button>
       <DropdownMenu>
@@ -234,9 +234,9 @@ const CERTIFICATE_BOX_FRAME_CLASS =
             size="sm"
             :disabled="disabled || !imagePath || availablePlaceholderKeys.length === 0"
           >
-            <Plus class="h-4 w-4 mr-2" />
+            <Plus class="h-4 w-4" />
             {{ t('certificates.addPlaceholder') }}
-            <ChevronDown class="h-4 w-4 ml-2" />
+            <ChevronDown class="h-4 w-4" />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start">

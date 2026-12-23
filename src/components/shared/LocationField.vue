@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
             :disabled="disabled || searching || !query.trim()"
             @click="runSearch"
           >
-            <Search class="h-4 w-4 mr-2" aria-hidden="true" />
+            <Search class="h-4 w-4" aria-hidden="true" />
             {{ t('location.search') }}
           </Button>
         </div>

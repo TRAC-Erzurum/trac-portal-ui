@@ -225,7 +225,7 @@ function handleSave() {
 
     <div class="flex items-center justify-end gap-2 pt-2">
       <Button type="button" variant="outline" size="sm" class="h-7" @click="emit('cancel')">
-        <X class="h-3 w-3 mr-1" />
+        <X class="h-3 w-3" />
         {{ t('common.cancel') }}
       </Button>
       <Button
@@ -236,7 +236,7 @@ function handleSave() {
         @click="handleSave"
         :disabled="!name.trim()"
       >
-        <Save class="h-3 w-3 mr-1" />
+        <Save class="h-3 w-3" />
         {{ t('common.save') }}
       </Button>
     </div>

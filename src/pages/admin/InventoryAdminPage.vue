@@ -136,7 +136,7 @@ onMounted(() => {
         <SectionHeader :icon="Boxes" :title="t('inventory.categories')">
           <template #actions>
             <Button variant="outline" size="sm" @click="isCreateCategorySheetOpen = true">
-              <Plus class="h-4 w-4 mr-2" />
+              <Plus class="h-4 w-4" />
               {{ t('inventory.createCategory') }}
             </Button>
           </template>

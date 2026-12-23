@@ -143,7 +143,7 @@ onUnmounted(() => {
           class="flex-1 h-8 text-xs"
           @click="emit('edit', template)"
         >
-          <Edit class="h-3.5 w-3.5 mr-1.5" />
+          <Edit class="h-3.5 w-3.5" />
           {{ t('common.edit') }}
         </Button>
         <Button
@@ -152,7 +152,7 @@ onUnmounted(() => {
           class="h-8 text-xs shrink-0 trac-btn-destructive-outlined"
           @click="emit('delete', template)"
         >
-          <Trash2 class="h-3.5 w-3.5 mr-1.5" />
+          <Trash2 class="h-3.5 w-3.5" />
           {{ t('common.delete') }}
         </Button>
       </div>

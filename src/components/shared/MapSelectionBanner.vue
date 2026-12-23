@@ -76,7 +76,7 @@ function pickResult(result: PlaceResult) {
         {{ t('mapSearch.selectionBanner', { point }) }}
       </p>
       <Button variant="outline" size="sm" class="h-7 text-xs shrink-0" @click="emit('cancel')">
-        <X class="h-3.5 w-3.5 mr-1" aria-hidden="true" />
+        <X class="h-3.5 w-3.5" aria-hidden="true" />
         {{ t('common.cancel') }}
       </Button>
     </div>

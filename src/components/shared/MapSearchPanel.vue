@@ -252,7 +252,7 @@ const elevationDiffDisplay = computed(() => {
                 :class="selectingPoint === 'A' ? 'border-primary text-primary' : ''"
                 @click="startSelectPoint('A')"
               >
-                <LocateFixed class="h-3.5 w-3.5 mr-1" />
+                <LocateFixed class="h-3.5 w-3.5" />
                 {{ selectingPoint === 'A' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
               <Button
@@ -300,7 +300,7 @@ const elevationDiffDisplay = computed(() => {
                 :class="selectingPoint === 'B' ? 'border-primary text-primary' : ''"
                 @click="startSelectPoint('B')"
               >
-                <LocateFixed class="h-3.5 w-3.5 mr-1" />
+                <LocateFixed class="h-3.5 w-3.5" />
                 {{ selectingPoint === 'B' ? t('mapSearch.selecting') : t('mapSearch.select') }}
               </Button>
               <Button
@@ -367,7 +367,7 @@ const elevationDiffDisplay = computed(() => {
             class="w-full trac-btn-destructive-outlined"
             @click="clearMeasurement"
           >
-            <Trash2 class="h-4 w-4 mr-2" aria-hidden="true" />
+            <Trash2 class="h-4 w-4" aria-hidden="true" />
             {{ t('mapSearch.clearMeasurement') }}
           </Button>
         </div>

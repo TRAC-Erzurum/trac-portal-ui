@@ -212,7 +212,7 @@ async function handleSubmit() {
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed py-6 hover:text-primary hover:border-primary/50 transition-all" @click="addPhone">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="w-4 h-4" />
           {{ t('account.addPhone') }}
         </Button>
       </div>
@@ -267,7 +267,7 @@ async function handleSubmit() {
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed py-8 hover:text-primary hover:border-primary/50 transition-all" @click="addAddress">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="w-4 h-4" />
           {{ t('account.addAddress') }}
         </Button>
       </div>

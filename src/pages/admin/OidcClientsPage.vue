@@ -170,11 +170,11 @@ onMounted(fetchClients)
 
     <div class="flex flex-wrap gap-2 mb-6">
       <Button @click="openCreate">
-        <Plus class="h-4 w-4 mr-2" />
+        <Plus class="h-4 w-4" />
         {{ t('oidc.clients.add') }}
       </Button>
       <Button variant="outline" :disabled="busyId === 'key'" @click="rotateKey">
-        <KeyRound class="h-4 w-4 mr-2" />
+        <KeyRound class="h-4 w-4" />
         {{ t('oidc.clients.rotateKey') }}
       </Button>
     </div>
@@ -215,11 +215,11 @@ onMounted(fetchClients)
 
         <div v-if="client.active" class="flex flex-wrap gap-2">
           <Button variant="outline" size="sm" :disabled="busyId === client.id" @click="rotateSecret(client)">
-            <KeyRound class="h-4 w-4 mr-2" />
+            <KeyRound class="h-4 w-4" />
             {{ t('oidc.clients.rotateSecret') }}
           </Button>
           <Button variant="destructive" size="sm" :disabled="busyId === client.id" @click="deactivate(client)">
-            <Power class="h-4 w-4 mr-2" />
+            <Power class="h-4 w-4" />
             {{ t('oidc.clients.deactivate') }}
           </Button>
         </div>
@@ -231,7 +231,6 @@ onMounted(fetchClients)
       :title="t('oidc.clients.add')"
       :description="t('oidc.clients.description')"
       :submit-label="t('oidc.clients.create')"
-      :submitting-label="t('oidc.clients.creating')"
       :submitting="isCreating"
       @submit="createClient"
     >

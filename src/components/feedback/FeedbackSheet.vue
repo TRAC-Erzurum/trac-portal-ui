@@ -237,7 +237,6 @@ async function submit() {
         <Button
           type="button"
           variant="outline"
-          class="w-full sm:w-auto"
           @click="feedbackStore.closeSheet()"
         >
           {{ t('common.cancel') }}
@@ -245,7 +244,6 @@ async function submit() {
         <Button
           type="button"
           variant="outline"
-          class="w-full sm:w-auto"
           :disabled="isSubmitting || !feedbackStore.category || !feedbackStore.summary.trim() || !feedbackStore.body.trim()"
           @click="submit"
         >

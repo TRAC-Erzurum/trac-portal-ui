@@ -59,7 +59,6 @@ const handleSubmit = async () => {
     :title="t('admin.resetPassword')"
     :description="t('admin.resetPasswordDescription', { callSign })"
     :submit-label="t('admin.resetPassword')"
-    :submitting-label="t('common.loading')"
     :submitting="isResetting"
     :submit-disabled="!newPassword || !confirmPassword"
     @submit="handleSubmit"

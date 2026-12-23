@@ -26,11 +26,11 @@ const retry = () => {
       <p class="text-muted-foreground mb-8">{{ t('error.serverErrorDescription') }}</p>
       <div class="flex flex-col sm:flex-row gap-3 justify-center">
         <Button variant="outline" @click="retry">
-          <RefreshCw class="h-4 w-4 mr-2" />
+          <RefreshCw class="h-4 w-4" />
           {{ t('common.retry') }}
         </Button>
         <Button variant="outline" @click="goHome">
-          <Home class="h-4 w-4 mr-2" />
+          <Home class="h-4 w-4" />
           {{ t('common.goHome') }}
         </Button>
       </div>

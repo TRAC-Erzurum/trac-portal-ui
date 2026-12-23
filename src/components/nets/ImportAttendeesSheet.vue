@@ -353,7 +353,7 @@ function close() {
       <SheetFooter class="px-6 py-4 border-t trac-sheet-actions">
         <div class="flex w-full justify-end gap-3">
           <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="isImporting" @click="close">
-            <X class="h-4 w-4 mr-2" aria-hidden="true" />
+            <X class="h-4 w-4" aria-hidden="true" />
             {{ t('common.close') }}
           </Button>
           <Button
@@ -363,8 +363,8 @@ function close() {
             :disabled="!hasValidRows || isImporting || !!result"
             @click="handleImport"
           >
-            <Loader2 v-if="isImporting" class="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-            <Upload v-else class="mr-2 h-4 w-4" aria-hidden="true" />
+            <Loader2 v-if="isImporting" class="h-4 w-4 animate-spin" aria-hidden="true" />
+            <Upload v-else class="h-4 w-4" aria-hidden="true" />
             {{ isImporting ? t('attendeeImport.importing') : t('attendeeImport.import') }}
           </Button>
         </div>

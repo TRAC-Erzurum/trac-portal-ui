@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { HTMLAttributes } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Check, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -24,8 +23,6 @@ interface Props {
   size?: 'md' | 'lg' | 'xl'
   /** Defaults to `common.save` */
   submitLabel?: string
-  /** Submit label while `submitting`. Defaults to `common.saving` */
-  submittingLabel?: string
   /** Defaults to `common.cancel` */
   cancelLabel?: string
   /** Request in progress: disables both footer buttons and ignores further submits. */
@@ -46,7 +43,6 @@ const props = withDefaults(defineProps<Props>(), {
   description: undefined,
   size: 'md',
   submitLabel: undefined,
-  submittingLabel: undefined,
   cancelLabel: undefined,
   submitting: false,
   submitDisabled: false,
@@ -114,17 +110,16 @@ function cancel() {
               :disabled="props.submitting"
               @click="cancel"
             >
-              <X class="mr-2 h-4 w-4" aria-hidden="true" />
               {{ props.cancelLabel ?? t('common.cancel') }}
             </Button>
             <Button
               type="submit"
+              variant="default"
               class="trac-sheet-btn"
-              :disabled="props.submitting || props.submitDisabled"
-              :aria-busy="props.submitting || undefined"
+              :disabled="props.submitDisabled"
+              :loading="props.submitting"
             >
-              <Check class="mr-2 h-4 w-4" aria-hidden="true" />
-              {{ props.submitting ? (props.submittingLabel ?? t('common.saving')) : (props.submitLabel ?? t('common.save')) }}
+              {{ props.submitLabel ?? t('common.save') }}
             </Button>
           </slot>
         </div>

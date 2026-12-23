@@ -120,7 +120,7 @@ const goToDetail = () => {
         class="h-7 px-2 text-xs trac-btn-destructive-outlined"
         @click="handleRemove"
       >
-        <Trash2 class="h-3.5 w-3.5 mr-1.5" />
+        <Trash2 class="h-3.5 w-3.5" />
         {{ t('branches.removeMember') }}
       </Button>
       <Button
@@ -130,7 +130,7 @@ const goToDetail = () => {
         class="h-7 px-2 text-xs"
         @click="goToDetail"
       >
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+        <ChevronRight class="h-3.5 w-3.5" />
         {{ t('common.detail') }}
       </Button>
     </div>

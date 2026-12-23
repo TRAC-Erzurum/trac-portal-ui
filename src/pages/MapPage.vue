@@ -840,7 +840,7 @@ watch(selectedLatLng, (latlng) => {
         class="shrink-0"
         @click="goBack"
       >
-        <ArrowLeft class="h-4 w-4 mr-2" aria-hidden="true" />
+        <ArrowLeft class="h-4 w-4" aria-hidden="true" />
         {{ t('common.back') }}
       </Button>
       <span class="text-sm font-medium text-muted-foreground truncate">

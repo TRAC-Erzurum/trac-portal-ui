@@ -171,7 +171,6 @@ function getMappedValue(rowIndex: number, field: string) {
     size="lg"
     body-class="space-y-6"
     :submit-label="t('operators.import')"
-    :submitting-label="t('common.loading')"
     :submitting="isLoading"
     :submit-disabled="!isFileSelected || !isCallSignMapped"
     @update:open="emit('update:open', $event)"

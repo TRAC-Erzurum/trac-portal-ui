@@ -89,7 +89,7 @@ const {
         <div class="flex items-center justify-between">
           <Label :id="labelId" as="span">{{ t('branches.callSigns') }}</Label>
           <Button type="button" variant="outline" size="sm" class="h-8" @click="addCallSign">
-            <Plus class="mr-1 h-3 w-3" />
+            <Plus class="h-3 w-3" />
             {{ t('branches.addCallSign') }}
           </Button>
         </div>

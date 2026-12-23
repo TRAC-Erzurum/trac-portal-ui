@@ -139,7 +139,7 @@ onMounted(fetchStatuses)
     <SectionHeader :icon="Tags" :title="t('inventory.statuses')">
       <template #actions>
         <Button variant="outline" size="sm" @click="openCreateSheet">
-          <Plus class="h-4 w-4 mr-2" />
+          <Plus class="h-4 w-4" />
           {{ t('inventory.createStatus') }}
         </Button>
       </template>

@@ -76,7 +76,6 @@ async function handleSubmit() {
     :title="t('profile.changePassword')"
     :description="t('profile.changePasswordDesc')"
     :submit-label="t('profile.changePassword')"
-    :submitting-label="t('common.loading')"
     :submitting="isLoading"
     :submit-disabled="!canSubmit"
     @update:open="handleOpenChange"

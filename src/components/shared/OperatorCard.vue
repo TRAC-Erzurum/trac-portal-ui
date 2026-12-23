@@ -120,7 +120,7 @@ const mapLocatorUrl = computed(() => {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <MapPin class="h-3.5 w-3.5 mr-1.5" />
+          <MapPin class="h-3.5 w-3.5" />
           {{ t('map.showOnMap') }}
         </a>
       </Button>
@@ -132,11 +132,11 @@ const mapLocatorUrl = computed(() => {
         :disabled="isDeleting"
         @click.stop="emit('delete', props.id)"
       >
-        <Trash2 class="h-3 w-3 mr-1.5" />
+        <Trash2 class="h-3 w-3" />
         {{ isDeleting ? t('common.loading') : t('common.delete') }}
       </Button>
       <Button v-if="showChevron" variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+        <ChevronRight class="h-3.5 w-3.5" />
         {{ t('common.detail') }}
       </Button>
     </div>

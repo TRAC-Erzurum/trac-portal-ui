@@ -427,23 +427,21 @@ watch(
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showSetOperator = true"
                 :title="t('account.setOperatorAction')"
                 :aria-label="t('account.setOperatorAction')"
               >
-                <Radio class="h-4 w-4 mr-2" />
+                <Radio class="h-4 w-4" />
                 {{ t('account.setOperatorAction') }}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showChangePassword = true"
                 :title="t('profile.changePassword')"
                 :aria-label="t('profile.changePassword')"
               >
-                <Key class="h-4 w-4 mr-2" />
+                <Key class="h-4 w-4" />
                 {{ t('profile.changePassword') }}
               </Button>
             </div>
@@ -460,35 +458,32 @@ watch(
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="openOperatorSheet"
                 :title="t('profile.editOperatorAction')"
                 :aria-label="t('profile.editOperatorAction')"
               >
-                <Edit class="h-4 w-4 mr-2" />
+                <Edit class="h-4 w-4" />
                 {{ t('common.edit') }}
               </Button>
               <Button
                 v-if="canChangeCallSign"
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showRenewCallSign = true"
                 :title="t('account.renewCallSign')"
                 :aria-label="t('account.renewCallSign')"
               >
-                <RefreshCw class="h-4 w-4 mr-2" />
+                <RefreshCw class="h-4 w-4" />
                 {{ t('account.renewCallSign') }}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
-                class="w-full sm:w-auto"
                 @click="showChangePassword = true"
                 :title="t('profile.changePassword')"
                 :aria-label="t('profile.changePassword')"
               >
-                <Key class="h-4 w-4 mr-2" />
+                <Key class="h-4 w-4" />
                 {{ t('profile.changePassword') }}
               </Button>
             </div>
@@ -506,12 +501,12 @@ watch(
                 v-if="canChangeCallSign"
                 variant="outline"
                 size="sm"
-                class="shrink-0 w-full sm:w-auto"
+                class="shrink-0"
                 @click="showAddFormerCallSign = true"
                 :title="t('account.addFormerCallSign')"
                 :aria-label="t('account.addFormerCallSign')"
               >
-                <Plus class="h-4 w-4 mr-2" />
+                <Plus class="h-4 w-4" />
                 {{ t('account.addFormerCallSign') }}
               </Button>
             </div>
@@ -540,7 +535,7 @@ watch(
                 <Phone class="h-4 w-4 text-primary shrink-0" />
                 <span class="truncate">{{ t('account.contactInfo') }}</span>
               </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+              <Button variant="outline" size="sm" class="shrink-0"
                 @click="showEditContact = true" :title="t('account.contactInfo')"
                 :aria-label="t('account.contactInfo')">
                 <Edit class="h-4 w-4" />
@@ -582,7 +577,7 @@ watch(
                 <UserCircle class="h-4 w-4 text-primary shrink-0" />
                 <span class="truncate">{{ t('account.personalInfo') }}</span>
               </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+              <Button variant="outline" size="sm" class="shrink-0"
                 @click="showEditPersonalBasics = true" :title="t('account.personalInfo')"
                 :aria-label="t('account.personalInfo')">
                 <Edit class="h-4 w-4" />
@@ -621,7 +616,7 @@ watch(
                 <HeartPulse class="h-4 w-4 text-destructive shrink-0" />
                 <span class="truncate">{{ t('account.emergencyContacts') }}</span>
               </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+              <Button variant="outline" size="sm" class="shrink-0"
                 @click="showEditEmergency = true" :title="t('account.emergencyContacts')"
                 :aria-label="t('account.emergencyContacts')">
                 <Edit class="h-4 w-4" />
@@ -650,7 +645,7 @@ watch(
                 <GraduationCap class="h-4 w-4 text-primary shrink-0" />
                 <span class="truncate">{{ t('account.expertise') }}</span>
               </h3>
-              <Button variant="outline" size="sm" class="shrink-0 w-full sm:w-auto"
+              <Button variant="outline" size="sm" class="shrink-0"
                 @click="showEditExpertise = true" :title="t('account.editExpertise')"
                 :aria-label="t('account.editExpertise')">
                 <Edit class="h-4 w-4" />

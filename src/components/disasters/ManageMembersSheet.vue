@@ -315,7 +315,7 @@ async function confirmRemove() {
           </FormField>
 
           <Button variant="outline" class="w-full" :disabled="isAdding" @click="handleAddMember">
-            <Check class="h-4 w-4 mr-2" />
+            <Check class="h-4 w-4" />
             {{ isAdding ? t('common.loading') : t('disaster.addMember') }}
           </Button>
         </div>

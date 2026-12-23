@@ -182,7 +182,7 @@ const formatDuration = (net: Net) => {
             :title="t('common.edit')"
             :aria-label="t('common.edit')"
           >
-            <Settings class="h-4 w-4 mr-2" />
+            <Settings class="h-4 w-4" />
             {{ t('common.edit') }}
           </Button>
           <Button
@@ -194,15 +194,15 @@ const formatDuration = (net: Net) => {
             :title="t('netDetail.deleteNet')"
             :aria-label="t('netDetail.deleteNet')"
           >
-            <Trash2 class="h-4 w-4 mr-2" />
+            <Trash2 class="h-4 w-4" />
             {{ t('netDetail.deleteNet') }}
           </Button>
           <DropdownMenu v-if="canManage && netStatus === 'pending' && !net.endedAt">
             <DropdownMenuTrigger as-child>
               <Button variant="outline" size="sm">
-                <Play class="h-4 w-4 mr-2" fill="currentColor" />
+                <Play class="h-4 w-4" fill="currentColor" />
                 {{ t('netDetail.start') }}
-                <ChevronDown class="h-4 w-4 ml-2 shrink-0 opacity-70" />
+                <ChevronDown class="h-4 w-4 shrink-0 opacity-70" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
@@ -224,8 +224,8 @@ const formatDuration = (net: Net) => {
             :title="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
             :aria-label="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
           >
-            <XCircle v-if="netStatus === 'pending'" class="h-4 w-4 mr-2" />
-            <Square v-else class="h-4 w-4 mr-2" fill="currentColor" />
+            <XCircle v-if="netStatus === 'pending'" class="h-4 w-4" />
+            <Square v-else class="h-4 w-4" fill="currentColor" />
             {{ netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end') }}
           </Button>
         </div>
@@ -281,7 +281,7 @@ const formatDuration = (net: Net) => {
           :title="t('common.edit')"
           :aria-label="t('common.edit')"
         >
-          <Settings class="h-4 w-4 mr-2" />
+          <Settings class="h-4 w-4" />
           {{ t('common.edit') }}
         </Button>
         <Button
@@ -293,15 +293,15 @@ const formatDuration = (net: Net) => {
           :title="t('netDetail.deleteNet')"
           :aria-label="t('netDetail.deleteNet')"
         >
-          <Trash2 class="h-4 w-4 mr-2" />
+          <Trash2 class="h-4 w-4" />
           {{ t('netDetail.deleteNet') }}
         </Button>
         <DropdownMenu v-if="canManage && netStatus === 'pending' && !net.endedAt">
           <DropdownMenuTrigger as-child>
             <Button variant="outline" size="sm">
-              <Play class="h-4 w-4 mr-2" fill="currentColor" />
+              <Play class="h-4 w-4" fill="currentColor" />
               {{ t('netDetail.start') }}
-              <ChevronDown class="h-4 w-4 ml-2 shrink-0 opacity-70" />
+              <ChevronDown class="h-4 w-4 shrink-0 opacity-70" />
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start">
@@ -323,8 +323,8 @@ const formatDuration = (net: Net) => {
           :title="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
           :aria-label="netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end')"
         >
-          <XCircle v-if="netStatus === 'pending'" class="h-4 w-4 mr-2" />
-          <Square v-else class="h-4 w-4 mr-2" fill="currentColor" />
+          <XCircle v-if="netStatus === 'pending'" class="h-4 w-4" />
+          <Square v-else class="h-4 w-4" fill="currentColor" />
           {{ netStatus === 'pending' ? t('netDetail.cancel') : t('netDetail.end') }}
         </Button>
       </div>

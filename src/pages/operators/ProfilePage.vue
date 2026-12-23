@@ -543,7 +543,7 @@ onMounted(async () => {
                     :title="t('operators.deleteOperator')"
                     :aria-label="t('operators.deleteOperator')"
                   >
-                    <Trash2 class="h-4 w-4 mr-2" />
+                    <Trash2 class="h-4 w-4" />
                     {{ t('common.delete') }}
                   </Button>
                   <Button
@@ -555,7 +555,7 @@ onMounted(async () => {
                     :title="t('common.edit')"
                     :aria-label="t('common.edit')"
                   >
-                    <Edit class="h-4 w-4 mr-2" />
+                    <Edit class="h-4 w-4" />
                     {{ t('common.edit') }}
                   </Button>
                 </div>
@@ -583,7 +583,7 @@ onMounted(async () => {
                   :title="t('admin.resetPassword')"
                   :aria-label="t('admin.resetPassword')"
                 >
-                  <Key class="h-4 w-4 mr-2" />
+                  <Key class="h-4 w-4" />
                   {{ t('admin.resetPassword') }}
                 </Button>
               </div>
@@ -628,7 +628,7 @@ onMounted(async () => {
                 :title="t('common.edit')"
                 :aria-label="t('common.edit')"
               >
-                <Edit class="h-4 w-4 mr-2" />
+                <Edit class="h-4 w-4" />
                 {{ t('common.edit') }}
               </Button>
             </div>

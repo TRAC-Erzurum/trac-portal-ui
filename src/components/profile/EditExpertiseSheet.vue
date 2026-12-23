@@ -128,7 +128,7 @@ async function handleSubmit() {
           @keyup.enter.prevent="addExpertise"
         />
         <Button type="button" variant="outline" size="sm" @click="addExpertise">
-          <Plus class="h-4 w-4 mr-2" />
+          <Plus class="h-4 w-4" />
           {{ t('account.addExpertiseArea') }}
         </Button>
       </div>
@@ -166,7 +166,7 @@ async function handleSubmit() {
         </div>
 
         <Button type="button" variant="outline" class="w-full border-dashed" @click="addTraining">
-          <Plus class="w-4 h-4 mr-2" />
+          <Plus class="w-4 h-4" />
           {{ t('account.addTraining') }}
         </Button>
       </div>

@@ -154,11 +154,11 @@ async function handleImport() {
 
     <template #footer="{ cancel, submitting }">
       <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
-        <X class="h-4 w-4 mr-2" />
+        <X class="h-4 w-4" />
         {{ t('common.close') }}
       </Button>
       <Button type="submit" class="trac-sheet-btn" :disabled="!selectedFile || submitting || !!result">
-        <Upload class="h-4 w-4 mr-2" />
+        <Upload class="h-4 w-4" />
         {{ submitting ? t('logbook.importing') : t('logbook.importButton') }}
       </Button>
     </template>

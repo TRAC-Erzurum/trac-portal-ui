@@ -278,7 +278,7 @@ const branchCallSign = computed(
         class="trac-page-action-btn"
         @click="plannedSheetOpen = true"
       >
-        <Calendar class="h-3.5 w-3.5 mr-1.5" />
+        <Calendar class="h-3.5 w-3.5" />
         {{ t('scheduler.plannedNets') }}
       </Button>
       <Button
@@ -288,7 +288,7 @@ const branchCallSign = computed(
         class="trac-page-action-btn"
         @click="emit('edit', scheduler.id)"
       >
-        <Edit class="h-3.5 w-3.5 mr-1.5" />
+        <Edit class="h-3.5 w-3.5" />
         {{ t('common.edit') }}
       </Button>
       <DropdownMenu>

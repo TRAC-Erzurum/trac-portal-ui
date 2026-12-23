@@ -20,7 +20,7 @@ const { t } = useI18n()
         </router-link>
         <nav class="flex items-center gap-2" :aria-label="t('landing.footer.ariaMainNav')">
           <Button variant="outline" size="sm" @click="$router.push('/map')">
-            <Map class="size-4 mr-1" />
+            <Map class="size-4" />
             {{ t('nav.map') }}
           </Button>
           <Button variant="outline" size="sm" @click="$router.push('/register')">
@@ -157,7 +157,7 @@ const { t } = useI18n()
                 {{ t('landing.whatsHere.netsDesc') }}
               </p>
               <Button variant="outline" size="sm" class="w-fit" @click="$router.push('/login')">
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
                 {{ t('auth.login') }}
               </Button>
             </div>
@@ -180,7 +180,7 @@ const { t } = useI18n()
                 class="w-fit border-primary text-primary hover:text-primary"
                 @click="$router.push('/map')"
               >
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
                 {{ t('landing.qth.cta') }}
               </Button>
             </div>
@@ -204,7 +204,7 @@ const { t } = useI18n()
                 class="w-fit border-primary text-primary hover:text-primary"
                 @click="$router.push('/communication-channels')"
               >
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
                 {{ t('landing.heroChannelsLink') }}
               </Button>
             </div>
@@ -222,7 +222,7 @@ const { t } = useI18n()
                 {{ t('landing.whatsHere.communityDesc') }}
               </p>
               <Button variant="outline" size="sm" class="w-fit" @click="$router.push('/login')">
-                <ArrowRight class="h-3.5 w-3.5 mr-2" aria-hidden="true" />
+                <ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
                 {{ t('auth.login') }}
               </Button>
             </div>

@@ -118,7 +118,7 @@ function handlePhotoChange(event: Event) {
       <SectionHeader as="h4" :icon="Settings2" :title="t('inventory.categoryProperties')">
         <template #actions>
           <Button type="button" variant="outline" size="sm" @click="showAddProperty = true">
-            <Plus class="h-4 w-4 mr-2" />
+            <Plus class="h-4 w-4" />
             {{ t('inventory.addProperty') }}
           </Button>
         </template>

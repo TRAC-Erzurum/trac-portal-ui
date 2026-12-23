@@ -273,7 +273,6 @@ async function handleCreateAnyway() {
     :title="sheetTitle"
     :description="t('disaster.createObservationDescription')"
     :submitting="isLoading"
-    :submitting-label="t('common.loading')"
     @update:open="emit('update:open', $event)"
     @submit="checkSimilarAndSubmit"
   >

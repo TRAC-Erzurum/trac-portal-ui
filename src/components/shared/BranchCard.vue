@@ -84,7 +84,7 @@ const REPRESENTATIVE_BADGE_CLASS = 'bg-purple-500/20 text-purple-700 dark:text-p
     <div class="mt-auto flex items-center justify-end gap-1 pt-1.5 pb-0 border-t border-border/30">
       <slot name="actions" />
       <Button variant="outline" size="sm" class="h-7 px-2 text-3xs" @click="goToDetail">
-        <ChevronRight class="h-3.5 w-3.5 mr-1.5" />
+        <ChevronRight class="h-3.5 w-3.5" />
         {{ t('common.detail') }}
       </Button>
     </div>

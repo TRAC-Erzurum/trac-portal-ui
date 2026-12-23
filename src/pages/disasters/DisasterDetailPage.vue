@@ -335,23 +335,23 @@ onMounted(() => {
 
       <div v-if="isDisasterAdmin" class="flex flex-wrap gap-2">
         <Button v-if="!isArchived" variant="outline" size="sm" @click="showEditSheet = true">
-          <Pencil class="h-4 w-4 mr-2" />
+          <Pencil class="h-4 w-4" />
           {{ t('disaster.edit') }}
         </Button>
         <Button v-if="!isArchived" variant="outline" size="sm" @click="showArchiveDialog = true">
-          <Archive class="h-4 w-4 mr-2" />
+          <Archive class="h-4 w-4" />
           {{ t('disaster.archive') }}
         </Button>
         <Button v-if="isArchived" variant="outline" size="sm" @click="showReactivateDialog = true">
-          <RotateCcw class="h-4 w-4 mr-2" />
+          <RotateCcw class="h-4 w-4" />
           {{ t('disaster.reactivate') }}
         </Button>
         <Button variant="outline" size="sm" @click="showManageMembersSheet = true">
-          <Users class="h-4 w-4 mr-2" />
+          <Users class="h-4 w-4" />
           {{ t('disaster.manageMembers') }}
         </Button>
         <Button variant="outline" size="sm" @click="showPublishingSheet = true">
-          <Send class="h-4 w-4 mr-2" />
+          <Send class="h-4 w-4" />
           {{ t('publishing.disaster.title') }}
         </Button>
       </div>

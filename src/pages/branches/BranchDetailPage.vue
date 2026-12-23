@@ -1007,13 +1007,13 @@ onMounted(() => {
             </div>
             <div class="hidden sm:flex items-center gap-2 shrink-0">
               <Button v-if="canJoin && branch.isActive" @click="joinBranch" :disabled="isJoining" variant="outline" size="sm" :title="t('branches.joinBranch')" :aria-label="t('branches.joinBranch')">
-                <Users class="h-4 w-4 mr-2" />
+                <Users class="h-4 w-4" />
                 {{ t('branches.joinBranch') }}
               </Button>
               <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
               <template v-if="canManage && branch.isActive">
                 <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
-                  <Edit class="h-4 w-4 mr-2" />
+                  <Edit class="h-4 w-4" />
                   {{ t('branches.edit') }}
                 </Button>
               </template>
@@ -1026,7 +1026,7 @@ onMounted(() => {
                 :title="t('common.delete')"
                 :aria-label="t('common.delete')"
               >
-                <Trash2 class="h-4 w-4 mr-2" />
+                <Trash2 class="h-4 w-4" />
                 {{ t('common.delete') }}
               </Button>
             </div>
@@ -1057,13 +1057,13 @@ onMounted(() => {
           <!-- Mobile action buttons -->
           <div class="flex sm:hidden flex-wrap items-center gap-2">
             <Button v-if="canJoin && branch.isActive" @click="joinBranch" :disabled="isJoining" variant="outline" size="sm" :title="t('branches.joinBranch')" :aria-label="t('branches.joinBranch')">
-              <Users class="h-4 w-4 mr-2" />
+              <Users class="h-4 w-4" />
               {{ t('branches.joinBranch') }}
             </Button>
             <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending">{{ t('memberships.pending') }}</StatusBadge>
             <template v-if="canManage && branch.isActive">
               <Button variant="outline" size="sm" @click="openEdit" :title="t('branches.edit')" :aria-label="t('branches.edit')">
-                <Edit class="h-4 w-4 mr-2" />
+                <Edit class="h-4 w-4" />
                 {{ t('branches.edit') }}
               </Button>
             </template>
@@ -1076,7 +1076,7 @@ onMounted(() => {
               :title="t('common.delete')"
               :aria-label="t('common.delete')"
             >
-              <Trash2 class="h-4 w-4 mr-2" />
+              <Trash2 class="h-4 w-4" />
               {{ t('common.delete') }}
             </Button>
           </div>
@@ -1109,7 +1109,7 @@ onMounted(() => {
               <router-link :to="`/branches/${route.params.id}/inventory`">
               <Button variant="outline" size="sm" class="trac-page-action-btn">
                 {{ t('inventory.viewInventory') }}
-                <ChevronRight class="h-4 w-4 ml-1" />
+                <ChevronRight class="h-4 w-4" />
               </Button>
             </router-link>
             </template>

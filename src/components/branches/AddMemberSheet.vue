@@ -266,11 +266,11 @@ const handleOpenChange = (open: boolean) => {
 
     <template #footer="{ cancel, submitting }">
       <Button type="button" variant="outline" class="trac-sheet-btn" :disabled="submitting" @click="cancel">
-        <X class="h-4 w-4 mr-2" />
+        <X class="h-4 w-4" />
         {{ t('common.cancel') }}
       </Button>
       <Button type="submit" variant="outline" class="trac-sheet-btn" :disabled="!selected || submitting">
-        <UserPlus class="h-4 w-4 mr-2" />
+        <UserPlus class="h-4 w-4" />
         {{ t('common.add') }}
       </Button>
     </template>
