@@ -9,6 +9,7 @@ import EditBranchSheet from '@/components/branches/EditBranchSheet.vue'
 import AddMemberSheet from '@/components/branches/AddMemberSheet.vue'
 import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
 import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
+import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
 import CertificateTemplateCard from '@/components/certificates/CertificateTemplateCard.vue'
 import CreateCertificateTemplateSheet from '@/components/certificates/CreateCertificateTemplateSheet.vue'
 import EditCertificateTemplateSheet from '@/components/certificates/EditCertificateTemplateSheet.vue'
@@ -190,6 +191,13 @@ const isEditSchedulerSheetOpen = ref(false)
 const branchEquipment = ref<any[]>([])
 const branchEquipmentTotal = ref(0)
 const branchEquipmentLoading = ref(false)
+const detailEquipmentId = ref<string | null>(null)
+const showDetailSheet = ref(false)
+
+function handleEquipmentCardClick(id: string) {
+  detailEquipmentId.value = id
+  showDetailSheet.value = true
+}
 
 const branchIdForAuth = computed(
   () => branch.value?.id ?? (route.params.id as string),
@@ -1167,6 +1175,7 @@ onMounted(loadPage)
                 :is-visible="eq.isVisible"
                 :properties="eq.propertyValues?.map((pv: any) => ({ name: pv.propertyDefinition?.name, value: pv.value, type: pv.propertyDefinition?.type }))"
                 :thumbnail-path="eq.photos?.[0]?.filePath"
+                @click="handleEquipmentCardClick"
               />
             </div>
 
@@ -1462,6 +1471,12 @@ onMounted(loadPage)
         </div>
       </section>
     </div>
+
+    <EquipmentDetailSheet
+      :open="showDetailSheet"
+      :equipment-id="detailEquipmentId"
+      @update:open="showDetailSheet = $event"
+    />
 
     <EditBranchSheet
       v-if="branch"
