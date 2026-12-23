@@ -603,13 +603,14 @@ onBeforeUnmount(() => {
       </FormField>
     </div>
 
-    <button
+    <Button
       v-if="canClear && !disabled"
       type="button"
-      class="rounded-sm text-xs text-muted-foreground underline underline-offset-4 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+      variant="link"
+      class="text-xs text-muted-foreground hover:text-foreground"
       @click="clearLocation"
     >
       {{ t('location.clear') }}
-    </button>
+    </Button>
   </div>
 </template>
