@@ -14,8 +14,12 @@ const props = withDefaults(
     class?: string
     /** Only option values are emitted; other typed text reverts to the current value. */
     strict?: boolean
+    /** ARIA state from `FormField`; set on the inner input instead of the wrapper. */
+    ariaDescribedby?: string
+    ariaInvalid?: boolean
+    ariaRequired?: boolean
   }>(),
-  { placeholder: '', disabled: false, class: '', strict: false }
+  { placeholder: '', disabled: false, class: '', strict: false, ariaInvalid: undefined, ariaRequired: undefined }
 )
 
 const emit = defineEmits<{
@@ -173,9 +177,11 @@ onBeforeUnmount(() => {
         role="combobox"
         :aria-expanded="showDropdown"
         aria-autocomplete="list"
+        :aria-describedby="ariaDescribedby"
+        :aria-invalid="ariaInvalid"
+        :aria-required="ariaRequired"
         :aria-controls="id ? `${id}-listbox` : undefined"
-        class="border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-9 w-full min-w-0 rounded-md border bg-transparent pl-3 pr-9 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
-        :class="cn(props.class)"
+        :class="cn('border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-9 w-full min-w-0 rounded-md border bg-transparent pl-3 pr-9 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm', props.class)"
         @input="onInput"
         @focus="onFocus"
         @blur="onBlur"

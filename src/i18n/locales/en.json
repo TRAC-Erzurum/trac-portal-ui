@@ -1485,6 +1485,7 @@
     "add": "Add",
     "change": "Change",
     "confirm": "Confirm",
+    "confirmTitle": "Are you sure?",
     "back": "Back",
     "retry": "Retry",
     "all": "All",

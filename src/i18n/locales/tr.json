@@ -1485,6 +1485,7 @@
     "add": "Ekle",
     "change": "Değiştir",
     "confirm": "Onayla",
+    "confirmTitle": "Emin misiniz?",
     "back": "Geri",
     "retry": "Tekrar Dene",
     "all": "Tümü",
