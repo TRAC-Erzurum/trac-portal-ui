@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ListRow } from '@/components/shared'
+import { ListRow, RowLinkButton } from '@/components/shared'
 import { NET_STATUS_TONE } from '@/lib/status-tones'
 import type { NetStatus } from '@/types/net'
 
@@ -26,11 +26,14 @@ const status = computed(() => props.status === 'completed' ? [] : [{
   <ListRow
     :title="name"
     :subtitle="`${dateTime} · ${branchLabel}`"
-    :to="`/nets/${id}`"
     :status="status"
     :fields="[
       { label: t('list.field.attendees'), value: attendeeCount, numeric: true },
       { label: t('list.field.operator'), value: operatorCallSign || '—', priority: 2 },
     ]"
-  />
+  >
+    <template #actions>
+      <RowLinkButton :to="`/nets/${id}`" :label="t('profile.viewNet')" />
+    </template>
+  </ListRow>
 </template>

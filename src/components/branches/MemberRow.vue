@@ -2,7 +2,6 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useMediaQuery } from '@vueuse/core'
 import { ShieldCheck, Trash2, UserCog } from 'lucide-vue-next'
 import { DetailSheet, FormField, ListRow, type ActionMenuItem } from '@/components/shared'
 import { Button } from '@/components/ui/button'
@@ -44,7 +43,6 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const router = useRouter()
-const isWide = useMediaQuery('(min-width: 1024px)')
 const sheetOpen = ref(false)
 
 const fullName = computed(() => props.operator?.user?.fullName || props.operator?.fullName || '')
@@ -57,7 +55,6 @@ const title = computed(() => callSign.value || fullName.value || t('common.unkno
 const shownRole = computed(() => (props.operator?.user?.globalRole === 'super_admin' ? 'super_admin' : props.role))
 const link = computed(() => (props.operatorId ? `/operators/${props.operatorId}` : undefined))
 const manageable = computed(() => !props.pending && (props.canChangeRole || props.canRemove))
-const opensSheet = computed(() => manageable.value && !isWide.value)
 
 const menu = computed<ActionMenuItem[]>(() => {
   const items: ActionMenuItem[] = []
@@ -92,13 +89,15 @@ function openProfile() {
     <ListRow
       :title="title"
       :subtitle="callSign ? fullName : undefined"
-      :to="opensSheet ? undefined : link"
-      :clickable="opensSheet"
+      :clickable="manageable"
       :fields="[{ label: t('list.field.role'), value: t(`roles.${shownRole}`) }]"
       :status="pending ? [{ label: t('memberships.pending'), tone: MEMBERSHIP_STATUS_TONE.pending }] : []"
       :menu="menu"
       @select="sheetOpen = true"
     >
+      <template v-if="link" #actions>
+        <RowLinkButton :to="link" :label="t('operators.profile')" />
+      </template>
       <template v-if="roleShowsShield(shownRole)" #title-suffix>
         <ShieldCheck class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       </template>

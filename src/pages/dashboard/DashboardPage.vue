@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import { Award, Building2, Package, Radio, TowerControl } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import DashboardActiveDisasters from '@/components/dashboard/DashboardActiveDisasters.vue'
@@ -14,7 +13,8 @@ import DashboardStatsWidget from '@/components/dashboard/widgets/DashboardStatsW
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
 import { getUploadedFileUrl, useFormat } from '@/composables'
-import { DetailSheet, EmptyState, ListRow, ListRowSkeleton, type ListRowStatus } from '@/components/shared'
+import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
+import { DetailSheet, EmptyState, ListRow, ListRowSkeleton, RowLinkButton, type ListRowStatus } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { NET_STATUS_TONE } from '@/lib/status-tones'
@@ -82,7 +82,6 @@ interface Activity {
 
 const { t } = useI18n()
 const format = useFormat()
-const router = useRouter()
 
 const isLoadingNets = ref(true)
 const isLoadingInventory = ref(true)
@@ -126,10 +125,11 @@ const showNoOperatorBanner = computed(
 const operatorId = computed(() => authStore.user?.operator?.id ?? null)
 const inventoryLink = computed(() => (operatorId.value ? `/operators/${operatorId.value}/inventory` : ''))
 
-const goToEquipmentDetail = (equipmentId: string) => {
-  if (operatorId.value) {
-    router.push(`/operators/${operatorId.value}/inventory?equipment=${equipmentId}`)
-  }
+const detailEquipmentId = ref<string | null>(null)
+const showEquipmentSheet = ref(false)
+const openEquipmentDetail = (equipmentId: string) => {
+  detailEquipmentId.value = equipmentId
+  showEquipmentSheet.value = true
 }
 const inventoryItems = ref<Array<{ equipmentId: string; imageUrl: string | null; alt: string }>>([])
 const myCertificates = ref<OperatorCertificateItem[]>([])
@@ -363,10 +363,13 @@ onMounted(async () => {
               :key="net.id"
               :title="net.name"
               :subtitle="`${format.dateTime(net.startedAt ?? net.scheduledAt)} · ${resolveBranchLabel(net.branch, net.branchCallSign, net.callSign) ?? ''}`"
-              :to="`/nets/${net.id}`"
               :status="netStatusBadges(net.status)"
               :fields="[{ label: t('list.field.attendees'), value: net.attendeeCount, numeric: true }]"
-            />
+            >
+              <template #actions>
+                <RowLinkButton :to="`/nets/${net.id}`" :label="t('profile.viewNet')" />
+              </template>
+            </ListRow>
           </div>
         </DashboardSection>
 
@@ -408,15 +411,14 @@ onMounted(async () => {
                 :message="t('inventory.noEquipmentYet')" />
             </template>
             <template #default="{ item }">
-              <div
-                @click="goToEquipmentDetail(item.equipmentId)"
-                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-lg border bg-muted/20 p-0 cursor-pointer transition-colors">
+              <button type="button" @click="openEquipmentDetail(item.equipmentId)" :aria-label="item.alt"
+                class="w-[min(100%,200px)] aspect-square overflow-hidden rounded-lg border bg-muted/20 p-0 text-left transition-colors focus:outline-none focus:ring-2 focus:ring-primary/60">
                 <img v-if="item.imageUrl" :src="item.imageUrl" :alt="item.alt" class="size-full object-cover" />
                 <div v-else
                   class="size-full flex flex-col items-center justify-center gap-2 text-muted-foreground bg-muted/30">
                   <span class="text-xs px-2 text-center">{{ item.alt }}</span>
                 </div>
-              </div>
+              </button>
             </template>
           </DashboardCarousel>
         </div>
@@ -482,6 +484,11 @@ onMounted(async () => {
         </Button>
       </template>
     </DetailSheet>
+    <EquipmentDetailSheet
+      :open="showEquipmentSheet"
+      :equipment-id="detailEquipmentId"
+      @update:open="showEquipmentSheet = $event"
+    />
     <CertificateViewer
       :open="!!certificatePreviewDialogCert"
       :certificate="certificatePreviewDialogCert"

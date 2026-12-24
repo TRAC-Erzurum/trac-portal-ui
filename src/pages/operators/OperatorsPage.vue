@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { MapPin, Trash2, Upload } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, ListCountLine, ListRow, ListRowSkeleton, ListToolbar, LoadMoreButton, type ActionMenuItem } from '@/components/shared'
+import { ConfirmDialog, EmptyState, ListCountLine, ListRow, ListRowSkeleton, ListToolbar, LoadMoreButton, RowLinkButton, type ActionMenuItem } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
@@ -112,10 +112,14 @@ watch(query.params, () => { void fetchOperators() }, { immediate: true })
       <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchOperators()" />
       <EmptyState v-else-if="operators.length === 0" :message="t('operators.noResults')" />
       <div v-else class="@container">
-        <ListRow v-for="operator in operators" :key="operator.id" :title="formatCallSign(operator)" :title-secondary="operator.user?.fullName || operator.fullName || undefined" :subtitle="[operator.district, operator.city].filter(Boolean).join(', ') || '—'" :to="`/operators/${operator.id}`" :menu="rowMenu(operator)" :fields="[
+        <ListRow v-for="operator in operators" :key="operator.id" :title="formatCallSign(operator)" :title-secondary="operator.user?.fullName || operator.fullName || undefined" :subtitle="[operator.district, operator.city].filter(Boolean).join(', ') || '—'" :menu="rowMenu(operator)" :fields="[
           { label: t('list.field.attendees'), value: operator.attendedCount, numeric: true },
           { label: t('list.field.managed'), value: operator.managedCount, numeric: true, priority: 2 },
-        ]" />
+        ]">
+          <template #actions>
+            <RowLinkButton :to="`/operators/${operator.id}`" :label="t('operators.profile')" />
+          </template>
+        </ListRow>
       </div>
       <div v-if="hasMore && !isLoading" class="flex justify-center pt-4 pb-16 lg:pb-0"><LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" /></div>
     </div>
