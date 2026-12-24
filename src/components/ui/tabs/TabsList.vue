@@ -5,6 +5,9 @@ import { reactiveOmit } from "@vueuse/core"
 import { TabsList } from "reka-ui"
 import { cn } from "@/lib/utils"
 
+// Non-class attributes (aria-label, aria-labelledby, ...) go to the role="tablist" element, not the wrapper.
+defineOptions({ inheritAttrs: false })
+
 const props = defineProps<TabsListProps & { class?: HTMLAttributes["class"] }>()
 
 const delegatedProps = reactiveOmit(props, "class")
@@ -17,7 +20,7 @@ const delegatedProps = reactiveOmit(props, "class")
   >
     <TabsList
       data-slot="tabs-list"
-      v-bind="delegatedProps"
+      v-bind="{ ...delegatedProps, ...$attrs }"
       class="flex min-w-0 gap-1"
     >
       <slot />
