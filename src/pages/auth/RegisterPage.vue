@@ -220,7 +220,7 @@ function handleGoogleLogin() {
         <FormField
           id="callSign"
           v-slot="{ field }"
-          :label="`${t('form.callSign')} (${t('form.optionalLabel')})`"
+          :label="t('form.callSign')"
           :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
         >
           <CallSignInput class="h-11" v-bind="field" v-model="callSign" />
@@ -234,7 +234,7 @@ function handleGoogleLogin() {
 
         <FormField group label-class="text-xs text-muted-foreground">
           <template #label>
-            {{ t('auth.branchSelection') }} ({{ t('form.optionalLabel') }})
+            {{ t('auth.branchSelection') }}
             <PopoverRoot>
               <PopoverTrigger
                 type="button"
@@ -282,6 +282,7 @@ function handleGoogleLogin() {
           id="privacy"
           v-slot="{ field }"
           class="pt-2"
+          required
           :error="shouldShowError('privacyAccepted', isSubmitted) ? getFieldError('privacyAccepted') : null"
         >
           <div class="flex min-h-11 items-center gap-3">
@@ -294,6 +295,7 @@ function handleGoogleLogin() {
               {{ t('auth.privacyConsentCheckboxPrefix') }}
               <router-link to="/privacy" target="_blank" class="text-primary hover:underline" @click.stop>{{ t('auth.privacyLink') }}</router-link>
               {{ t('auth.privacyConsentCheckboxSuffix') }}
+              <span class="text-destructive" aria-hidden="true">*</span>
             </label>
           </div>
         </FormField>
