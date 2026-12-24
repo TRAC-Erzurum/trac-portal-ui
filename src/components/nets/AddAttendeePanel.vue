@@ -143,7 +143,7 @@ const searchOperators = debounce(async (query: string) => {
     suggestions.value = []
     return
   }
-  const params = new URLSearchParams({ q, sortBy: 'attended', limit: '10' })
+  const params = new URLSearchParams({ q, sort: 'attended', limit: '10' })
   if (props.priorityBranchId) params.set('priorityBranchId', props.priorityBranchId)
   if (props.netDate) params.set('date', props.netDate)
   const token = operatorSearchGuard.beginReplace()
