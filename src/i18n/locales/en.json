@@ -482,7 +482,6 @@
       "text": "A Maidenhead locator describes a position with a short code. On the portal map you can search locators, convert them to coordinates and measure distance.",
       "mapName": "Map of Turkish provinces; shows the locator of the clicked point",
       "coordinate": "Coordinates",
-      "distance": "Distance to Erzurum",
       "province": "Province",
       "fullMap": "Full-screen map"
     },

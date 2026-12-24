@@ -3,8 +3,6 @@ import { computed, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { WGS84ToMaidenhead } from '@/lib/maidenhead'
 import {
-  ERZURUM,
-  haversineKm,
   loadProvinces,
   MAP_HEIGHT,
   MAP_WIDTH,
@@ -25,26 +23,23 @@ function locatorOf(lat: number, lon: number, length: 4 | 6 = 6): string {
 const step = (from: number, to: number, size: number) =>
   Array.from({ length: Math.floor((to - from) / size) + 1 }, (_, index) => from + index * size)
 
-const meridians = step(26, 44, 2).map((lon) => project(lon, ERZURUM.lat).x)
-const parallels = step(36, 42, 1).map((lat) => project(ERZURUM.lon, lat).y)
+const meridians = step(26, 44, 2).map((lon) => project(lon, 39).x)
+const parallels = step(36, 42, 1).map((lat) => project(35, lat).y)
 const squares = step(26, 42, 2).flatMap((lon) =>
   step(36, 41, 1).map((lat) => {
     const { x, y } = project(lon, lat)
     return { x: x + 3, y: y - 4, label: locatorOf(lat + 0.5, lon + 1, 4) }
   }),
 )
-const erzurum = project(ERZURUM.lon, ERZURUM.lat)
-
 const provinces = shallowRef<Province[]>([])
-/** The chosen point; until there is one, the readout shows Erzurum. */
+/** The point selected by the user on the map. */
 const chosen = ref<{ lat: number; lon: number; province: string } | null>(null)
 const readout = computed(() => {
-  const point = chosen.value ?? { ...ERZURUM, province: 'Erzurum' }
+  const point = chosen.value
   return {
-    locator: locatorOf(point.lat, point.lon),
-    coordinate: `${point.lat.toFixed(3)}, ${point.lon.toFixed(3)}`,
-    distance: `${Math.round(haversineKm(point, ERZURUM))} km`,
-    province: point.province || '—',
+    locator: point ? locatorOf(point.lat, point.lon) : '—',
+    coordinate: point ? `${point.lat.toFixed(3)}, ${point.lon.toFixed(3)}` : '—',
+    province: point?.province || '—',
   }
 })
 
@@ -64,7 +59,7 @@ onMounted(async () => {
   try {
     provinces.value = await loadProvinces()
   } catch {
-    // The map keeps its grid and the Erzurum dot; clicks still work without provinces.
+    // The map keeps its grid; clicks still work without province boundaries.
   }
 })
 </script>
@@ -72,13 +67,15 @@ onMounted(async () => {
 <template>
   <section id="harita" class="lp-sand">
     <div class="lp-wrap">
-      <div class="lp-ref"><b>C3</b>Locator</div>
       <h2>{{ t('landing.qth.title') }}</h2>
       <p>{{ t('landing.qth.text') }}</p>
 
       <div class="lp-qth">
         <div class="lp-qth-bar">
-          <router-link class="lp-btn" :to="{ path: '/map', query: { locator: readout.locator } }">
+          <router-link
+            class="lp-btn"
+            :to="chosen ? { path: '/map', query: { locator: readout.locator } } : '/map'"
+          >
             {{ t('landing.qth.fullMap') }}
           </router-link>
         </div>
@@ -138,30 +135,7 @@ onMounted(async () => {
               </text>
             </g>
 
-            <g pointer-events="none">
-              <circle :cx="erzurum.x" :cy="erzurum.y" r="7" style="fill: var(--lp-red)" />
-              <text
-                :x="erzurum.x"
-                :y="erzurum.y"
-                dy="-13"
-                text-anchor="middle"
-                style="fill: var(--lp-ink)"
-                font-family="IBM Plex Mono, monospace"
-                font-weight="600"
-                font-size="19"
-              >
-                Erzurum
-              </text>
-              <template v-if="pin">
-                <path
-                  :d="`M${erzurum.x} ${erzurum.y}L${pin.x} ${pin.y}`"
-                  style="stroke: var(--lp-ink); fill: none"
-                  stroke-width="2"
-                  stroke-dasharray="7 5"
-                />
-                <circle :cx="pin.x" :cy="pin.y" r="6" style="fill: var(--lp-ink)" />
-              </template>
-            </g>
+            <circle v-if="pin" pointer-events="none" :cx="pin.x" :cy="pin.y" r="6" style="fill: var(--lp-ink)" />
           </svg>
           <MapSourceInfo />
         </div>
@@ -174,10 +148,6 @@ onMounted(async () => {
           <div>
             <span class="lp-engr">{{ t('landing.qth.coordinate') }}</span>
             <b>{{ readout.coordinate }}</b>
-          </div>
-          <div>
-            <span class="lp-engr">{{ t('landing.qth.distance') }}</span>
-            <b>{{ readout.distance }}</b>
           </div>
           <div>
             <span class="lp-engr">{{ t('landing.qth.province') }}</span>

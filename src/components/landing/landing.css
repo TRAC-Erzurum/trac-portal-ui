@@ -518,7 +518,7 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
 .lp-root .lp-tr .lp-il { fill: var(--lp-sand); stroke: var(--lp-contour); stroke-width: .9; }
 .lp-root .lp-tr .lp-il:hover { fill: var(--lp-lcd); }
 .lp-root .lp-tr text { paint-order: stroke; stroke: var(--lp-paper); stroke-width: 3px; }
-.lp-root .lp-read { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--lp-forest); color: var(--lp-paper); }
+.lp-root .lp-read { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--lp-forest); color: var(--lp-paper); }
 .lp-root .lp-read div { padding: 10px 16px; border-right: 1px solid #ffffff30; }
 .lp-root .lp-read b { display: block; font: 600 19px var(--lp-mono); white-space: nowrap; }
 

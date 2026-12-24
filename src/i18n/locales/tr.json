@@ -482,7 +482,6 @@
       "text": "Maidenhead locator, bir konumu kısa bir kodla anlatmaya yarar. Portaldaki haritada locator arayabilir, koordinata çevirebilir ve mesafe ölçebilirsiniz.",
       "mapName": "Türkiye il haritası; tıklanan noktanın locator kodu gösterilir",
       "coordinate": "Koordinat",
-      "distance": "Erzurum’a mesafe",
       "province": "İl",
       "fullMap": "Tam ekran harita"
     },

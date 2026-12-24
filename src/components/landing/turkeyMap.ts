@@ -3,7 +3,6 @@
  */
 export const MAP_WIDTH = 905
 export const MAP_HEIGHT = 390
-export const ERZURUM = { lat: 39.906, lon: 41.272 }
 
 const PROVINCES_URL = '/geojson/gadm41_TUR_1.json'
 const WEST = 25.6
@@ -11,7 +10,6 @@ const NORTH = 42.2
 const UNITS_PER_DEGREE = 60
 /** Longitude is shortened by the cosine of the middle latitude (39°). */
 const LON_SCALE = 0.7771459614569709
-const EARTH_RADIUS_KM = 6371
 const BOX_PADDING = 0.2
 const BOX_MIN_DEGREES = 1.5
 
@@ -72,14 +70,6 @@ export function loadProvinces(): Promise<Province[]> {
     throw error
   })
   return provinces
-}
-
-export function haversineKm(a: GeoPoint, b: GeoPoint): number {
-  const rad = (deg: number) => (deg * Math.PI) / 180
-  const h =
-    Math.sin(rad(b.lat - a.lat) / 2) ** 2 +
-    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(h)))
 }
 
 /** Centre and padded length (degrees) of one direction of the station bounding box. */
