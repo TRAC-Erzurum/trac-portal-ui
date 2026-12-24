@@ -2283,7 +2283,8 @@
       "activeNets": "{count} active"
     },
     "p10": {
-      "viewNet": "View net"
+      "viewNet": "View net",
+      "goToContest": "Go to contest"
     },
     "p7": {
       "users": "users",

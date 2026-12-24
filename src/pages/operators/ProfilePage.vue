@@ -137,6 +137,7 @@ const certificates = ref<OperatorCertificateItem[]>([])
 const isLoadingCertificates = ref(false)
 const certificatePreviewDialogCert = ref<OperatorCertificateItem | null>(null)
 const formerCallSigns = ref<CallSignPeriod[]>([])
+const awardCount = ref<number | null>(null)
 
 const {
   certificatePreviews,
@@ -743,22 +744,20 @@ onMounted(loadPage)
           <SectionHeader :icon="Award" :title="t('profile.certificatesTitle')" />
           <ListRowSkeleton v-if="isLoadingCertificates" :count="3" media="left" />
           <EmptyState v-else-if="certificatesFailed" compact variant="error" @retry="fetchCertificates" />
-          <EmptyState v-else-if="certificates.length === 0" compact :message="t('profile.certificatesEmpty')" />
-          <template v-else>
-            <ListCountLine :total="certificates.length" :entity="t('list.p7.certificates')" />
+          <EmptyState v-else-if="certificates.length === 0 && awardCount === 0" compact :message="t('profile.certificatesEmpty')" />
+          <template v-else-if="certificates.length">
+            <ListCountLine :total="certificates.length + (awardCount ?? 0)" :entity="t('list.p7.certificates')" />
             <ListRow
               v-for="cert in certificates"
               :key="cert.attendeeId"
               :title="cert.netName"
               :subtitle="`${date(cert.netDate)} · ${cert.branchName}`"
               :fields="[{ label: t('list.p7.place'), value: [operator.city, operator.district].filter(Boolean).join(' / ') || '—', priority: 2 }]"
-              clickable
               :media="{ src: certificatePreviews[cert.attendeeId]?.imagePath || '', alt: cert.netName, side: 'left' }"
               :menu="[{ key: 'view-net', label: t('profile.viewNet'), icon: Radio, onSelect: () => goToNet(cert.netId) }]"
-              @select="certificatePreviewDialogCert = cert"
             >
               <template #media>
-                <div class="h-13.5 w-18 shrink-0 cursor-zoom-in overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24" @click="certificatePreviewDialogCert = cert">
+                <div class="h-13.5 w-18 shrink-0 overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24">
                   <CertificateFilledPreview
                     v-if="certificatePreviews[cert.attendeeId]"
                     :image-path="certificatePreviews[cert.attendeeId]!.imagePath"
@@ -780,6 +779,7 @@ onMounted(loadPage)
               </template>
             </ListRow>
           </template>
+          <ContestAwardList v-if="operatorId" continuation :operator-id="operatorId" @loaded="awardCount = $event" />
         </section>
 
         <Separator class="my-8" />
@@ -897,12 +897,6 @@ onMounted(loadPage)
         @download="certificatePreviewDialogCert && downloadProfileCertificate(certificatePreviewDialogCert)"
         @view-net="certificatePreviewDialogCert && goToNet(certificatePreviewDialogCert.netId)"
       />
-
-      <section v-if="operatorId" aria-labelledby="profile-awards-heading">
-        <Separator class="my-8" />
-        <SectionHeader heading-id="profile-awards-heading" :title="t('contests.awardsHeading')" />
-        <ContestAwardList :operator-id="operatorId" />
-      </section>
     </div>
   </AppLayout>
 </template>
