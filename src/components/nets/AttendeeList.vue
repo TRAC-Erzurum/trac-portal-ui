@@ -1,12 +1,20 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Award, Edit2, MapPin, Search, Trash2, User, Users } from 'lucide-vue-next'
+import { Award, Edit2, Search, Trash2, User, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { UserAvatar } from '@/components/ui/user-avatar'
-import { EmptyState, FilterBar, IconButton, SearchInput } from '@/components/shared'
+import { Separator } from '@/components/ui/separator'
+import {
+  DetailSheet,
+  EmptyState,
+  ListCountLine,
+  ListRow,
+  ListRowSkeleton,
+  ListToolbar,
+  type ActionMenuItem,
+  type ListRowField,
+} from '@/components/shared'
 
 interface Attendee {
   id: string
@@ -44,287 +52,144 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const router = useRouter()
 
-const localSearchQuery = ref('')
+const searchQuery = ref('')
+const selectedId = ref<string | null>(null)
 
 const filteredAttendees = computed(() => {
-  if (!localSearchQuery.value) return props.attendees
-  
-  const query = localSearchQuery.value.toLocaleLowerCase('tr-TR').trim()
-  return props.attendees.filter(a => {
-    return (
-      a.callSign.toLocaleLowerCase('tr-TR').includes(query) ||
-      (a.name && a.name.toLocaleLowerCase('tr-TR').includes(query)) ||
-      (a.city && a.city.toLocaleLowerCase('tr-TR').includes(query)) ||
-      (a.district && a.district.toLocaleLowerCase('tr-TR').includes(query))
-    )
-  })
+  const query = searchQuery.value.toLocaleLowerCase('tr-TR').trim()
+  if (!query) return props.attendees
+  return props.attendees.filter(a =>
+    [a.callSign, a.name, a.city, a.district].some(value => value?.toLocaleLowerCase('tr-TR').includes(query)),
+  )
 })
 
-const goToProfile = (attendee: Attendee) => {
-  if (attendee.operatorId) {
-    router.push(`/operators/${attendee.operatorId}`)
-  }
-}
+// The newest attendee is first in the list and has the highest order number.
+const orderNumbers = computed(
+  () => new Map(props.attendees.map((a, index) => [a.id, props.attendees.length - index])),
+)
 
-const VIRTUAL_THRESHOLD = 50
-const ITEM_HEIGHT = 68
-const BUFFER_SIZE = 5
+const selected = computed(() => props.attendees.find(a => a.id === selectedId.value) ?? null)
 
-const containerRef = ref<HTMLElement | null>(null)
-const scrollTop = ref(0)
-const containerHeight = ref(600)
+const titleFor = (attendee: Attendee) => `#${orderNumbers.value.get(attendee.id)} ${attendee.callSign}`
 
-const useVirtualScroll = computed(() => filteredAttendees.value.length > VIRTUAL_THRESHOLD)
+const locationFor = (attendee: Attendee) =>
+  [attendee.city, attendee.district].filter(Boolean).join(', ')
 
-const totalHeight = computed(() => filteredAttendees.value.length * ITEM_HEIGHT)
+const fieldsFor = (attendee: Attendee): ListRowField[] => [
+  { label: t('operators.signal'), value: attendee.signalStrength ?? '—', numeric: true },
+  { label: t('operators.readability'), value: attendee.readability ?? '—', numeric: true },
+]
 
-const visibleRange = computed(() => {
-  if (!useVirtualScroll.value) {
-    return { start: 0, end: filteredAttendees.value.length }
-  }
-
-  const start = Math.max(0, Math.floor(scrollTop.value / ITEM_HEIGHT) - BUFFER_SIZE)
-  const visibleCount = Math.ceil(containerHeight.value / ITEM_HEIGHT) + BUFFER_SIZE * 2
-  const end = Math.min(filteredAttendees.value.length, start + visibleCount)
-
-  return { start, end }
-})
-
-const visibleAttendees = computed(() => {
-  const { start, end } = visibleRange.value
-  return filteredAttendees.value.slice(start, end).map((attendee, i) => ({
-    ...attendee,
-    originalIndex: start + i
-  }))
-})
-
-const offsetY = computed(() => visibleRange.value.start * ITEM_HEIGHT)
-
-const getAttendeeNumber = (index: number) => {
-  return props.attendees.length - index
-}
-
-const findOriginalIndex = (attendee: Attendee) => {
-  return props.attendees.findIndex(a => a.id === attendee.id)
-}
-
-const showCertificateDownloadFor = (attendee: Attendee) => {
+const canDownloadCertificate = (attendee: Attendee) => {
   if (!props.showCertificateDownload) return false
   if (props.canDownloadOthersCertificates) return true
   return !!props.currentUserOperatorId && attendee.operatorId === props.currentUserOperatorId
 }
 
-const handleScroll = (e: Event) => {
-  const target = e.target as HTMLElement
-  scrollTop.value = target.scrollTop
+function actionsFor(attendee: Attendee): ActionMenuItem[] {
+  const actions: ActionMenuItem[] = []
+  if (attendee.operatorId) {
+    actions.push({ key: 'profile', label: t('common.profile'), icon: User, onSelect: () => router.push(`/operators/${attendee.operatorId}`) })
+  }
+  if (canDownloadCertificate(attendee)) {
+    actions.push({ key: 'certificate', label: t('certificates.download'), icon: Award, onSelect: () => emit('downloadCertificate', attendee) })
+  }
+  if (props.canManage) {
+    actions.push({ key: 'edit', label: t('common.edit'), icon: Edit2, onSelect: () => emit('edit', attendee) })
+    actions.push({ key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: () => emit('delete', attendee) })
+  }
+  return actions
 }
 
-const updateContainerHeight = () => {
-  if (containerRef.value) {
-    containerHeight.value = containerRef.value.clientHeight
-  }
+// Close the sheet first so that the action's own dialog or sheet is not stacked on it.
+function runFromSheet(action: ActionMenuItem) {
+  selectedId.value = null
+  action.onSelect?.()
 }
-
-watch(() => [props.attendees.length, localSearchQuery.value], () => {
-  if (containerRef.value) {
-    containerRef.value.scrollTop = 0
-    scrollTop.value = 0
-  }
-})
-
-onMounted(() => {
-  updateContainerHeight()
-  window.addEventListener('resize', updateContainerHeight)
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', updateContainerHeight)
-})
 </script>
 
 <template>
-  <FilterBar v-if="!isLoading">
-    <template #search>
-        <SearchInput
-          v-model="localSearchQuery"
-          :placeholder="t('common.search')"
-        />
-    </template>
-    <template #actions>
+  <div class="space-y-4">
+    <template v-if="!isLoading">
+      <div class="flex justify-end gap-2">
         <slot name="actions" />
+      </div>
+      <ListToolbar
+        :search="searchQuery"
+        :search-placeholder="t('common.search')"
+        @update:search="searchQuery = $event"
+      />
     </template>
-  </FilterBar>
 
-  <div v-if="isLoading" class="space-y-2">
-    <Skeleton v-for="i in 5" :key="i" class="h-16 rounded-lg" />
-  </div>
+    <div>
+      <ListCountLine
+        :shown="filteredAttendees.length"
+        :total="attendees.length"
+        :entity="t('list.p8.attendeeEntity')"
+        :loading="isLoading"
+      />
+      <Separator />
 
-  <EmptyState
-    v-else-if="filteredAttendees.length === 0"
-    :icon="localSearchQuery ? Search : Users"
-    :message="localSearchQuery ? t('common.noResults') : t('netDetail.noAttendees')"
-    class="rounded-lg border border-dashed bg-muted/10"
-  >
-    <template v-if="localSearchQuery" #action>
-      <Button variant="link" size="sm" @click="localSearchQuery = ''">
-        {{ t('common.clearSearch') }}
-      </Button>
-    </template>
-  </EmptyState>
+      <div v-if="isLoading" class="@container">
+        <ListRowSkeleton :count="6" />
+      </div>
 
-  <div
-    v-else-if="useVirtualScroll"
-    ref="containerRef"
-    class="max-h-150 overflow-y-auto"
-    @scroll="handleScroll"
-  >
-    <div :style="{ height: `${totalHeight}px`, position: 'relative' }">
-      <div :style="{ transform: `translateY(${offsetY}px)` }" class="space-y-1">
-        <div
-          v-for="attendee in visibleAttendees"
+      <EmptyState
+        v-else-if="filteredAttendees.length === 0"
+        :icon="searchQuery ? Search : Users"
+        :message="searchQuery ? t('common.noResults') : t('netDetail.noAttendees')"
+      >
+        <template v-if="searchQuery" #action>
+          <Button variant="link" size="sm" @click="searchQuery = ''">
+            {{ t('common.clearSearch') }}
+          </Button>
+        </template>
+      </EmptyState>
+
+      <div v-else class="@container">
+        <ListRow
+          v-for="attendee in filteredAttendees"
           :key="attendee.id"
-          class="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/30 transition-all"
-          :style="{ height: `${ITEM_HEIGHT - 4}px` }"
-        >
-          <div class="relative flex-shrink-0">
-            <UserAvatar :picture="attendee.picture" class="size-8" />
-            <span class="absolute -bottom-1 -right-1 size-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
-              {{ getAttendeeNumber(findOriginalIndex(attendee)) }}
-            </span>
-          </div>
-
-          <div class="flex-1 min-w-0">
-            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-              <span class="font-semibold">{{ attendee.callSign }}</span>
-              <span v-if="attendee.name" class="text-sm text-muted-foreground">{{ attendee.name }}</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5 mt-0.5 text-sm text-muted-foreground">
-              <span v-if="attendee.city || attendee.district" class="flex items-center gap-1">
-                <MapPin class="size-3.5 flex-shrink-0" />
-                {{ [attendee.city, attendee.district].filter(Boolean).join(', ') }}
-              </span>
-              <span>
-                {{ t('operators.readability') }}: {{ attendee.readability }}, 
-                {{ t('operators.signal') }}: {{ attendee.signalStrength }}
-              </span>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-2 flex-shrink-0">
-            <div
-              v-if="attendee.operatorId || showCertificateDownloadFor(attendee)"
-              class="inline-flex items-center rounded-md border p-0.5"
-            >
-              <IconButton
-                v-if="attendee.operatorId"
-                :label="t('common.profile')"
-                @click="goToProfile(attendee)"
-              >
-                <User class="size-4" />
-              </IconButton>
-              <IconButton
-                v-if="showCertificateDownloadFor(attendee)"
-                :label="t('certificates.download')"
-                @click="emit('downloadCertificate', attendee)"
-              >
-                <Award class="size-4" />
-              </IconButton>
-            </div>
-
-            <div
-              v-if="canManage"
-              class="inline-flex items-center rounded-md border p-0.5"
-            >
-              <IconButton
-                :label="t('common.edit')"
-                @click="emit('edit', attendee)"
-              >
-                <Edit2 class="size-4" />
-              </IconButton>
-              <IconButton
-                :label="t('common.delete')"
-                variant="destructive"
-                @click="emit('delete', attendee)"
-              >
-                <Trash2 class="size-4" />
-              </IconButton>
-            </div>
-          </div>
-        </div>
+          :title="titleFor(attendee)"
+          :title-secondary="attendee.name"
+          :subtitle="locationFor(attendee) || undefined"
+          :fields="fieldsFor(attendee)"
+          :menu="actionsFor(attendee)"
+          clickable
+          @select="selectedId = attendee.id"
+        />
       </div>
     </div>
   </div>
 
-  <div v-else class="space-y-1">
-    <div
-      v-for="attendee in filteredAttendees"
-      :key="attendee.id"
-      class="flex items-center gap-3 p-3 rounded-lg border hover:bg-muted/30 transition-all"
-    >
-      <div class="relative flex-shrink-0">
-        <UserAvatar :picture="attendee.picture" class="size-8" />
-        <span class="absolute -bottom-1 -right-1 size-5 rounded-full bg-muted flex items-center justify-center text-3xs font-bold text-muted-foreground ring-2 ring-background">
-          {{ getAttendeeNumber(findOriginalIndex(attendee)) }}
-        </span>
-      </div>
-
-      <div class="flex-1 min-w-0">
-        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-          <span class="font-semibold">{{ attendee.callSign }}</span>
-          <span v-if="attendee.name" class="text-sm text-muted-foreground">{{ attendee.name }}</span>
+  <DetailSheet
+    :open="selected !== null"
+    :title="selected ? titleFor(selected) : ''"
+    :description="selected?.name"
+    size="sm"
+    @update:open="(open) => !open && (selectedId = null)"
+  >
+    <template v-if="selected">
+      <p v-if="locationFor(selected)" class="text-sm">{{ locationFor(selected) }}</p>
+      <dl class="grid grid-cols-2 gap-4 text-sm">
+        <div v-for="field in fieldsFor(selected)" :key="field.label">
+          <dt class="text-muted-foreground">{{ field.label }}</dt>
+          <dd class="tabular-nums">{{ field.value }}</dd>
         </div>
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-0.5 mt-0.5 text-sm text-muted-foreground">
-          <span v-if="attendee.city || attendee.district" class="flex items-center gap-1">
-            <MapPin class="size-3.5 flex-shrink-0" />
-            {{ [attendee.city, attendee.district].filter(Boolean).join(', ') }}
-          </span>
-          <span>
-            {{ t('operators.readability') }}: {{ attendee.readability }}, 
-            {{ t('operators.signal') }}: {{ attendee.signalStrength }}
-          </span>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-shrink-0">
-        <div
-          v-if="attendee.operatorId || showCertificateDownloadFor(attendee)"
-          class="inline-flex items-center rounded-md border p-0.5"
+      </dl>
+    </template>
+    <template #footer="{ close }">
+      <template v-if="selected">
+        <Button
+          v-for="action in actionsFor(selected)"
+          :key="action.key"
+          :variant="action.destructive ? 'destructive' : 'outline'"
+          @click="runFromSheet(action)"
         >
-          <IconButton
-            v-if="attendee.operatorId"
-            :label="t('common.profile')"
-            @click="goToProfile(attendee)"
-          >
-            <User class="size-4" />
-          </IconButton>
-          <IconButton
-            v-if="showCertificateDownloadFor(attendee)"
-            :label="t('certificates.download')"
-            @click="emit('downloadCertificate', attendee)"
-          >
-            <Award class="size-4" />
-          </IconButton>
-        </div>
-
-        <div
-          v-if="canManage"
-          class="inline-flex items-center rounded-md border p-0.5"
-        >
-          <IconButton
-            :label="t('common.edit')"
-            @click="emit('edit', attendee)"
-          >
-            <Edit2 class="size-4" />
-          </IconButton>
-          <IconButton
-            :label="t('common.delete')"
-            variant="destructive"
-            @click="emit('delete', attendee)"
-          >
-            <Trash2 class="size-4" />
-          </IconButton>
-        </div>
-      </div>
-    </div>
-  </div>
+          {{ action.label }}
+        </Button>
+      </template>
+      <Button variant="outline" @click="close">{{ t('common.close') }}</Button>
+    </template>
+  </DetailSheet>
 </template>

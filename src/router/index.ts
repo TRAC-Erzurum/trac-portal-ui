@@ -27,6 +27,9 @@ const router = createRouter({
     if (savedPosition) {
       return savedPosition
     }
+    if (_to.path === _from.path && _to.hash === _from.hash && JSON.stringify(_to.query) !== JSON.stringify(_from.query)) {
+      return false
+    }
     return { top: 0 }
   },
   routes: [

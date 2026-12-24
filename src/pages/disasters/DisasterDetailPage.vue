@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useFormat } from '@/composables'
+import { useFormat, useListQuery } from '@/composables'
 import { toast } from 'vue-sonner'
 import { Archive, CalendarPlus, Pencil, RotateCcw, Send, Siren, Users } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -10,16 +10,19 @@ import AddInformationSheet from '@/components/disasters/AddInformationSheet.vue'
 import CreateObservationSheet from '@/components/disasters/CreateObservationSheet.vue'
 import DisasterObservationsMap from '@/components/disasters/DisasterObservationsMap.vue'
 import ObservationFilterBar from '@/components/disasters/ObservationFilterBar.vue'
+import ObservationRow from '@/components/disasters/ObservationRow.vue'
+import ObservationSheet from '@/components/disasters/ObservationSheet.vue'
 import EditDisasterSheet from '@/components/disasters/EditDisasterSheet.vue'
 import ManageMembersSheet from '@/components/disasters/ManageMembersSheet.vue'
 import PublishingSheet from '@/components/disasters/PublishingSheet.vue'
 import ObservationTypeButtons from '@/components/disasters/ObservationTypeButtons.vue'
 import {
+  ListCountLine,
+  ListRowSkeleton,
   ActionMenu,
   AlertBanner,
   ConfirmDialog,
   EmptyState,
-  ObservationCard,
   StatusBadge,
   type ActionMenuItem,
 } from '@/components/shared'
@@ -36,10 +39,12 @@ import type {
   Observation,
   ObservationFeedbackType,
   ObservationFilters,
-  ObservationStatus,
   ObservationType,
   RankedObservation,
+  ObservationSeverity,
 } from '@/types/disaster'
+import type { Facets } from '@/types/facets'
+import { facetCount } from '@/lib/filters'
 
 const { t, locale } = useI18n()
 const { dateTime } = useFormat()
@@ -68,6 +73,7 @@ const showPublishingSheet = ref(false)
 const addInformationParent = ref<Observation | null>(null)
 const addInformationType = ref<ObservationType | undefined>(undefined)
 const highlightedObservationId = ref<string | null>(null)
+const selectedObservationId = ref<string | null>(null)
 
 const showArchiveDialog = ref(false)
 const showReactivateDialog = ref(false)
@@ -93,6 +99,7 @@ const headerActions = computed<ActionMenuItem[]>(() => {
 const rootObservations = computed(() =>
   allObservations.value.filter(o => !o.parentObservationId),
 )
+const selectedObservation = computed(() => rootObservations.value.find(o => o.id === selectedObservationId.value) ?? null)
 
 const childrenByParentId = computed(() => {
   const map = new Map<string, RankedObservation[]>()
@@ -105,14 +112,16 @@ const childrenByParentId = computed(() => {
   return map
 })
 
-const filters = ref<ObservationFilters>({
-  severity: 'all',
-  confidence: 'all',
-  openState: 'open',
-  resourceKind: 'all',
-  province: 'all',
-  district: 'all',
+const observationQuery = useListQuery({ severity: '', confidence: '', openState: 'open', resourceKind: '', province: '', sort: 'newest' }, {
+  allowed: {
+    severity: ['', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+    confidence: ['', 'LIKELY_TRUE', 'NEEDS_CONFIRMATION', 'CONFLICTING', 'MISLEADING'],
+    openState: ['open', 'closed', 'all'],
+    resourceKind: ['', 'WATER', 'FOOD', 'SHELTER', 'MEDICAL_SUPPLIES', 'ENERGY', 'PERSONNEL', 'OTHER'],
+    sort: ['newest', 'severity', 'support'],
+  },
 })
+const filters = computed(() => observationQuery.state as ObservationFilters)
 
 function uniqueSortedLocations(values: Array<string | null>): string[] {
   const present = values.filter((v): v is string => !!v)
@@ -123,48 +132,62 @@ const provinceOptions = computed(() =>
   uniqueSortedLocations(allObservations.value.map(o => o.province)),
 )
 
-const districtOptions = computed(() =>
-  uniqueSortedLocations(
-    allObservations.value
-      .filter(o => filters.value.province === 'all' || o.province === filters.value.province)
-      .map(o => o.district),
-  ),
-)
-
-function matchesFilters(root: RankedObservation): boolean {
-  const f = filters.value
-  if (f.severity !== 'all' && root.severity !== f.severity) return false
-  if (f.confidence !== 'all' && root.confidenceLabel !== f.confidence) return false
-  if (f.openState === 'open' && root.groupStatus !== 'OPEN') return false
+/** The values of one filter that a root observation falls under. */
+const FILTER_VALUES: Record<keyof ObservationFilters, (root: RankedObservation) => string[]> = {
+  severity: root => (root.severity ? [root.severity] : []),
+  confidence: root => [root.confidenceLabel],
   // REFUTED counts as closed.
-  if (f.openState === 'closed' && root.groupStatus === 'OPEN') return false
-  if (f.resourceKind !== 'all') {
-    const children = childrenByParentId.value.get(root.id) ?? []
-    const hasKind = children.some(
-      c => c.type === 'RESOURCE_NEED' && c.resourceKind === f.resourceKind,
-    )
-    if (!hasKind) return false
+  openState: root => [root.groupStatus === 'OPEN' ? 'open' : 'closed', 'all'],
+  resourceKind: root => (childrenByParentId.value.get(root.id) ?? [])
+    .flatMap(c => (c.type === 'RESOURCE_NEED' && c.resourceKind ? [c.resourceKind] : [])),
+  province: root => (root.province ? [root.province] : []),
+}
+const FILTER_KEYS = Object.keys(FILTER_VALUES) as (keyof ObservationFilters)[]
+
+function matchesFilters(root: RankedObservation, except?: keyof ObservationFilters): boolean {
+  return FILTER_KEYS.every((key) => {
+    const value = filters.value[key]
+    return key === except || value === '' || value === 'all' || FILTER_VALUES[key](root).includes(value)
+  })
+}
+
+// Counted here, not by the API (D63): each filter's counts apply all the other filters.
+const facets = computed<Facets>(() => Object.fromEntries(FILTER_KEYS.map((key) => {
+  const counts = new Map<string, number>()
+  for (const root of rootObservations.value) {
+    if (!matchesFilters(root, key)) continue
+    for (const value of new Set(FILTER_VALUES[key](root))) counts.set(value, (counts.get(value) ?? 0) + 1)
   }
-  if (f.province !== 'all' && root.province !== f.province) return false
-  if (f.district !== 'all' && root.district !== f.district) return false
-  return true
+  return [key, [...counts].map(([value, count]) => ({ value, count }))]
+})))
+
+const SEVERITY_RANK: Record<ObservationSeverity, number> = { LOW: 1, MEDIUM: 2, HIGH: 3, CRITICAL: 4 }
+
+const byNewest = (a: RankedObservation, b: RankedObservation) =>
+  new Date(b.eventTime).getTime() - new Date(a.eventTime).getTime()
+
+const SORTERS: Record<string, (a: RankedObservation, b: RankedObservation) => number> = {
+  newest: byNewest,
+  severity: (a, b) => (b.severity ? SEVERITY_RANK[b.severity] : 0) - (a.severity ? SEVERITY_RANK[a.severity] : 0) || byNewest(a, b),
+  support: (a, b) => b.supportCount - a.supportCount || byNewest(a, b),
 }
 
-const GROUP_STATUS_ORDER: Record<ObservationStatus, number> = {
-  OPEN: 0,
-  CLOSED: 1,
-  REFUTED: 2,
-}
+const sortOptions = computed(() => [
+  { value: 'newest', label: t('list.p8.sortNewest') },
+  { value: 'severity', label: t('disaster.severity') },
+  { value: 'support', label: t('list.p8.sortSupport') },
+])
 
-// One filtered list feeds both the map and the cards. Open groups come first.
+const criticalShortcut = computed(() => {
+  const count = facetCount(facets.value, 'severity', 'CRITICAL')
+  return { key: 'severity', value: 'CRITICAL', current: filters.value.severity, count, label: t('list.p8.criticalShortcut', { count }), tone: 'danger' as const }
+})
+
+// One filtered list feeds both the map and the rows.
 const filteredRootObservations = computed(() =>
   rootObservations.value
-    .filter(matchesFilters)
-    .sort(
-      (a, b) =>
-        GROUP_STATUS_ORDER[a.groupStatus ?? 'CLOSED'] -
-        GROUP_STATUS_ORDER[b.groupStatus ?? 'CLOSED'],
-    ),
+    .filter(o => matchesFilters(o))
+    .sort(SORTERS[observationQuery.state.sort] ?? byNewest),
 )
 
 async function fetchDisaster() {
@@ -260,9 +283,7 @@ function handleCreateAt(payload: { lat: number; lng: number; type: ObservationTy
 
 function handleMapSelect(id: string) {
   highlightedObservationId.value = id
-  nextTick(() => {
-    document.getElementById(`observation-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  })
+  selectedObservationId.value = id
 }
 
 function handleShowOnMap(id: string) {
@@ -270,6 +291,13 @@ function handleShowOnMap(id: string) {
   nextTick(() => {
     document.getElementById('disaster-map-heading')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   })
+}
+
+function showSelectedOnMap() {
+  const id = selectedObservationId.value
+  if (!id) return
+  selectedObservationId.value = null
+  handleShowOnMap(id)
 }
 
 async function confirmArchive() {
@@ -395,9 +423,10 @@ onMounted(loadAll)
 
       <ObservationFilterBar
         v-if="rootObservations.length > 0"
-        v-model="filters"
+        :values="filters"
         :provinces="provinceOptions"
-        :districts="districtOptions"
+        :facets="facets"
+        @change="observationQuery.set"
       />
 
       <section id="disaster-map-heading" :aria-label="t('disaster.mapTitle')" class="scroll-mt-4">
@@ -413,8 +442,22 @@ onMounted(loadAll)
       <Separator class="my-8" />
 
       <section :aria-label="t('disaster.observations')">
-        <div v-if="isLoadingObservations" class="space-y-3">
-          <Skeleton v-for="i in 3" :key="i" class="h-32 w-full" />
+        <template v-if="rootObservations.length > 0">
+          <ListCountLine
+            :shown="filteredRootObservations.length"
+            :total="rootObservations.length"
+            :entity="t('list.p8.observationEntity')"
+            :loading="isLoadingObservations"
+            :shortcut="criticalShortcut"
+            :sort="observationQuery.state.sort"
+            :sort-options="sortOptions"
+            @change="observationQuery.set"
+          />
+          <Separator />
+        </template>
+
+        <div v-if="isLoadingObservations && rootObservations.length === 0" class="@container">
+          <ListRowSkeleton :count="3" />
         </div>
 
         <EmptyState v-else-if="observationsFailed" variant="error" @retry="fetchObservations" />
@@ -426,25 +469,31 @@ onMounted(loadAll)
           :message="t('disaster.filters.noResults')"
         />
 
-        <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <ObservationCard
+        <div v-else class="@container">
+          <ObservationRow
             v-for="obs in filteredRootObservations"
             :key="obs.id"
             :observation="obs"
-            :children="childrenByParentId.get(obs.id) ?? []"
-            :read-only="readOnly"
-            :user-feedback-map="userFeedbackMap"
-            :highlighted="highlightedObservationId === obs.id"
-            :current-user-id="authStore.user?.id"
-            @support="(id) => handleFeedback(id, 'SUPPORT')"
-            @contradict="(id) => handleFeedback(id, 'CONTRADICT')"
-            @add-information="(type) => openAddInformation(obs, type)"
-            @show-on-map="handleShowOnMap(obs.id)"
+            @select="selectedObservationId = obs.id"
           />
         </div>
       </section>
 
     </div>
+
+    <ObservationSheet
+      :open="selectedObservationId !== null"
+      :observation="selectedObservation"
+      :children="selectedObservation ? (childrenByParentId.get(selectedObservation.id) ?? []) : []"
+      :read-only="readOnly"
+      :user-feedback-map="userFeedbackMap"
+      :current-user-id="authStore.user?.id"
+      @update:open="(open) => !open && (selectedObservationId = null)"
+      @support="(id) => handleFeedback(id, 'SUPPORT')"
+      @contradict="(id) => handleFeedback(id, 'CONTRADICT')"
+      @add-information="selectedObservation && openAddInformation(selectedObservation)"
+      @show-on-map="showSelectedOnMap"
+    />
 
     <EditDisasterSheet
       v-model:open="showEditSheet"
