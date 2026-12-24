@@ -1099,6 +1099,10 @@ onMounted(loadPage)
     :title="branch?.name"
     :breadcrumb-label="branch?.name"
   >
+    <template #actions>
+      <ActionMenu v-if="branch && headerActions.length" :actions="headerActions" :visible="2" />
+    </template>
+
     <div v-if="loadState === 'loading'" class="space-y-6">
       <div class="flex flex-col sm:flex-row gap-6">
         <Skeleton class="size-24 rounded-lg shrink-0 self-center sm:self-start" />
@@ -1144,7 +1148,6 @@ onMounted(loadPage)
             </div>
             <div class="flex items-center gap-2 shrink-0">
               <StatusBadge v-if="hasPendingRequest" :tone="MEMBERSHIP_STATUS_TONE.pending" class="whitespace-nowrap">{{ t('memberships.pending') }}</StatusBadge>
-              <ActionMenu v-if="headerActions.length" :actions="headerActions" :visible="2" />
             </div>
           </div>
           <div v-if="branch.address || branch.phone || branch.email" class="flex flex-col gap-y-1.5 text-sm text-muted-foreground">

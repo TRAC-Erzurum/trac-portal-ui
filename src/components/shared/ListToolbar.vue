@@ -12,7 +12,7 @@ import { filterReset, isFilterActive, matchingDatePreset, type ListFilter } from
 import { cn } from '@/lib/utils'
 
 /**
- * Search and filters of a list in one bordered bar (#182, D59, D61). Replaces `FilterBar`.
+ * Search and filters of a list in one bordered bar (#182, D59, D61).
  * Below `lg` the filters live in a bottom Sheet; from `lg` up, filters with `collapses` move there
  * when the bar is narrower than 720px. Every change applies at once. Page actions (create,
  * import) do not go here.

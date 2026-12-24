@@ -133,13 +133,14 @@ watch(
 
 <template>
   <AppLayout :title="t('nav.disasters')">
+    <template v-if="canCreate" #actions>
+      <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('disaster.create') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
-      <div v-if="canCreate" class="hidden justify-end gap-2 lg:flex">
-        <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-          <Plus class="size-4" />
-          {{ t('disaster.create') }}
-        </Button>
-      </div>
 
       <ListToolbar
         :filters="filters"

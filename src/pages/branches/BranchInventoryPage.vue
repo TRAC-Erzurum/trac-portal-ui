@@ -318,6 +318,18 @@ onMounted(loadPage)
     :title="t('inventory.branchInventory')"
     :breadcrumb-label="t('inventory.title')"
   >
+    <template #actions>
+      <Button
+        v-if="isBranchAdmin"
+        variant="default"
+        class="hidden lg:inline-flex"
+        @click="showCreateSheet = true"
+      >
+        <Plus class="size-4" />
+        {{ t('inventory.addEquipment') }}
+      </Button>
+    </template>
+
     <EmptyState v-if="branchState === 'notFound'" :message="t('error.notFound')">
       <template #action>
         <Button as-child variant="outline" size="sm">
@@ -333,12 +345,6 @@ onMounted(loadPage)
       <section>
         <SectionHeader :icon="Building2" :title="t('inventory.branchInventory')" />
 
-        <div v-if="isBranchAdmin" class="flex justify-end gap-2">
-          <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-            <Plus class="size-4" />
-            {{ t('inventory.addEquipment') }}
-          </Button>
-        </div>
         <ListToolbar v-model:search="branchQuery.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="branchFilters" :total="branchTotal" :entity="t('list.entity.equipment')" @change="branchQuery.set" />
         <ListCountLine :shown="branchEquipment.length" :total="branchTotal" :entity="t('list.entity.equipment')" :loading="isLoadingBranch_" :shortcut="branchShortcut" :sort="branchQuery.state.sort" :sort-options="sortOptions" @change="branchQuery.set" />
 

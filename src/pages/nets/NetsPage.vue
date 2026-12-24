@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { CalendarRange, Plus, Radio } from 'lucide-vue-next'
 import { toast } from 'vue-sonner'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -36,6 +37,8 @@ interface SchedulerResponse { data: Scheduler[]; total: number; limit: number; o
 const { t } = useI18n()
 const format = useFormat()
 const authStore = useAuthStore()
+const route = useRoute()
+const router = useRouter()
 const canCreate = computed(() => authStore.hasRole('member'))
 const pageSize = 48
 const schedulerPageSize = 6
@@ -144,12 +147,32 @@ function refreshSchedulers() { void fetchSchedulers(); schedulerRefreshKey.value
 function createdNet() { void fetchNets(); void fetchSchedulers() }
 watch(query.params, () => { void fetchNets(); void fetchSchedulers() }, { immediate: true })
 void loadBranches()
+
+// `?create=1` (command palette) opens the create sheet, also when already on this page.
+const pagePath = route.path
+watch(
+  () => route.query.create,
+  (create) => {
+    if (create !== '1' || route.path !== pagePath) return
+    if (canCreate.value) showCreateSheet.value = true
+    const rest = { ...route.query }
+    delete rest.create
+    router.replace({ path: route.path, query: rest })
+  },
+  { immediate: true }
+)
 </script>
 
 <template>
   <AppLayout :title="t('nav.nets')">
+    <template #actions>
+      <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('nets.createNet') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
-      <div v-if="canCreate" class="flex justify-end gap-2"><Button class="hidden lg:inline-flex" @click="showCreateSheet = true"><Plus class="size-4" />{{ t('nets.createNet') }}</Button></div>
       <ListToolbar v-model:search="query.state.search" :search-placeholder="t('list.search.net')" :filters="toolbarFilters" :total="total" :entity="t('nets.name')" @change="setToolbar" />
       <ListCountLine :shown="nets.length" :total="total" :entity="t('nets.name')" :loading="isLoading" :shortcut="shortcut" :sort="query.state.sort" :sort-options="sortOptions" @change="query.set" />
 

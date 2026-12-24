@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useMediaQuery } from '@vueuse/core'
 import { Edit, Trash2 } from 'lucide-vue-next'
 import { ListRow, type ActionMenuItem } from '@/components/shared'
-import type { CertificateTemplate } from './CertificateTemplateCard.vue'
+import type { CertificateTemplate } from '@/types/certificate'
 
 const props = defineProps<{ template: CertificateTemplate; canManage: boolean }>()
 const emit = defineEmits<{ edit: [template: CertificateTemplate]; delete: [template: CertificateTemplate]; select: [template: CertificateTemplate] }>()

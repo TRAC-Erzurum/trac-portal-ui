@@ -4,6 +4,7 @@ import 'vue-sonner/style.css'
 import { useThemeStore } from '@/stores/theme'
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
+import { useMediaQuery } from '@vueuse/core'
 import ConfirmDialogHost from '@/components/shared/ConfirmDialogHost.vue'
 import CookieConsent from '@/components/shared/CookieConsent.vue'
 import FeedbackSheet from '@/components/feedback/FeedbackSheet.vue'
@@ -19,6 +20,11 @@ const toasterTheme = computed(() => {
   }
   return themeStore.mode
 })
+
+// Below `lg` toasts sit above the capsule row. vue-sonner has its own, narrower mobile
+// breakpoint, so both offsets are set.
+const isWide = useMediaQuery('(min-width: 64rem)')
+const toastOffset = { bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }
 </script>
 
 <template>
@@ -28,5 +34,11 @@ const toasterTheme = computed(() => {
     <CookieConsent />
     <ConfirmDialogHost />
   </TooltipProvider>
-  <Toaster position="bottom-right" :theme="toasterTheme" rich-colors />
+  <Toaster
+    :position="isWide ? 'bottom-right' : 'bottom-center'"
+    :offset="isWide ? undefined : toastOffset"
+    :mobile-offset="toastOffset"
+    :theme="toasterTheme"
+    rich-colors
+  />
 </template>

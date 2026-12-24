@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { BookOpen, FileUp, Plus } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -11,6 +12,7 @@ import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { useFormat, useListQuery } from '@/composables'
 import { facetCount, facetOptions, withFacetCounts } from '@/lib/filters'
+import { useAuthStore } from '@/stores/auth'
 import LogbookEntrySheet from '@/components/logbook/LogbookEntrySheet.vue'
 import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
 import LogbookRow from '@/components/logbook/LogbookRow.vue'
@@ -19,6 +21,9 @@ import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/typ
 
 const { t } = useI18n()
 const { dateTime } = useFormat()
+const authStore = useAuthStore()
+const route = useRoute()
+const router = useRouter()
 
 const PAGE_SIZE = 20
 
@@ -59,7 +64,7 @@ async function fetchLogbook(reset = false) {
   try {
     const params = new URLSearchParams()
     // UTC days, as the rows show them: from = start of the first day, to = end of the last day (inclusive).
-    for (const [key, value] of Object.entries(query.params)) if (value) params.set(key, value)
+    for (const [key, value] of Object.entries(query.params.value)) if (value) params.set(key, value)
     if (query.applied.value.from) params.set('from', `${query.applied.value.from}T00:00:00.000Z`)
     if (query.applied.value.to) params.set('to', `${query.applied.value.to}T23:59:59.999Z`)
     params.set('pageNumber', String(pageNumber.value))
@@ -85,6 +90,20 @@ async function loadMore() {
   pageNumber.value += 1
   await fetchLogbook(false)
 }
+
+// `?create=1` (command palette) opens the entry sheet, also when already on this page.
+const pagePath = route.path
+watch(
+  () => route.query.create,
+  (create) => {
+    if (create !== '1' || route.path !== pagePath) return
+    if (authStore.hasOperator) openCreate()
+    const query = { ...route.query }
+    delete query.create
+    router.replace({ path: route.path, query })
+  },
+  { immediate: true }
+)
 
 watch(query.params, () => {
   fetchLogbook(true)
@@ -131,17 +150,18 @@ const shortcut = computed(() => ({ key: 'status', value: 'UNCONFIRMED', current:
 
 <template>
   <AppLayout :title="t('nav.logbook')">
+    <template #actions>
+      <Button variant="outline" @click="showImportSheet = true">
+        <FileUp class="size-4" />
+        {{ t('logbook.importAdif') }}
+      </Button>
+      <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
+        <Plus class="size-4" />
+        {{ t('logbook.addEntry') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
-      <div class="flex justify-end gap-2">
-          <Button variant="outline" @click="showImportSheet = true">
-            <FileUp class="size-4" />
-            {{ t('logbook.importAdif') }}
-          </Button>
-          <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
-            <Plus class="size-4" />
-            {{ t('logbook.addEntry') }}
-          </Button>
-      </div>
       <ListToolbar v-model:search="query.state.search" :search-placeholder="t('list.search.callSign')" :filters="toolbarFilters" :total="total" :entity="t('logbook.nameEntity')" @change="query.set" />
 
       <ListCountLine :shown="items.length" :total="total" :entity="t('logbook.nameEntity')" :loading="isLoading" :shortcut="shortcut" :sort="query.state.sort" :sort-options="sortOptions" @change="query.set" />

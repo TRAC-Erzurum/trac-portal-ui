@@ -150,6 +150,7 @@ const isEditNetSheetOpen = ref(false)
 const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(null)
 const exportAttendees = ref<Attendee[]>([])
 const isExporting = ref(false)
+const netHeader = ref<InstanceType<typeof NetHeader> | null>(null)
 const isSharing = ref(false)
 const shareDialogOpen = ref(false)
 const shareToken = ref('')
@@ -1021,6 +1022,10 @@ const fetchComparePrevious = async () => {
 
 <template>
   <AppLayout :title="net?.name ?? t('nav.nets')" :breadcrumb-label="net?.name ?? '...'">
+    <template #actions>
+      <ActionMenu v-if="net && netHeader" :actions="netHeader.headerActions" :visible="2" />
+    </template>
+
     <DetailPageSkeleton v-if="loadState === 'loading'" />
 
     <EmptyState v-else-if="loadState === 'notFound'" :message="t('error.notFound')">
@@ -1034,7 +1039,7 @@ const fetchComparePrevious = async () => {
     <EmptyState v-else-if="loadState === 'error' || !net" variant="error" @retry="loadPage" />
 
     <div v-else class="space-y-6">
-      <NetHeader :net="net" :can-manage="canManageNet" :can-delete="canDeleteNet"
+      <NetHeader ref="netHeader" :net="net" :can-manage="canManageNet" :can-delete="canDeleteNet"
         :is-admin="canManageNet" :attendees-count="attendees.length" :is-exporting="isExporting"
         @start="startNet" @end="endNet" @edit="openEditNet" @delete="showDeleteNetDialog = true"
         @export-excel="exportToExcel" @export-pdf="exportToPdf"
