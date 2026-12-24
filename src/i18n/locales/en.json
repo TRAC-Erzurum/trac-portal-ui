@@ -1152,6 +1152,8 @@
     "downloadAll": "Download certificates (ZIP)",
     "downloadSuccess": "Certificate downloaded",
     "downloadAllSuccess": "Certificates downloaded",
+    "groupAchievement": "Achievement",
+    "groupParticipation": "Participation",
     "title": "Certificate templates",
     "create": "Create certificate template",
     "edit": "Edit certificate template",
