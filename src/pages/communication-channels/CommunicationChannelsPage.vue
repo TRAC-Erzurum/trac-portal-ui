@@ -1,34 +1,38 @@
 <script setup lang="ts">
-import { filterChip } from '@/lib/filters'
-import { computed, onMounted, ref, toRaw, watch } from 'vue'
+import { computed, ref, toRaw, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
+import { createReusableTemplate } from '@vueuse/core'
 import { TowerControl } from 'lucide-vue-next'
+import ChannelDetailSheet from '@/components/infrastructure/ChannelDetailSheet.vue'
+import ChannelRow from '@/components/infrastructure/ChannelRow.vue'
 import EditCommChannelSheet from '@/components/infrastructure/EditCommChannelSheet.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import PublicPageLayout from '@/components/layout/PublicPageLayout.vue'
 import {
   AlertBanner,
-  CommunicationChannelCard,
-  CommunicationChannelCardSkeleton,
   ConfirmDialog,
   DetailSheet,
   EmptyState,
-  FilterBar,
+  ListCountLine,
+  ListGroupHeader,
+  ListRowSkeleton,
+  ListToolbar,
   LoadMoreButton,
-  SearchInput,
+  type ListShortcut,
 } from '@/components/shared'
-import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
+import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
+import { useAsyncStaleGuard, useListQuery } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import { facetCount, facetOptions, groupConsecutive, withFacetCounts, type FilterOption, type ListFilter } from '@/lib/filters'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
+import { INACTIVE_TONE } from '@/lib/status-tones'
 import { buildTutorialContent } from '@/lib/tutorial-content'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Separator } from '@/components/ui/separator'
 import type { CommunicationChannel, CommunicationChannelListResponse } from '@/types/communication-channel'
+import type { Facets } from '@/types/facets'
 
 interface UserMembership {
   branchId: string
@@ -36,86 +40,133 @@ interface UserMembership {
   status: string
 }
 
+const [DefineContent, ReuseContent] = createReusableTemplate()
+
 const { t } = useI18n()
 const authStore = useAuthStore()
 const userMemberships = ref<UserMembership[]>([])
-const searchQuery = ref('')
-const typeFilter = ref<string>('all')
-const cityFilter = ref<string>('all')
-const districtFilter = ref<string>('all')
+
+const { state, applied, params, set } = useListQuery(
+  { search: '', type: '', city: '', district: '', active: '', sort: 'type' },
+  {
+    allowed: {
+      type: ['vhf_uhf_repeater', 'echolink', 'aprs'],
+      active: ['true', 'false'],
+      sort: ['type', 'name', 'city'],
+    },
+  },
+)
+
 const channels = ref<CommunicationChannel[]>([])
-const allChannels = ref<CommunicationChannel[]>([])
+const facets = ref<Facets>({})
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
 const loadMoreFailed = ref(false)
 const loadFailed = ref(false)
-const showTutorialDialog = ref(false)
-const searchTimeout = ref<ReturnType<typeof setTimeout> | null>(null)
-const tutorialContent = ref({ title: '', content: '' })
-const tutorialTitle = ref('')
 const page = ref(1)
 const pageSize = 48
 const hasMore = ref(true)
 
+const selectedChannel = ref<CommunicationChannel | null>(null)
+const isDetailSheetOpen = ref(false)
+const isEditSheetOpen = ref(false)
+const showDeleteDialog = ref(false)
+const showDeactivateDialog = ref(false)
+const showTutorialDialog = ref(false)
+const tutorialContent = ref({ title: '', content: '' })
+const tutorialTitle = ref('')
+const isDeleting = ref(false)
+const isDeactivating = ref(false)
+const activeNetsCount = ref(0)
+const isLoadingActiveNets = ref(false)
+
 const channelsListGuard = useAsyncStaleGuard()
 
 function canManageBranch(branchId: string): boolean {
+  if (!authStore.isAuthenticated) return false
   if (authStore.isSuperAdmin) return true
   return userMemberships.value.some(
     (m) =>
       m.branchId === branchId &&
       m.status === 'approved' &&
-      (m.role === 'admin' || m.role === 'president')
+      (m.role === 'admin' || m.role === 'president'),
   )
 }
 
 async function fetchUserMemberships() {
-  if (!authStore.isAuthenticated) return
+  if (!authStore.isAuthenticated) {
+    userMemberships.value = []
+    return
+  }
   try {
-    const list = await api.get<UserMembership[]>('/users/me/memberships')
-    userMemberships.value = list
+    userMemberships.value = await api.get<UserMembership[]>('/users/me/memberships')
   } catch {
     userMemberships.value = []
   }
 }
 
-const typeOptions = computed(() => [
-  { value: 'all', label: t('communicationChannels.filterAllTypes') },
+function withSelectedFallback(options: FilterOption[], selectedValue: string): FilterOption[] {
+  if (!selectedValue || options.some((o) => o.value === selectedValue)) return options
+  return [...options, { value: selectedValue, label: selectedValue }]
+}
+
+const typeBaseOptions = computed<FilterOption[]>(() => [
   { value: 'vhf_uhf_repeater', label: t('communicationChannels.types.vhf_uhf_repeater') },
   { value: 'echolink', label: t('communicationChannels.types.echolink') },
   { value: 'aprs', label: t('communicationChannels.types.aprs') },
 ])
 
-const cityOptions = computed(() => {
-  const cities = new Set(['all'])
-  allChannels.value.forEach(i => {
-    if (i.branch?.city) cities.add(i.branch.city)
-  })
-  return Array.from(cities).map(c => ({
-    value: c,
-    label: c === 'all' ? t('communicationChannels.filterAllCities') : c
-  }))
-})
+const filters = computed<ListFilter[]>(() => [
+  {
+    key: 'type',
+    label: t('list.filter.type'),
+    value: state.type,
+    options: [
+      { value: '', label: t('list.all') },
+      ...withFacetCounts(typeBaseOptions.value, facets.value, 'type'),
+    ],
+  },
+  {
+    key: 'city',
+    label: t('list.filter.city'),
+    value: state.city,
+    options: withSelectedFallback(
+      [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'city')],
+      state.city,
+    ),
+  },
+  {
+    key: 'district',
+    label: t('list.filter.district'),
+    value: state.district,
+    collapses: true,
+    options: withSelectedFallback(
+      [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'district')],
+      state.district,
+    ),
+  },
+])
 
-const districtOptions = computed(() => {
-  const districts = new Set(['all'])
-  allChannels.value.forEach(i => {
-    if (i.district) districts.add(i.district)
-  })
-  return Array.from(districts).map(d => ({
-    value: d,
-    label: d === 'all' ? t('communicationChannels.filterAllDistricts') : d
-  }))
-})
+const sortOptions = computed<FilterOption[]>(() => [
+  { value: 'type', label: t('list.sortBy.type') },
+  { value: 'name', label: t('list.sortBy.name') },
+  { value: 'city', label: t('list.sortBy.city') },
+])
 
-const filteredChannels = computed(() => {
-  return channels.value.filter(i => {
-    if (cityFilter.value !== 'all' && i.branch?.city !== cityFilter.value) return false
-    if (districtFilter.value !== 'all' && i.district !== districtFilter.value) return false
-    return true
-  })
-})
+const inactiveCount = computed(() => facetCount(facets.value, 'active', 'false'))
+
+const shortcut = computed<ListShortcut>(() => ({
+  key: 'active',
+  value: 'false',
+  current: state.active,
+  count: inactiveCount.value,
+  label: t('list.shortcut.inactive', { count: inactiveCount.value }),
+  tone: INACTIVE_TONE,
+}))
+
+const isGrouped = computed(() => applied.value.sort === 'type')
+const groupedChannels = computed(() => groupConsecutive(channels.value, (ch) => ch.type))
 
 async function fetchChannels(append = false) {
   const token = append ? channelsListGuard.beginAppend() : channelsListGuard.beginReplace()
@@ -128,39 +179,35 @@ async function fetchChannels(append = false) {
   }
 
   try {
-    const params = new URLSearchParams()
-    params.set('pageNumber', String(page.value))
-    params.set('pageSize', String(pageSize))
-    if (searchQuery.value.trim()) params.set('search', searchQuery.value.trim())
-    if (typeFilter.value && typeFilter.value !== 'all') params.set('type', typeFilter.value)
-
-    const response = await api.get<CommunicationChannelListResponse>(`/communication-channel?${params.toString()}`)
-
-    if (!channelsListGuard.isCurrent(token)) {
-      return
+    const query = new URLSearchParams()
+    query.set('pageNumber', String(page.value))
+    query.set('pageSize', String(pageSize))
+    for (const [key, value] of Object.entries(params.value)) {
+      if (value) query.set(key, value)
     }
+
+    const response = await api.get<CommunicationChannelListResponse>(`/communication-channel?${query.toString()}`)
+
+    if (!channelsListGuard.isCurrent(token)) return
 
     if (append) {
       channels.value = [...channels.value, ...response.data]
-      allChannels.value = [...allChannels.value, ...response.data]
     } else {
       channels.value = response.data
-      allChannels.value = response.data
+      facets.value = response.facets ?? {}
     }
 
     total.value = response.total
     hasMore.value = channels.value.length < response.total
   } catch {
-    if (!channelsListGuard.isCurrent(token)) {
-      return
-    }
+    if (!channelsListGuard.isCurrent(token)) return
     if (append) {
-      page.value-- // retry asks for the same page
+      page.value--
       loadMoreFailed.value = true
       return
     }
     channels.value = []
-    allChannels.value = []
+    facets.value = {}
     total.value = 0
     hasMore.value = false
     loadFailed.value = true
@@ -172,54 +219,30 @@ async function fetchChannels(append = false) {
   }
 }
 
-const loadMore = () => {
+function loadMore() {
   page.value++
-  fetchChannels(true)
+  void fetchChannels(true)
 }
 
-const handleFilterChange = () => {
+function reloadFromStart() {
   page.value = 1
-  fetchChannels()
+  return fetchChannels()
 }
 
-const handleSearch = () => {
-  if (searchTimeout.value) {
-    clearTimeout(searchTimeout.value)
-  }
-  searchTimeout.value = setTimeout(() => {
-    page.value = 1
-    fetchChannels()
-  }, 300)
+function openChannelDetail(channel: CommunicationChannel) {
+  selectedChannel.value = channel
+  isDetailSheetOpen.value = true
 }
-
-usePersistedFilters('communicationChannels', { searchQuery, typeFilter, cityFilter, districtFilter })
-
-watch(searchQuery, handleSearch)
-watch(typeFilter, handleFilterChange)
-
-watch([cityFilter, districtFilter], () => {
-})
-
-const selectedChannel = ref<CommunicationChannel | null>(null)
-const isEditSheetOpen = ref(false)
-const showDeleteDialog = ref(false)
-const showDeactivateDialog = ref(false)
-const isDeleting = ref(false)
-const isDeactivating = ref(false)
-const activeNetsCount = ref(0)
-const isLoadingActiveNets = ref(false)
 
 function openEditChannel(channel: CommunicationChannel) {
   selectedChannel.value = channel
   isEditSheetOpen.value = true
 }
 
-function openDeleteChannelDialog(channel: CommunicationChannel) {
-  selectedChannel.value = channel
-  showDeleteDialog.value = true
+function fetchActiveNetsCount(channelId: string) {
   isLoadingActiveNets.value = true
   api
-    .get<{ count: number }>(`/communication-channel/${channel.id}/active-nets`)
+    .get<{ count: number }>(`/communication-channel/${channelId}/active-nets`)
     .then((res) => {
       activeNetsCount.value = res.count ?? 0
     })
@@ -231,21 +254,16 @@ function openDeleteChannelDialog(channel: CommunicationChannel) {
     })
 }
 
+function openDeleteChannelDialog(channel: CommunicationChannel) {
+  selectedChannel.value = channel
+  showDeleteDialog.value = true
+  fetchActiveNetsCount(channel.id)
+}
+
 function openDeactivateChannelDialog(channel: CommunicationChannel) {
   selectedChannel.value = channel
   showDeactivateDialog.value = true
-  isLoadingActiveNets.value = true
-  api
-    .get<{ count: number }>(`/communication-channel/${channel.id}/active-nets`)
-    .then((res) => {
-      activeNetsCount.value = res.count ?? 0
-    })
-    .catch(() => {
-      activeNetsCount.value = 0
-    })
-    .finally(() => {
-      isLoadingActiveNets.value = false
-    })
+  fetchActiveNetsCount(channel.id)
 }
 
 async function deleteChannel() {
@@ -257,7 +275,7 @@ async function deleteChannel() {
   isDeleting.value = true
   try {
     await api.delete(`/communication-channel/${selectedChannel.value.id}`)
-    await fetchChannels()
+    await reloadFromStart()
     toast.success(t('communicationChannels.deleteSuccess'))
     showDeleteDialog.value = false
     activeNetsCount.value = 0
@@ -273,7 +291,7 @@ async function confirmDeactivateChannel() {
   isDeactivating.value = true
   try {
     await api.patch(`/communication-channel/${selectedChannel.value.id}`, { isActive: false })
-    await fetchChannels()
+    await reloadFromStart()
     toast.success(t('communicationChannels.deactivated'))
     showDeactivateDialog.value = false
     activeNetsCount.value = 0
@@ -287,19 +305,19 @@ async function confirmDeactivateChannel() {
 async function toggleChannelStatus(channel: CommunicationChannel) {
   if (channel.isActive) {
     openDeactivateChannelDialog(channel)
-  } else {
-    try {
-      await api.patch(`/communication-channel/${channel.id}`, { isActive: true })
-      await fetchChannels()
-      toast.success(t('communicationChannels.activated'))
-    } catch (e) {
-      toast.error(translateError((e as ApiError).message))
-    }
+    return
+  }
+  try {
+    await api.patch(`/communication-channel/${channel.id}`, { isActive: true })
+    await reloadFromStart()
+    toast.success(t('communicationChannels.activated'))
+  } catch (e) {
+    toast.error(translateError((e as ApiError).message))
   }
 }
 
 function handleChannelUpdated() {
-  void fetchChannels()
+  void reloadFromStart()
 }
 
 function openTutorial(channel: CommunicationChannel) {
@@ -325,97 +343,104 @@ const renderMarkdown = (content: string) => {
     .replace(/\n/g, ' ')
 }
 
-onMounted(() => {
-  fetchUserMemberships()
-})
-fetchChannels()
+watch(
+  () => authStore.isAuthenticated,
+  () => {
+    void fetchUserMemberships()
+  },
+  { immediate: true },
+)
 
-const optionLabel = (options: { value: string; label: string }[], value: string) =>
-  options.find((o) => o.value === value)?.label ?? value
-const activeFilters = computed(() => [
-  ...filterChip('type', typeFilter, 'all', (v) => optionLabel(typeOptions.value, v)),
-  ...filterChip('city', cityFilter, 'all', (v) => optionLabel(cityOptions.value, v)),
-  ...filterChip('district', districtFilter, 'all', (v) => optionLabel(districtOptions.value, v)),
-])
+watch(
+  params,
+  () => {
+    void reloadFromStart()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <PublicPageLayout v-if="!authStore.isAuthenticated">
+  <DefineContent>
     <div class="space-y-4">
-      <h1 class="text-2xl lg:text-3xl font-bold mb-4">
+      <h1 v-if="!authStore.isAuthenticated" class="text-2xl font-bold lg:text-3xl">
         {{ t('nav.communicationChannels') }}
       </h1>
-      <FilterBar :filters="activeFilters">
-        <template #search>
-          <SearchInput
-            v-model="searchQuery"
-            :placeholder="t('communicationChannels.searchPlaceholder')"
+
+      <ListToolbar
+        v-model:search="state.search"
+        :search-placeholder="t('list.search.channel')"
+        :filters="filters"
+        :total="total"
+        :entity="t('list.entity.channel')"
+        @change="set"
+      />
+
+      <ListCountLine
+        :shown="channels.length"
+        :total="total"
+        :entity="t('list.entity.channel')"
+        :loading="isLoading"
+        :shortcut="shortcut"
+        :sort="state.sort"
+        :sort-options="sortOptions"
+        @change="set"
+      />
+
+      <ListRowSkeleton v-if="isLoading" :count="6" />
+
+      <EmptyState v-else-if="loadFailed" variant="error" @retry="reloadFromStart()" />
+      <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
+
+      <div v-else-if="isGrouped" class="flex flex-col">
+        <template v-for="group in groupedChannels" :key="group.key">
+          <ListGroupHeader
+            :label="t(`communicationChannels.types.${group.key}`)"
+            :count="facets.type ? facetCount(facets, 'type', group.key) : undefined"
+          />
+          <ChannelRow
+            v-for="ch in group.items"
+            :key="ch.id"
+            :channel="ch"
+            :can-manage="canManageBranch(ch.branchId)"
+            @select="openChannelDetail"
+            @edit="openEditChannel"
+            @delete="openDeleteChannelDialog"
+            @toggle-status="toggleChannelStatus"
+            @open-tutorial="openTutorial"
           />
         </template>
-        <Select v-model="typeFilter">
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :value="opt.value"
-            >
-              {{ opt.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <Select v-model="cityFilter">
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="option in cityOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <Select v-model="districtFilter">
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="option in districtOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </FilterBar>
-
-      <Separator />
-
-      <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCardSkeleton v-for="i in pageSize" :key="i" />
       </div>
 
-      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchChannels()" />
-      <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
-
-      <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCard
-          v-for="ch in filteredChannels"
+      <div v-else class="flex flex-col">
+        <ChannelRow
+          v-for="ch in channels"
           :key="ch.id"
           :channel="ch"
-          :can-manage="false"
+          :can-manage="canManageBranch(ch.branchId)"
+          @select="openChannelDetail"
+          @edit="openEditChannel"
+          @delete="openDeleteChannelDialog"
+          @toggle-status="toggleChannelStatus"
           @open-tutorial="openTutorial"
         />
       </div>
 
-      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
-        <p v-if="!isLoading && (total > 0 || filteredChannels.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
-          {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
-        </p>
-        <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
-        </div>
+      <div v-if="hasMore && !isLoading && !loadFailed" class="pt-4 pb-16 lg:pb-0">
+        <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
       </div>
     </div>
+  </DefineContent>
+
+  <PublicPageLayout v-if="!authStore.isAuthenticated">
+    <ReuseContent />
+
+    <ChannelDetailSheet
+      v-model:open="isDetailSheetOpen"
+      :channel="selectedChannel"
+      :can-manage="false"
+      @open-tutorial="openTutorial"
+    />
 
     <DetailSheet
       v-model:open="showTutorialDialog"
@@ -433,81 +458,17 @@ const activeFilters = computed(() => [
   </PublicPageLayout>
 
   <AppLayout v-else :title="t('nav.communicationChannels')">
-    <div class="space-y-4">
-      <FilterBar :filters="activeFilters">
-        <template #search>
-          <SearchInput
-            v-model="searchQuery"
-            :placeholder="t('communicationChannels.searchPlaceholder')"
-          />
-        </template>
-        <Select v-model="typeFilter">
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="opt in typeOptions"
-              :key="opt.value"
-              :value="opt.value"
-            >
-              {{ opt.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <Select v-model="cityFilter">
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="option in cityOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-        <Select v-model="districtFilter">
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem v-for="option in districtOptions" :key="option.value" :value="option.value">
-              {{ option.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </FilterBar>
+    <ReuseContent />
 
-      <Separator />
-
-      <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCardSkeleton v-for="i in pageSize" :key="i" />
-      </div>
-
-      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchChannels()" />
-      <EmptyState v-else-if="filteredChannels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
-
-      <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <CommunicationChannelCard
-          v-for="ch in filteredChannels"
-          :key="ch.id"
-          :channel="ch"
-          :can-manage="canManageBranch(ch.branchId)"
-          @edit="openEditChannel"
-          @delete="openDeleteChannelDialog"
-          @toggle-status="(ch) => ch.isActive ? openDeactivateChannelDialog(ch) : toggleChannelStatus(ch)"
-          @open-tutorial="openTutorial"
-        />
-      </div>
-
-      <div v-if="!isLoading && !loadFailed" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-16 lg:pb-0">
-        <p v-if="!isLoading && (total > 0 || filteredChannels.length > 0)" class="text-sm text-muted-foreground order-2 lg:order-1">
-          {{ filteredChannels.length }}/{{ total }} {{ t('communicationChannels.nameEntity') }}
-        </p>
-        <div v-if="hasMore && !isLoading && cityFilter === 'all' && districtFilter === 'all'" class="order-1 lg:order-2 w-full lg:w-auto">
-          <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
-        </div>
-      </div>
-    </div>
+    <ChannelDetailSheet
+      v-model:open="isDetailSheetOpen"
+      :channel="selectedChannel"
+      :can-manage="selectedChannel ? canManageBranch(selectedChannel.branchId) : false"
+      @edit="openEditChannel"
+      @delete="openDeleteChannelDialog"
+      @toggle-status="toggleChannelStatus"
+      @open-tutorial="openTutorial"
+    />
 
     <EditCommChannelSheet
       v-if="selectedChannel"

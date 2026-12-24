@@ -2230,6 +2230,9 @@
       "addInfo": "Bilgi ekle",
       "morePhotos": "+{count}"
     },
+    "p6": {
+      "altitude": "Rakım"
+    },
     "p7": {
       "users": "kullanıcı",
       "feedback": "geri bildirim",
