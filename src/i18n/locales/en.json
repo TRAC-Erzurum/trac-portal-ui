@@ -612,8 +612,6 @@
     "netStatsTitle": "Net statistics",
     "globalStats": "Overall",
     "noStats": "No data yet",
-    "attended": "Attended",
-    "managed": "Managed",
     "streak": "Streak",
     "recentActivity": "Recent activity",
     "noActivity": "No activity yet",
@@ -662,40 +660,22 @@
     "carouselSlide": "Slide {current} of {total}",
     "carouselPrev": "Previous",
     "carouselNext": "Next",
-    "statsScopeBranch": "My branch",
-    "statsScopeAll": "All",
-    "statsScopeGroup": "Statistics scope",
     "periodGroup": "Period",
-    "geographyCountGroup": "Count type",
-    "lastNetsGroup": "Net list",
-    "lastNetsAttended": "Attended",
-    "lastNetsManaged": "Managed",
     "mapPickerSelectHint": "Click on the map to select QTH / location (city and district will be filled automatically)",
     "sections": {
       "me": "My summary",
       "community": "Community"
     },
     "stats": {
-      "lastNetsTitle": "My last nets",
-      "topStreak": "Longest streaks",
-      "participation": "Participation",
-      "personalTrend": "Trend",
-      "geography": "Geographic distribution",
       "geographyMapTitle": "Map",
       "monthlyAndBusiest": "Monthly & busiest times",
-      "monthlyNetsTitle": "Completed nets by month",
-      "monthlyParticipantsTitle": "Unique participants by month",
-      "busiestHeatmapTitle": "Day-hour density heatmap",
       "netsAttendeesTrend": "Net attendees trend",
-      "completedNets": "Nets",
       "uniqueParticipants": "Participants",
-      "avgPerNetLabel": "Participants per net",
       "periodAll": "All",
       "period7d": "7 days",
       "period30d": "30 days",
       "thisMonth": "This month",
       "lastMonth": "Last month",
-      "participated": "Participated",
       "days": {
         "0": "Sunday",
         "1": "Monday",
@@ -708,13 +688,10 @@
       "byHourAxisHint": "0–23 (local time)",
       "countries": "Countries",
       "cities": "Cities",
-      "districts": "Districts",
-      "geographyTotalParticipation": "Total participation",
-      "geographyUniqueParticipation": "Unique participation"
+      "districts": "Districts"
     },
     "allNets": "All nets",
     "allBranches": "All branches",
-    "statisticsButton": "Statistics",
     "attendedNetsLabel": "Nets attended",
     "managedNetsLabel": "Nets managed",
     "densityLegend": "Density",
@@ -906,7 +883,6 @@
     "collapseSidebar": "Collapse menu",
     "expandSidebar": "Expand menu",
     "closeMenu": "Close menu",
-    "insights": "Insights",
     "nets": "Nets",
     "operators": "Operators",
     "logbook": "Logbook",
@@ -946,7 +922,8 @@
       "pin": "Pin {name}",
       "theme": "Theme",
       "language": "Language"
-    }
+    },
+    "myProfile": "My profile"
   },
   "logbook": {
     "importFile": "ADIF file",
@@ -1177,10 +1154,8 @@
     "noResults": "No results found",
     "didYouMean": "Did you mean {callSign}?",
     "profile": "Profile",
-    "netStatistics": "Net statistics",
     "attended": "Attended",
     "managed": "Managed",
-    "streak": "Streak",
     "callSign": "Call sign",
     "qth": "QTH",
     "readability": "Readability",
@@ -1265,7 +1240,6 @@
     "duplicateFrequency": "This frequency is already added",
     "atLeastOneInfrastructureOrSimplex": "You must select at least one communication or simplex frequency",
     "atLeastOneInfrastructureOrSimplexRequired": "You must select at least one communication or simplex frequency",
-    "branchFilter": "Branch filter",
     "branchFilterSelected": "Selected branch",
     "branchFilterMyBranches": "Branches I'm in",
     "branchFilterAll": "All branches",
@@ -2488,5 +2462,111 @@
     "stats": "Statistics",
     "membership": "Membership",
     "passwordReset": "Password reset"
+  },
+  "stats": {
+    "tab": {
+      "card": "Operator card",
+      "info": "Details"
+    },
+    "identity": {
+      "verified": "verified call sign",
+      "branch": "Branch",
+      "locator": "Locator",
+      "location": "Location",
+      "since": "Member since"
+    },
+    "calendar": {
+      "title": "Çevrim participation · last 12 months",
+      "titleGuest": "Çevrim participation",
+      "guest": "Your çevrim participation appears here once a branch membership is approved.",
+      "ownMore": "In the last 12 months you joined {attended} of {total} branch çevrims; {diff} more than the 12 months before.",
+      "ownLess": "In the last 12 months you joined {attended} of {total} branch çevrims; {diff} fewer than the 12 months before.",
+      "ownSame": "In the last 12 months you joined {attended} of {total} branch çevrims; same as the 12 months before.",
+      "ownPlain": "In the last 12 months you joined {attended} of {total} branch çevrims.",
+      "ownOutside": "You joined {n} çevrims in the last 12 months.",
+      "other": "Joined {n} çevrims in the last 12 months.",
+      "action": "My çevrims",
+      "present": "Attended",
+      "missed": "Çevrim held, not attended",
+      "none": "No çevrim",
+      "youAttended": "attended",
+      "youMissed": "not attended"
+    },
+    "openNet": "Open çevrim",
+    "map": {
+      "title": "My map",
+      "titleOther": "Where they joined from",
+      "layerQso": "Provinces I had a QSO with",
+      "layerNet": "Where I joined from",
+      "qsoHeadline": "You had QSOs with stations in {n} provinces, {left} to go.",
+      "netHeadline": "You joined çevrims from {n} provinces.",
+      "netHeadlineOther": "Joined çevrims from {n} provinces.",
+      "confirmed": "Has a confirmed QSO",
+      "pendingOnly": "Pending only",
+      "presentDarker": "Participation (darker: more)",
+      "dotOwn": "White dot: your location · Tap a province for details",
+      "dotOther": "White dot: operator's location · Tap a province for details",
+      "qsoCount": "{n} QSOs",
+      "unconfirmed": "not confirmed yet",
+      "netCount": "{n} çevrim participations from here",
+      "openLogbook": "View in Logbook"
+    },
+    "goals": {
+      "title": "Awards in progress",
+      "titleGuest": "Open contests",
+      "remaining": "{n} more {unit} for the award certificate. {days} days left.",
+      "reached": "You earned the award certificate. {days} days left.",
+      "open": "Open contest",
+      "pending": "{n} QSOs pending confirmation.",
+      "pendingAction": "Pending"
+    },
+    "records": {
+      "titleOwn": "Personal records",
+      "titleOther": "Çevrim records",
+      "streak": "Consecutive participation",
+      "streakValue": "{name}: {n} çevrims now",
+      "longest": "Longest streak · {name}",
+      "longestValue": "{n} çevrims ({range})",
+      "topOwn": "Your most attended çevrim",
+      "topOther": "Most attended",
+      "times": "{name} · {n} times",
+      "firstOwn": "Your first çevrim",
+      "firstOther": "First çevrim",
+      "firstValue": "{date} · {n} participations in total",
+      "total": "Total",
+      "totalValue": "{n} participations · çevrim manager {m} times",
+      "qso": "QSO log",
+      "qsoValue": "{entries} entries · {stations} different stations",
+      "farthest": "Farthest QSO",
+      "calendar": "Calendar",
+      "lastNet": "Latest çevrim",
+      "logbook": "Logbook",
+      "openEntry": "Open entry",
+      "totalOnly": "{n} participations"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "net": "{name} · you joined",
+      "netOther": "{name} · joined",
+      "position": "{date} · position {n}",
+      "qso": "QSO with {callSign} confirmed",
+      "certificate": "Your participation certificate is ready",
+      "award": "{name} · you won an award",
+      "awardOther": "{name} · won an award",
+      "open": "Open",
+      "download": "Download"
+    },
+    "awards": {
+      "title": "Awards won",
+      "certificate": "Certificate"
+    },
+    "contest": {
+      "unit": {
+        "net": "çevrims",
+        "netControl": "managed çevrims",
+        "qso": "confirmed QSOs",
+        "stations": "stations"
+      }
+    }
   }
 }

@@ -3,7 +3,6 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
   Award,
-  BarChart3,
   BookOpen,
   Building2,
   ClipboardList,
@@ -64,7 +63,6 @@ export function useNavItems() {
     const items: NavItem[] = [
       { key: 'dashboard', group: 'general', icon: House, label: t('nav.dashboard'), route: '/dashboard', restricted: false },
       { key: 'map', group: 'general', icon: Map, label: t('nav.map'), route: '/map', restricted: false },
-      { key: 'insights', group: 'general', icon: BarChart3, label: t('nav.insights'), route: '/insights', restricted: true },
       { key: 'nets', group: 'operations', icon: Radio, label: t('nav.nets'), route: '/nets', restricted: true },
       { key: 'contests', group: 'operations', icon: Trophy, label: t('nav.contests'), route: '/contests', restricted: false },
       { key: 'disasters', group: 'operations', icon: Siren, label: t('nav.disasters'), route: '/disasters', restricted: false },

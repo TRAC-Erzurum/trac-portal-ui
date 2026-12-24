@@ -612,8 +612,6 @@
     "netStatsTitle": "Çevrim istatistikleri",
     "globalStats": "Genel",
     "noStats": "Henüz veri yok",
-    "attended": "Katıldığım",
-    "managed": "Yönettiğim",
     "streak": "Seri",
     "recentActivity": "Son aktiviteler",
     "noActivity": "Henüz hareket yok",
@@ -662,40 +660,22 @@
     "carouselSlide": "Slayt {current} / {total}",
     "carouselPrev": "Önceki",
     "carouselNext": "Sonraki",
-    "statsScopeBranch": "Şubem",
-    "statsScopeAll": "Tümü",
-    "statsScopeGroup": "İstatistik kapsamı",
     "periodGroup": "Dönem",
-    "geographyCountGroup": "Sayım türü",
-    "lastNetsGroup": "Çevrim listesi",
-    "lastNetsAttended": "Katıldığım",
-    "lastNetsManaged": "Yönettiğim",
     "mapPickerSelectHint": "QTH / konum seçmek için haritaya tıklayın (il ve ilçe otomatik doldurulur)",
     "sections": {
       "me": "Özet",
       "community": "Topluluk"
     },
     "stats": {
-      "lastNetsTitle": "Son çevrimlerim",
-      "topStreak": "En uzun ardışık seriler",
-      "participation": "Katılım",
-      "personalTrend": "Trend",
-      "geography": "Coğrafi dağılım",
       "geographyMapTitle": "Harita",
       "monthlyAndBusiest": "Aylık & yoğun saatler",
-      "monthlyNetsTitle": "Aylık tamamlanan çevrimler",
-      "monthlyParticipantsTitle": "Aylık benzersiz katılımcı",
-      "busiestHeatmapTitle": "Gün-saat yoğunluk haritası",
       "netsAttendeesTrend": "Çevrim katılımcı trendi",
-      "completedNets": "Çevrim",
       "uniqueParticipants": "Katılımcı",
-      "avgPerNetLabel": "Çevrim başına katılımcı",
       "periodAll": "Tümü",
       "period7d": "7 gün",
       "period30d": "30 gün",
       "thisMonth": "Bu ay",
       "lastMonth": "Geçen ay",
-      "participated": "Katıldığım",
       "days": {
         "0": "Pazar",
         "1": "Pazartesi",
@@ -708,13 +688,10 @@
       "byHourAxisHint": "0–23 (yerel saat)",
       "countries": "Ülkeler",
       "cities": "İller",
-      "districts": "İlçeler",
-      "geographyTotalParticipation": "Toplam katılımcı",
-      "geographyUniqueParticipation": "Benzersiz katılımcı"
+      "districts": "İlçeler"
     },
     "allNets": "Tüm çevrimler",
     "allBranches": "Tüm şubeler",
-    "statisticsButton": "İstatistikler",
     "attendedNetsLabel": "Katıldığım çevrim",
     "managedNetsLabel": "Yönettiğim çevrim",
     "densityLegend": "Yoğunluk",
@@ -906,7 +883,6 @@
     "collapseSidebar": "Menüyü daralt",
     "expandSidebar": "Menüyü genişlet",
     "closeMenu": "Menüyü kapat",
-    "insights": "İstatistiklerim",
     "nets": "Çevrimler",
     "operators": "Operatörler",
     "logbook": "Logbook",
@@ -946,7 +922,8 @@
       "pin": "{name}: sabitle",
       "theme": "Tema",
       "language": "Dil"
-    }
+    },
+    "myProfile": "Profilim"
   },
   "logbook": {
     "importFile": "ADIF dosyası",
@@ -1177,10 +1154,8 @@
     "noResults": "Sonuç bulunamadı",
     "didYouMean": "{callSign} çağrı işaretini mi kastettiniz?",
     "profile": "Profil",
-    "netStatistics": "Çevrim istatistikleri",
     "attended": "Katılım",
     "managed": "Yönetim",
-    "streak": "Seri",
     "callSign": "Çağrı işareti",
     "qth": "QTH",
     "readability": "Okunabilirlik",
@@ -1265,7 +1240,6 @@
     "duplicateFrequency": "Bu frekans zaten eklenmiş",
     "atLeastOneInfrastructureOrSimplex": "En az bir iletişim veya simpleks frekans seçmelisiniz",
     "atLeastOneInfrastructureOrSimplexRequired": "En az bir iletişim veya simpleks frekans seçmelisiniz",
-    "branchFilter": "Şube filtresi",
     "branchFilterSelected": "Seçili şube",
     "branchFilterMyBranches": "Dahil olduğum şubeler",
     "branchFilterAll": "Tüm şubeler",
@@ -2488,5 +2462,111 @@
     "stats": "İstatistik",
     "membership": "Üyelik",
     "passwordReset": "Parola sıfırlama"
+  },
+  "stats": {
+    "tab": {
+      "card": "Operatör kartı",
+      "info": "Bilgiler"
+    },
+    "identity": {
+      "verified": "doğrulanmış çağrı işareti",
+      "branch": "Şube",
+      "locator": "Lokatör",
+      "location": "Konum",
+      "since": "Üyelik"
+    },
+    "calendar": {
+      "title": "Çevrim katılımı · son 12 ay",
+      "titleGuest": "Çevrim katılımı",
+      "guest": "Çevrim katılımı, bir şubeye üyeliğin onaylanınca burada görünür.",
+      "ownMore": "Son 12 ayda {total} şube çevriminin {attended} tanesine katıldın; önceki 12 aya göre {diff} fazla.",
+      "ownLess": "Son 12 ayda {total} şube çevriminin {attended} tanesine katıldın; önceki 12 aya göre {diff} az.",
+      "ownSame": "Son 12 ayda {total} şube çevriminin {attended} tanesine katıldın; önceki 12 ayla aynı.",
+      "ownPlain": "Son 12 ayda {total} şube çevriminin {attended} tanesine katıldın.",
+      "ownOutside": "Son 12 ayda {n} çevrime katıldın.",
+      "other": "Son 12 ayda {n} çevrime katıldı.",
+      "action": "Katıldığım çevrimler",
+      "present": "Katılım var",
+      "missed": "Çevrim vardı, katılmadı",
+      "none": "Çevrim yok",
+      "youAttended": "katıldın",
+      "youMissed": "katılmadın"
+    },
+    "openNet": "Çevrimi aç",
+    "map": {
+      "title": "Haritam",
+      "titleOther": "Çevrime katıldığı yerler",
+      "layerQso": "QSO yaptığım iller",
+      "layerNet": "Çevrime katıldığım yerler",
+      "qsoHeadline": "{n} ilden istasyonla QSO yaptın, {left} il kaldı.",
+      "netHeadline": "{n} ilden çevrime katıldın.",
+      "netHeadlineOther": "{n} ilden çevrime katıldı.",
+      "confirmed": "Doğrulanmış QSO var",
+      "pendingOnly": "Yalnız onay bekleyen",
+      "presentDarker": "Katılım var (koyu: daha çok)",
+      "dotOwn": "Beyaz nokta: senin konumun · Ayrıntı için bir ile dokun",
+      "dotOther": "Beyaz nokta: operatörün konumu · Ayrıntı için bir ile dokun",
+      "qsoCount": "{n} QSO",
+      "unconfirmed": "henüz doğrulanmadı",
+      "netCount": "Buradan {n} çevrime katılım",
+      "openLogbook": "Logbook’ta gör"
+    },
+    "goals": {
+      "title": "Devam eden ödüller",
+      "titleGuest": "Açık yarışmalar",
+      "remaining": "Ödül sertifikası için {n} {unit} daha. {days} gün kaldı.",
+      "reached": "Ödül sertifikası hakkını kazandın. {days} gün kaldı.",
+      "open": "Yarışmayı aç",
+      "pending": "{n} QSO onay bekliyor.",
+      "pendingAction": "Bekleyenler"
+    },
+    "records": {
+      "titleOwn": "Kişisel rekorlar",
+      "titleOther": "Çevrim kayıtları",
+      "streak": "Üst üste katılım",
+      "streakValue": "{name}: şu an {n} çevrim",
+      "longest": "En uzun seri · {name}",
+      "longestValue": "{n} çevrim ({range})",
+      "topOwn": "En çok katıldığın çevrim",
+      "topOther": "En çok katıldığı",
+      "times": "{name} · {n} kez",
+      "firstOwn": "İlk çevrimin",
+      "firstOther": "İlk çevrimi",
+      "firstValue": "{date} · toplam {n} katılım",
+      "total": "Toplam",
+      "totalValue": "{n} katılım · {m} kez çevrim yöneticisi",
+      "qso": "QSO kaydı",
+      "qsoValue": "{entries} kayıt · {stations} farklı istasyon",
+      "farthest": "En uzak QSO",
+      "calendar": "Takvim",
+      "lastNet": "Son çevrim",
+      "logbook": "Logbook",
+      "openEntry": "Kaydı aç",
+      "totalOnly": "{n} katılım"
+    },
+    "activity": {
+      "title": "Son hareketler",
+      "net": "{name} · katıldın",
+      "netOther": "{name} · katıldı",
+      "position": "{date} · {n}. sırada",
+      "qso": "{callSign} ile QSO doğrulandı",
+      "certificate": "Katılım sertifikan hazır",
+      "award": "{name} · ödül aldın",
+      "awardOther": "{name} · ödül aldı",
+      "open": "Aç",
+      "download": "İndir"
+    },
+    "awards": {
+      "title": "Kazandığı ödüller",
+      "certificate": "Sertifika"
+    },
+    "contest": {
+      "unit": {
+        "net": "çevrim",
+        "netControl": "yönetilen çevrim",
+        "qso": "doğrulanmış QSO",
+        "stations": "istasyon"
+      }
+    }
   }
 }

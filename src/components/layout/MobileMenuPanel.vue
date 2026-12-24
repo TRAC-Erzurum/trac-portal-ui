@@ -105,6 +105,13 @@ const showPendingRequests = computed(
   () => authStore.canManageRequestQueues && props.pendingRequestsCount > 0
 )
 
+/** The profile block leads to the own Operatör kartı when there is an operator. */
+const ownCardRoute = computed(() => {
+  const operatorId = authStore.user?.operator?.id
+  return operatorId ? `/operators/${operatorId}` : null
+})
+const profileRoute = computed(() => ownCardRoute.value ?? '/account')
+
 function hrefOf(path: string) {
   return router.resolve(path).href
 }
@@ -273,10 +280,10 @@ onBeforeUnmount(() => {
         <!-- 2. Profile -->
         <a
           v-if="authStore.isAuthenticated"
-          :href="hrefOf('/account')"
-          :aria-current="isActive({ route: '/account' }) ? 'page' : undefined"
+          :href="hrefOf(profileRoute)"
+          :aria-current="isActive({ route: profileRoute }) ? 'page' : undefined"
           class="flex items-center gap-3 rounded-2xl p-1 transition-colors hover:bg-foreground/7"
-          @click.prevent="go('/account')"
+          @click.prevent="go(profileRoute)"
         >
           <UserAvatar :picture="authStore.user?.picture" class="size-11 shrink-0" />
           <span class="min-w-0 flex-1">
@@ -285,11 +292,21 @@ onBeforeUnmount(() => {
             <span v-else class="block truncate text-sm text-muted-foreground">{{ authStore.user?.email }}</span>
           </span>
           <span class="flex shrink-0 items-center text-sm text-primary">
-            {{ t('nav.account') }}
+            {{ ownCardRoute ? t('stats.tab.card') : t('nav.account') }}
             <ChevronRight class="size-4" aria-hidden="true" />
           </span>
         </a>
         <Button v-else class="w-full" @click="go('/login')">{{ t('auth.login') }}</Button>
+        <a
+          v-if="authStore.isAuthenticated && ownCardRoute"
+          :href="hrefOf('/account')"
+          :aria-current="isActive({ route: '/account' }) ? 'page' : undefined"
+          class="-mt-2 flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors hover:bg-foreground/7"
+          @click.prevent="go('/account')"
+        >
+          <span class="min-w-0 flex-1 truncate">{{ t('nav.account') }}</span>
+          <ChevronRight class="size-4 shrink-0" aria-hidden="true" />
+        </a>
 
         <!-- 3. Pending requests -->
         <a

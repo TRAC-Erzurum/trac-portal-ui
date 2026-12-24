@@ -11,6 +11,8 @@ declare module 'vue-router' {
     requiresAuth?: boolean
     guestOnly?: boolean
     minRole?: UserRole
+    /** `:id` is an operator: volunteers may open any, everyone else only their own. */
+    ownOrVolunteer?: boolean
     /** Talep kuyruğu: sistem yöneticisi, `User.role === 'admin'` veya şube yöneticisi/başkan */
     requiresRequestQueueAccess?: boolean
     forceChangePassword?: boolean
@@ -81,10 +83,14 @@ const router = createRouter({
       meta: { requiresAuth: true, titleKey: 'nav.dashboard' }
     },
     {
+      // Old İstatistiklerim links lead to the own Operatör kartı.
       path: '/insights',
-      name: 'insights',
-      component: () => import('@/pages/insights/InsightsPage.vue'),
-      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'nav.insights' }
+      component: { render: () => null },
+      meta: { requiresAuth: true },
+      beforeEnter: () => {
+        const operatorId = useAuthStore().user?.operator?.id
+        return operatorId ? `/operators/${operatorId}` : '/dashboard'
+      }
     },
     {
       path: '/nets',
@@ -108,7 +114,7 @@ const router = createRouter({
       path: '/operators/:id',
       name: 'profile',
       component: () => import('@/pages/operators/ProfilePage.vue'),
-      meta: { requiresAuth: true, minRole: 'volunteer', titleKey: 'operators.profile', parent: 'operators' }
+      meta: { requiresAuth: true, ownOrVolunteer: true, titleKey: 'operators.profile', parent: 'operators' }
     },
     {
       path: '/certificates',
@@ -319,6 +325,13 @@ router.beforeEach(async (to) => {
 
   if (to.meta.minRole && authStore.isAuthenticated) {
     if (!authStore.hasRole(to.meta.minRole)) {
+      toast.error(t(authStore.guestRestrictionKey))
+      return { name: 'dashboard' }
+    }
+  }
+
+  if (to.meta.ownOrVolunteer && authStore.isAuthenticated) {
+    if (!authStore.hasRole('volunteer') && to.params.id !== authStore.user?.operator?.id) {
       toast.error(t(authStore.guestRestrictionKey))
       return { name: 'dashboard' }
     }

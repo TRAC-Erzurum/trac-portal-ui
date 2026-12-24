@@ -11,14 +11,12 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useAsyncStaleGuard, useFormat } from '@/composables'
-import { toast } from 'vue-sonner'
+import { useContestAwardDownload } from '@/composables/useContestAwardDownload'
 import { Award, Download, Maximize2, Trophy } from 'lucide-vue-next'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import { EmptyState, IconButton, ListRow, ListRowSkeleton } from '@/components/shared'
-import { translateError } from '@/i18n'
-import { api, API_BASE } from '@/lib/api'
-import { getFilenameFromContentDisposition } from '@/lib/content-disposition'
+import { api } from '@/lib/api'
 import { contestPeriodLabel } from '@/lib/contest-period'
 
 const props = defineProps<{
@@ -45,7 +43,7 @@ const previews = ref<Record<string, CertificatePreviewData | null>>({})
 const isLoading = ref(false)
 const isLoadingPreviews = ref(false)
 const loadFailed = ref(false)
-const downloadingId = ref<string>("")
+const { downloadingId, download } = useContestAwardDownload()
 const viewerAward = ref<ContestAward | null>(null)
 const guard = useAsyncStaleGuard()
 
@@ -118,30 +116,6 @@ const load = async () => {
   }
   isLoading.value = false
   emit('loaded', awards.value.length)
-}
-
-const download = async (award: ContestAward) => {
-  if (downloadingId.value) return
-  downloadingId.value = award.id
-  try {
-    const res = await fetch(`${API_BASE}/contest-awards/${award.id}/certificate`, { credentials: 'include' })
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}))
-      throw new Error((err as { message?: string }).message || 'error.serverError')
-    }
-    const blob = await res.blob()
-    const link = document.createElement('a')
-    link.href = URL.createObjectURL(blob)
-    link.download =
-      getFilenameFromContentDisposition(res.headers.get('Content-Disposition')) ?? `${award.serial}.pdf`
-    link.click()
-    URL.revokeObjectURL(link.href)
-    toast.success(t('certificates.downloadSuccess'))
-  } catch (e) {
-    toast.error(translateError(e instanceof Error ? e.message : 'error.serverError'))
-  } finally {
-    downloadingId.value = ""
-  }
 }
 
 onMounted(() => load())

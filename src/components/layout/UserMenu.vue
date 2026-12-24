@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ChevronsUpDown, LogOut, UserCircle } from 'lucide-vue-next'
+import { ChevronsUpDown, IdCard, LogOut, UserCircle } from 'lucide-vue-next'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import {
   DropdownMenu,
@@ -216,6 +216,14 @@ function handleMenuKeydown(event: KeyboardEvent) {
         </div>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
+      <DropdownMenuItem
+        v-if="authStore.user?.operator?.id"
+        class="cursor-pointer"
+        @select="router.push(`/operators/${authStore.user?.operator?.id}`)"
+      >
+        <IdCard class="size-4" aria-hidden="true" />
+        <span>{{ t('nav.myProfile') }}</span>
+      </DropdownMenuItem>
       <DropdownMenuItem class="cursor-pointer" @select="handleAccountClick">
         <UserCircle class="size-4" aria-hidden="true" />
         <span>{{ t('nav.account') }}</span>

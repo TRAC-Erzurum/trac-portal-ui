@@ -5,6 +5,7 @@ import { BarChart3, Radio, TrendingUp, Users } from 'lucide-vue-next'
 import DashboardWidget from './DashboardWidget.vue'
 import { Skeleton } from '@/components/ui/skeleton'
 import { api } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 import EmptyState from '@/components/shared/EmptyState.vue'
 
 interface PersonalStats {
@@ -19,6 +20,7 @@ interface PersonalStatsBranchAware {
 }
 
 const { t } = useI18n()
+const authStore = useAuthStore()
 
 const isLoading = ref(true)
 const stats = ref<PersonalStats>({ attendedNets: 0, managedNets: 0, streak: 0 })
@@ -46,7 +48,9 @@ onMounted(() => {
 
 <template>
   <DashboardWidget :icon="BarChart3" :title="t('dashboard.yourStats')"
-    :action="{ to: '/insights', text: t('dashboard.statisticsButton') }">
+    :action="authStore.user?.operator?.id
+      ? { to: `/operators/${authStore.user.operator.id}`, text: t('stats.tab.card') }
+      : undefined">
     <div class="h-full flex items-center p-3">
       <div v-if="isLoading" class="w-full grid grid-cols-3 gap-2 sm:gap-3">
         <div v-for="i in 3" :key="i" class="p-3 rounded-lg border bg-background space-y-2">
