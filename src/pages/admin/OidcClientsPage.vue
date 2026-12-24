@@ -5,17 +5,17 @@ import { toast } from 'vue-sonner'
 import { Copy, KeyRound, Plus, Power } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import {
-  ActionMenu,
   EmptyState,
   FormField,
   FormSheet,
   IconButton,
+  ListRow,
+  ListRowSkeleton,
   MobileFab,
-  StatusBadge,
   type ActionMenuItem,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -30,7 +30,6 @@ import { useConfirm, useFormat, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import type { OidcClientItem, OidcClientWithSecret } from '@/types/oidc'
-import { Card } from '@/components/ui/card'
 
 const { t } = useI18n()
 const { dateTime } = useFormat()
@@ -223,44 +222,25 @@ onMounted(fetchClients)
       <p class="font-mono break-all select-all">{{ discoveryUrl }}</p>
     </Card>
 
-    <div v-if="isLoading" class="space-y-3">
-      <Skeleton v-for="i in 3" :key="i" class="h-28 rounded-lg" />
+    <div v-if="isLoading">
+      <ListRowSkeleton :count="3" />
     </div>
 
     <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchClients" />
     <EmptyState v-else-if="clients.length === 0" :message="t('oidc.clients.empty')" />
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3 pb-16 lg:pb-0">
-      <Card
+    <div v-else class="pb-16 lg:pb-0">
+      <ListRow
         v-for="client in clients"
         :key="client.id"
-        :class="client.active ? '' : 'opacity-60'"
+        :title="client.name"
+        :subtitle="client.clientId"
+        :dimmed="!client.active"
+        :fields="[{ label: t('oidc.clients.redirectUris'), value: client.redirectUris.join(', '), priority: 2, width: 'lg' }, { label: t('oidc.clients.createdAt'), value: dateTime(client.createdAt), priority: 2 }]"
+        :status="[{ label: client.active ? t('oidc.clients.active') : t('oidc.clients.inactive'), tone: client.active ? 'success' : 'neutral' }]"
+        :menu="client.active ? clientActions(client) : []"
       >
-        <div class="flex items-start justify-between gap-3">
-          <p class="font-medium break-words min-w-0">{{ client.name }}</p>
-          <StatusBadge :tone="client.active ? 'success' : 'neutral'" class="shrink-0">
-            {{ client.active ? t('oidc.clients.active') : t('oidc.clients.inactive') }}
-          </StatusBadge>
-        </div>
-
-        <div class="text-sm space-y-1">
-          <p class="text-muted-foreground">{{ t('oidc.clients.clientId') }}</p>
-          <p class="font-mono break-all select-all">{{ client.clientId }}</p>
-        </div>
-
-        <div class="text-sm space-y-1">
-          <p class="text-muted-foreground">{{ t('oidc.clients.redirectUris') }}</p>
-          <p v-for="uri in client.redirectUris" :key="uri" class="font-mono break-all">{{ uri }}</p>
-        </div>
-
-        <p class="text-xs text-muted-foreground">
-          {{ t('oidc.clients.createdAt') }}: {{ dateTime(client.createdAt) }}
-        </p>
-
-        <div v-if="client.active" class="flex justify-end">
-          <ActionMenu :actions="clientActions(client)" />
-        </div>
-      </Card>
+      </ListRow>
     </div>
 
     <FormSheet

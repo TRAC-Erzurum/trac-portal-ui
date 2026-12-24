@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
+import { computed, defineAsyncComponent, onMounted, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { Award, Building2, Package, Radio, TowerControl } from 'lucide-vue-next'
@@ -13,14 +13,17 @@ import DashboardCarousel from '@/components/dashboard/widgets/DashboardCarousel.
 import DashboardStatsWidget from '@/components/dashboard/widgets/DashboardStatsWidget.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
-import { getUploadedFileUrl } from '@/composables'
-import { EmptyState } from '@/components/shared'
+import { getUploadedFileUrl, useFormat } from '@/composables'
+import { DetailSheet, EmptyState, ListRow, ListRowSkeleton, type ListRowStatus } from '@/components/shared'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import NetCard from '@/components/shared/NetCard.vue'
-import NetCardSkeleton from '@/components/shared/NetCardSkeleton.vue'
+import { NET_STATUS_TONE } from '@/lib/status-tones'
+import BranchRow from '@/components/branches/BranchRow.vue'
+import ChannelRow from '@/components/infrastructure/ChannelRow.vue'
+import ChannelDetailSheet from '@/components/infrastructure/ChannelDetailSheet.vue'
 import type { CommunicationChannel } from '@/types/communication-channel'
-import CommunicationChannelCard from '@/components/shared/CommunicationChannelCard.vue'
-import BranchCard from '@/components/shared/BranchCard.vue'
+import { formatCommunicationChannelLabel } from '@/lib/formatters'
+import { buildTutorialContent } from '@/lib/tutorial-content'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import { useCertificateAssets } from '@/composables/useCertificateAssets'
 import { api, type ApiError } from '@/lib/api'
@@ -78,6 +81,7 @@ interface Activity {
 }
 
 const { t } = useI18n()
+const format = useFormat()
 const router = useRouter()
 
 const isLoadingNets = ref(true)
@@ -87,6 +91,13 @@ const isLoadingCertificates = ref(true)
 const isCertificateEndpointUnavailable = ref(false)
 
 const homeNets = ref<HomeNet[]>([])
+
+// Home net rows show no operator field: /dashboard/nets/home does not return the operator (#182).
+const netStatusBadges = (status: HomeNet['status']): ListRowStatus[] =>
+  status === 'completed' ? [] : [{
+    label: t(`nets.status${status[0]!.toUpperCase()}${status.slice(1)}`),
+    tone: NET_STATUS_TONE[status],
+  }]
 
 const isLoadingActivity = ref(true)
 const isLoadingMoreActivity = ref(false)
@@ -105,22 +116,6 @@ const resolveBranchLabel = (
   }
   return branch.name
 }
-
-const homeNetItems = computed(() =>
-  homeNets.value.map((net) => ({
-    id: net.id,
-    name: net.name,
-    status: net.status,
-    attendeeCount: net.status === 'pending' ? undefined : net.attendeeCount,
-    durationMinutes: net.durationMinutes ?? undefined,
-    startedAt: net.startedAt,
-    endedAt: net.endedAt,
-    scheduledAt: net.scheduledAt,
-    estimatedDurationMinutes: net.estimatedDurationMinutes,
-    hasCertificate: !!net.certificateTemplateId,
-    branchLabel: resolveBranchLabel(net.branch, net.branchCallSign, net.callSign),
-  })),
-)
 
 // Inventory
 const authStore = useAuthStore()
@@ -229,6 +224,41 @@ async function fetchChannels() {
   }
 }
 
+// Channel details and "how to connect", as on the channels page
+const selectedChannel = ref<CommunicationChannel | null>(null)
+const showChannelSheet = ref(false)
+const showTutorialSheet = ref(false)
+const tutorialTitle = ref('')
+const tutorialContent = ref('')
+
+function openChannelDetail(channel: CommunicationChannel) {
+  selectedChannel.value = channel
+  showChannelSheet.value = true
+}
+
+function openTutorial(channel: CommunicationChannel) {
+  const plain = JSON.parse(JSON.stringify(toRaw(channel))) as Record<string, unknown>
+  tutorialContent.value = buildTutorialContent(plain, t).content
+  tutorialTitle.value = formatCommunicationChannelLabel({ communicationChannel: channel })
+  showTutorialSheet.value = true
+}
+
+const renderMarkdown = (content: string) => {
+  if (!content) return ''
+  return content
+    .replace(/^### (.+)$/gm, '<h4 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h4>')
+    .replace(/^## (.+)$/gm, '<h3 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h3>')
+    // One level down: the page already has its h1.
+    .replace(/^# (.+)$/gm, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
+    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener" class="text-primary underline">$1</a>')
+    .replace(/^- (.+)$/gm, '<li class="ml-4 leading-relaxed">$1</li>')
+    .replace(/\n\n/g, '</p><p class="mt-2">')
+    .replace(/\n/g, ' ')
+}
+
 async function fetchMyCertificates() {
   const opId = operatorId.value
   if (!opId) {
@@ -323,14 +353,20 @@ onMounted(async () => {
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 lg:gap-6">
       <div class="lg:col-span-3 min-w-0 space-y-6 lg:space-y-8">
         <DashboardSection :icon="Radio" :title="t('dashboard.nets')" :button-text="t('dashboard.allNets')" to="/nets">
-          <div v-if="isLoadingNets" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            <NetCardSkeleton v-for="i in 3" :key="i" compact />
-          </div>
+          <ListRowSkeleton v-if="isLoadingNets" :count="3" />
           <EmptyState v-else-if="netsFailed" variant="error" class="rounded-lg border" @retry="fetchNets" />
-          <EmptyState v-else-if="homeNetItems.length === 0" :icon="Radio" class="rounded-lg border"
+          <EmptyState v-else-if="homeNets.length === 0" :icon="Radio" class="rounded-lg border"
             :message="t('dashboard.noNets')" />
-          <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
-            <NetCard v-for="net in homeNetItems" :key="net.id" v-bind="net" compact />
+          <div v-else>
+            <ListRow
+              v-for="net in homeNets"
+              :key="net.id"
+              :title="net.name"
+              :subtitle="`${format.dateTime(net.startedAt ?? net.scheduledAt)} · ${resolveBranchLabel(net.branch, net.branchCallSign, net.callSign) ?? ''}`"
+              :to="`/nets/${net.id}`"
+              :status="netStatusBadges(net.status)"
+              :fields="[{ label: t('list.field.attendees'), value: net.attendeeCount, numeric: true }]"
+            />
           </div>
         </DashboardSection>
 
@@ -338,8 +374,8 @@ onMounted(async () => {
           :button-text="t('dashboard.allBranches')" to="/branches">
           <EmptyState v-if="visibleBranchItems.length === 0" :icon="Building2" class="rounded-lg border"
             :message="t('dashboard.noBranchesYet')" />
-          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <BranchCard v-for="branch in visibleBranchItems" :key="branch.id" v-bind="branch" />
+          <div v-else>
+            <BranchRow v-for="branch in visibleBranchItems" :key="branch.id" v-bind="branch" />
           </div>
         </DashboardSection>
 
@@ -397,7 +433,7 @@ onMounted(async () => {
             </template>
             <template #default="{ item }">
               <div class="w-[min(100%,280px)]">
-                <CommunicationChannelCard :channel="item" :can-manage="false" />
+                <ChannelRow :channel="item" @select="openChannelDetail" @open-tutorial="openTutorial" />
               </div>
             </template>
           </DashboardCarousel>
@@ -427,6 +463,25 @@ onMounted(async () => {
       </aside>
     </div>
 
+    <ChannelDetailSheet
+      v-model:open="showChannelSheet"
+      :channel="selectedChannel"
+      :can-manage="false"
+      @open-tutorial="openTutorial"
+    />
+    <DetailSheet
+      v-model:open="showTutorialSheet"
+      :title="tutorialTitle"
+      :description="t('communicationChannels.tutorialDescription')"
+      size="md"
+    >
+      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent)" />
+      <template #footer="{ close }">
+        <Button variant="outline" @click="close">
+          {{ t('common.close') }}
+        </Button>
+      </template>
+    </DetailSheet>
     <CertificateViewer
       :open="!!certificatePreviewDialogCert"
       :certificate="certificatePreviewDialogCert"

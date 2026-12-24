@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, toRaw, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -7,55 +6,57 @@ import { toast } from 'vue-sonner'
 import { Award, CalendarRange, ChevronRight, Edit, Mail, MapPin, Package, Phone, Plus, Radio, TowerControl, Trash2, Users } from 'lucide-vue-next'
 import EditBranchSheet from '@/components/branches/EditBranchSheet.vue'
 import AddMemberSheet from '@/components/branches/AddMemberSheet.vue'
-import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
-import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
+import MemberRow from '@/components/branches/MemberRow.vue'
+import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
-import CertificateTemplateCard from '@/components/certificates/CertificateTemplateCard.vue'
+import CertificateTemplateRow from '@/components/certificates/CertificateTemplateRow.vue'
 import CreateCertificateTemplateSheet from '@/components/certificates/CreateCertificateTemplateSheet.vue'
 import EditCertificateTemplateSheet from '@/components/certificates/EditCertificateTemplateSheet.vue'
 import type { CertificateTemplate } from '@/components/certificates/EditCertificateTemplateSheet.vue'
+import ChannelRow from '@/components/infrastructure/ChannelRow.vue'
+import ChannelDetailSheet from '@/components/infrastructure/ChannelDetailSheet.vue'
 import CreateCommChannelSheet from '@/components/infrastructure/CreateCommChannelSheet.vue'
 import EditCommChannelSheet from '@/components/infrastructure/EditCommChannelSheet.vue'
 import CreateNetSheet from '@/components/nets/CreateNetSheet.vue'
 import EditNetSchedulerSheet from '@/components/nets/EditNetSchedulerSheet.vue'
-import SchedulerCard from '@/components/nets/SchedulerCard.vue'
+import NetRow from '@/components/nets/NetRow.vue'
+import SchedulerRow from '@/components/nets/SchedulerRow.vue'
 import PastSchedulersSection from '@/components/nets/PastSchedulersSection.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import CommunityModule from '@/components/dashboard/CommunityModule.vue'
 import NetsAttendeesTrendWidget from '@/components/dashboard/widgets/NetsAttendeesTrendWidget.vue'
 import {
   AlertBanner,
-  CommunicationChannelCard,
-  CommunicationChannelCardSkeleton,
   ConfirmDialog,
   DetailSheet,
   EmptyState,
-  FilterBar,
   FormField,
+  ListCountLine,
+  ListGroupHeader,
+  ListRowSkeleton,
+  ListToolbar,
   LoadMoreButton,
-  MemberCard,
-  NetCard,
-  NetCardSkeleton,
   DetailPageSkeleton,
-  SearchInput,
   SectionHeader,
   StatusBadge,
   ActionMenu,
   type ActionMenuItem,
+  type ListShortcut,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useAsyncStaleGuard, usePersistedFilters } from '@/composables'
+import { useAsyncStaleGuard, useFormat, useListQuery } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
+import { facetCount, facetOptions, groupConsecutive, withFacetCounts, type FilterOption, type ListFilter } from '@/lib/filters'
 import { formatCallSign, formatCommunicationChannelLabel } from '@/lib/formatters'
-import { MEMBERSHIP_STATUS_TONE } from '@/lib/status-tones'
+import { INACTIVE_TONE, MEMBERSHIP_STATUS_TONE, NET_STATUS_TONE } from '@/lib/status-tones'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import type { CommunicationChannel } from '@/types/communication-channel'
+import type { FacetedList, Facets } from '@/types/facets'
 
 interface BranchCallSign {
   id: string
@@ -97,6 +98,21 @@ interface BranchMember {
   }
 }
 
+interface BranchNet {
+  id: string
+  name: string
+  startedAt: string | null
+  endedAt: string | null
+  scheduledAt?: string | null
+  createdAt?: string
+  attendeeCount: number
+  operatorCallSign?: string | null
+  operator?: { callSign?: string } | null
+  callSign?: string | null
+  branch?: { name?: string }
+  branchCallSign?: { callSign?: string } | null
+}
+
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -131,8 +147,19 @@ const channelPageSize = 6
 const hasMoreChannels = ref(true)
 const isLoadingChannels = ref(true)
 const isLoadingMoreChannels = ref(false)
-const channelSearch = ref('')
-const channelTypeFilter = ref<string>('all')
+const channelFacets = ref<Facets>()
+const channelQuery = useListQuery(
+  { search: '', type: '', city: '', district: '', active: '', sort: 'type' },
+  {
+    prefix: 'channels',
+    allowed: {
+      type: ['vhf_uhf_repeater', 'echolink', 'aprs'],
+      active: ['true', 'false'],
+      sort: ['type', 'name', 'city'],
+    },
+  },
+)
+const isChannelDetailOpen = ref(false)
 const isCreateChannelSheetOpen = ref(false)
 const isEditChannelSheetOpen = ref(false)
 const selectedChannel = ref<CommunicationChannel | null>(null)
@@ -149,8 +176,13 @@ const hasMoreMembers = ref(true)
 const isLoadingMembers = ref(true)
 const isLoadingMoreMembers = ref(false)
 const loadMoreMembersFailed = ref(false)
-const membersSearch = ref('')
-const membersRoleFilter = ref<string>('all')
+const memberFacets = ref<Facets>()
+/** Whether the loaded rows are the pending requests. */
+const membersPendingShown = ref(false)
+const memberQuery = useListQuery(
+  { search: '', role: '', status: '' },
+  { prefix: 'members', allowed: { role: ['president', 'admin', 'member', 'volunteer'], status: ['pending'] } },
+)
 const updatingRoleMembershipId = ref<string | null>(null)
 const showRemoveMemberDialog = ref(false)
 const memberToRemove = ref<BranchMember | null>(null)
@@ -158,15 +190,24 @@ const isRemovingMember = ref(false)
 const isJoining = ref(false)
 const userMembership = ref<{ status: string; role?: string; rejectionReason?: string | null } | null>(null)
 
-const nets = ref<any[]>([])
+const nets = ref<BranchNet[]>([])
 const netsTotal = ref(0)
-const netsPage = ref(1)
+const netFacets = ref<Facets>()
 const netsPageSize = 6
 const hasMoreNets = ref(true)
 const isLoadingNets = ref(true)
 const isLoadingMoreNets = ref(false)
-const netsSearch = ref('')
-const netsStatusFilter = ref<string>('all')
+const netQuery = useListQuery(
+  { search: '', status: '', dateFilter: '', sort: 'newest' },
+  {
+    prefix: 'nets',
+    allowed: {
+      status: ['active', 'pending', 'completed', 'cancelled'],
+      dateFilter: ['week', 'month', '3months'],
+      sort: ['newest', 'oldest', 'name', 'attendees'],
+    },
+  },
+)
 const isCreateNetSheetOpen = ref(false)
 const certificateTemplates = ref<CertificateTemplate[]>([])
 const isLoadingCertificateTemplates = ref(false)
@@ -194,7 +235,7 @@ const branchEquipmentLoading = ref(false)
 const detailEquipmentId = ref<string | null>(null)
 const showDetailSheet = ref(false)
 
-function handleEquipmentCardClick(id: string) {
+function handleEquipmentClick(id: string) {
   detailEquipmentId.value = id
   showDetailSheet.value = true
 }
@@ -318,30 +359,34 @@ const fetchMembers = async (append = false) => {
   if (append) {
     isLoadingMoreMembers.value = true
   } else {
+    membersPage.value = 1
     isLoadingMembers.value = true
     membersFailed.value = false
   }
 
   try {
-    const params = new URLSearchParams()
+    const params = new URLSearchParams(memberQuery.params.value as Record<string, string>)
+    if (!canManageMembers.value) params.delete('status')
     params.set('pageNumber', String(membersPage.value))
     params.set('pageSize', String(membersPageSize))
-    if (membersSearch.value) params.set('search', membersSearch.value)
-    if (membersRoleFilter.value !== 'all') params.set('role', membersRoleFilter.value)
+    const pendingRequested = params.get('status') === 'pending'
 
-    const response = await api.get<{ data: BranchMember[]; total: number }>(`/branches/${route.params.id}/members?${params.toString()}`)
+    const response = await api.get<FacetedList<BranchMember>>(`/branches/${route.params.id}/members?${params.toString()}`)
 
     if (!membersListGuard.isCurrent(token)) {
       return
     }
 
-    if (append) {
-      members.value = [...members.value, ...response.data]
-    } else {
-      members.value = response.data
-    }
-
+    members.value = append ? [...members.value, ...response.data] : response.data
+    membersPendingShown.value = pendingRequested
     membersTotal.value = response.total
+    if (!append) {
+      memberFacets.value = response.facets
+      // The shortcut is hidden at 0, so leave a filter it could no longer clear.
+      if (pendingRequested && response.total === 0 && facetCount(response.facets, 'status', 'pending') === 0) {
+        memberQuery.reset('status')
+      }
+    }
     hasMoreMembers.value = members.value.length < response.total
   } catch {
     if (!membersListGuard.isCurrent(token)) {
@@ -353,6 +398,9 @@ const fetchMembers = async (append = false) => {
       return
     }
     members.value = []
+    membersTotal.value = 0
+    memberFacets.value = undefined
+    hasMoreMembers.value = false
     membersFailed.value = true
   } finally {
     if (membersListGuard.isCurrent(token)) {
@@ -444,44 +492,6 @@ const removeMemberDescription = computed(() => {
   return memberToRemove.value ? `${question}\n\n${memberCallSign(memberToRemove.value)}` : question
 })
 
-function branchMemberCardUser(m: BranchMember): MemberCardUserPayload {
-  const op = m.operator
-  if (!op) {
-    return {
-      id: '',
-      fullName: undefined,
-      picture: undefined,
-      globalRole: undefined,
-      operator: undefined,
-    }
-  }
-  const u = op.user
-  return {
-    id: u?.id ?? '',
-    fullName: u?.fullName || op.fullName,
-    picture: u?.picture,
-    globalRole: u?.globalRole,
-    operator: {
-      id: op.id,
-      callSign: op.callSign,
-      prefix: op.prefix,
-      suffix: op.suffix,
-    },
-  }
-}
-
-interface MemberCardUserPayload {
-  id: string
-  fullName?: string
-  picture?: string
-  globalRole?: string
-  operator?: {
-    id: string
-    callSign?: string
-    prefix?: string
-    suffix?: string
-  }
-}
 
 const fetchChannels = async (append = false) => {
   if (!route.params.id) return
@@ -489,39 +499,45 @@ const fetchChannels = async (append = false) => {
   if (append) {
     isLoadingMoreChannels.value = true
   } else {
+    channelPage.value = 1
     isLoadingChannels.value = true
     channelsFailed.value = false
   }
 
   try {
-    const params = new URLSearchParams()
+    const params = new URLSearchParams(channelQuery.params.value as Record<string, string>)
     params.set('pageNumber', String(channelPage.value))
     params.set('pageSize', String(channelPageSize))
     if (canManage.value) params.set('includeInactive', 'true')
-    if (channelSearch.value) params.set('search', channelSearch.value)
-    if (channelTypeFilter.value !== 'all') params.set('type', channelTypeFilter.value)
 
-    const response = await api.get<{ data: CommunicationChannel[]; total: number }>(`/branches/${route.params.id}/communication-channel?${params.toString()}`)
+    const response = await api.get<FacetedList<CommunicationChannel>>(`/branches/${route.params.id}/communication-channel?${params.toString()}`)
 
     if (!branchChannelsListGuard.isCurrent(token)) {
       return
     }
 
-    if (append) {
-      channels.value = [...channels.value, ...response.data]
-    } else {
-      channels.value = response.data
-    }
-
+    channels.value = append ? [...channels.value, ...response.data] : response.data
     channelsTotal.value = response.total
+    if (!append) {
+      channelFacets.value = response.facets
+      // The shortcut is hidden at 0, so leave a filter it could no longer clear.
+      if (channelQuery.applied.value.active === 'false' && response.total === 0 && facetCount(response.facets, 'active', 'false') === 0) {
+        channelQuery.reset('active')
+      }
+    }
     hasMoreChannels.value = channels.value.length < response.total
   } catch (error) {
     if (!branchChannelsListGuard.isCurrent(token)) {
       return
     }
-    if (append) toast.error(translateError((error as ApiError).message))
-    else {
+    if (append) {
+      channelPage.value--
+      toast.error(translateError((error as ApiError).message))
+    } else {
       channels.value = []
+      channelsTotal.value = 0
+      channelFacets.value = undefined
+      hasMoreChannels.value = false
       channelsFailed.value = true
     }
   } finally {
@@ -531,7 +547,6 @@ const fetchChannels = async (append = false) => {
     }
   }
 }
-
 const loadMoreChannels = () => {
   channelPage.value++
   fetchChannels(true)
@@ -652,6 +667,11 @@ const toggleChannelStatus = async (channel: CommunicationChannel) => {
   }
 }
 
+const openChannelDetail = (channel: CommunicationChannel) => {
+  selectedChannel.value = channel
+  isChannelDetailOpen.value = true
+}
+
 const openTutorial = (channel: CommunicationChannel) => {
   const plain = JSON.parse(JSON.stringify(toRaw(channel))) as Record<string, unknown>
   tutorialContent.value = buildTutorialContent(plain, t)
@@ -708,34 +728,6 @@ const deleteBranch = async () => {
   }
 }
 
-let membersSearchTimeout: ReturnType<typeof setTimeout> | null = null
-let channelSearchTimeout: ReturnType<typeof setTimeout> | null = null
-
-const handleMembersSearchChange = () => {
-  if (membersSearchTimeout) clearTimeout(membersSearchTimeout)
-  membersSearchTimeout = setTimeout(() => {
-    membersPage.value = 1
-    fetchMembers()
-  }, 300)
-}
-
-const handleMembersFilterChange = () => {
-  membersPage.value = 1
-  fetchMembers()
-}
-
-const handleChannelSearchChange = () => {
-  if (channelSearchTimeout) clearTimeout(channelSearchTimeout)
-  channelSearchTimeout = setTimeout(() => {
-    channelPage.value = 1
-    fetchChannels()
-  }, 300)
-}
-
-const handleChannelFilterChange = () => {
-  channelPage.value = 1
-  fetchChannels()
-}
 
 const fetchCertificateTemplates = async () => {
   if (!route.params.id) return
@@ -764,6 +756,24 @@ const handleCertificateTemplateUpdated = async () => {
 const openEditCertificateTemplate = (template: CertificateTemplate) => {
   selectedCertificateTemplate.value = template
   isEditCertificateTemplateSheetOpen.value = true
+}
+
+/** Narrow screens: the row opens a Sheet with the actions (D55). */
+const actionsTemplate = ref<CertificateTemplate | null>(null)
+const openCertificateTemplateActions = (template: CertificateTemplate) => {
+  actionsTemplate.value = template
+}
+
+const editFromActions = () => {
+  const template = actionsTemplate.value
+  actionsTemplate.value = null
+  if (template) openEditCertificateTemplate(template)
+}
+
+const deleteFromActions = () => {
+  const template = actionsTemplate.value
+  actionsTemplate.value = null
+  if (template) openDeleteCertificateTemplateDialog(template)
 }
 
 const openDeleteCertificateTemplateDialog = async (template: CertificateTemplate) => {
@@ -820,40 +830,30 @@ const deleteCertificateTemplate = async () => {
 const fetchNets = async (append = false) => {
   if (!route.params.id) return
   const token = append ? branchNetsListGuard.beginAppend() : branchNetsListGuard.beginReplace()
-  if (!append) {
-    netsPage.value = 1
+  if (append) {
+    isLoadingMoreNets.value = true
+  } else {
     isLoadingNets.value = true
     netsFailed.value = false
-  } else {
-    isLoadingMoreNets.value = true
   }
 
   try {
-    const offset = append ? (netsPage.value - 1) * netsPageSize : 0
-    const params = new URLSearchParams()
-    params.set('limit', String(netsPageSize))
-    params.set('offset', String(offset))
-    if (netsSearch.value?.trim()) params.set('search', netsSearch.value.trim())
-    if (netsStatusFilter.value !== 'all') params.set('status', netsStatusFilter.value)
+    const params = new URLSearchParams({
+      ...(netQuery.params.value as Record<string, string>),
+      limit: String(netsPageSize),
+      offset: String(append ? nets.value.length : 0),
+    })
 
-    const response = await api.get<any[] | { data: any[]; total: number; limit: number; offset: number }>(`/branches/${route.params.id}/nets?${params.toString()}`)
+    const response = await api.get<FacetedList<BranchNet>>(`/branches/${route.params.id}/nets?${params.toString()}`)
 
     if (!branchNetsListGuard.isCurrent(token)) {
       return
     }
 
-    const isPaginated = typeof response === 'object' && response !== null && 'data' in response
-    const data = isPaginated ? (response as { data: any[] }).data : (Array.isArray(response) ? response : [])
-    const total = isPaginated ? (response as { total: number }).total : (Array.isArray(response) ? response.length : 0)
-
-    if (append) {
-      nets.value = [...nets.value, ...data]
-    } else {
-      nets.value = data
-    }
-
-    netsTotal.value = total
-    hasMoreNets.value = nets.value.length < total
+    nets.value = append ? [...nets.value, ...response.data] : response.data
+    netsTotal.value = response.total
+    if (!append) netFacets.value = response.facets
+    hasMoreNets.value = nets.value.length < response.total
   } catch (error) {
     if (!branchNetsListGuard.isCurrent(token)) {
       return
@@ -865,6 +865,7 @@ const fetchNets = async (append = false) => {
     nets.value = []
     hasMoreNets.value = false
     netsTotal.value = 0
+    netFacets.value = undefined
     netsFailed.value = true
   } finally {
     if (branchNetsListGuard.isCurrent(token)) {
@@ -874,10 +875,7 @@ const fetchNets = async (append = false) => {
   }
 }
 
-const loadMoreNets = () => {
-  netsPage.value += 1
-  fetchNets(true)
-}
+const loadMoreNets = () => fetchNets(true)
 
 const handleNetCreated = async () => {
   await fetchNets()
@@ -940,37 +938,11 @@ const handleSchedulerUpdated = () => {
   schedulerRefreshKey.value += 1
 }
 
-const getNetStatus = (net: any): 'active' | 'pending' | 'completed' | 'cancelled' => {
+const getNetStatus = (net: BranchNet): 'active' | 'pending' | 'completed' | 'cancelled' => {
   if (net.endedAt && !net.startedAt) return 'cancelled'
   if (net.endedAt) return 'completed'
   if (net.startedAt) return 'active'
   return 'pending'
-}
-
-const branchId = computed(() => route.params.id as string)
-const branchChannelFilterKey = computed(() => `branch-detail-channels-${branchId.value}`)
-const branchMembersFilterKey = computed(() => `branch-detail-members-${branchId.value}`)
-const branchNetsFilterKey = computed(() => `branch-detail-nets-${branchId.value}`)
-usePersistedFilters(branchChannelFilterKey, { channelSearch, channelTypeFilter })
-usePersistedFilters(branchMembersFilterKey, { membersSearch, membersRoleFilter })
-usePersistedFilters(branchNetsFilterKey, { netsSearch, netsStatusFilter })
-
-let netsSearchTimeout: ReturnType<typeof setTimeout> | null = null
-const handleNetsSearchChange = () => {
-  if (netsSearchTimeout) clearTimeout(netsSearchTimeout)
-  netsSearchTimeout = setTimeout(() => fetchNets(), 300)
-}
-const handleNetsFilterChange = () => fetchNets()
-
-function buildCategoryPath(category: any): string {
-  if (!category) return ''
-  const parts: string[] = []
-  let current = category
-  while (current) {
-    parts.unshift(current.name)
-    current = current.parent
-  }
-  return parts.join(' > ')
 }
 
 const fetchBranchEquipment = async () => {
@@ -991,12 +963,6 @@ const fetchBranchEquipment = async () => {
   }
 }
 
-watch(membersSearch, handleMembersSearchChange)
-watch(membersRoleFilter, handleMembersFilterChange)
-watch(channelSearch, handleChannelSearchChange)
-watch(channelTypeFilter, handleChannelFilterChange)
-watch(netsSearch, handleNetsSearchChange)
-watch(netsStatusFilter, handleNetsFilterChange)
 
 watch(
   userMembership,
@@ -1010,6 +976,10 @@ watch(
   },
   { immediate: true }
 )
+
+watch(memberQuery.params, () => fetchMembers())
+watch(channelQuery.params, () => fetchChannels())
+watch(netQuery.params, () => fetchNets())
 
 watch(
   canCreateNet,
@@ -1029,15 +999,97 @@ function loadPage() {
   fetchBranchEquipment()
 }
 
-const channelFilters = computed(() => [
-  ...filterChip('channelType', channelTypeFilter, 'all', (v) => t(`communicationChannels.${v}`)),
+
+const format = useFormat()
+
+const channelFilters = computed<ListFilter[]>(() => {
+  const { type, city, district } = channelQuery.state
+  const withSelected = (options: FilterOption[], selected: string) => [
+    { value: '', label: t('list.all') },
+    ...options,
+    ...(selected && !options.some((o) => o.value === selected) ? [{ value: selected, label: selected }] : []),
+  ]
+  const types = ['vhf_uhf_repeater', 'echolink', 'aprs'].map((value) => ({ value, label: t(`communicationChannels.types.${value}`) }))
+  return [
+    { key: 'type', label: t('list.filter.type'), value: type, options: [{ value: '', label: t('list.all') }, ...withFacetCounts(types, channelFacets.value, 'type')] },
+    { key: 'city', label: t('list.filter.city'), value: city, options: withSelected(facetOptions(channelFacets.value, 'city'), city) },
+    { key: 'district', label: t('list.filter.district'), value: district, collapses: true, options: withSelected(facetOptions(channelFacets.value, 'district'), district) },
+  ]
+})
+const channelSortOptions = computed<FilterOption[]>(() => [
+  { value: 'type', label: t('list.sortBy.type') },
+  { value: 'name', label: t('list.sortBy.name') },
+  { value: 'city', label: t('list.sortBy.city') },
 ])
-const memberFilters = computed(() => [
-  ...filterChip('memberRole', membersRoleFilter, 'all', (v) => t(`roles.${v}`)),
+const channelShortcut = computed<ListShortcut>(() => {
+  const count = facetCount(channelFacets.value, 'active', 'false')
+  return { key: 'active', value: 'false', current: channelQuery.state.active, count, label: t('list.shortcut.inactive', { count }), tone: INACTIVE_TONE }
+})
+const channelGroups = computed(() => groupConsecutive(channels.value, (ch) => ch.type))
+const channelQueryActive = computed(() => Object.keys(channelQuery.params.value).some((key) => key !== 'sort'))
+
+const memberFilters = computed<ListFilter[]>(() => [
+  {
+    key: 'role',
+    label: t('list.filter.role'),
+    value: memberQuery.state.role,
+    options: withFacetCounts(
+      [{ value: '', label: t('list.all') }, ...['president', 'admin', 'member', 'volunteer'].map((value) => ({ value, label: t(`roles.${value}`) }))],
+      memberFacets.value,
+      'role',
+    ),
+  },
 ])
-const netFilters = computed(() => [
-  ...filterChip('netStatus', netsStatusFilter, 'all', (v) => t(`nets.filter${v.charAt(0).toUpperCase()}${v.slice(1)}`)),
+const memberShortcut = computed<ListShortcut | undefined>(() => {
+  if (!canManageMembers.value) return undefined
+  const count = facetCount(memberFacets.value, 'status', 'pending')
+  return { key: 'status', value: 'pending', current: memberQuery.state.status, count, label: t('list.shortcut.pending', { count }), tone: MEMBERSHIP_STATUS_TONE.pending }
+})
+const memberQueryActive = computed(() => Object.keys(memberQuery.params.value).length > 0)
+
+const netFilters = computed<ListFilter[]>(() => [
+  {
+    key: 'status',
+    label: t('list.filter.status'),
+    value: netQuery.state.status,
+    options: withFacetCounts(
+      [{ value: '', label: t('list.all') }, ...(['active', 'pending', 'completed', 'cancelled'] as const).map((value) => ({ value, label: t(`nets.status${value[0]!.toUpperCase()}${value.slice(1)}`) }))],
+      netFacets.value,
+      'status',
+    ),
+  },
+  {
+    key: 'dateFilter',
+    label: t('list.filter.date'),
+    value: netQuery.state.dateFilter,
+    options: withFacetCounts(
+      [{ value: '', label: t('nets.dateAll') }, { value: 'week', label: t('nets.dateWeek') }, { value: 'month', label: t('nets.dateMonth') }, { value: '3months', label: t('nets.date3Months') }],
+      netFacets.value,
+      'dateFilter',
+    ),
+  },
 ])
+const netSortOptions = computed<FilterOption[]>(() => [
+  { value: 'newest', label: t('list.sortBy.newest') },
+  { value: 'oldest', label: t('list.sortBy.oldest') },
+  { value: 'name', label: t('list.sortBy.name') },
+  { value: 'attendees', label: t('list.sortBy.attendees') },
+])
+const netShortcut = computed<ListShortcut>(() => {
+  const count = facetCount(netFacets.value, 'status', 'active')
+  return { key: 'status', value: 'active', current: netQuery.state.status, count, label: t('list.p9.activeNets', { count }), tone: NET_STATUS_TONE.active }
+})
+const netGroups = computed(() => groupConsecutive(nets.value, (net) => (net.scheduledAt || net.startedAt || net.createdAt || '').slice(0, 7)))
+const netQueryActive = computed(() => Object.keys(netQuery.params.value).some((key) => key !== 'sort'))
+
+function monthLabel(key: string) {
+  return key ? format.monthYear(`${key}-01T12:00:00`) : '—'
+}
+function netBranchLabel(net: BranchNet) {
+  const name = net.branch?.name ?? branch.value?.name ?? ''
+  const callSign = net.callSign ?? net.branchCallSign?.callSign
+  return callSign ? `${callSign} · ${name}` : name
+}
 
 onMounted(loadPage)
 </script>
@@ -1156,32 +1208,11 @@ onMounted(loadPage)
             </template>
           </SectionHeader>
 
-          <div v-if="branchEquipmentLoading" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <EquipmentCardSkeleton v-for="i in 3" :key="i" />
-          </div>
-
+          <ListRowSkeleton v-if="branchEquipmentLoading" :count="3" />
           <EmptyState v-else-if="equipmentFailed" variant="error" @retry="fetchBranchEquipment" />
-
           <EmptyState v-else-if="branchEquipmentTotal === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
-
           <template v-else>
-            <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-              <EquipmentCard
-                v-for="eq in branchEquipment"
-                :key="eq.id"
-                :id="eq.id"
-                :label="eq.label"
-                :category-name="eq.category?.name"
-                :category-path="buildCategoryPath(eq.category)"
-                :status-name="eq.status?.name"
-                :status-color="eq.status?.color"
-                :is-visible="eq.isVisible"
-                :properties="eq.propertyValues?.map((pv: any) => ({ name: pv.propertyDefinition?.name, value: pv.value, type: pv.propertyDefinition?.type }))"
-                :thumbnail-path="eq.photos?.[0]?.filePath"
-                @click="handleEquipmentCardClick"
-              />
-            </div>
-
+            <EquipmentRow v-for="eq in branchEquipment" :key="eq.id" :equipment="eq" @select="handleEquipmentClick" />
             <div v-if="branchEquipmentTotal > 6" class="mt-4">
               <router-link :to="`/branches/${route.params.id}/inventory`" class="text-sm text-primary hover:underline flex items-center gap-1">
                 {{ t('inventory.viewAll') }} ({{ branchEquipmentTotal }})
@@ -1194,163 +1225,132 @@ onMounted(loadPage)
         <Separator class="my-8" />
       </template>
 
-      <section>
-        <SectionHeader :icon="TowerControl" :title="t('communicationChannels.title')" />
-        <FilterBar :filters="channelFilters">
-          <template #search>
-              <SearchInput
-                v-model="channelSearch"
-                :placeholder="t('communicationChannels.searchPlaceholder')"
-              />
-          </template>
-            <Select v-model="channelTypeFilter">
-              <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('communicationChannels.typeAll') }}</SelectItem>
-                  <SelectItem value="vhf_uhf_repeater">{{ t('communicationChannels.vhf_uhf_repeater') }}</SelectItem>
-                  <SelectItem value="echolink">{{ t('communicationChannels.echolink') }}</SelectItem>
-                  <SelectItem value="aprs">{{ t('communicationChannels.aprs') }}</SelectItem>
-                </SelectContent>
-              </Select>
-          <template #actions>
-            <Button
-              v-if="canManage && branch.isActive"
-              variant="outline"
-              size="sm"
-              @click="isCreateChannelSheetOpen = true"
-            >
-              <Plus class="size-4" />
-              {{ t('communicationChannels.create') }}
-            </Button>
-          </template>
-        </FilterBar>
-        <div v-if="isLoadingChannels" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <CommunicationChannelCardSkeleton v-for="i in 6" :key="i" class="h-full" />
+      <section class="space-y-4">
+        <SectionHeader :icon="TowerControl" :title="t('communicationChannels.title')" class="mb-0" />
+        <div v-if="canManage && branch.isActive" class="flex justify-end">
+          <Button variant="outline" size="sm" @click="isCreateChannelSheetOpen = true">
+            <Plus class="size-4" />
+            {{ t('communicationChannels.create') }}
+          </Button>
         </div>
+        <ListToolbar
+          v-model:search="channelQuery.state.search"
+          :search-placeholder="t('list.search.channel')"
+          :filters="channelFilters"
+          :total="channelsTotal"
+          :entity="t('list.entity.channel')"
+          @change="channelQuery.set"
+        />
+        <ListCountLine
+          :shown="channels.length"
+          :total="channelsTotal"
+          :entity="t('list.entity.channel')"
+          :loading="isLoadingChannels"
+          :shortcut="channelShortcut"
+          :sort="channelQuery.state.sort"
+          :sort-options="channelSortOptions"
+          @change="channelQuery.set"
+        />
+        <ListRowSkeleton v-if="isLoadingChannels" />
         <EmptyState v-else-if="channelsFailed" variant="error" @retry="fetchChannels()" />
-        <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
-        <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 items-stretch">
-          <div v-for="ch in channels" :key="ch.id" class="flex">
-            <CommunicationChannelCard
+        <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="channelQueryActive ? t('common.noResults') : t('communicationChannels.noInfrastructure')" />
+        <div v-else>
+          <template v-for="group in channelGroups" :key="group.key">
+            <ListGroupHeader
+              v-if="channelQuery.applied.value.sort === 'type'"
+              :label="t(`communicationChannels.types.${group.key}`)"
+              :count="facetCount(channelFacets, 'type', group.key)"
+            />
+            <ChannelRow
+              v-for="ch in group.items"
+              :key="ch.id"
               :channel="ch"
               :can-manage="canManage"
-              :branch-name="branch?.name"
               :branch-city="branch?.city"
+              :show-branch="false"
+              @select="openChannelDetail"
               @edit="openEditChannel"
               @delete="openDeleteChannelDialog"
-              @toggle-status="(ch) => ch.isActive ? openDeactivateChannelDialog(ch) : toggleChannelStatus(ch)"
+              @toggle-status="toggleChannelStatus"
               @open-tutorial="openTutorial"
             />
-          </div>
+          </template>
         </div>
-        <div v-if="!isLoadingChannels" class="flex flex-wrap items-center justify-between gap-2 pt-4">
-          <p v-if="channelsTotal > 0 || channels.length > 0" class="text-sm text-muted-foreground order-2 lg:order-1">
-            {{ channels.length }}/{{ channelsTotal }} {{ t('communicationChannels.nameEntity') }}
-          </p>
-          <div v-if="hasMoreChannels" class="order-1 lg:order-2 w-full lg:w-auto">
-            <LoadMoreButton :loading="isLoadingMoreChannels" @load-more="loadMoreChannels" />
-          </div>
+        <div v-if="hasMoreChannels && !isLoadingChannels" class="flex justify-center">
+          <LoadMoreButton :loading="isLoadingMoreChannels" @load-more="loadMoreChannels" />
         </div>
       </section>
 
       <Separator class="my-8" />
 
       <template v-if="isBranchMember">
-        <section>
-          <SectionHeader :icon="Users" :title="t('branches.members')" />
-          <FilterBar :filters="memberFilters">
-            <template #search>
-                <SearchInput
-                  v-model="membersSearch"
-                  :placeholder="t('operators.searchPlaceholder')"
-                />
-            </template>
-            <Select v-model="membersRoleFilter">
-              <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="all">{{ t('operators.roleAll') }}</SelectItem>
-                    <SelectItem value="president">{{ t('roles.president') }}</SelectItem>
-                    <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem>
-                    <SelectItem value="member">{{ t('roles.member') }}</SelectItem>
-                    <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem>
-                  </SelectContent>
-                </Select>
-            <template #actions>
-              <Button
-                v-if="canManageMembers && !branch.isHeadquarters"
-                variant="outline"
-                size="sm"
-                @click="showAddMemberSheet = true"
-              >
-                <Plus class="size-4" />
-                {{ t('branches.addMember') }}
-              </Button>
-            </template>
-          </FilterBar>
-
-          <div v-if="isLoadingMembers" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <Skeleton v-for="i in 6" :key="i" class="h-20 rounded-lg" />
+        <section class="space-y-4">
+          <SectionHeader :icon="Users" :title="t('branches.members')" class="mb-0" />
+          <div v-if="canManageMembers && !branch.isHeadquarters" class="flex justify-end">
+            <Button variant="outline" size="sm" @click="showAddMemberSheet = true">
+              <Plus class="size-4" />
+              {{ t('branches.addMember') }}
+            </Button>
           </div>
+          <ListToolbar
+            v-model:search="memberQuery.state.search"
+            :search-placeholder="t('list.search.member')"
+            :filters="memberFilters"
+            :total="membersTotal"
+            :entity="t('list.entity.member')"
+            @change="memberQuery.set"
+          />
+          <ListCountLine
+            :shown="members.length"
+            :total="membersTotal"
+            :entity="t('list.entity.member')"
+            :loading="isLoadingMembers"
+            :shortcut="memberShortcut"
+            @change="memberQuery.set"
+          />
+          <ListRowSkeleton v-if="isLoadingMembers" />
           <EmptyState v-else-if="membersFailed" variant="error" @retry="fetchMembers()" />
-          <EmptyState v-else-if="members.length === 0" :icon="Users" :message="t('branches.noMembers')" />
-          <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <MemberCard
+          <EmptyState v-else-if="members.length === 0" :icon="Users" :message="memberQueryActive ? t('common.noResults') : t('branches.noMembers')" />
+          <div v-else>
+            <MemberRow
               v-for="m in members"
               :key="m.id"
-              :id="m.id"
-              :user-id="m.operator?.user?.id ?? ''"
-              :operator-id="m.operatorId"
               :role="m.role"
-              :user="branchMemberCardUser(m)"
-              :can-manage="canManageMembers"
+              :operator-id="m.operatorId"
+              :operator="m.operator ?? undefined"
+              :pending="membersPendingShown"
               :can-change-role="canChangeRole(m)"
               :can-remove="canRemoveMember(m)"
-              @role-change="updateMemberRole"
+              @role-change="(role) => updateMemberRole(m.id, role)"
               @remove="openRemoveMemberDialog(m)"
             />
           </div>
-
-          <div v-if="!isLoadingMembers" class="flex flex-wrap items-center justify-between gap-2 pt-4">
-            <p v-if="membersTotal > 0 || members.length > 0" class="text-sm text-muted-foreground order-2 lg:order-1">
-              {{ members.length }}/{{ membersTotal }} {{ t('branches.members') }}
-            </p>
-            <div v-if="hasMoreMembers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <LoadMoreButton :loading="isLoadingMoreMembers" :failed="loadMoreMembersFailed" @load-more="loadMoreMembers" />
-            </div>
+          <div v-if="hasMoreMembers && !isLoadingMembers" class="flex justify-center">
+            <LoadMoreButton :loading="isLoadingMoreMembers" :failed="loadMoreMembersFailed" @load-more="loadMoreMembers" />
           </div>
         </section>
-      </template>
 
-      <Separator class="my-8" />
+        <Separator class="my-8" />
+      </template>
 
       <section>
         <SectionHeader :icon="Award" :title="t('certificates.title')" />
-        <div class="flex flex-wrap items-center justify-end gap-2 mb-4">
-          <Button
-            v-if="canManage && branch.isActive"
-            variant="outline"
-            size="sm"
-            @click="isCreateCertificateTemplateSheetOpen = true"
-          >
+        <div v-if="canManage && branch.isActive" class="flex justify-end mb-4">
+          <Button variant="outline" size="sm" @click="isCreateCertificateTemplateSheetOpen = true">
             <Plus class="size-4" />
             {{ t('certificates.create') }}
           </Button>
         </div>
-        <div v-if="isLoadingCertificateTemplates" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <Skeleton v-for="i in 6" :key="i" class="h-48 rounded-lg" />
-        </div>
+        <ListRowSkeleton v-if="isLoadingCertificateTemplates" :count="3" media="left" />
         <EmptyState v-else-if="templatesFailed" variant="error" @retry="fetchCertificateTemplates" />
         <EmptyState v-else-if="certificateTemplates.length === 0" :icon="Award" :message="t('certificates.noTemplates')" />
-        <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <CertificateTemplateCard
+        <div v-else>
+          <CertificateTemplateRow
             v-for="tpl in certificateTemplates"
             :key="tpl.id"
             :template="tpl"
             :can-manage="canManage"
+            @select="openCertificateTemplateActions"
             @edit="openEditCertificateTemplate"
             @delete="openDeleteCertificateTemplateDialog"
           />
@@ -1361,32 +1361,18 @@ onMounted(loadPage)
         <Separator class="my-8" />
 
         <section aria-labelledby="branch-schedulers-heading">
-          <div class="mb-4">
+          <div class="mb-2">
             <SectionHeader heading-id="branch-schedulers-heading" :icon="CalendarRange" :title="t('scheduler.title')" class="mb-1" />
             <p class="text-xs text-muted-foreground">{{ t('scheduler.sectionSubtitle') }}</p>
           </div>
-          <div v-if="isLoadingSchedulers" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <Skeleton v-for="i in 3" :key="i" class="h-32 rounded-lg" />
-          </div>
+          <ListRowSkeleton v-if="isLoadingSchedulers" :count="3" />
           <EmptyState v-else-if="schedulersFailed" variant="error" @retry="fetchSchedulers()" />
           <EmptyState v-else-if="schedulers.length === 0" :message="t('common.noResults')" />
-          <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-            <SchedulerCard
-              v-for="s in schedulers"
-              :key="s.id"
-              :scheduler="s"
-              :show-edit-button="canCreateNet"
-              @edit="openEditScheduler"
-              @updated="handleSchedulerUpdated"
-            />
+          <div v-else>
+            <SchedulerRow v-for="s in schedulers" :key="s.id" :scheduler="s" :editable="canCreateNet" @edit="openEditScheduler(s.id)" @updated="handleSchedulerUpdated" />
           </div>
-          <div v-if="!isLoadingSchedulers" class="flex flex-wrap items-center justify-between gap-2 pt-4 pb-4">
-            <p v-if="schedulersTotal > 0 || schedulers.length > 0" class="text-sm text-muted-foreground order-2 lg:order-1">
-              {{ schedulers.length }}/{{ schedulersTotal }} {{ t('scheduler.name') }}
-            </p>
-            <div v-if="hasMoreSchedulers" class="order-1 lg:order-2 w-full lg:w-auto">
-              <LoadMoreButton :loading="isLoadingMoreSchedulers" :failed="loadMoreSchedulersFailed" @load-more="loadMoreSchedulers" />
-            </div>
+          <div v-if="hasMoreSchedulers && !isLoadingSchedulers" class="flex justify-center pt-4">
+            <LoadMoreButton :loading="isLoadingMoreSchedulers" :failed="loadMoreSchedulersFailed" @load-more="loadMoreSchedulers" />
           </div>
           <PastSchedulersSection
             :query="schedulerBranchQuery"
@@ -1396,84 +1382,96 @@ onMounted(loadPage)
             @updated="handleSchedulerUpdated"
           />
         </section>
-
-        <Separator class="my-8" />
       </template>
 
-      <section aria-labelledby="branch-nets-heading">
-        <div class="mb-4">
+      <Separator class="my-8" />
+
+      <section aria-labelledby="branch-nets-heading" class="space-y-4">
+        <div>
           <SectionHeader heading-id="branch-nets-heading" :icon="Radio" :title="t('nets.nets')" class="mb-1" />
           <p class="text-xs text-muted-foreground">{{ t('nets.sessionsSectionSubtitle') }}</p>
         </div>
-        <FilterBar :filters="netFilters">
-          <template #search>
-              <SearchInput
-                v-model="netsSearch"
-                :placeholder="t('nets.searchPlaceholder')"
-              />
-          </template>
-            <Select v-model="netsStatusFilter">
-              <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">{{ t('nets.filterAll') }}</SelectItem>
-                  <SelectItem value="active">{{ t('nets.filterActive') }}</SelectItem>
-                  <SelectItem value="pending">{{ t('nets.filterPending') }}</SelectItem>
-                  <SelectItem value="completed">{{ t('nets.filterCompleted') }}</SelectItem>
-                  <SelectItem value="cancelled">{{ t('nets.filterCancelled') }}</SelectItem>
-                </SelectContent>
-              </Select>
-          <template #actions>
-            <Button
-              v-if="canCreateNet && branch.isActive"
-              variant="outline"
-              size="sm"
-              @click="isCreateNetSheetOpen = true"
-            >
-              <Plus class="size-4" />
-              {{ t('nets.createNet') }}
-            </Button>
-          </template>
-        </FilterBar>
-
-        <div v-if="isLoadingNets" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <NetCardSkeleton v-for="i in 6" :key="i" />
+        <div v-if="canCreateNet && branch.isActive" class="flex justify-end">
+          <Button variant="outline" size="sm" @click="isCreateNetSheetOpen = true">
+            <Plus class="size-4" />
+            {{ t('nets.createNet') }}
+          </Button>
         </div>
-
+        <ListToolbar
+          v-model:search="netQuery.state.search"
+          :search-placeholder="t('list.search.net')"
+          :filters="netFilters"
+          :total="netsTotal"
+          :entity="t('list.entity.net')"
+          @change="netQuery.set"
+        />
+        <ListCountLine
+          :shown="nets.length"
+          :total="netsTotal"
+          :entity="t('list.entity.net')"
+          :loading="isLoadingNets"
+          :shortcut="netShortcut"
+          :sort="netQuery.state.sort"
+          :sort-options="netSortOptions"
+          @change="netQuery.set"
+        />
+        <ListRowSkeleton v-if="isLoadingNets" />
         <EmptyState v-else-if="netsFailed" variant="error" @retry="fetchNets()" />
-
-        <EmptyState v-else-if="nets.length === 0" :icon="Radio" :message="netsTotal === 0 ? t('nets.noNetsInBranch') : t('nets.noResults')" />
-
-        <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <NetCard
-            v-for="net in nets"
-            :key="net.id"
-            :id="net.id"
-            :name="net.name"
-            :operator-id="net.operator?.id"
-            :operator-call-sign="net.operatorCallSign ?? net.operator?.callSign ?? ''"
-            :status="getNetStatus(net)"
-            :attendee-count="net.attendeeCount"
-            :duration-minutes="net.totalDurationMinutes"
-            :started-at="net.startedAt"
-            :ended-at="net.endedAt"
-            :scheduled-at="net.scheduledAt"
-            :estimated-duration-minutes="net.estimatedDurationMinutes"
-            :has-certificate="!!net.certificateTemplateId"
-          />
+        <EmptyState v-else-if="nets.length === 0" :icon="Radio" :message="netQueryActive ? t('nets.noResults') : t('nets.noNetsInBranch')" />
+        <div v-else>
+          <template v-for="group in netGroups" :key="group.key">
+            <ListGroupHeader
+              v-if="netQuery.applied.value.sort === 'newest' || netQuery.applied.value.sort === 'oldest'"
+              :label="monthLabel(group.key)"
+              :count="facetCount(netFacets, 'month', group.key)"
+            />
+            <NetRow
+              v-for="net in group.items"
+              :key="net.id"
+              :id="net.id"
+              :name="net.name"
+              :date-time="format.dateTime(net.startedAt ?? net.scheduledAt ?? net.createdAt)"
+              :branch-label="netBranchLabel(net)"
+              :attendee-count="net.attendeeCount"
+              :operator-call-sign="net.operatorCallSign ?? net.operator?.callSign ?? undefined"
+              :status="getNetStatus(net)"
+            />
+          </template>
         </div>
-
-        <div v-if="!isLoadingNets" class="flex flex-wrap items-center justify-between gap-2 pt-4">
-          <p v-if="netsTotal > 0 || nets.length > 0" class="text-sm text-muted-foreground order-2 lg:order-1">
-            {{ nets.length }}/{{ netsTotal }} {{ t('nets.name') }}
-          </p>
-          <div v-if="hasMoreNets && !isLoadingNets" class="order-1 lg:order-2 w-full lg:w-auto">
-            <LoadMoreButton :loading="isLoadingMoreNets" @load-more="loadMoreNets" />
-          </div>
+        <div v-if="hasMoreNets && !isLoadingNets" class="flex justify-center">
+          <LoadMoreButton :loading="isLoadingMoreNets" @load-more="loadMoreNets" />
         </div>
       </section>
     </div>
+
+    <ChannelDetailSheet
+      v-model:open="isChannelDetailOpen"
+      :channel="selectedChannel"
+      :can-manage="canManage"
+      :branch-name="branch?.name"
+      :branch-city="branch?.city"
+      @edit="openEditChannel"
+      @delete="openDeleteChannelDialog"
+      @toggle-status="toggleChannelStatus"
+      @open-tutorial="openTutorial"
+    />
+
+    <DetailSheet
+      :open="!!actionsTemplate"
+      :title="actionsTemplate?.name ?? ''"
+      @update:open="(open) => { if (!open) actionsTemplate = null }"
+    >
+      <template #footer>
+        <Button variant="destructive" @click="deleteFromActions">
+          <Trash2 class="size-4" />
+          {{ t('common.delete') }}
+        </Button>
+        <Button @click="editFromActions">
+          <Edit class="size-4" />
+          {{ t('common.edit') }}
+        </Button>
+      </template>
+    </DetailSheet>
 
     <EquipmentDetailSheet
       :open="showDetailSheet"

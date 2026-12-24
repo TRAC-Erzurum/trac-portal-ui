@@ -1,3 +1,5 @@
+import type { Facets } from './facets'
+
 export type CommunicationChannelType = 'vhf_uhf_repeater' | 'echolink' | 'aprs'
 
 export interface Branch {
@@ -57,4 +59,5 @@ export interface CommunicationChannel {
 export interface CommunicationChannelListResponse {
   data: CommunicationChannel[]
   total: number
+  facets?: Facets
 }

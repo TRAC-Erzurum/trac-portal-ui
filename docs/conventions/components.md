@@ -38,7 +38,10 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Create action on mobile | `MobileFab` | a fixed `Button` |
 | Icon-only button | `IconButton` (`label` gives the `aria-label` and the tooltip) | `Button size="icon"` with `title` |
 | Actions of a card or detail header | `ActionMenu` (visible buttons on wide screens, the rest in "⋯") | rows of buttons plus a separate mobile copy |
-| Search, filters and actions above a list | `FilterBar` | repeated flex wrappers |
+| Search and filters above a list | `ListToolbar` | Hand-built filter rows, repeated flex wrappers |
+| Count, shortcut and sort of a list | `ListCountLine` | |
+| A list item | `ListRow` | a card per item, `<table>` |
+| Status inside a list row | `StatusDot` | `StatusBadge` |
 | One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
 | Opening an image (certificate, photo, screenshot) | `ImageViewer` (full screen, at every width) | a hand-built overlay, a `Dialog`, or a link to the file in a new tab |
 
@@ -154,8 +157,74 @@ A bottom sheet (`side="bottom"`, `DetailSheet` only) has the same regions; it is
 
 ## Lists
 
-- Always provide a loading skeleton, an empty state, and the list.
-- Use shared card components from `src/components/shared/` (`NetCard`, `OperatorCard`, `BranchCard`, `CommunicationChannelCard`, `MemberCard`, ...) before creating a new card.
+Every list is one column of labelled rows (#182, D54–D65), never a grid of cards.
+
+- Always provide a loading state (`ListRowSkeleton`), an empty state (`EmptyState`) and the rows. The toolbar and count line stay visible when empty or failed.
+- A per-type wrapper (`NetRow.vue`, ...) that maps an item to `ListRow` props is encouraged when the item appears in several lists. Import it by path.
+- No translucent or blurred toolbars, sheets or rows (D71). Nothing scrolls sideways.
+
+### `ListRow`
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | required, one line |
+| `titleSecondary` | `string?` | after " · " in normal weight |
+| `subtitle` | `string?` | muted, one line |
+| `description` | `string?` | third line: one line wide, two lines stacked |
+| `fields` | `{ label, value, numeric?, priority?: 1\|2\|3, width?: 'md'\|'lg' }[]` | labelled values; `priority` 2 hides below a 720px list, 3 up to 900px; the stacked layout shows all |
+| `status` | `{ label, tone }[]?` | exceptions only. Pass `[]` on normal rows of a type with statuses (keeps columns aligned); omit for types without |
+| `to` | `RouteLocationRaw?` | row with a detail page: the title is a link covering the row |
+| `clickable` | `boolean?` | row without a detail page: the title is a button covering the row, emits `select` (open a `DetailSheet`) |
+| `media` | `{ src, alt, side?: 'left'\|'right', count? }?` | right: 64px square with photo count (D69); left: 4:3 preview (D70) |
+| `menu` | `ActionMenuItem[]?` | "⋯" from `lg` up, visible on hover, focus and touch. Pass `[]` on rows without actions in a list that has some |
+| `dimmed` | `boolean?` | closed or refuted items |
+
+Slots: `title-suffix` (hidden-item `EyeOff`, gözlem status dots), `actions` (icon buttons that stay on every screen: download and full-screen preview only), `media`.
+
+- Below `lg` there is no "⋯": the actions go in the Sheet footer (or are on the detail page). An action the user may not perform is not passed.
+- Interactive content inside a row needs `relative z-10` (the `actions` and `menu` areas already have it).
+- The row measures its own width (container query), so it needs no wrapper.
+
+### `ListToolbar`, `ListCountLine`
+
+```vue
+<ListToolbar v-model:search="state.search" :search-placeholder="..." :filters="filters" :total="total" :entity="..." @change="set" />
+<ListCountLine :shown="items.length" :total="total" :entity="..." :loading="isLoading"
+  :shortcut="shortcut" :sort="state.sort" :sort-options="sortOptions" @change="set" />
+```
+
+- `ListToolbar` props: `search?`, `searchPlaceholder?`, `filters?: ListFilter[]`, `total?`, `entity?`. Events: `update:search`, `change(values)`.
+- `ListFilter` (`@/lib/filters`): `{ key, label, value, options: { value, label, count? }[], defaultValue?, collapses? }` or `{ type: 'date-range', key, label, from, to, fromKey?, toKey?, collapses? }`. `''` is the "all" value: include `{ value: '', label: t('list.all') }` where the filter has one.
+- Build options with `withFacetCounts(options, facets, key)` (enums) or `facetOptions(facets, key, label?)` (ids, free values).
+- `ListCountLine` props: `total`, `shown?`, `entity`, `loading?`, `shortcut?: { key, value, current, count, label, tone }`, `sort?`, `sortOptions?` (default first; no control below two). Event: `change(values)`.
+- Page actions (create, import) go to the page header / `MobileFab`, not the toolbar.
+- `ToolbarFilter` is internal to these two.
+
+### `ListGroupHeader`, `ListRowSkeleton`, `StatusDot`
+
+- `ListGroupHeader` (`label`, `count?`): only Envanter (root category), Netler (month), Kanallar (type), and only when the sort starts with that key. `count` is the group total from the facets. Split rows with `groupConsecutive`.
+- `ListRowSkeleton` (`count = 6`, `media?: 'left'\|'right'`).
+- `StatusDot` (`tone`, default slot): status inside rows. `StatusBadge` stays for headers and sheets. Hidden "normal" statuses: `isListException` in `status-tones.ts`.
+
+### List state: `useListQuery`
+
+```ts
+const { state, applied, params, set, reset } = useListQuery(
+  { search: '', status: '', from: '', to: '', sort: 'newest' },
+  { allowed: { status: ['UNCONFIRMED', 'CONFIRMED', 'NET'], from: isCalendarDay, to: isCalendarDay, sort: ['newest', 'oldest'] } },
+)
+watch(params, reload)
+```
+
+- Keys are the API parameter names; `''` means "all". Defaults are not written to the URL, unknown values are dropped, changes use `router.replace`, pagination stays out of the URL.
+- `state` drives the controls; `applied` (all keys) and `params` (non-default keys) follow it, `search` after 300 ms. Fetch from these, without a second debounce.
+- `prefix: 'members'` for a detail-page tab (`members.search=`).
+- `facets` (`@/types/facets`) come with the first page only: keep them on "load more".
+
+## Cards
+
+Cards are for boxes that are not lists.
+
 - Every card is built on `Card` (`@/components/ui/card`). Do not draw a bordered box with a raw `div`, also not for an item written inline in a page or sheet.
 - A card's skeleton uses the same `Card` and the same `compact` value as the card, so loading and loaded sizes match.
 
@@ -165,7 +234,7 @@ A bottom sheet (`side="bottom"`, `DetailSheet` only) has the same regions; it is
 
 | Prop | Effect | Use for |
 |---|---|---|
-| `compact` | `p-3 gap-2` | dense lists (`NetCard` `compact`, `CommunicationChannelCard`) |
+| `compact` | `p-3 gap-2` | dense boxes, pickers |
 | `interactive` | pointer, `hover:bg-accent/50`, focus ring | the whole card is a link or a button |
 | `selected` | `border-primary bg-primary/5` | the chosen item in a picker |
 | `as` | root element, default `div` | `RouterLink`, `button`, `article`, `section` |
@@ -175,7 +244,7 @@ Parts: `CardHeader` (title and badge left, "⋯" menu right), `CardTitle`, `Card
 Root element:
 - A card that navigates when clicked: `<Card as="RouterLink" :to="..." interactive>`. Never a `button` or `div` with `router.push`.
 - A card that selects something or opens a sheet: `<Card as="button" interactive>` (`type="button"` is set for you).
-- A card with its own buttons or links (edit, "⋯" menu, detail): a `div` root (`article` for `ObservationCard`), not `interactive`; its title is the link or button that opens it. Never nest an interactive element inside a `button` or `RouterLink`.
+- A card with its own buttons or links (edit, "⋯" menu, detail): a `div` root, not `interactive`; its title is the link or button that opens it. Never nest an interactive element inside a `button` or `RouterLink`.
 - A card without `interactive` has no hover effect and no `transition-*` class.
 
 ```vue

@@ -2121,5 +2121,196 @@
     "hintMove": "gezin",
     "hintOpen": "aç",
     "hintClose": "kapat"
+  },
+  "list": {
+    "filters": "Filtreler",
+    "openFilters": "Filtreleri aç",
+    "clear": "Temizle",
+    "clearFilter": "{label} filtresini temizle",
+    "showResults": "{count} {entity} göster",
+    "showAll": "Tümünü göster ({count})",
+    "all": "Tümü",
+    "sort": "Sırala",
+    "apply": "Uygula",
+    "searchIn": "{label} ara...",
+    "loadError": "Liste yüklenemedi",
+    "sched": {
+      "period": "Dönem"
+    },
+    "p5": {
+      "problematic": "Sorunlu"
+    },
+    "date": {
+      "today": "Bugün",
+      "last7Days": "Son 7 gün",
+      "thisWeek": "Bu hafta",
+      "thisMonth": "Bu ay",
+      "last3Months": "Son 3 ay",
+      "custom": "Özel aralık…",
+      "from": "Başlangıç",
+      "to": "Bitiş"
+    },
+    "filter": {
+      "status": "Durum",
+      "band": "Bant",
+      "mode": "Mod",
+      "date": "Tarih",
+      "branch": "Şube",
+      "category": "Kategori",
+      "type": "Tür",
+      "city": "İl",
+      "district": "İlçe",
+      "membership": "Üyelik",
+      "role": "Rol",
+      "severity": "Önem",
+      "confidence": "Güven",
+      "resourceKind": "Kaynak türü",
+      "operator": "Operatör",
+      "githubStatus": "GitHub durumu"
+    },
+    "sortBy": {
+      "newest": "En yeni",
+      "oldest": "En eski",
+      "callSign": "Çağrı işareti",
+      "category": "Kategori",
+      "name": "Ada göre",
+      "attendees": "En kalabalık",
+      "type": "Tür",
+      "city": "İle göre",
+      "relevance": "Önerilen",
+      "attended": "En çok katılan",
+      "managed": "En çok yöneten",
+      "severity": "Önem",
+      "support": "En çok onaylanan"
+    },
+    "field": {
+      "band": "Bant",
+      "mode": "Mod",
+      "rst": "RST",
+      "frequency": "Frekans",
+      "quantity": "Adet",
+      "owner": "Sahibi",
+      "attendees": "Katılımcı",
+      "managedBy": "Yöneten",
+      "next": "Sonraki",
+      "tone": "Ton",
+      "participation": "Katılım",
+      "managed": "Yönettiği",
+      "role": "Rol",
+      "signal": "Sinyal",
+      "readability": "Okunabilirlik",
+      "update": "Güncelleme",
+      "votes": "Oy",
+      "location": "Yer",
+      "points": "Puan",
+      "operator": "Operatör",
+      "type": "Tür",
+      "category": "Kategori"
+    },
+    "value": {
+      "problem": "Sorunlu",
+      "active": "Aktif",
+      "inactive": "Pasif",
+      "archived": "Arşivlendi",
+      "upcoming": "Yaklaşan",
+      "past": "Geçmiş",
+      "pending": "Bekliyor",
+      "awaitingConfirmation": "Onay bekliyor",
+      "approved": "Onaylandı",
+      "rejected": "Reddedildi",
+      "cancelled": "İptal edildi",
+      "completed": "Tamamlandı",
+      "deleted": "Silinmiş",
+      "headquarters": "Genel Merkez",
+      "registered": "Kayıtlı",
+      "unregistered": "Kayıtsız",
+      "yes": "Var",
+      "no": "Yok",
+      "confirmed": "Onaylı",
+      "net": "Çevrim",
+      "failed": "Başarısız"
+    },
+    "shortcut": {
+      "unconfirmed": "{count} onay bekliyor",
+      "pending": "{count} onay bekliyor",
+      "problem": "{count} sorunlu",
+      "active": "{count} aktif",
+      "inactive": "{count} pasif",
+      "failed": "{count} başarısız",
+      "critical": "{count} kritik"
+    },
+    "search": {
+      "callSign": "Çağrı işareti ara...",
+      "net": "Çevrim ara...",
+      "channel": "Kanal ara...",
+      "member": "Operatör ara..."
+    },
+    "entity": {
+      "entry": "kayıt",
+      "net": "çevrim",
+      "channel": "kanal",
+      "operator": "operatör",
+      "equipment": "ekipman",
+      "branch": "şube",
+      "member": "üye",
+      "attendee": "katılımcı",
+      "disaster": "afet",
+      "observation": "gözlem",
+      "contest": "yarışma",
+      "certificate": "sertifika",
+      "award": "ödül",
+      "user": "kullanıcı",
+      "feedback": "geri bildirim",
+      "client": "istemci",
+      "request": "istek"
+    },
+    "hidden": "Gizli",
+    "node": "Düğüm {number}",
+    "preview": "Tam ekran önizle",
+    "download": "İndir",
+    "downloadAll": "Tümünü indir",
+    "downloadAllShort": "Tümü",
+    "howToConnect": "Nasıl bağlanılır",
+    "observation": {
+      "seenToo": "Ben de gördüm · {count}",
+      "different": "Farklı · {count}",
+      "showOnMap": "Haritada göster",
+      "addInfo": "Bilgi ekle",
+      "morePhotos": "+{count}"
+    },
+    "p6": {
+      "altitude": "Rakım"
+    },
+    "p9": {
+      "changeRole": "Rolü değiştir",
+      "activeNets": "{count} aktif"
+    },
+    "p10": {
+      "viewNet": "Çevrimi gör"
+    },
+    "p7": {
+      "users": "kullanıcı",
+      "feedback": "geri bildirim",
+      "operator": "Operatör",
+      "role": "Rol",
+      "failedCount": "{count} başarısız",
+      "sort": {
+        "newest": "En yeni",
+        "oldest": "En eski",
+        "name": "Ada göre"
+      },
+      "place": "Yer",
+      "type": "Tür",
+      "certificates": "sertifika"
+    },
+    "p8": {
+      "latestUpdate": "GÜNCELLEME",
+      "votes": "OY",
+      "sortNewest": "En yeni",
+      "sortSupport": "En çok onaylanan",
+      "criticalShortcut": "{count} kritik",
+      "observationEntity": "gözlem",
+      "attendeeEntity": "katılımcı"
+    }
   }
 }

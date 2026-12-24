@@ -2121,5 +2121,196 @@
     "hintMove": "move",
     "hintOpen": "open",
     "hintClose": "close"
+  },
+  "list": {
+    "filters": "Filters",
+    "openFilters": "Open filters",
+    "clear": "Clear",
+    "clearFilter": "Clear {label} filter",
+    "showResults": "Show {count} {entity}",
+    "showAll": "Show all ({count})",
+    "all": "All",
+    "sort": "Sort",
+    "apply": "Apply",
+    "searchIn": "Search {label}...",
+    "loadError": "The list could not be loaded",
+    "sched": {
+      "period": "Period"
+    },
+    "p5": {
+      "problematic": "Problematic"
+    },
+    "date": {
+      "today": "Today",
+      "last7Days": "Last 7 days",
+      "thisWeek": "This week",
+      "thisMonth": "This month",
+      "last3Months": "Last 3 months",
+      "custom": "Custom range…",
+      "from": "From",
+      "to": "To"
+    },
+    "filter": {
+      "status": "Status",
+      "band": "Band",
+      "mode": "Mode",
+      "date": "Date",
+      "branch": "Branch",
+      "category": "Category",
+      "type": "Type",
+      "city": "Province",
+      "district": "District",
+      "membership": "Membership",
+      "role": "Role",
+      "severity": "Severity",
+      "confidence": "Confidence",
+      "resourceKind": "Resource type",
+      "operator": "Operator",
+      "githubStatus": "GitHub status"
+    },
+    "sortBy": {
+      "newest": "Newest",
+      "oldest": "Oldest",
+      "callSign": "Call sign",
+      "category": "Category",
+      "name": "By name",
+      "attendees": "Most attended",
+      "type": "Type",
+      "city": "By province",
+      "relevance": "Recommended",
+      "attended": "Most participations",
+      "managed": "Most nets managed",
+      "severity": "Severity",
+      "support": "Most confirmed"
+    },
+    "field": {
+      "band": "Band",
+      "mode": "Mode",
+      "rst": "RST",
+      "frequency": "Frequency",
+      "quantity": "Quantity",
+      "owner": "Owner",
+      "attendees": "Attendees",
+      "managedBy": "Net control",
+      "next": "Next",
+      "tone": "Tone",
+      "participation": "Participations",
+      "managed": "Managed",
+      "role": "Role",
+      "signal": "Signal",
+      "readability": "Readability",
+      "update": "Update",
+      "votes": "Votes",
+      "location": "Location",
+      "points": "Points",
+      "operator": "Operator",
+      "type": "Type",
+      "category": "Category"
+    },
+    "value": {
+      "problem": "Needs attention",
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived",
+      "upcoming": "Upcoming",
+      "past": "Past",
+      "pending": "Pending",
+      "awaitingConfirmation": "Awaiting confirmation",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled",
+      "completed": "Completed",
+      "deleted": "Deleted",
+      "headquarters": "Headquarters",
+      "registered": "Registered",
+      "unregistered": "Unregistered",
+      "yes": "Yes",
+      "no": "No",
+      "confirmed": "Confirmed",
+      "net": "Net",
+      "failed": "Failed"
+    },
+    "shortcut": {
+      "unconfirmed": "{count} awaiting confirmation",
+      "pending": "{count} awaiting approval",
+      "problem": "{count} need attention",
+      "active": "{count} active",
+      "inactive": "{count} inactive",
+      "failed": "{count} failed",
+      "critical": "{count} critical"
+    },
+    "search": {
+      "callSign": "Search call sign...",
+      "net": "Search nets...",
+      "channel": "Search channels...",
+      "member": "Search operators..."
+    },
+    "entity": {
+      "entry": "entries",
+      "net": "nets",
+      "channel": "channels",
+      "operator": "operators",
+      "equipment": "items",
+      "branch": "branches",
+      "member": "members",
+      "attendee": "attendees",
+      "disaster": "disasters",
+      "observation": "observations",
+      "contest": "contests",
+      "certificate": "certificates",
+      "award": "awards",
+      "user": "users",
+      "feedback": "feedback items",
+      "client": "clients",
+      "request": "requests"
+    },
+    "hidden": "Hidden",
+    "node": "Node {number}",
+    "preview": "Full-screen preview",
+    "download": "Download",
+    "downloadAll": "Download all",
+    "downloadAllShort": "All",
+    "howToConnect": "How to connect",
+    "observation": {
+      "seenToo": "I saw it too · {count}",
+      "different": "Different · {count}",
+      "showOnMap": "Show on map",
+      "addInfo": "Add information",
+      "morePhotos": "+{count}"
+    },
+    "p6": {
+      "altitude": "Altitude"
+    },
+    "p9": {
+      "changeRole": "Change role",
+      "activeNets": "{count} active"
+    },
+    "p10": {
+      "viewNet": "View net"
+    },
+    "p7": {
+      "users": "users",
+      "feedback": "feedback",
+      "operator": "Operator",
+      "role": "Role",
+      "failedCount": "{count} failed",
+      "sort": {
+        "newest": "Newest",
+        "oldest": "Oldest",
+        "name": "By name"
+      },
+      "place": "Location",
+      "type": "Type",
+      "certificates": "certificates"
+    },
+    "p8": {
+      "latestUpdate": "UPDATE",
+      "votes": "VOTES",
+      "sortNewest": "Newest",
+      "sortSupport": "Most confirmed",
+      "criticalShortcut": "{count} critical",
+      "observationEntity": "observations",
+      "attendeeEntity": "attendees"
+    }
   }
 }

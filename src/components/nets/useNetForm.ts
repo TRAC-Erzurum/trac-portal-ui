@@ -90,7 +90,7 @@ export function useNetForm(options: UseNetFormOptions) {
     const token = operatorSearchGuard.beginReplace()
     isSearchingOperators.value = true
     try {
-      const response = await api.get<NetFormOperator[]>(`/operator/search?q=${encodeURIComponent(query)}&sortBy=managed&branchId=${branchId}&date=${options.searchDate()}`)
+      const response = await api.get<NetFormOperator[]>(`/operator/search?q=${encodeURIComponent(query)}&sort=managed&branchId=${branchId}&date=${options.searchDate()}`)
       if (!operatorSearchGuard.isCurrent(token)) return
       // "Did you mean" items first.
       operatorSuggestions.value = [...(response || [])].sort(

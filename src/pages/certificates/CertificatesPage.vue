@@ -2,11 +2,11 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Award, Download, UserRoundSearch } from 'lucide-vue-next'
+import { Award, Download, Maximize2, UserRoundSearch } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, FilterBar, SearchInput, SectionHeader } from '@/components/shared'
+import { EmptyState, IconButton, ListCountLine, ListRow, ListRowSkeleton, ListToolbar, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Separator } from '@/components/ui/separator'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
@@ -42,6 +42,8 @@ interface SelectedOperator {
   id: string
   label: string
   fullName?: string
+  city?: string
+  district?: string
 }
 
 const { t } = useI18n()
@@ -123,6 +125,8 @@ const syncCurrentUserOperator = async () => {
     id: op.id,
     label: formatOperatorLabel(op),
     fullName: op.fullName,
+    city: op.city,
+    district: op.district,
   }
   const shouldReload = selectedOperator.value?.id !== current.id
   setSelectedOperator(current)
@@ -185,7 +189,7 @@ watch(searchQuery, (value) => {
 
 const selectOperator = (op: OperatorSearchResult) => {
   const label = formatOperatorLabel(op)
-  setSelectedOperator({ id: op.id, label, fullName: op.fullName })
+  setSelectedOperator({ id: op.id, label, fullName: op.fullName, city: op.city, district: op.district })
   searchResults.value = []
   void loadCertificatesForOperator(op.id)
 }
@@ -238,14 +242,7 @@ const downloadAllCertificates = async () => {
 
     <div class="space-y-6">
       <section class="space-y-4">
-        <FilterBar class="mb-0">
-          <template #search>
-            <SearchInput
-              v-model="searchQuery"
-              :placeholder="t('certificates.searchPlaceholder')"
-            />
-          </template>
-        </FilterBar>
+        <ListToolbar v-model:search="searchQuery" :search-placeholder="t('certificates.searchPlaceholder')" />
 
         <div
           v-if="showSearchResults"
@@ -287,19 +284,9 @@ const downloadAllCertificates = async () => {
       </section>
 
       <section>
-        <div v-if="isLoadingCertificates || isLoadingCertificatePreviews" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div
-            v-for="i in 6"
-            :key="i"
-            class="overflow-hidden rounded-lg border bg-card"
-          >
-            <Skeleton class="aspect-[4/3] w-full rounded-none" />
-            <div class="space-y-2 p-4">
-              <Skeleton class="h-4 w-2/3" />
-              <Skeleton class="h-3 w-1/2" />
-              <Skeleton class="h-10 rounded-lg" />
-            </div>
-          </div>
+        <ListCountLine v-if="!isLoadingCertificates && !certificatesFailed" :total="certificates.length" :entity="t('list.p7.certificates')" />
+        <div v-if="isLoadingCertificates || isLoadingCertificatePreviews">
+          <ListRowSkeleton :count="6" media="left" />
         </div>
 
         <EmptyState
@@ -315,57 +302,35 @@ const downloadAllCertificates = async () => {
           class="rounded-lg border border-dashed bg-card/60 px-6 py-10"
         />
 
-        <div v-else class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <article
+        <div v-else>
+          <ListRow
             v-for="item in certificates"
             :key="item.attendeeId"
-            class="group flex flex-col overflow-hidden rounded-lg border bg-card/90 transition-all hover:-translate-y-0.5"
+            :title="item.netName"
+            :subtitle="`${date(item.netDate)} · ${item.branchName}`"
+            :fields="[{ label: t('list.p7.place'), value: [selectedOperator?.city, selectedOperator?.district].filter(Boolean).join(' / ') || '—', priority: 2 }]"
+            clickable
+            :media="{ src: certificatePreviews[item.attendeeId]?.imagePath || '', alt: item.netName, side: 'left' }"
+            @select="certificatePreviewDialogCert = item"
           >
-            <button
-              type="button"
-              @click="certificatePreviewDialogCert = item"
-              class="w-full bg-muted/20 text-left transition-colors hover:bg-muted/30 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-inset"
-              :aria-label="t('certificates.previewFull')"
-            >
+            <template #media>
+              <div class="h-13.5 w-18 shrink-0 cursor-zoom-in overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24" @click="certificatePreviewDialogCert = item">
               <CertificateFilledPreview
                 v-if="certificatePreviews[item.attendeeId]"
                 :image-path="certificatePreviews[item.attendeeId]!.imagePath"
                 :elements="certificatePreviews[item.attendeeId]!.elements"
                 :placeholders="certificatePreviews[item.attendeeId]!.placeholders"
-                :max-height="220"
-                class="w-full pointer-events-none"
+                :max-height="72"
+                class="size-full pointer-events-none"
               />
-              <div v-else class="flex aspect-[4/3] items-center justify-center px-4 py-8">
-                <div class="text-center">
-                  <Award class="mx-auto size-12 text-primary/70" />
-                  <p class="mt-3 text-sm font-medium">
-                    {{ item.netName }}
-                  </p>
-                  <p class="mt-1 text-xs text-muted-foreground">
-                    {{ t('certificates.template') }}
-                  </p>
-                </div>
+              <div v-else class="flex size-full items-center justify-center"><Award class="size-6 text-primary/70" /></div>
               </div>
-            </button>
-
-            <div class="flex flex-1 flex-col gap-3 p-4">
-              <div class="min-w-0">
-                <p class="truncate text-base font-semibold">
-                  {{ item.netName }}
-                </p>
-                <p class="mt-1 truncate text-sm text-muted-foreground">
-                  {{ item.branchName }}
-                </p>
-                <p class="mt-1 text-xs text-muted-foreground">
-                  {{ date(item.netDate) }}
-                </p>
-              </div>
-
-              <div class="mt-auto flex items-center justify-end text-xs text-muted-foreground">
-                {{ t('certificates.previewFull') }}
-              </div>
-            </div>
-          </article>
+            </template>
+            <template #actions>
+              <IconButton :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = item"><Maximize2 class="size-4" /></IconButton>
+              <IconButton :label="t('contests.download')" :disabled="downloadingAttendeeId === item.attendeeId" @click="downloadCertificate(item, { successMessage: t('certificates.downloadSuccess') })"><Download class="size-4" /></IconButton>
+            </template>
+          </ListRow>
         </div>
       </section>
 

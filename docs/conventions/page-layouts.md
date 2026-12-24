@@ -6,38 +6,37 @@ Every page is one of three types. Copy the structure of a working page of the sa
 
 Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
-1. Wrapper `div` with `space-y-4`.
-2. Filter bar.
-3. Count line (only when not loading).
-4. `<Separator />` (default spacing).
-5. Content: loading skeletons, empty state, or the grid.
-6. Load-more container (only when more pages exist).
+1. Page actions (create, import, export) in the `AppLayout` `#actions` slot.
+2. `ListToolbar`.
+3. `ListCountLine`.
+4. Content: `ListRowSkeleton`, `EmptyState`, or the rows (`flex flex-col`, one column).
+5. Load-more container (only when more pages exist).
 
 **Header**
 - Use the `title` prop with a `nav.*` key, or omit it to use `t(route.meta.titleKey)`. The title is rendered as-is (never uppercased).
-- Page actions (create, import, export) go in the `AppLayout` `#actions` slot, never in the `FilterBar`. Wide: beside the title. Narrow: in a wrapping row under the large title.
+- Page actions never go in the toolbar. Wide: beside the title. Narrow: in a wrapping row under the large title.
 - The breadcrumb (wide only, in the canvas top bar) is built by the shell. List pages do not set `breadcrumb-label`; there is no `breadcrumb-items` prop.
+- The create button is the primary action: `variant="default" class="hidden lg:inline-flex"` with a `Plus` icon. Below `lg` the `MobileFab` replaces it. Other actions (import, export) and EmptyState actions are `outline`.
 
-**Filter bar**
-- Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters. It has one layout; list filters are never laid out by hand.
-- Wide (`lg` and up): one wrapping row (`flex flex-wrap items-center gap-2`): search (`flex-1 min-w-60`), filters. Select triggers are `w-45`; do not add width classes to filters or to `FilterBar`.
-- Narrow: full-width search and a "Filtreler" button (`SlidersHorizontal`, active count in parentheses) that opens a `DetailSheet` with the filters stacked. Filters apply immediately; the footer has "Filtreleri temizle" and "Kapat".
-- Pass `filters` (`ActiveFilter[]`, built with `filterChip` from `@/lib/filters`) for the values that differ from their default: they drive the count and the removable chips under the search row. When all filters share one model object, also pass `clear-all`.
-- Status tabs in a filter area use `SegmentedControl`.
-- The create button in the `AppLayout` `#actions` slot is the page's primary action: `variant="default" class="hidden lg:inline-flex"` with a `Plus` icon. Below `lg` the `MobileFab` replaces it.
-- Other page actions (import, export) are `variant="outline"`. EmptyState actions are `outline` too.
+**Toolbar** (D59–D61)
+- One bordered bar: search, then one segment per filter. An empty filter shows its label; an active one label, value and "✕". Selecting applies at once.
+- From `lg` up, filters marked `collapses` move to the filter Sheet when the bar is narrower than 720px. Below `lg` all filters are in the Sheet, with a count badge.
+- Active filters that are not visible in the bar show as tokens under it, plus "Temizle" from two up.
 
-**Count line**
-- Format: `{{ items.length }}/{{ total }} {{ t('<feature>.nameEntity') }}`, shown as `text-sm text-muted-foreground` when `!isLoading`. The "shown / total" form is the convention on list pages.
+**Count line** (D58)
+- `ListCountLine`: "shown/total entity", the optional exception shortcut, and the sort on the right.
 
-**Content grid**
-- Loading and loaded grids use the same classes: `grid grid-cols-1 lg:grid-cols-3 gap-3` on list pages. Some pages use `lg:grid-cols-2 xl:grid-cols-3`; prefer `lg:grid-cols-3` for new list pages.
-- Loading: render skeleton cards (`<...CardSkeleton v-for>`), not a spinner.
-- Empty: `EmptyState` in its default size. `compact` is for panels, sheets and widgets.
+**State** (D62): search, filters and sort live in the URL through `useListQuery` (see components.md).
+
+**Content** (D54, D57, D65)
+- One column of `ListRow`, full content width; no card grid. Rows respond to the list width, so the same rows work in tabs and widgets.
+- Loading: `<ListRowSkeleton />` (6 rows), not a spinner. Empty or error: `EmptyState` in place of the rows.
+- Grouping only on Envanter, Netler and Kanallar (`ListGroupHeader`).
+- Dashboard widgets use the same rows without toolbar, count line or grouping.
 
 **Load more**
 - Show only when `hasMore && !isLoading`. Container `pt-4 pb-16 lg:pb-0` (room above the mobile FAB and bottom nav).
-- Button: `<LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />`. Never numbered pagination.
+- Button: `<LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />`, centered. Never numbered pagination.
 
 **Mobile FAB** (create action only; mobile only)
 - `<MobileFab :label="t('...')" @click="..." />`. The icon defaults to `Plus`. It teleports into the dock slot beside the bottom capsule, so its place in the page template does not matter. A page renders at most one.
@@ -53,7 +52,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 - Header actions: one `ActionMenu` (`:visible="2"`) in the `AppLayout` `#actions` slot (beside the title; right of the compact bar on narrow): at most two `outline` buttons on wide screens, the rest in "⋯", everything in "⋯" below `lg`. Do not keep a second copy of the buttons for mobile. Section-level actions go in the `SectionHeader` `#actions` slot as `variant="outline" size="sm"`.
 - Sections: `<section>` blocks separated by `<Separator class="my-8" />`. Section titles use `SectionHeader`.
 - Info grids: `grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8`, each field a label (`text-xs text-muted-foreground`) over a value (`font-medium`).
-- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a `FilterBar`.
+- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a `ListToolbar` (URL keys prefixed with the tab name).
 - Loading state: skeleton blocks that match the final layout (`bg-muted rounded-md animate-pulse`, `rounded-lg` for box-sized blocks).
 - No `Card` wrappers around sections.
 

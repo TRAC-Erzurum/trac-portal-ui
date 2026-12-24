@@ -11,3 +11,5 @@
 - Never rely on color alone. Pair status colors with text or an icon.
 - Headings follow a logical order: one `h1` comes from `AppLayout`; sections use `SectionHeader` (`h3` by default; set `as` for the level, `size` only changes the look).
 - Respect `prefers-reduced-motion` for any new animation.
+- List filters and sort: the trigger opens with Enter, Space or ArrowDown; arrows (Home/End) move through the radios without selecting; Enter or Space selects; Esc closes and returns focus to the trigger.
+- A list row has one row-wide link or button (its title); other controls sit above it and are never nested inside it.
