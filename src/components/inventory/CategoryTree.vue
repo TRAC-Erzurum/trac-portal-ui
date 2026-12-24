@@ -128,7 +128,7 @@ function getCategoryPhotoUrl(category: Category): string | null {
         </span>
 
         <div class="flex items-center gap-1 shrink-0">
-          <IconButton :label="t('inventory.editCategory')" @click.stop="emit('edit', category)">
+          <IconButton variant="outline" :label="t('inventory.editCategory')" @click.stop="emit('edit', category)">
             <Edit class="size-4" />
           </IconButton>
           <IconButton :label="t('inventory.deleteCategory')" variant="destructive" @click.stop="emit('delete', category)">

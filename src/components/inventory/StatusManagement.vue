@@ -186,6 +186,7 @@ onMounted(fetchStatuses)
 
         <div class="flex items-center gap-1 shrink-0">
           <IconButton
+            variant="outline"
             :label="t('inventory.editStatus')"
             @click="openEditSheet(status)"
           >

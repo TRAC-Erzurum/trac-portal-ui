@@ -160,7 +160,7 @@ const stateClass = (variant: string, stateClasses: string) =>
 const TEXT_BUTTON_VARIANTS: ButtonVariant[] = [
   'default', 'outline', 'destructive', 'destructive-solid', 'link',
 ]
-const ICON_BUTTON_VARIANTS = ['ghost', 'floating', 'overlay'] as const
+const ICON_BUTTON_VARIANTS = ['ghost', 'outline', 'floating', 'overlay'] as const
 
 const cardOptions = ['Seçenek A', 'Seçenek B', 'Seçenek C'] as const
 const selectedCard = ref<string>('Seçenek A')
@@ -214,6 +214,7 @@ function openSheet(size: SheetSize, destructive = false, headerActions = false) 
 }
 const SHEET_HEADER_ACTIONS = [
   { key: 'duplicate', label: 'Kopyala', onSelect: () => toast('Kopyalandı') },
+  { key: 'archive', label: 'Arşivle', disabledReason: 'Açık kayıtları olduğu için arşivlenemez.', onSelect: () => {} },
   { key: 'delete', label: 'Sil', icon: Trash2, destructive: true, onSelect: () => ask(true) },
 ]
 
@@ -857,8 +858,8 @@ const DEMO_WIDTHS = [
           @select="openSheet('md')"
         >
           <template #actions>
-            <IconButton label="Tam ekran önizle" size="icon-sm"><Maximize2 /></IconButton>
-            <IconButton label="İndir" size="icon-sm"><Download /></IconButton>
+            <IconButton variant="outline" label="Tam ekran önizle" size="icon-sm"><Maximize2 /></IconButton>
+            <IconButton variant="outline" label="İndir" size="icon-sm"><Download /></IconButton>
           </template>
         </ListRow>
       </div>

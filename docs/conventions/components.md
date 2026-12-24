@@ -94,7 +94,7 @@ Variants (`@/components/ui/button`):
 |---|---|---|
 | `default` | solid primary, raised edge | the one primary action of a screen (list below) |
 | `outline` | card fill, dark border, raised edge | every other action with text: secondary, edit, header and card actions, `EmptyState` actions |
-| `ghost` | flat, no border | icon-only buttons, through `IconButton` |
+| `ghost` | flat, no border | icon-only screen utilities, through `IconButton` |
 | `destructive` | red outline | delete and other destructive actions on pages, cards and menus |
 | `destructive-solid` | solid red, raised edge | the confirm button of a destructive `ConfirmDialog` |
 | `link` | text link | inline text actions, such as "Temizle" in `ListToolbar`/`ToolbarFilter`; no height or padding |
@@ -126,7 +126,7 @@ The only places that may style buttons differently are unauthenticated pages (si
 Rules:
 - `loading` prop: shows a spinner (it replaces a leading icon), keeps the label, disables the button and sets `aria-busy`. Do not swap the label to "…ing"/"Yükleniyor" text. `FormSheet` (`submitting`), `ConfirmDialog` (`loading`) and `LoadMoreButton` pass it.
 - Icons inside a button need no margin (`mr-*`/`ml-*`); the button's `gap` spaces them.
-- Icon-only buttons use `IconButton` (ghost, or `variant="destructive"`), with a `label`. It sets `aria-label` and shows a tooltip. Do not put `title` on buttons.
+- Icon-only buttons use `IconButton`, with a `label`. An action on a record in a row, card or page header is `variant="outline"` (go to page, download, full-screen preview, edit, the "⋯" of `ActionMenu`) or `variant="destructive"`. Screen utilities stay `ghost` (default): sheet close, sidebar collapse, map controls, password show/hide; image viewer and carousel controls use `overlay`/`floating`. It sets `aria-label` and shows a tooltip. Do not put `title` on buttons.
 - Toggles use `SegmentedControl` (or `aria-pressed`/`aria-checked` styling with `aria-*:` variants), never a selected state through a conditional class.
 - A raw `<button>` is allowed only for: clickable card or list-row roots, selection tiles (`role="radio"` inside a `role="radiogroup"`), image thumbnails, carousel dots and file drop zones. Everything else uses `Button` or `IconButton`.
 - Size: page header buttons (including header `ActionMenu`s, `size="default"`) use the default size. Section, card, row, empty-state and in-form buttons use `sm`. Footer and auth buttons use the default size. Map overlay controls may stay smaller.
@@ -146,6 +146,7 @@ Approve and reject a request with `ApproveRejectActions` (`@/components/shared`)
 Placement and order:
 - List page create: `variant="default" class="hidden lg:inline-flex"` in the `AppLayout` `#actions` slot, plus `MobileFab` below `lg`.
 - Other header actions and card actions: `ActionMenu`. Headers show at most 2 buttons on wide screens (`:visible="2"`); cards show the first action (usually Düzenle). The rest go in the "⋯" menu (`common.moreActions`), destructive items last. Below `lg` every action is in "⋯".
+- No permission: leave the action out. Permission but the data blocks it: keep it and set `disabledReason` on the item (tooltip on the button, second line in the menu; `\n` between reasons). Do not print the reason as body text.
 - Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24`; below `lg` each is `flex-1`, in one row, never stacked. `SheetFooter` and `DialogFooter` apply this to their direct `Button` children, so footer buttons carry no sizing classes.
 - Footer buttons have no icons.
 - In a `DetailSheet` footer with several actions, destructive ones come first (far left), then the others, then "Kapat". Sort a generated list with `destructiveFirst` (`@/lib/actions`).

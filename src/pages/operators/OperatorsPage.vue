@@ -86,7 +86,10 @@ function rowMenu(operator: Operator): ActionMenuItem[] {
   const items: ActionMenuItem[] = []
   const mapUrl = operator.gridSquare ? getMapLocatorUrl(operator.gridSquare) : null
   if (mapUrl) items.push({ key: 'map', label: t('map.showOnMap'), icon: MapPin, onSelect: () => window.open(mapUrl, '_blank', 'noopener,noreferrer') })
-  if (authStore.canManageRequestQueues && !(operator.deleteBlockers?.length)) items.push({ key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: () => { operatorToDelete.value = operator } })
+  if (authStore.canManageRequestQueues) {
+    const disabledReason = operator.deleteBlockers?.map((blocker) => t(`operators.deleteBlocked.${blocker}`)).join('\n')
+    items.push({ key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, disabledReason, onSelect: () => { operatorToDelete.value = operator } })
+  }
   return items
 }
 watch(query.params, () => { void fetchOperators() }, { immediate: true })
