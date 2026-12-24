@@ -100,10 +100,14 @@ export function useNavItems() {
     })).filter((group) => group.items.length > 0),
   )
 
+  function isUnder(path: string, base: string) {
+    return path === base || path.startsWith(base + '/')
+  }
+
   /** The section a path belongs to: the item with the longest matching route. */
   function sectionFor(path: string): NavItem | undefined {
     return navItems.value
-      .filter((item) => path === item.route || path.startsWith(item.route + '/'))
+      .filter((item) => isUnder(path, item.route))
       .sort((a, b) => b.route.length - a.route.length)[0]
   }
 
@@ -116,10 +120,14 @@ export function useNavItems() {
     return !(item.restricted && authStore.isGuest)
   }
 
-  /** Active when the current path is the item's route or below it, unless one of its sub-items is active. */
+  /**
+   * Active when the current path is the item's route or below it, unless a sub-item or a more
+   * specific section matches (your inventory lives under `/operators`).
+   */
   function isActive(item: { route: string; children?: NavChild[] }): boolean {
     if (item.children?.some((child) => isActive(child))) return false
-    return route.path === item.route || route.path.startsWith(item.route + '/')
+    if (!isUnder(route.path, item.route)) return false
+    return (sectionFor(route.path)?.route.length ?? 0) <= item.route.length
   }
 
   return { navItems, navGroups, sectionFor, canOpen, isActive }

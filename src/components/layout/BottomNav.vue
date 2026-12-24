@@ -16,16 +16,15 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const menuPanel = useMenuPanel()
-const { canOpen } = useNavItems()
+const { canOpen, isActive } = useNavItems()
 
 const routeItems = computed(() => [
   { icon: Home, label: t('nav.dashboard'), route: '/dashboard' },
   { icon: Map, label: t('nav.map'), route: '/map' },
 ].filter(canOpen))
 
-function isActive(path: string) {
-  if (menuPanel.isOpen.value) return false
-  return route.path === path || route.path.startsWith(path + '/')
+function isCurrent(path: string) {
+  return !menuPanel.isOpen.value && isActive({ route: path })
 }
 
 /** On the current page only the panel closes, which also steps back over its history entry. */
@@ -85,8 +84,8 @@ const labelClass = computed(() => (shrunk.value ? 'sr-only' : 'text-xs mt-0.5'))
         v-for="item in routeItems"
         :key="item.route"
         type="button"
-        :class="itemClass(isActive(item.route))"
-        :aria-current="isActive(item.route) ? 'page' : undefined"
+        :class="itemClass(isCurrent(item.route))"
+        :aria-current="isCurrent(item.route) ? 'page' : undefined"
         @click="goTo(item.route)"
       >
         <component :is="item.icon" class="size-5" aria-hidden="true" />
