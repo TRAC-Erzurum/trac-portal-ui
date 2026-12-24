@@ -28,7 +28,8 @@ import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { toast } from 'vue-sonner'
-import { useConfirm, useFormat } from '@/composables'
+import { useConfirm, useFormat, type PageTab } from '@/composables'
+import { createReusableTemplate, useResizeObserver } from '@vueuse/core'
 import { istanbulDay } from '@/lib/istanbul-day'
 import { translateError } from '@/i18n'
 import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
@@ -40,7 +41,7 @@ import NetHeader from '@/components/nets/NetHeader.vue'
 import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
 import ImportAttendeesSheet from '@/components/nets/ImportAttendeesSheet.vue'
-import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailPageSkeleton, EmptyState, SectionHeader } from '@/components/shared'
+import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailPageSkeleton, EmptyState, PageTabs, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
@@ -129,6 +130,9 @@ interface CertificatePreview {
 }
 
 
+// Shared by the active view and the completed "Katılımcılar" tab.
+const [DefineAttendees, ReuseAttendees] = createReusableTemplate()
+
 const { t } = useI18n()
 const { date, dateTime, time } = useFormat()
 const route = useRoute()
@@ -141,6 +145,8 @@ const attendees = ref<Attendee[]>([])
 const loadState = ref<LoadState>('loading')
 const isLoadingAttendees = ref(false)
 const attendeesFailed = ref(false)
+// Stays false until the first successful response, so no count or total shows as 0 before it.
+const attendeesLoaded = ref(false)
 const canDownloadOthersCertificates = ref(false)
 
 const editingAttendee = ref<Attendee | null>(null)
@@ -348,6 +354,12 @@ function onMapReady(leafletMap: LeafletMap) {
   nextTick(() => updateCluster())
 }
 
+watch(mapRef, (map) => {
+  if (map) return
+  leafletMapInstance.value = null
+  clusterGroupInstance = null
+})
+
 watch(
   () => [attendeePoints.value, leafletMapInstance.value] as const,
   () => updateCluster(),
@@ -436,7 +448,8 @@ const updateLeftStatsHeight = () => {
   leftStatsHeight.value = htmlEl.offsetHeight
 }
 
-let resizeObserver: ResizeObserver | null = null
+// The stats card mounts only while its tab is open.
+useResizeObserver(() => leftStatsRef.value as HTMLElement | null, updateLeftStatsHeight)
 
 watch(
   () => net.value?.certificateTemplate?.id,
@@ -486,13 +499,11 @@ function loadPage() {
   Promise.all([fetchNet(), fetchAttendees()]).then(async () => {
     if (net.value && netStatus.value === 'completed') {
       await fetchComparePrevious()
-      nextTick(() => {
-        updateLeftStatsHeight()
-        if (leftStatsRef.value && typeof ResizeObserver !== 'undefined') {
-          resizeObserver = new ResizeObserver(() => updateLeftStatsHeight())
-          resizeObserver.observe(leftStatsRef.value as any)
-        }
-      })
+    } else if (net.value && route.query.tab !== undefined) {
+      // Only completed nets have tabs.
+      const query = { ...route.query }
+      delete query.tab
+      void router.replace({ query, hash: route.hash })
     }
   })
 }
@@ -502,9 +513,6 @@ onMounted(loadPage)
 onUnmounted(() => {
   shareReportEventSource?.close()
   shareReportEventSource = null
-  if (resizeObserver && leftStatsRef.value) {
-    resizeObserver.disconnect()
-  }
   if (clusterGroupInstance && leafletMapInstance.value) {
     leafletMapInstance.value.removeLayer(clusterGroupInstance)
     clusterGroupInstance = null
@@ -535,6 +543,23 @@ const netDurationFormatted = computed(() => {
   const mins = minutes % 60
   if (hours > 0) return `${hours} ${t('netDetail.durationHours')} ${mins} ${t('netDetail.durationMinutesShort')}`
   return `${mins} ${t('netDetail.durationMinutesShort')}`
+})
+
+const pageTabs = computed<PageTab[]>(() => [
+  { value: 'attendees', label: t('tabs.attendees'), count: attendeesLoaded.value ? attendees.value.length : null },
+  { value: 'map', label: t('tabs.map'), visible: showMapSection.value },
+  { value: 'stats', label: t('tabs.stats') },
+])
+
+const summaryItems = computed(() => {
+  const loaded = attendeesLoaded.value
+  const geo = geographicDistribution.value
+  return [
+    { key: 'attendees', value: loaded ? attendees.value.length : '-' },
+    { key: 'duration', value: netDurationFormatted.value },
+    { key: 'countries', value: loaded ? geo.byCountry.length : '-' },
+    { key: 'cities', value: loaded ? geo.byCity.length : '-' },
+  ]
 })
 
 const canManageNet = computed(() => {
@@ -625,6 +650,7 @@ const fetchAttendees = async () => {
       picture: a.operator?.user?.picture || null,
       operatorId: a.operator?.id
     }))
+    attendeesLoaded.value = true
   } catch {
     attendees.value = []
     attendeesFailed.value = true
@@ -1054,159 +1080,7 @@ const fetchComparePrevious = async () => {
         </template>
       </NetHeader>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch lg:grid-rows-1">
-        <Card as="section" v-if="isCompleted" class="min-w-0">
-          <SectionHeader size="sm" :icon="TrendingUp" :title="t('netDetail.statsTitle')" />
-          <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:items-start">
-            <!-- Sol sütun: toplam katılımcı, süre, trend (desktop) / mobilde aynı sıra alt alta -->
-            <div ref="leftStatsRef" class="flex flex-col gap-3">
-              <div class="p-4 rounded-lg border text-center shrink-0">
-                <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-                  <Users class="size-5 text-muted-foreground" />
-                  {{ attendees.length }}
-                </div>
-                <p class="text-xs text-muted-foreground mt-1">{{ t('netReport.totalAttendees') }}</p>
-              </div>
-              <div class="p-4 rounded-lg border text-center shrink-0">
-                <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-                  <Clock class="size-5 text-muted-foreground" />
-                  {{ netDurationFormatted }}
-                </div>
-                <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.duration') }}</p>
-              </div>
-              <div v-if="comparePrevious !== null && !isLoadingCompare"
-                class="p-4 rounded-lg border text-center shrink-0">
-                <div class="flex items-center justify-center gap-1.5 text-xl font-bold flex-wrap">
-                  <TrendingUp class="size-5 text-muted-foreground shrink-0" />
-                  <span v-if="comparePrevious.deltaAttendeeCount > 0" class="text-success-strong">+{{
-                    comparePrevious.deltaAttendeeCount }}</span>
-                  <span v-else-if="comparePrevious.deltaAttendeeCount < 0" class="text-destructive-strong">{{
-                    comparePrevious.deltaAttendeeCount }}</span>
-                  <span v-else class="text-muted-foreground">0</span>
-                  <span class="text-muted-foreground font-normal">{{ t('netDetail.trendAttendees') }}</span>
-                  <span class="text-muted-foreground">·</span>
-                  <span v-if="comparePrevious.deltaDurationMinutes > 0" class="text-success-strong">+{{
-                    comparePrevious.deltaDurationMinutes }}</span>
-                  <span v-else-if="comparePrevious.deltaDurationMinutes < 0" class="text-destructive-strong">{{
-                    comparePrevious.deltaDurationMinutes }}</span>
-                  <span v-else class="text-muted-foreground">0</span>
-                  <span class="text-muted-foreground font-normal">{{ t('netDetail.durationMinutesShort') }}</span>
-                </div>
-                <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
-              </div>
-              <div v-else-if="isLoadingCompare" class="p-4 rounded-lg border text-center shrink-0">
-                <Skeleton class="h-8 mx-auto w-24" />
-                <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
-              </div>
-            </div>
-            <!-- Sağ sütun: coğrafi dağılım, desktop'ta soldaki üç kutunun yüksekliği ile sınırlı, kendi içinde scroll -->
-            <div class="min-h-0 flex flex-col lg:overflow-hidden"
-              :style="leftStatsHeight ? { '--left-stats-height': leftStatsHeight + 'px' } as Record<string, string> : undefined"
-              :class="leftStatsHeight ? 'sm:max-h-[var(--left-stats-height)] sm:h-[var(--left-stats-height)]' : ''">
-              <div class="p-4 rounded-lg border flex-1 min-h-0 flex flex-col overflow-hidden">
-                <p class="text-xs text-muted-foreground flex items-center gap-2 mb-2 shrink-0">
-                  <MapPin class="size-4" />
-                  {{ t('netDetail.geographicSpread') }}
-                </p>
-                <SegmentedControl
-                  v-model="geographicTab"
-                  :options="[
-                    { value: 'country', label: t('dashboard.stats.countries') },
-                    { value: 'city', label: t('dashboard.stats.cities') },
-                    { value: 'district', label: t('dashboard.stats.districts') },
-                  ]"
-                  :aria-label="t('netDetail.geographicSpread')"
-                  class="mb-2 h-8 shrink-0"
-                />
-                <div class="flex-1 min-h-0 overflow-y-auto space-y-1.5">
-                  <template v-if="geographicTab === 'country'">
-                    <div v-for="(item, i) in geographicDistribution.byCountry" :key="item.label"
-                      class="flex items-center gap-2">
-                      <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex justify-between gap-2">
-                          <span class="font-medium truncate text-sm">{{ item.label }}</span>
-                          <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
-                        </div>
-                        <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
-                          <div class="h-full rounded-full bg-primary/30"
-                            :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <template v-else-if="geographicTab === 'city'">
-                    <div v-for="(item, i) in geographicDistribution.byCity" :key="item.label"
-                      class="flex items-center gap-2">
-                      <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex justify-between gap-2">
-                          <span class="font-medium truncate text-sm">{{ item.label }}</span>
-                          <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
-                        </div>
-                        <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
-                          <div class="h-full rounded-full bg-primary/30"
-                            :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <template v-else>
-                    <div v-for="(item, i) in geographicDistribution.byDistrict" :key="item.label"
-                      class="flex items-center gap-2">
-                      <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
-                      <div class="flex-1 min-w-0">
-                        <div class="flex justify-between gap-2">
-                          <span class="font-medium truncate text-sm">{{ item.label }}</span>
-                          <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
-                        </div>
-                        <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
-                          <div class="h-full rounded-full bg-primary/30"
-                            :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
-                        </div>
-                      </div>
-                    </div>
-                  </template>
-                  <p v-if="(geographicTab === 'country' ? geographicDistribution.byCountry : geographicTab === 'city' ? geographicDistribution.byCity : geographicDistribution.byDistrict).length === 0"
-                    class="text-xs text-muted-foreground py-2">
-                    {{ t('dashboard.noStats') }}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </Card>
-
-        <Card as="section" v-if="showMapSection"
-          class="min-w-0">
-          <SectionHeader size="sm" :icon="MapPin" :title="t('netDetail.participantsMap')" class="mb-2" />
-          <p class="text-xs text-muted-foreground mb-4">
-            {{ t('netDetail.participantsMapDesc') }}
-          </p>
-          <div class="rounded-lg overflow-hidden border flex-1 min-h-70 lg:min-h-0 bg-muted/30">
-            <Skeleton v-if="mapLoading" class="h-full min-h-70 w-full rounded-none" />
-            <EmptyState
-              v-else-if="attendeePoints.length === 0"
-              class="flex h-full min-h-70 items-center justify-center"
-              :message="t('netDetail.mapNoLocations')"
-            />
-            <LMap v-else ref="mapRef" :use-global-leaflet="true" :center="MAP_DEFAULT_CENTER" :zoom="MAP_DEFAULT_ZOOM"
-              class="size-full rounded-lg min-h-70 lg:min-h-0" :options="{ zoomControl: true }"
-              @ready="onMapReady">
-              <LTileLayer :url="tileLayerUrl" :attribution="tileLayerAttribution" />
-            </LMap>
-          </div>
-        </Card>
-      </div>
-
-      <Separator class="my-8" />
-
-      <div v-if="netStatus !== 'pending' && netStatus !== 'cancelled'" class="border-t pt-6">
-        <SectionHeader as="h2" :icon="Users">
-          {{ t('netDetail.attendees') }}
-          <span class="text-muted-foreground font-normal">({{ attendees.length }})</span>
-        </SectionHeader>
-
+      <DefineAttendees>
         <AddAttendeePanel v-if="canManageNet && (netStatus === 'active' || (netStatus === 'completed' && showAddAttendeeForm))" :net-id="(route.params.id as string)"
           :attendees="attendees" :priority-branch-id="net?.branch?.id" :net-date="netDate" @attendee-added="handleAttendeeAdded" />
 
@@ -1222,7 +1096,177 @@ const fetchComparePrevious = async () => {
             <ActionMenu :actions="attendeeActions" :visible="2" />
           </template>
         </AttendeeList>
-      </div>
+      </DefineAttendees>
+
+      <template v-if="isCompleted">
+        <dl class="flex flex-wrap gap-x-7 gap-y-2">
+          <div v-for="item in summaryItems" :key="item.key">
+            <dt class="text-3xs tracking-wide text-muted-foreground uppercase">{{ t(`netDetail.summary.${item.key}`) }}</dt>
+            <dd class="text-xl font-bold tabular-nums">{{ item.value }}</dd>
+          </div>
+        </dl>
+
+        <PageTabs :tabs="pageTabs" default-value="attendees" :ready="attendeesLoaded || attendeesFailed">
+          <template #attendees>
+            <ReuseAttendees />
+          </template>
+          <template #map>
+            <Card as="section" class="min-w-0">
+              <p class="text-xs text-muted-foreground mb-4">
+                {{ t('netDetail.participantsMapDesc') }}
+              </p>
+              <div class="rounded-lg overflow-hidden border h-96 lg:h-128 bg-muted/30">
+                <Skeleton v-if="mapLoading" class="size-full rounded-none" />
+                <EmptyState
+                  v-else-if="attendeePoints.length === 0"
+                  class="flex h-full items-center justify-center"
+                  :message="t('netDetail.mapNoLocations')"
+                />
+                <LMap v-else ref="mapRef" :use-global-leaflet="true" :center="MAP_DEFAULT_CENTER" :zoom="MAP_DEFAULT_ZOOM"
+                  class="size-full rounded-lg" :options="{ zoomControl: true }"
+                  @ready="onMapReady">
+                  <LTileLayer :url="tileLayerUrl" :attribution="tileLayerAttribution" />
+                </LMap>
+              </div>
+            </Card>
+          </template>
+          <template #stats>
+            <Card as="section" class="min-w-0">
+              <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:items-start">
+                <!-- Sol sütun: toplam katılımcı, süre, trend (desktop) / mobilde aynı sıra alt alta -->
+                <div ref="leftStatsRef" class="flex flex-col gap-3">
+                  <div class="p-4 rounded-lg border text-center shrink-0">
+                    <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
+                      <Users class="size-5 text-muted-foreground" />
+                      {{ attendees.length }}
+                    </div>
+                    <p class="text-xs text-muted-foreground mt-1">{{ t('netReport.totalAttendees') }}</p>
+                  </div>
+                  <div class="p-4 rounded-lg border text-center shrink-0">
+                    <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
+                      <Clock class="size-5 text-muted-foreground" />
+                      {{ netDurationFormatted }}
+                    </div>
+                    <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.duration') }}</p>
+                  </div>
+                  <div v-if="comparePrevious !== null && !isLoadingCompare"
+                    class="p-4 rounded-lg border text-center shrink-0">
+                    <div class="flex items-center justify-center gap-1.5 text-xl font-bold flex-wrap">
+                      <TrendingUp class="size-5 text-muted-foreground shrink-0" />
+                      <span v-if="comparePrevious.deltaAttendeeCount > 0" class="text-success-strong">+{{
+                        comparePrevious.deltaAttendeeCount }}</span>
+                      <span v-else-if="comparePrevious.deltaAttendeeCount < 0" class="text-destructive-strong">{{
+                        comparePrevious.deltaAttendeeCount }}</span>
+                      <span v-else class="text-muted-foreground">0</span>
+                      <span class="text-muted-foreground font-normal">{{ t('netDetail.trendAttendees') }}</span>
+                      <span class="text-muted-foreground">·</span>
+                      <span v-if="comparePrevious.deltaDurationMinutes > 0" class="text-success-strong">+{{
+                        comparePrevious.deltaDurationMinutes }}</span>
+                      <span v-else-if="comparePrevious.deltaDurationMinutes < 0" class="text-destructive-strong">{{
+                        comparePrevious.deltaDurationMinutes }}</span>
+                      <span v-else class="text-muted-foreground">0</span>
+                      <span class="text-muted-foreground font-normal">{{ t('netDetail.durationMinutesShort') }}</span>
+                    </div>
+                    <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
+                  </div>
+                  <div v-else-if="isLoadingCompare" class="p-4 rounded-lg border text-center shrink-0">
+                    <Skeleton class="h-8 mx-auto w-24" />
+                    <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
+                  </div>
+                </div>
+                <!-- Sağ sütun: coğrafi dağılım, desktop'ta soldaki üç kutunun yüksekliği ile sınırlı, kendi içinde scroll -->
+                <div class="min-h-0 flex flex-col lg:overflow-hidden"
+                  :style="leftStatsHeight ? { '--left-stats-height': leftStatsHeight + 'px' } as Record<string, string> : undefined"
+                  :class="leftStatsHeight ? 'sm:max-h-[var(--left-stats-height)] sm:h-[var(--left-stats-height)]' : ''">
+                  <div class="p-4 rounded-lg border flex-1 min-h-0 flex flex-col overflow-hidden">
+                    <p class="text-xs text-muted-foreground flex items-center gap-2 mb-2 shrink-0">
+                      <MapPin class="size-4" />
+                      {{ t('netDetail.geographicSpread') }}
+                    </p>
+                    <SegmentedControl
+                      v-model="geographicTab"
+                      :options="[
+                        { value: 'country', label: t('dashboard.stats.countries') },
+                        { value: 'city', label: t('dashboard.stats.cities') },
+                        { value: 'district', label: t('dashboard.stats.districts') },
+                      ]"
+                      :aria-label="t('netDetail.geographicSpread')"
+                      class="mb-2 h-8 shrink-0"
+                    />
+                    <div class="flex-1 min-h-0 overflow-y-auto space-y-1.5">
+                      <template v-if="geographicTab === 'country'">
+                        <div v-for="(item, i) in geographicDistribution.byCountry" :key="item.label"
+                          class="flex items-center gap-2">
+                          <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex justify-between gap-2">
+                              <span class="font-medium truncate text-sm">{{ item.label }}</span>
+                              <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
+                            </div>
+                            <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
+                              <div class="h-full rounded-full bg-primary/30"
+                                :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
+                            </div>
+                          </div>
+                        </div>
+                      </template>
+                      <template v-else-if="geographicTab === 'city'">
+                        <div v-for="(item, i) in geographicDistribution.byCity" :key="item.label"
+                          class="flex items-center gap-2">
+                          <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex justify-between gap-2">
+                              <span class="font-medium truncate text-sm">{{ item.label }}</span>
+                              <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
+                            </div>
+                            <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
+                              <div class="h-full rounded-full bg-primary/30"
+                                :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
+                            </div>
+                          </div>
+                        </div>
+                      </template>
+                      <template v-else>
+                        <div v-for="(item, i) in geographicDistribution.byDistrict" :key="item.label"
+                          class="flex items-center gap-2">
+                          <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
+                          <div class="flex-1 min-w-0">
+                            <div class="flex justify-between gap-2">
+                              <span class="font-medium truncate text-sm">{{ item.label }}</span>
+                              <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
+                            </div>
+                            <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
+                              <div class="h-full rounded-full bg-primary/30"
+                                :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
+                            </div>
+                          </div>
+                        </div>
+                      </template>
+                      <p v-if="(geographicTab === 'country' ? geographicDistribution.byCountry : geographicTab === 'city' ? geographicDistribution.byCity : geographicDistribution.byDistrict).length === 0"
+                        class="text-xs text-muted-foreground py-2">
+                        {{ t('dashboard.noStats') }}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </template>
+        </PageTabs>
+      </template>
+
+      <template v-else>
+        <Separator class="my-8" />
+
+        <div v-if="netStatus === 'active'" class="border-t pt-6">
+          <SectionHeader as="h2" :icon="Users">
+            {{ t('netDetail.attendees') }}
+            <span class="text-muted-foreground font-normal">({{ attendees.length }})</span>
+          </SectionHeader>
+
+          <ReuseAttendees />
+        </div>
+      </template>
     </div>
 
     <EditAttendeeSheet v-if="editingAttendee" :open="isEditSheetOpen" :attendee="editingAttendee"
