@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Radio, Share2 } from 'lucide-vue-next'
 import { EmptyState, ListRowSkeleton } from '@/components/shared'
@@ -10,29 +10,19 @@ import { useFormat } from '@/composables'
 import { useReportShare } from '@/composables/useReportShare'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
-import type { InactiveMember, LastNet, NetSummary } from '@/types/dashboard'
+import type { LastNet, NetSummary } from '@/types/dashboard'
 import DashboardWidget from './widgets/DashboardWidget.vue'
 import { useBlockData } from './useBlockData'
 
 const { t } = useI18n()
 const { longDay, number } = useFormat()
 const authStore = useAuthStore()
-const inactiveCount = ref(0)
 
 const { data, loading, failed, load } = useBlockData(async () => {
-  inactiveCount.value = 0
   const net = await api.get<LastNet | null>('/dashboard/last-net')
   // An empty body comes back as `{}`.
   if (!net?.netId) return null
   const summary = await api.get<NetSummary>(`/net/${net.netId}/summary`)
-  if (authStore.canLeadBranch(net.branchId)) {
-    try {
-      const members = await api.get<InactiveMember[]>(`/branches/${net.branchId}/inactive-members`)
-      inactiveCount.value = members.length
-    } catch {
-      // The inactive member line is an addition for leaders; the block stands without it.
-    }
-  }
   return { net, summary }
 })
 if (authStore.isVolunteer) void load()
@@ -136,13 +126,6 @@ const { isSharing, shareDialogOpen, shareUrl, shareQrDataUrl, openShareFlow } = 
           </ul>
           <p class="text-xs text-muted-foreground">{{ t('home.last.chart', { n: bars.length }) }}</p>
         </div>
-
-        <p v-if="inactiveCount" class="text-sm">
-          {{ t('home.last.inactive', { n: inactiveCount }) }}
-          <Button as-child variant="link" size="sm">
-            <RouterLink :to="`/branches/${net.branchId}?tab=community`">{{ t('home.last.viewMembers') }}</RouterLink>
-          </Button>
-        </p>
 
         <Button v-if="net.canManage" variant="outline" size="sm" :disabled="isSharing" @click="openShareFlow">
           <Share2 class="size-4" />

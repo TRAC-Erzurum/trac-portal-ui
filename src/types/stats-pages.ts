@@ -58,10 +58,3 @@ export interface CommunityStats {
   top: { rank: number; operatorId: string; callSign: string; count: number }[]
   me: { rank: number; callSign: string; count: number } | null
 }
-
-export interface InactiveMember {
-  operatorId: string
-  callSign: string
-  fullName: string | null
-  lastParticipation: string | null
-}
