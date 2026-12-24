@@ -790,6 +790,11 @@
       "language": "Language",
       "langTr": "TR",
       "langEn": "EN"
+    },
+    "p4": {
+      "pin": "Pin {name}",
+      "theme": "Theme",
+      "language": "Language"
     }
   },
   "logbook": {

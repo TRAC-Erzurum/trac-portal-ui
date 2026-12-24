@@ -790,6 +790,11 @@
       "language": "Dil",
       "langTr": "TR",
       "langEn": "EN"
+    },
+    "p4": {
+      "pin": "{name}: sabitle",
+      "theme": "Tema",
+      "language": "Dil"
     }
   },
   "logbook": {

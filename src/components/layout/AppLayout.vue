@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { IconButton } from '@/components/shared'
-import { computed, onMounted, provide, ref } from 'vue'
+import { computed, onMounted, provide, ref, useSlots, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ClipboardList } from 'lucide-vue-next'
+import { useIntersectionObserver, useLocalStorage, useMediaQuery } from '@vueuse/core'
+import { ChevronLeft, ClipboardList, PanelLeft, PanelLeftClose } from 'lucide-vue-next'
 import AppFooter from './AppFooter.vue'
 import Breadcrumb from './Breadcrumb.vue'
 import BottomNav from './BottomNav.vue'
+import CommandPalette from './CommandPalette.vue'
 import MobileMenuPanel from './MobileMenuPanel.vue'
 import PendingApprovalBanner from './PendingApprovalBanner.vue'
 import Sidebar from './Sidebar.vue'
-import UserMenu from './UserMenu.vue'
 import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { api } from '@/lib/api'
@@ -20,9 +21,23 @@ const props = defineProps<{
   title?: string
   /** Current-page label in the breadcrumb (detail routes only). */
   breadcrumbLabel?: string
+  /**
+   * The page fills the canvas (map): no content padding, footer, large title or compact bar,
+   * and the `<h1>` is for screen readers only.
+   */
+  fullBleed?: boolean
 }>()
 
-const sidebarCollapsed = ref(false)
+defineSlots<{
+  default?: () => unknown
+  /** Replaces the text of the `<h1>` (status, badges). */
+  title?: () => unknown
+  /** Page-level actions, beside the title. Not rendered with `fullBleed`. */
+  actions?: () => unknown
+}>()
+
+const slots = useSlots()
+const sidebarCollapsed = useLocalStorage('trac-sidebar-collapsed', false)
 const logoLoaded = ref(false)
 const authStore = useAuthStore()
 const showPendingBanner = computed(() => authStore.isGuest && authStore.hasOperator)
@@ -37,6 +52,23 @@ const pageTitle = computed(
 
 const showRequestsButton = computed(
   () => authStore.canManageRequestQueues && pendingRequestsCount.value > 0
+)
+
+/** Matches the Tailwind `lg` breakpoint, where navigation switches. */
+const isWide = useMediaQuery('(min-width: 64rem)')
+const isDetail = computed(() => Boolean(route.meta.parent))
+
+/** Narrow list pages: the compact bar appears once the large title scrolls out. */
+const mainRef = useTemplateRef<HTMLElement>('mainRef')
+const titleRef = useTemplateRef<HTMLElement>('titleRef')
+const titleVisible = ref(true)
+useIntersectionObserver(
+  titleRef,
+  (entries) => {
+    const latest = entries[entries.length - 1]
+    if (latest) titleVisible.value = latest.isIntersecting
+  },
+  { root: mainRef }
 )
 
 /** Parent route of a detail page (D37), the fallback target of the narrow-screen back button. */
@@ -80,69 +112,135 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col bg-background relative overflow-hidden">
-    <img v-show="logoLoaded" src="/logo-s.svg" alt="" aria-hidden="true" @load="logoLoaded = true"
-      @error="logoLoaded = false"
-      class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vh] h-[80vh] object-contain opacity-[0.03] pointer-events-none select-none" />
-
+  <div class="h-dvh flex flex-col bg-background lg:bg-sidebar relative overflow-hidden">
     <Sidebar v-model:collapsed="sidebarCollapsed" />
 
     <div :class="[
-      'relative flex flex-col flex-1 min-h-0 transition-all duration-300',
+      'relative flex flex-col flex-1 min-h-0 transition-all duration-300 motion-reduce:transition-none lg:py-2 lg:pr-2',
       sidebarCollapsed ? 'lg:ml-16' : 'lg:ml-64'
     ]">
-      <PendingApprovalBanner v-if="showPendingBanner" />
-      <header
-        :class="[
-          'fixed top-0 right-0 z-20 flex items-center justify-between gap-4 px-6 bg-background border-b h-14.25 lg:h-16.25',
-          sidebarCollapsed ? 'left-0 lg:left-16' : 'left-0 lg:left-64'
-        ]"
-        style="line-height: 1"
-      >
-        <div class="flex items-center gap-3 min-w-0 flex-1">
-          <IconButton
-            v-if="parentRoute"
-            :label="t('common.back')"
-            size="icon-sm"
-            class="lg:hidden"
-            @click="goBack"
+      <!-- Canvas: the whole screen below `lg`, an inset box from `lg` up. -->
+      <div class="relative flex flex-col flex-1 min-h-0 overflow-hidden bg-background lg:border lg:rounded-lg">
+        <img v-show="logoLoaded" src="/logo-s.svg" alt="" aria-hidden="true" @load="logoLoaded = true"
+          @error="logoLoaded = false"
+          class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vh] h-[80vh] object-contain opacity-[0.03] pointer-events-none select-none" />
+
+        <main id="app-main" ref="mainRef" class="relative flex flex-col flex-1 min-h-0 overflow-y-auto">
+          <div class="sticky top-0 z-20 hidden lg:flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3">
+            <IconButton
+              :label="sidebarCollapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
+              @click="sidebarCollapsed = !sidebarCollapsed"
+            >
+              <PanelLeft v-if="sidebarCollapsed" class="size-4" />
+              <PanelLeftClose v-else class="size-4" />
+            </IconButton>
+            <Breadcrumb :current-label="breadcrumbLabel" class="flex-1" />
+            <Button v-if="showRequestsButton" variant="outline" size="sm"
+              class="ml-auto shrink-0 border-warning/50 bg-warning/5 hover:bg-warning/10 text-warning-strong gap-1.5"
+              @click="goToRequests">
+              <ClipboardList class="size-4" />
+              <span>{{ t('admin.pendingRequests') }}</span>
+              <span class="tabular-nums">({{ pendingRequestsCount }})</span>
+            </Button>
+          </div>
+
+          <PendingApprovalBanner v-if="showPendingBanner && isWide" class="shrink-0" />
+
+          <div
+            :class="[
+              'relative flex flex-col grow',
+              fullBleed
+                ? 'min-h-0'
+                : [
+                    'shrink-0 px-6 lg:px-8 lg:pt-5 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] lg:pb-0',
+                    isDetail
+                      ? 'pt-[calc(4rem+env(safe-area-inset-top,0px))]'
+                      : 'pt-[calc(1.25rem+env(safe-area-inset-top,0px))]'
+                  ]
+            ]"
           >
-            <ArrowLeft class="size-4" />
-          </IconButton>
-          <div class="min-w-0 flex-1">
-            <h1 class="text-lg font-bold truncate lg:text-3xl">
+            <h1 v-if="fullBleed" class="sr-only">
               <slot name="title">{{ pageTitle }}</slot>
             </h1>
+
+            <!-- One header for both widths, so the slots render once. Narrow detail pages turn it into the compact bar. -->
+            <header
+              v-else
+              :class="[
+                'shrink-0 lg:mb-4',
+                isDetail
+                  ? 'max-lg:fixed max-lg:inset-x-0 max-lg:top-0 max-lg:z-20 max-lg:pt-[env(safe-area-inset-top,0px)]'
+                  : 'mb-4',
+                isDetail && !isWide && 'trac-glass rounded-none border-x-0 border-t-0'
+              ]"
+            >
+              <div
+                :class="[
+                  'flex lg:flex-row lg:flex-wrap lg:items-center lg:gap-3',
+                  isDetail ? 'h-12 items-center gap-2 px-2 lg:h-auto lg:px-0' : 'flex-col gap-3'
+                ]"
+              >
+                <IconButton
+                  v-if="isDetail && parentRoute"
+                  :label="t('common.back')"
+                  class="size-11 shrink-0 rounded-full lg:hidden"
+                  @click="goBack"
+                >
+                  <ChevronLeft class="size-5" />
+                </IconButton>
+                <h1
+                  ref="titleRef"
+                  :class="[
+                    'min-w-0 lg:flex-1 lg:basis-60 lg:text-3xl lg:font-bold lg:break-words',
+                    isDetail
+                      ? 'flex-1 truncate text-center text-base font-semibold lg:text-left lg:whitespace-normal'
+                      : 'text-3xl font-bold break-words'
+                  ]"
+                >
+                  <slot name="title">{{ pageTitle }}</slot>
+                </h1>
+                <div
+                  v-if="slots.actions"
+                  :class="['flex flex-wrap items-center gap-2 lg:ml-auto lg:justify-end', isDetail && 'min-w-11 shrink-0 justify-end']"
+                >
+                  <slot name="actions" />
+                </div>
+                <span v-else-if="isDetail" class="size-11 shrink-0 lg:hidden" aria-hidden="true" />
+              </div>
+            </header>
+
+            <PendingApprovalBanner
+              v-if="showPendingBanner && !isWide"
+              :class="['shrink-0', fullBleed ? 'm-3' : 'mb-4']"
+            />
+
+            <div :class="['grow', fullBleed && 'relative min-h-0']">
+              <slot />
+            </div>
+
+            <AppFooter v-if="!fullBleed" hide-toggles class="mt-6 pt-4 pb-1 flex-shrink-0" />
           </div>
-        </div>
-        <div class="hidden lg:flex items-center gap-2 flex-shrink-0">
-          <Button v-if="showRequestsButton" variant="outline" size="sm"
-            class="border-warning/50 bg-warning/5 hover:bg-warning/10 text-warning-strong gap-1.5"
-            @click="goToRequests">
-            <ClipboardList class="size-4" />
-            <span>{{ t('admin.pendingRequests') }}</span>
-            <span class="tabular-nums">({{ pendingRequestsCount }})</span>
-          </Button>
-          <UserMenu />
-        </div>
-      </header>
+        </main>
+      </div>
+    </div>
 
-      <main
-        class="relative flex flex-col flex-1 min-h-0 overflow-y-auto pt-14.25 lg:pt-16.25 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:pb-0"
-      >
-        <div class="px-6 lg:px-8 pt-5 flex-1 flex flex-col min-h-0">
-          <Breadcrumb :current-label="breadcrumbLabel" class="mb-4 flex-shrink-0" />
-
-          <div class="flex-1 min-h-0">
-            <slot />
-          </div>
-
-          <AppFooter class="mt-6 pt-4 pb-1 flex-shrink-0" />
-        </div>
-      </main>
+    <!-- Compact bar of pages with a large title. -->
+    <div
+      v-if="!isDetail && !fullBleed"
+      :class="[
+        'lg:hidden fixed inset-x-0 top-0 z-20 trac-glass rounded-none border-x-0 border-t-0 pt-[env(safe-area-inset-top,0px)]',
+        'transition-opacity duration-150 motion-reduce:transition-none',
+        titleVisible ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      ]"
+      aria-hidden="true"
+    >
+      <div class="flex h-12 items-center justify-center px-4">
+        <p class="truncate text-base font-semibold">{{ pageTitle }}</p>
+      </div>
     </div>
 
     <MobileMenuPanel :pending-requests-count="pendingRequestsCount" />
     <BottomNav :menu-badge="showRequestsButton" />
+    <CommandPalette />
   </div>
 </template>
