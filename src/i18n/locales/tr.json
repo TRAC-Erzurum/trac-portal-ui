@@ -2236,6 +2236,10 @@
     "p6": {
       "altitude": "Rakım"
     },
+    "p9": {
+      "changeRole": "Rolü değiştir",
+      "activeNets": "{count} aktif"
+    },
     "p7": {
       "users": "kullanıcı",
       "feedback": "geri bildirim",

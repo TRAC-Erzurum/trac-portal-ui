@@ -2236,6 +2236,10 @@
     "p6": {
       "altitude": "Altitude"
     },
+    "p9": {
+      "changeRole": "Change role",
+      "activeNets": "{count} active"
+    },
     "p7": {
       "users": "users",
       "feedback": "feedback",
