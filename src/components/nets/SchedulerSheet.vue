@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { destructiveFirst } from '@/lib/actions'
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CalendarRange } from 'lucide-vue-next'
@@ -121,12 +122,11 @@ function run(action: ActionMenuItem) {
 
     <template #footer>
       <Button
-        v-for="action in actions"
+        v-for="action in destructiveFirst(actions)"
         :key="action.key"
         :variant="action.destructive ? 'destructive' : 'outline'"
         @click="run(action)"
       >
-        <component :is="action.icon" v-if="action.icon" class="size-4" />
         {{ action.label }}
       </Button>
     </template>

@@ -450,8 +450,7 @@
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
-    "description": "Aradığınız sayfa mevcut değil.",
-    "backHome": "Ana sayfaya dön"
+    "description": "Aradığınız sayfa mevcut değil."
   },
   "dashboard": {
     "nets": "Çevrimler",
@@ -792,8 +791,7 @@
       "langEn": "EN"
     },
     "p5": {
-      "searchTitle": "Komut paleti",
-      "close": "Kapat"
+      "searchTitle": "Komut paleti"
     },
     "p4": {
       "pin": "{name}: sabitle",
@@ -994,7 +992,6 @@
     "certificateRequired": "En az bir sertifika seçeneğini açın.",
     "rankCountRange": "1 ile 10 arasında olmalı.",
     "thresholdMin": "En az 1 olmalı.",
-    "createButton": "Oluştur",
     "durationDaysHours": "{days} g {hours} sa",
     "durationHoursMinutes": "{hours} sa {minutes} dk",
     "durationMinutes": "{minutes} dk",
@@ -1089,7 +1086,6 @@
     "nameTemplate": "Çevrim adı şablonu",
     "namePreview": "Önizleme",
     "createSuccess": "Çevrim başarıyla oluşturuldu",
-    "create": "Oluştur",
     "netName": "Çevrim adı",
     "netNamePlaceholder": "Çevrim adını girin",
     "operator": "Operatör",
@@ -2049,7 +2045,6 @@
       "active": "Etkin",
       "inactive": "Devre dışı",
       "createdAt": "Oluşturulma",
-      "create": "Oluştur",
       "creating": "Oluşturuluyor...",
       "created": "Uygulama oluşturuldu",
       "rotateSecret": "Parolayı yenile",

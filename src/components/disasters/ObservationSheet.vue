@@ -284,7 +284,7 @@ const voteClass = 'aria-pressed:border-primary aria-pressed:text-primary'
     </template>
 
     <template v-if="canAddInformation" #footer>
-      <Button type="button" @click="emit('addInformation')">{{ t('disaster.addInformation') }}</Button>
+      <Button type="button" variant="outline" @click="emit('addInformation')">{{ t('disaster.addInformation') }}</Button>
     </template>
   </DetailSheet>
 

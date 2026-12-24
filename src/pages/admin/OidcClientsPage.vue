@@ -248,7 +248,6 @@ onMounted(fetchClients)
       size="sm"
       :title="t('oidc.clients.add')"
       :description="t('oidc.clients.description')"
-      :submit-label="t('oidc.clients.create')"
       :submitting="isCreating"
       novalidate
       @submit="createClient"
@@ -308,7 +307,7 @@ onMounted(fetchClients)
           </div>
         </div>
         <DialogFooter>
-          <Button variant="default" @click="revealed = null">{{ t('oidc.clients.copiedClose') }}</Button>
+          <Button variant="outline" @click="revealed = null">{{ t('oidc.clients.copiedClose') }}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

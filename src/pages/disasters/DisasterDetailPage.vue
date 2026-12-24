@@ -359,7 +359,7 @@ onMounted(loadAll)
     :breadcrumb-label="disaster?.name"
   >
     <template #actions>
-      <ActionMenu v-if="disaster && isDisasterAdmin" :actions="headerActions" :visible="2" />
+      <ActionMenu v-if="disaster && isDisasterAdmin" :actions="headerActions" :visible="2" size="default" />
     </template>
 
     <div v-if="loadState === 'loading'" class="space-y-4">

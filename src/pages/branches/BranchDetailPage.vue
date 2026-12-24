@@ -1100,7 +1100,7 @@ onMounted(loadPage)
     :breadcrumb-label="branch?.name"
   >
     <template #actions>
-      <ActionMenu v-if="branch && headerActions.length" :actions="headerActions" :visible="2" />
+      <ActionMenu v-if="branch && headerActions.length" :actions="headerActions" :visible="2" size="default" />
     </template>
 
     <div v-if="loadState === 'loading'" class="space-y-6">
@@ -1463,11 +1463,9 @@ onMounted(loadPage)
     >
       <template #footer>
         <Button variant="destructive" @click="deleteFromActions">
-          <Trash2 class="size-4" />
           {{ t('common.delete') }}
         </Button>
-        <Button @click="editFromActions">
-          <Edit class="size-4" />
+        <Button variant="outline" @click="editFromActions">
           {{ t('common.edit') }}
         </Button>
       </template>

@@ -305,8 +305,8 @@ function statusLabel(item: PublicationHistoryItem): string {
       <section v-if="hasTarget" class="space-y-3">
         <SectionHeader size="sm" :title="t('publishing.history.title')" class="mb-0">
           <template #actions>
-            <Button type="button" variant="outline" size="sm" :disabled="!canSend || isSyncing" @click="syncAll">
-              <RefreshCw class="size-4" :class="{ 'animate-spin': isSyncing }" />
+            <Button type="button" variant="outline" size="sm" :disabled="!canSend" :loading="isSyncing" @click="syncAll">
+              <RefreshCw class="size-4" />
               {{ t('publishing.history.syncAll') }}
             </Button>
           </template>
@@ -347,7 +347,7 @@ function statusLabel(item: PublicationHistoryItem): string {
                 type="button"
                 variant="outline"
                 size="sm"
-                :disabled="!canSend || retryingId === item.id"
+                :disabled="!canSend" :loading="retryingId === item.id"
                 @click="retryOne(item)"
               >
                 <RotateCcw class="size-4" />

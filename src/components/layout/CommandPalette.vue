@@ -177,8 +177,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
             autocomplete="off"
             @keydown="onSearchKeydown"
           />
-          <Button variant="ghost" size="sm" class="lg:hidden" @click="palette.close()">
-            {{ t('nav.p5.close') }}
+          <Button variant="outline" size="sm" class="lg:hidden" @click="palette.close()">
+            {{ t('common.close') }}
           </Button>
           <kbd class="hidden rounded border bg-muted px-1.5 py-0.5 text-xs text-muted-foreground lg:inline">{{ shortcut }}</kbd>
         </div>

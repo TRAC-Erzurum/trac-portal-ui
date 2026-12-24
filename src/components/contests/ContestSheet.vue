@@ -437,7 +437,6 @@ const submit = async () => {
     :description="t('contests.formDescription')"
     novalidate
     :submitting="isLoading"
-    :submit-label="isEdit ? t('common.save') : t('contests.createButton')"
     @update:open="emit('update:open', $event)"
     @submit="submit"
   >

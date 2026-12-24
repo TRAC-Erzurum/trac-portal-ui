@@ -223,7 +223,6 @@ async function handleImport() {
       <Button
         type="button"
         variant="outline"
-        class="gap-2"
         :disabled="isImporting"
             :loading="isParsing"
         @click="fileInput?.click()"

@@ -327,7 +327,7 @@ const downloadAllCertificates = async () => {
             </template>
             <template #actions>
               <IconButton :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = item"><Maximize2 class="size-4" /></IconButton>
-              <IconButton :label="t('contests.download')" :disabled="downloadingAttendeeId === item.attendeeId" @click="downloadCertificate(item, { successMessage: t('certificates.downloadSuccess') })"><Download class="size-4" /></IconButton>
+              <IconButton :label="t('contests.download')" :loading="downloadingAttendeeId === item.attendeeId" @click="downloadCertificate(item, { successMessage: t('certificates.downloadSuccess') })"><Download class="size-4" /></IconButton>
             </template>
           </ListRow>
         </div>

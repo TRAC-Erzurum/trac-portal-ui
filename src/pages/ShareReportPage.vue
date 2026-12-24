@@ -210,7 +210,7 @@ onMounted(async () => {
         <Button
           variant="outline"
           size="lg"
-          class="gap-2 bg-background"
+          class="bg-background"
           @click="shareBlob"
         >
           <Share2 class="size-4" />
@@ -219,7 +219,7 @@ onMounted(async () => {
         <Button
           variant="outline"
           size="lg"
-          class="gap-2 bg-background"
+          class="bg-background"
           @click="downloadBlob"
         >
           <Download class="size-4" />

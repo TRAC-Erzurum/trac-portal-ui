@@ -177,11 +177,11 @@ const shortcut = computed(() => ({ key: 'status', value: 'UNCONFIRMED', current:
       <!-- Empty -->
       <EmptyState v-else-if="items.length === 0" :icon="BookOpen" :message="t('logbook.empty')">
         <template #action>
-          <Button variant="outline" @click="openCreate">
+          <Button variant="outline" size="sm" @click="openCreate">
             <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
-          <Button variant="outline" @click="showImportSheet = true">
+          <Button variant="outline" size="sm" @click="showImportSheet = true">
             <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
           </Button>

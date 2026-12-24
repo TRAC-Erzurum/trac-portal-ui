@@ -212,7 +212,7 @@ async function submit() {
               <span class="min-w-0 truncate">{{ f.name }}</span>
               <Button
                 type="button"
-                variant="outline"
+                variant="destructive"
                 size="sm"
                 class="shrink-0"
                 @click="removeAttachment(i)"

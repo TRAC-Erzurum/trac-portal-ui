@@ -226,7 +226,7 @@ onMounted(() => fetchContest())
 <template>
   <AppLayout :title="contest?.name ?? t('nav.contests')" :breadcrumb-label="contest?.name ?? undefined">
     <template #actions>
-      <ActionMenu v-if="contest && headerActions.length" :actions="headerActions" :visible="2" />
+      <ActionMenu v-if="contest && headerActions.length" :actions="headerActions" :visible="2" size="default" />
     </template>
 
     <div class="space-y-6">

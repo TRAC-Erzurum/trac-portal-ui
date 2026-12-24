@@ -151,7 +151,7 @@ watch(() => props.operatorId, () => load())
         <IconButton v-if="previews[award.id]" :label="t('certificates.previewFull')" @click="viewerAward = award">
           <Maximize2 class="size-4" />
         </IconButton>
-        <IconButton v-if="award.canDownload" :label="t('contests.download')" :disabled="downloadingId === award.id" @click="download(award)">
+        <IconButton v-if="award.canDownload" :label="t('contests.download')" :loading="downloadingId === award.id" @click="download(award)">
           <Download class="size-4" />
         </IconButton>
         <!-- Below lg there is no row menu and, without a preview, no viewer either. -->

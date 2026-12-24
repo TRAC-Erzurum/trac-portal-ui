@@ -629,8 +629,7 @@ onUnmounted(() => {
         <Button
           variant="outline"
           @click="submitOnClick"
-          :disabled="!selectedEntry.callSign || isSubmitting"
-          class="gap-2"
+          :disabled="!selectedEntry.callSign" :loading="isSubmitting"
         >
           <Plus class="size-4" />
           {{ t('netDetail.addAttendee') }}

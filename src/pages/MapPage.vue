@@ -1088,7 +1088,7 @@ watch(selectedLatLng, (latlng) => {
                     <Share2 class="size-3.5" aria-hidden="true" />
                   </IconButton>
                 </div>
-                <IconButton :label="t('common.close')" variant="destructive" size="icon-xs" @click="clearSelection">
+                <IconButton :label="t('common.close')" size="icon-xs" @click="clearSelection">
                   <X class="size-3.5" aria-hidden="true" />
                 </IconButton>
               </div>
@@ -1138,7 +1138,7 @@ watch(selectedLatLng, (latlng) => {
                     <Share2 class="size-3.5" aria-hidden="true" />
                   </IconButton>
                 </div>
-                <IconButton :label="t('common.close')" variant="destructive" size="icon-xs" @click="clearSelection">
+                <IconButton :label="t('common.close')" size="icon-xs" @click="clearSelection">
                   <X class="size-3.5" aria-hidden="true" />
                 </IconButton>
               </div>

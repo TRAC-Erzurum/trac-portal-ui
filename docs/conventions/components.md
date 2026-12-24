@@ -105,7 +105,10 @@ There is no `secondary` variant. Sizes: `sm`, `default`, `lg`, and `icon-xs` (`s
 - the `ConfirmDialog` confirm (`destructive-solid` when `destructive`);
 - a list page's create button (`hidden lg:inline-flex`) and its `MobileFab`;
 - the auth page submits and the OIDC consent "allow" button;
-- the guest "Giriş yap" button.
+- the guest "Giriş yap" button in a header or menu (other sign-in links in page content stay `outline`);
+- the submit of a filter control ("Uygula", "N sonucu göster").
+
+Every other text button is `outline`, including the button of an informational dialog, the "Düzenle" of a detail sheet and a `DetailSheet` footer action. The one exception to "`ghost` is icon-only" is the text "Temizle" inside `ListToolbar`/`ToolbarFilter`, and menu rows in the mobile menu.
 
 Rules:
 - `loading` prop: shows a spinner (it replaces a leading icon), keeps the label, disables the button and sets `aria-busy`. Do not swap the label to "…ing"/"Yükleniyor" text. `FormSheet` (`submitting`), `ConfirmDialog` (`loading`) and `LoadMoreButton` pass it.
@@ -113,6 +116,11 @@ Rules:
 - Icon-only buttons use `IconButton` (ghost, or `variant="destructive"`), with a `label`. It sets `aria-label` and shows a tooltip. Do not put `title` on buttons.
 - Toggles use `SegmentedControl` (or `aria-pressed`/`aria-checked` styling with `aria-*:` variants), never a selected state through a conditional class.
 - A raw `<button>` is allowed only for: clickable card or list-row roots, selection tiles (`role="radio"` inside a `role="radiogroup"`), image thumbnails, carousel dots and file drop zones. Everything else uses `Button` or `IconButton`.
+- Size: page header buttons (including header `ActionMenu`s, `size="default"`) use the default size. Section, card, row, empty-state and in-form buttons use `sm`. Footer and auth buttons use the default size (`ApproveRejectActions` keeps its own `sm`). Compact map overlays may stay smaller.
+- Icons: a leading `size-4` icon says what the action is (`Plus` for add, `Download`, `Upload`). A trailing `ChevronRight`/`ArrowRight` means "go to". Footer buttons have none.
+- "Add one more row" inside a form section, when it spans the width, is `variant="outline" class="w-full border-dashed"`.
+- Wording comes from i18n: "Kaydet" `common.save`, "İptal" `common.cancel`, "Kapat" `common.close`, "Sil" `common.delete`. Do not add page-specific copies. Create and edit sheets both submit with "Kaydet"; pass `submitLabel` only when submitting does something else (send a request, import, approve).
+- Removing or deleting something is `destructive`. Closing or clearing a selection is not.
 - No `w-full sm:w-auto` on buttons. Do not override a button's colors, borders or radius from feature code; pick a variant.
 
 Approve and reject a request with `ApproveRejectActions` (`@/components/shared`), never with two hand-built buttons:
@@ -126,8 +134,9 @@ Placement and order:
 - List page create: `variant="default" class="hidden lg:inline-flex"` in the `AppLayout` `#actions` slot, plus `MobileFab` below `lg`.
 - Other header actions and card actions: `ActionMenu`. Headers show at most 2 buttons on wide screens (`:visible="2"`); cards show the first action (usually Düzenle). The rest go in the "⋯" menu (`common.moreActions`), destructive items last. Below `lg` every action is in "⋯".
 - Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24`; below `lg` each is `flex-1`, in one row, never stacked. `SheetFooter` and `DialogFooter` apply this to their direct `Button` children, so footer buttons carry no sizing classes.
-- Footer buttons have no icons.
-- No sheet footer contains a delete button. In an edit sheet, delete lives in the "⋯" menu in the sheet header, or in a "Tehlikeli bölge" row at the bottom of the sheet body (a `destructive` button with one line of explanation). Never in the footer.
+- Footer buttons have no icons (`ApproveRejectActions` is the exception).
+- In a `DetailSheet` footer with several actions, destructive ones come first (far left), then the others, then "Kapat". Sort a generated list with `destructiveFirst` (`@/lib/actions`).
+- No `FormSheet` (create or edit) footer contains a delete button; only a `DetailSheet` footer that stands in for a row menu may. In an edit sheet, delete lives in the "⋯" menu in the sheet header, or in a "Tehlikeli bölge" row at the bottom of the sheet body (a `destructive` button with one line of explanation). Never in the footer.
 - An informational dialog has a single `outline` "Kapat" button.
 
 ## Sheets

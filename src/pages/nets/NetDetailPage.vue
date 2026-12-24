@@ -1023,7 +1023,7 @@ const fetchComparePrevious = async () => {
 <template>
   <AppLayout :title="net?.name ?? t('nav.nets')" :breadcrumb-label="net?.name ?? '...'">
     <template #actions>
-      <ActionMenu v-if="net && netHeader" :actions="netHeader.headerActions" :visible="2" />
+      <ActionMenu v-if="net && netHeader" :actions="netHeader.headerActions" :visible="2" size="default" />
     </template>
 
     <DetailPageSkeleton v-if="loadState === 'loading'" />

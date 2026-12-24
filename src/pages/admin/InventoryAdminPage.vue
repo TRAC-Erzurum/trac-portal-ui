@@ -134,7 +134,7 @@ onMounted(() => {
 <template>
   <AppLayout :title="t('inventory.inventoryManagement')">
     <template #actions>
-      <Button variant="outline" size="sm" @click="isCreateCategorySheetOpen = true">
+      <Button variant="outline" @click="isCreateCategorySheetOpen = true">
         <Plus class="size-4" />
         {{ t('inventory.createCategory') }}
       </Button>
