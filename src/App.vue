@@ -29,7 +29,10 @@ const toastOffset = { bottom: 'calc(6rem + env(safe-area-inset-bottom, 0px))' }
 
 <template>
   <TooltipProvider>
-    <router-view />
+    <!-- One profile to another reloads the page. -->
+    <router-view v-slot="{ Component, route }">
+      <component :is="Component" :key="route.name === 'profile' ? String(route.params.id) : undefined" />
+    </router-view>
     <FeedbackSheet v-if="isAuthenticated" />
     <CookieConsent />
     <ConfirmDialogHost />

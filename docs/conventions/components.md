@@ -258,7 +258,7 @@ Tabs split one page into sections. They use the underline style with counts, bui
 
 **Tabs or `SegmentedControl`**
 - Sections of a page are `PageTabs`. Never `SegmentedControl`, a toolbar filter or a row of buttons.
-- `SegmentedControl` is for one mode or view of one panel, widget or field. Its remaining uses are: the statistics widgets (`PersonalStatsModule`, `CommunityModule`, `GeographyWidget`, `ParticipationWidget`, `PersonalLastNetsWidget`), `FeedbackMarkdownField` (write/preview), `CommChannelFormFields` (repeater mode), `ContestSheet`, `UserMenu` and the net statistics geography switch. Do not add a new use for page sections.
+- `SegmentedControl` is for one mode or view of one panel, widget or field. Its remaining uses are: the profile map layer switch (`MapCard`), `FeedbackMarkdownField` (write/preview), `CommChannelFormFields` (repeater mode), `ContestSheet`, `UserMenu` and the net statistics geography switch. Do not add a new use for page sections.
 - A panel that is not a page, such as the map sidebar's Ara/Ölçüm switch, may use `ui/tabs` directly. It has no URL key and no count.
 
 **`PageTabs`** (`@/components/shared/PageTabs.vue`; URL state from `usePageTab` in `@/composables/usePageTab.ts`)
@@ -296,7 +296,7 @@ Tabs split one page into sections. They use the underline style with counts, bui
 **Limits**
 - Tabs are never nested.
 - Status filters on a list stay in the toolbar (`ListToolbar`). A status tab needs an owner decision.
-- Dashboard and statistics pages have no tabs.
+- The dashboard has no tabs.
 
 ## Cards
 
@@ -336,6 +336,11 @@ Root element:
 - Do not wrap page sections in `Card`. `Card` is for repeated list items only. Dashboard grid items (`StatCard`, `DashboardWidget`) are repeated items and use `Card`.
 - Avoid `text-center` for content blocks; `EmptyState` is the one exception.
 - Full-width page content. No `max-w-*` on feature pages; auth pages are the exception.
+
+## Progress and participation
+
+- `ProgressBar` (`components/shared/ProgressBar.vue`): progress toward a whole-number target such as an award threshold. One segment per unit, a continuous bar above 30. Pass `value`, `max` and an accessible `label`. Do not draw an inline bar.
+- `ParticipationCalendar` (`components/shared/ParticipationCalendar.vue`): the 12-month çevrim participation grid on the operator card.
 
 ## Confirmations and feedback
 

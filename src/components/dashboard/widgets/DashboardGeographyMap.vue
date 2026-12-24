@@ -27,6 +27,18 @@ const props = defineProps<{
   mode: GeographyCountMode
   // Optional manual override: normalized/regular city name -> CSS color.
   cityColors?: Record<string, string>
+  /** Province with a highlighted outline. */
+  selected?: string | null
+  /** Own-point marker. */
+  point?: { lat: number; lng: number } | null
+  /** Tooltip line for a province; default "participants: n". */
+  countText?: (count: number) => string
+  hideLegend?: boolean
+}>()
+
+const emit = defineEmits<{
+  /** A province with data was clicked or tapped. */
+  select: [province: string]
 }>()
 
 const { t } = useI18n()
@@ -44,6 +56,7 @@ let provinceLayerStatus: LayerStatus = 'idle'
 
 let provinceLayerPromise: Promise<void> | null = null
 let resizeHandler: (() => void) | null = null
+let pointMarker: L.CircleMarker | null = null
 
 function normalizeKey(v: string): string {
   return String(v ?? '')
@@ -131,10 +144,11 @@ function provinceFeatureStyle(feature: { properties?: Record<string, unknown> | 
   const province = canonicalProvinceKey(provinceName)
   const count = provinceCountByName.value.get(province) ?? 0
   const override = cityOverrideColor(provinceName)
+  const isSelected = !!props.selected && canonicalProvinceKey(props.selected) === province
   return {
     ...(override ? { fillColor: override, fillOpacity: 0.86 } : shadeStyle(count, maxProvince.value)),
-    color: mapColors.value.border,
-    weight: 0.8,
+    color: isSelected ? tokenColor('foreground') : mapColors.value.border,
+    weight: isSelected ? 2.5 : 0.8,
   }
 }
 
@@ -144,7 +158,7 @@ function bindTooltipWithCount(
   count: number,
 ) {
   layer.bindTooltip(
-    `<div class="compact-popup-body"><p class="compact-popup-title">${label}</p><p class="compact-popup-value">${countLabel.value}: ${count}</p></div>`,
+    `<div class="compact-popup-body"><p class="compact-popup-title">${label}</p><p class="compact-popup-value">${props.countText?.(count) ?? `${countLabel.value}: ${count}`}</p></div>`,
     {
       className: 'compact-popup',
       sticky: false,
@@ -166,7 +180,34 @@ function restyleProvinceLayer() {
     const name = rawName
     const cnt = provinceCountByName.value.get(canonicalProvinceKey(rawName)) ?? 0
     bindTooltipWithCount(ly, name, cnt)
+    // The outline of the selected province must not be covered by its neighbours.
+    if (props.selected && canonicalProvinceKey(props.selected) === canonicalProvinceKey(rawName)) {
+      ;(ly as L.Path).bringToFront()
+    }
   })
+}
+
+function selectProvince(rawName: string) {
+  const key = canonicalProvinceKey(rawName)
+  const city = props.data?.cities.find((c) => canonicalProvinceKey(c.city) === key)
+  if (city) emit('select', city.city)
+}
+
+/** Own-point dot: `background` fill with a `foreground` ring, so it contrasts on every fill. */
+function syncPointMarker() {
+  const map = mapInstance.value
+  pointMarker?.remove()
+  pointMarker = null
+  if (!map || !props.point) return
+  pointMarker = L.circleMarker([props.point.lat, props.point.lng], {
+    radius: 5,
+    color: tokenColor('foreground'),
+    weight: 2,
+    fillColor: tokenColor('background'),
+    fillOpacity: 1,
+    interactive: false,
+  })
+  map.addLayer(pointMarker)
 }
 
 function fitTurkeyToViewport() {
@@ -200,6 +241,9 @@ async function ensureProvinceLayer() {
     const gj = (await res.json()) as object
     provinceLayer = L.geoJSON(gj as never, {
       style: (f) => provinceFeatureStyle(f as { properties?: Record<string, unknown> | null }),
+      onEachFeature: (f, ly) => {
+        ly.on('click', () => selectProvince(String(f.properties?.NAME_1 ?? '')))
+      },
     })
     restyleProvinceLayer()
     provinceLayerStatus = 'ready'
@@ -228,6 +272,7 @@ function onMapReady(leafletMap: LeafletMap) {
       if (provinceLayer && !map.hasLayer(provinceLayer)) map.addLayer(provinceLayer)
 
       fitTurkeyToViewport()
+      syncPointMarker()
     } finally {
       loading.value = false
       map.invalidateSize()
@@ -248,11 +293,13 @@ function onMapReady(leafletMap: LeafletMap) {
 }
 
 watch(
-  [provinceCountByName, mapColors, () => props.mode, () => props.cityColors],
+  [provinceCountByName, mapColors, () => props.mode, () => props.cityColors, () => props.selected],
   () => {
     restyleProvinceLayer()
   },
 )
+
+watch([() => props.point?.lat, () => props.point?.lng, mapColors], syncPointMarker)
 
 onUnmounted(() => {
   const map = mapInstance.value
@@ -263,6 +310,7 @@ onUnmounted(() => {
     resizeHandler = null
   }
 
+  pointMarker = null
   provinceLayer = null
   provinceLayerStatus = 'idle'
   provinceLayerPromise = null
@@ -308,9 +356,9 @@ onUnmounted(() => {
       />
     </LMap>
 
-    <div class="pointer-events-none absolute right-1.5 bottom-1.5 sm:right-2 sm:bottom-2 z-[1] rounded-md border bg-background/90 px-1.5 py-1 sm:px-2 sm:py-1.5 text-4xs sm:text-3xs text-foreground/85">
+    <div v-if="!hideLegend" class="pointer-events-none absolute right-1.5 bottom-1.5 sm:right-2 sm:bottom-2 z-[1] rounded-md border bg-background/90 px-1.5 py-1 sm:px-2 sm:py-1.5 text-4xs sm:text-3xs text-foreground/85">
       <p class="font-medium mb-1">{{ t('dashboard.densityLegend') }}</p>
-      <div class="h-2 w-24 sm:h-2.5 sm:w-28 rounded-sm bg-[linear-gradient(90deg,#d6e4f5_0%,#2b5ca1_100%)]" />
+      <div class="h-2 w-24 sm:h-2.5 sm:w-28 rounded-sm bg-linear-to-r from-primary/20 to-primary/80" />
       <div class="mt-1 flex items-center justify-between text-3xs text-muted-foreground">
         <span>{{ t('dashboard.densityLow') }}</span>
         <span>{{ t('dashboard.densityHigh') }}</span>

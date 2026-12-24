@@ -5,15 +5,12 @@ import { useI18n } from 'vue-i18n'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import {
   Award,
-  Clock,
   FileSpreadsheet,
   FileUp,
   Image,
-  MapPin,
   Plus,
   Printer,
   Share2,
-  TrendingUp,
   Users,
 } from 'lucide-vue-next'
 import L from 'leaflet'
@@ -29,7 +26,7 @@ import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 import { toast } from 'vue-sonner'
 import { useConfirm, useFormat, type PageTab } from '@/composables'
-import { createReusableTemplate, useResizeObserver } from '@vueuse/core'
+import { createReusableTemplate } from '@vueuse/core'
 import { istanbulDay } from '@/lib/istanbul-day'
 import { translateError } from '@/i18n'
 import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
@@ -42,7 +39,10 @@ import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
 import ImportAttendeesSheet from '@/components/nets/ImportAttendeesSheet.vue'
 import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailPageSkeleton, EmptyState, PageTabs, SectionHeader } from '@/components/shared'
-import SegmentedControl from '@/components/shared/SegmentedControl.vue'
+import NetSummaryCard from '@/components/nets/NetSummaryCard.vue'
+import NetStatsTab from '@/components/nets/NetStatsTab.vue'
+import type { DistrictGroup } from '@/components/nets/NetSummaryMap.vue'
+import type { NetSummary } from '@/types/stats-pages'
 import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
 import { useReportShare } from '@/composables/useReportShare'
@@ -109,6 +109,7 @@ interface Net {
     id: string
     name: string
     isHeadquarters?: boolean
+    city?: string
   }
   branchCallSign?: {
     id: string
@@ -176,9 +177,14 @@ interface AttendeePoint {
   attendee: Attendee
   lat: number
   lng: number
+  /** city|district|country, and the geocoded point before the marker offset. */
+  key: string
+  base: { lat: number; lng: number }
 }
 const attendeePoints = ref<AttendeePoint[]>([])
 const mapLoading = ref(false)
+/** Geocoding finished without a single point: there is no map to show. */
+const geocodeEmpty = ref(false)
 
 const tileLayerUrl = computed(() => {
   const isDark = themeStore.effectiveTheme === 'dark'
@@ -231,6 +237,7 @@ async function buildAttendeePoints() {
     return
   }
   mapLoading.value = true
+  geocodeEmpty.value = false
   attendeePoints.value = []
   try {
     const keyToCoords = new Map<string, { lat: number; lng: number }>()
@@ -261,6 +268,8 @@ async function buildAttendeePoints() {
       const col = idx % 4
       out.push({
         attendee: a,
+        key: k,
+        base: coords,
         lat: coords.lat + (row - 1.5) * offset,
         lng: coords.lng + (col - 1.5) * offset
       })
@@ -270,15 +279,16 @@ async function buildAttendeePoints() {
     attendeePoints.value = []
     console.warn('[NetDetail] Harita noktaları alınamadı (geocode/API hatası):', err)
   } finally {
+    geocodeEmpty.value = attendeePoints.value.length === 0
     mapLoading.value = false
   }
 }
 
 function getPopupContent(a: Attendee): string {
-  const qth = [a.district, a.city, a.country].filter(Boolean).join(', ') || '—'
+  const qth = [a.district, a.city, a.country].filter(Boolean).join(', ')
   const r = a.readability
-  const s = a.signalStrength
-  const signal = (r != null || s != null) ? `${r ?? '-'}/${s ?? '-'}` : '—'
+  const sig = a.signalStrength
+  const signal = [r, sig].filter((v) => v != null).join('/')
   const popupQth = String(t('netDetail.popupQth'))
   const popupSignal = String(t('netDetail.popupSignal'))
   const profileLabel = String(t('operators.profile'))
@@ -286,29 +296,29 @@ function getPopupContent(a: Attendee): string {
   return `
     <div class="min-w-[12rem] rounded-md border bg-background py-2 px-3 text-left">
       <div class="font-semibold text-sm">${escapeHtml(a.callSign)}</div>
-      <div class="text-xs mt-1.5"><span class="text-muted-foreground">${escapeHtml(popupQth)}:</span> ${escapeHtml(qth)}</div>
-      <div class="text-xs"><span class="text-muted-foreground">${escapeHtml(popupSignal)}:</span> ${escapeHtml(signal)}</div>
+      ${qth ? `<div class="text-xs mt-1.5"><span class="text-muted-foreground">${escapeHtml(popupQth)}:</span> ${escapeHtml(qth)}</div>` : ''}
+      ${signal ? `<div class="text-xs"><span class="text-muted-foreground">${escapeHtml(popupSignal)}:</span> ${escapeHtml(signal)}</div>` : ''}
       ${profileHref ? `<a href="${escapeHtml(profileHref)}" class="text-xs mt-1.5 inline-block text-primary hover:underline focus:underline">${escapeHtml(profileLabel)}</a>` : ''}
     </div>
   `
 }
 
-function createAttendeeMarkerIcon(callSign: string): L.DivIcon {
+function createAttendeeMarkerIcon(callSign: string, mine: boolean): L.DivIcon {
+  const tone = mine ? 'bg-primary text-primary-foreground border-background' : 'bg-card text-foreground border-primary/60'
   return L.divIcon({
     className: 'net-detail-attendee-marker',
-    html: `<span class="flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-md bg-primary/90 text-primary-foreground text-xs font-medium border border-background/80">${escapeHtml(callSign)}</span>`,
+    html: `<span class="flex items-center justify-center min-w-[2rem] h-6 px-1.5 rounded-md text-xs font-medium border ${tone}">${escapeHtml(callSign)}</span>`,
     iconSize: [80, 24],
     iconAnchor: [40, 12]
   })
 }
 
-/** Orana göre cluster rengi (dashboard ile aynı): en yüksek oran turuncu, orta sarı, düşük yeşil */
-function clusterSizeClassByRatio(count: number, total: number): string {
-  const max = Math.max(total, 1)
-  const ratio = count / max
-  if (ratio <= 0.33) return 'marker-cluster-small'
-  if (ratio <= 0.66) return 'marker-cluster-medium'
-  return 'marker-cluster-large'
+/** One primary scale: the larger the share of attendees, the stronger the cluster. */
+function clusterToneByRatio(count: number, total: number): string {
+  const ratio = count / Math.max(total, 1)
+  if (ratio <= 0.33) return 'bg-primary/70'
+  if (ratio <= 0.66) return 'bg-primary/85'
+  return 'bg-primary'
 }
 
 function updateCluster() {
@@ -326,10 +336,9 @@ function updateCluster() {
     maxClusterRadius: 60,
     iconCreateFunction(cluster: { getChildCount: () => number }) {
       const count = cluster.getChildCount()
-      const sizeClass = clusterSizeClassByRatio(count, totalMarkers)
       return L.divIcon({
-        className: `marker-cluster ${sizeClass}`,
-        html: `<div><span>${count}</span></div>`,
+        className: 'net-detail-cluster',
+        html: `<span class="flex size-10 items-center justify-center rounded-full border-2 border-background text-sm font-semibold text-primary-foreground ${clusterToneByRatio(count, totalMarkers)}">${count}</span>`,
         iconSize: [40, 40],
         iconAnchor: [20, 20],
       })
@@ -337,7 +346,7 @@ function updateCluster() {
   })
   for (const { attendee, lat, lng } of attendeePoints.value) {
     const marker = L.marker([lat, lng], {
-      icon: createAttendeeMarkerIcon(attendee.callSign)
+      icon: createAttendeeMarkerIcon(attendee.callSign, attendee.id === myAttendee.value?.id)
     })
     marker.bindPopup(getPopupContent(attendee), { className: 'net-detail-popup' })
     group.addLayer(marker)
@@ -410,8 +419,6 @@ const geographicDistribution = computed(() => {
   }
 })
 
-const geographicTab = ref<'country' | 'city' | 'district'>('city')
-
 const attendeeActions = computed<ActionMenuItem[]>(() => {
   const actions: ActionMenuItem[] = []
   const status = netStatus.value
@@ -438,18 +445,6 @@ const attendeeActions = computed<ActionMenuItem[]>(() => {
   }
   return actions
 })
-const leftStatsRef = ref<Element | null>(null)
-const leftStatsHeight = ref<number>(0)
-
-const updateLeftStatsHeight = () => {
-  if (!leftStatsRef.value) return
-  const htmlEl = leftStatsRef.value as HTMLElement
-  leftStatsHeight.value = htmlEl.offsetHeight
-}
-
-// The stats card mounts only while its tab is open.
-useResizeObserver(() => leftStatsRef.value as HTMLElement | null, updateLeftStatsHeight)
-
 watch(
   () => net.value?.certificateTemplate?.id,
   (id) => {
@@ -461,10 +456,8 @@ watch(
 
 function loadPage() {
   loadState.value = 'loading'
-  Promise.all([fetchNet(), fetchAttendees()]).then(async () => {
-    if (net.value && netStatus.value === 'completed') {
-      await fetchComparePrevious()
-    } else if (net.value && route.query.tab !== undefined) {
+  Promise.all([fetchNet(), fetchAttendees()]).then(() => {
+    if (net.value && netStatus.value !== 'completed' && route.query.tab !== undefined) {
       // Only completed nets have tabs.
       const query = { ...route.query }
       delete query.tab
@@ -482,48 +475,24 @@ onUnmounted(() => {
   }
 })
 
-const maxGeoCount = computed(() => {
-  const d = geographicDistribution.value
-  const list =
-    geographicTab.value === 'country'
-      ? d.byCountry
-      : geographicTab.value === 'city'
-        ? d.byCity
-        : d.byDistrict
-  return list.length ? Math.max(...list.map((x) => x.count)) : 1
+/** Stored total, else end minus start; `null` when neither is above 0. */
+const durationMinutes = computed(() => {
+  const n = net.value
+  if (!n?.startedAt || !n.endedAt) return null
+  const minutes = (n.totalDurationMinutes ?? 0) > 0
+    ? n.totalDurationMinutes!
+    : Math.round((new Date(n.endedAt).getTime() - new Date(n.startedAt).getTime()) / 60000)
+  return minutes > 0 ? minutes : null
 })
 
-const netDurationFormatted = computed(() => {
-  const n = net.value
-  if (!n) return '-'
-  const total = n.totalDurationMinutes ?? 0
-  const isActive = n.startedAt != null && n.endedAt == null
-  const minutes = isActive && n.startedAt
-    ? total + Math.round((Date.now() - new Date(n.startedAt).getTime()) / 60000)
-    : total
-  if (minutes <= 0) return '-'
-  const hours = Math.floor(minutes / 60)
-  const mins = minutes % 60
-  if (hours > 0) return `${hours} ${t('netDetail.durationHours')} ${mins} ${t('netDetail.durationMinutesShort')}`
-  return `${mins} ${t('netDetail.durationMinutesShort')}`
-})
+/** The map tab and the summary map need at least one geocoded attendee. */
+const showMapTab = computed(() => showMapSection.value && !geocodeEmpty.value)
 
 const pageTabs = computed<PageTab[]>(() => [
   { value: 'attendees', label: t('tabs.attendees'), count: attendeesLoaded.value ? attendees.value.length : null },
-  { value: 'map', label: t('tabs.map'), visible: showMapSection.value },
+  { value: 'map', label: t('tabs.map'), visible: showMapTab.value },
   { value: 'stats', label: t('tabs.stats') },
 ])
-
-const summaryItems = computed(() => {
-  const loaded = attendeesLoaded.value
-  const geo = geographicDistribution.value
-  return [
-    { key: 'attendees', value: loaded ? attendees.value.length : '-' },
-    { key: 'duration', value: netDurationFormatted.value },
-    { key: 'countries', value: loaded ? geo.byCountry.length : '-' },
-    { key: 'cities', value: loaded ? geo.byCity.length : '-' },
-  ]
-})
 
 const canManageNet = computed(() => {
   if (!net.value) return false
@@ -562,6 +531,53 @@ const showDownloadMyCertificate = computed(
     netStatus.value === 'completed' &&
     !!myAttendee.value
 )
+
+const summary = ref<NetSummary | null>(null)
+const summaryFailed = ref(false)
+
+const fetchSummary = async () => {
+  const id = net.value?.id
+  if (!id) return
+  summaryFailed.value = false
+  try {
+    const data = await api.get<NetSummary>(`/net/${id}/summary`)
+    if (net.value?.id === id) summary.value = data
+  } catch {
+    summary.value = null
+    summaryFailed.value = true
+  }
+}
+
+// Refetched when anything the summary is computed from changes.
+watch(
+  () => {
+    if (!isCompleted.value || (!attendeesLoaded.value && !attendeesFailed.value)) return null
+    return [
+      net.value?.id,
+      net.value?.endedAt,
+      net.value?.totalDurationMinutes,
+      ...attendees.value.map((a) => `${a.id}:${a.readability}:${a.signalStrength}`),
+    ].join('|')
+  },
+  (key) => {
+    if (key) void fetchSummary()
+  },
+)
+
+const districtGroups = computed<DistrictGroup[]>(() => {
+  if (!showMapSection.value) return []
+  const mineId = myAttendee.value?.id
+  const groups = new Map<string, DistrictGroup>()
+  for (const point of attendeePoints.value) {
+    const { attendee, base, key } = point
+    const group = groups.get(key)
+      ?? { label: attendee.district?.trim() || attendee.city?.trim() || '', ...base, count: 0, mine: false }
+    group.count += 1
+    if (attendee.id === mineId) group.mine = true
+    groups.set(key, group)
+  }
+  return [...groups.values()]
+})
 
 const fetchNet = async () => {
   try {
@@ -640,7 +656,6 @@ const endNet = async () => {
   try {
     await api.patch(`/net/${route.params.id}/end`)
     await fetchNet()
-    await fetchComparePrevious()
     toast.success(t('netDetail.netEnded'))
   } catch (error) {
     toast.error(translateError((error as ApiError).message))
@@ -936,17 +951,6 @@ const exportToPdf = async () => {
   }
 }
 
-interface NetComparePrevious {
-  previousAttendeeCount: number
-  previousDurationMinutes: number
-  deltaAttendeeCount: number
-  deltaDurationMinutes: number
-  previousEndedAt: string
-}
-
-const comparePrevious = ref<NetComparePrevious | null>(null)
-const isLoadingCompare = ref(false)
-
 const showDeleteNetDialog = ref(false)
 const isDeletingNet = ref(false)
 
@@ -966,20 +970,6 @@ const confirmDeleteNet = async () => {
   }
 }
 
-const fetchComparePrevious = async () => {
-  if (!net.value?.id || !isCompleted.value) return
-  try {
-    isLoadingCompare.value = true
-    const data = await api.get<NetComparePrevious | null>(
-      `/insights/net/${net.value.id}/compare-previous`
-    )
-    comparePrevious.value = data ?? null
-  } catch {
-    comparePrevious.value = null
-  } finally {
-    isLoadingCompare.value = false
-  }
-}
 </script>
 
 <template>
@@ -1025,7 +1015,7 @@ const fetchComparePrevious = async () => {
         <AttendeeList v-else :attendees="attendees" :is-loading="isLoadingAttendees" :can-manage="canManageNet"
           :show-certificate-download="!!(net?.certificateTemplate && netStatus === 'completed')"
           :can-download-others-certificates="canDownloadOthersCertificates"
-          :current-user-operator-id="auth.user?.operator?.id" @edit="openEditAttendee" @delete="deleteAttendee"
+          :current-user-operator-id="auth.user?.operator?.id" :highlight-own="isCompleted" @edit="openEditAttendee" @delete="deleteAttendee"
           @download-certificate="downloadCertificate"
         >
           <template #actions>
@@ -1035,12 +1025,22 @@ const fetchComparePrevious = async () => {
       </DefineAttendees>
 
       <template v-if="isCompleted">
-        <dl class="flex flex-wrap gap-x-7 gap-y-2">
-          <div v-for="item in summaryItems" :key="item.key">
-            <dt class="text-3xs tracking-wide text-muted-foreground uppercase">{{ t(`netDetail.summary.${item.key}`) }}</dt>
-            <dd class="text-xl font-bold tabular-nums">{{ item.value }}</dd>
-          </div>
-        </dl>
+        <NetSummaryCard
+          :summary="summary"
+          :failed="summaryFailed"
+          :my-operator-id="auth.user?.operator?.id ?? null"
+          :show-certificate="showDownloadMyCertificate"
+          :can-share="canManageNet"
+          :is-sharing="isSharing || isExporting"
+          :map-groups="districtGroups"
+          :tile-url="tileLayerUrl"
+          :tile-attribution="tileLayerAttribution"
+          :branch-city="net.branch?.city"
+          :attendee-cities="attendeesWithCity.map((a) => a.city!)"
+          @certificate="myAttendee && downloadCertificate(myAttendee)"
+          @share="openShareFlow"
+          @retry="fetchSummary"
+        />
 
         <PageTabs :tabs="pageTabs" default-value="attendees" :ready="attendeesLoaded || attendeesFailed">
           <template #attendees>
@@ -1048,16 +1048,12 @@ const fetchComparePrevious = async () => {
           </template>
           <template #map>
             <Card as="section" class="min-w-0">
-              <p class="text-xs text-muted-foreground mb-4">
+              <SectionHeader as="h2" :title="t('stats.net.mapTitle')" class="mb-0" />
+              <p class="text-xs text-muted-foreground">
                 {{ t('netDetail.participantsMapDesc') }}
               </p>
-              <div class="rounded-lg overflow-hidden border h-96 lg:h-128 bg-muted/30">
+              <div class="relative isolate z-0 rounded-lg overflow-hidden border h-80 lg:h-128 bg-muted/30">
                 <Skeleton v-if="mapLoading" class="size-full rounded-none" />
-                <EmptyState
-                  v-else-if="attendeePoints.length === 0"
-                  class="flex h-full items-center justify-center"
-                  :message="t('netDetail.mapNoLocations')"
-                />
                 <LMap v-else ref="mapRef" :use-global-leaflet="true" :center="MAP_DEFAULT_CENTER" :zoom="MAP_DEFAULT_ZOOM"
                   class="size-full rounded-lg" :options="{ zoomControl: true }"
                   @ready="onMapReady">
@@ -1067,126 +1063,12 @@ const fetchComparePrevious = async () => {
             </Card>
           </template>
           <template #stats>
-            <Card as="section" class="min-w-0">
-              <div class="grid grid-cols-1 sm:grid-cols-[auto_1fr] gap-4 sm:items-start">
-                <!-- Sol sütun: toplam katılımcı, süre, trend (desktop) / mobilde aynı sıra alt alta -->
-                <div ref="leftStatsRef" class="flex flex-col gap-3">
-                  <div class="p-4 rounded-lg border text-center shrink-0">
-                    <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-                      <Users class="size-5 text-muted-foreground" />
-                      {{ attendees.length }}
-                    </div>
-                    <p class="text-xs text-muted-foreground mt-1">{{ t('netReport.totalAttendees') }}</p>
-                  </div>
-                  <div class="p-4 rounded-lg border text-center shrink-0">
-                    <div class="flex items-center justify-center gap-1.5 text-2xl font-bold">
-                      <Clock class="size-5 text-muted-foreground" />
-                      {{ netDurationFormatted }}
-                    </div>
-                    <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.duration') }}</p>
-                  </div>
-                  <div v-if="comparePrevious !== null && !isLoadingCompare"
-                    class="p-4 rounded-lg border text-center shrink-0">
-                    <div class="flex items-center justify-center gap-1.5 text-xl font-bold flex-wrap">
-                      <TrendingUp class="size-5 text-muted-foreground shrink-0" />
-                      <span v-if="comparePrevious.deltaAttendeeCount > 0" class="text-success-strong">+{{
-                        comparePrevious.deltaAttendeeCount }}</span>
-                      <span v-else-if="comparePrevious.deltaAttendeeCount < 0" class="text-destructive-strong">{{
-                        comparePrevious.deltaAttendeeCount }}</span>
-                      <span v-else class="text-muted-foreground">0</span>
-                      <span class="text-muted-foreground font-normal">{{ t('netDetail.trendAttendees') }}</span>
-                      <span class="text-muted-foreground">·</span>
-                      <span v-if="comparePrevious.deltaDurationMinutes > 0" class="text-success-strong">+{{
-                        comparePrevious.deltaDurationMinutes }}</span>
-                      <span v-else-if="comparePrevious.deltaDurationMinutes < 0" class="text-destructive-strong">{{
-                        comparePrevious.deltaDurationMinutes }}</span>
-                      <span v-else class="text-muted-foreground">0</span>
-                      <span class="text-muted-foreground font-normal">{{ t('netDetail.durationMinutesShort') }}</span>
-                    </div>
-                    <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
-                  </div>
-                  <div v-else-if="isLoadingCompare" class="p-4 rounded-lg border text-center shrink-0">
-                    <Skeleton class="h-8 mx-auto w-24" />
-                    <p class="text-xs text-muted-foreground mt-1">{{ t('netDetail.trendVsPrevious') }}</p>
-                  </div>
-                </div>
-                <!-- Sağ sütun: coğrafi dağılım, desktop'ta soldaki üç kutunun yüksekliği ile sınırlı, kendi içinde scroll -->
-                <div class="min-h-0 flex flex-col lg:overflow-hidden"
-                  :style="leftStatsHeight ? { '--left-stats-height': leftStatsHeight + 'px' } as Record<string, string> : undefined"
-                  :class="leftStatsHeight ? 'sm:max-h-[var(--left-stats-height)] sm:h-[var(--left-stats-height)]' : ''">
-                  <div class="p-4 rounded-lg border flex-1 min-h-0 flex flex-col overflow-hidden">
-                    <p class="text-xs text-muted-foreground flex items-center gap-2 mb-2 shrink-0">
-                      <MapPin class="size-4" />
-                      {{ t('netDetail.geographicSpread') }}
-                    </p>
-                    <SegmentedControl
-                      v-model="geographicTab"
-                      :options="[
-                        { value: 'country', label: t('dashboard.stats.countries') },
-                        { value: 'city', label: t('dashboard.stats.cities') },
-                        { value: 'district', label: t('dashboard.stats.districts') },
-                      ]"
-                      :aria-label="t('netDetail.geographicSpread')"
-                      class="mb-2 h-8 shrink-0"
-                    />
-                    <div class="flex-1 min-h-0 overflow-y-auto space-y-1.5">
-                      <template v-if="geographicTab === 'country'">
-                        <div v-for="(item, i) in geographicDistribution.byCountry" :key="item.label"
-                          class="flex items-center gap-2">
-                          <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
-                          <div class="flex-1 min-w-0">
-                            <div class="flex justify-between gap-2">
-                              <span class="font-medium truncate text-sm">{{ item.label }}</span>
-                              <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
-                            </div>
-                            <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
-                              <div class="h-full rounded-full bg-primary/30"
-                                :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
-                            </div>
-                          </div>
-                        </div>
-                      </template>
-                      <template v-else-if="geographicTab === 'city'">
-                        <div v-for="(item, i) in geographicDistribution.byCity" :key="item.label"
-                          class="flex items-center gap-2">
-                          <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
-                          <div class="flex-1 min-w-0">
-                            <div class="flex justify-between gap-2">
-                              <span class="font-medium truncate text-sm">{{ item.label }}</span>
-                              <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
-                            </div>
-                            <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
-                              <div class="h-full rounded-full bg-primary/30"
-                                :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
-                            </div>
-                          </div>
-                        </div>
-                      </template>
-                      <template v-else>
-                        <div v-for="(item, i) in geographicDistribution.byDistrict" :key="item.label"
-                          class="flex items-center gap-2">
-                          <span class="text-xs text-muted-foreground w-5">{{ i + 1 }}.</span>
-                          <div class="flex-1 min-w-0">
-                            <div class="flex justify-between gap-2">
-                              <span class="font-medium truncate text-sm">{{ item.label }}</span>
-                              <span class="text-xs text-muted-foreground shrink-0">{{ item.count }}</span>
-                            </div>
-                            <div class="h-1 rounded-full bg-muted mt-0.5 overflow-hidden">
-                              <div class="h-full rounded-full bg-primary/30"
-                                :style="{ width: `${(item.count / maxGeoCount) * 100}%` }" />
-                            </div>
-                          </div>
-                        </div>
-                      </template>
-                      <p v-if="(geographicTab === 'country' ? geographicDistribution.byCountry : geographicTab === 'city' ? geographicDistribution.byCity : geographicDistribution.byDistrict).length === 0"
-                        class="text-xs text-muted-foreground py-2">
-                        {{ t('dashboard.noStats') }}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </Card>
+            <NetStatsTab
+              :attendee-count="attendeesLoaded ? attendees.length : null"
+              :duration-minutes="durationMinutes"
+              :distribution="geographicDistribution"
+              :summary="summary"
+            />
           </template>
         </PageTabs>
       </template>

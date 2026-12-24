@@ -16,6 +16,7 @@ import { useAuthStore } from '@/stores/auth'
 import LogbookEntrySheet from '@/components/logbook/LogbookEntrySheet.vue'
 import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
 import LogbookRow from '@/components/logbook/LogbookRow.vue'
+import LogbookStrip from '@/components/logbook/LogbookStrip.vue'
 import LogbookDetailSheet from '@/components/logbook/LogbookDetailSheet.vue'
 import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/types/logbook'
 
@@ -42,6 +43,13 @@ const showImportSheet = ref(false)
 const editingEntry = ref<LogbookItem | null>(null)
 const deletingEntry = ref<LogbookItem | null>(null)
 const isDeleting = ref(false)
+const summaryVersion = ref(0)
+
+/** After an entry is saved, deleted or imported: the list and the summary strip. */
+async function handleChanged() {
+  summaryVersion.value += 1
+  await fetchLogbook(true)
+}
 
 const hasMore = computed(() => items.value.length < total.value)
 const toolbarFilters = computed(() => [
@@ -150,7 +158,7 @@ async function handleDelete() {
     await api.delete(`/logbook/${item.id}`)
     toast.success(t('logbook.deleted'))
     deletingEntry.value = null
-    await fetchLogbook(true)
+    await handleChanged()
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
   } finally {
@@ -175,6 +183,8 @@ const shortcut = computed(() => ({ key: 'status', value: 'UNCONFIRMED', current:
     </template>
 
     <div class="space-y-4">
+      <LogbookStrip :status="query.state.status" :version="summaryVersion" @add="openCreate" @update:status="query.set({ status: $event })" />
+
       <ListToolbar v-model:search="query.state.search" :search-placeholder="t('list.search.callSign')" :filters="toolbarFilters" :total="total" :entity="t('logbook.nameEntity')" @change="query.set" />
 
       <ListCountLine :shown="items.length" :total="total" :entity="t('logbook.nameEntity')" :loading="isLoading" :shortcut="shortcut" :sort="query.state.sort" :sort-options="sortOptions" @change="query.set" />
@@ -226,9 +236,9 @@ const shortcut = computed(() => ({ key: 'status', value: 'UNCONFIRMED', current:
       @confirm="handleDelete"
     />
 
-    <LogbookEntrySheet v-model:open="showEntrySheet" :entry="editingEntry" @saved="fetchLogbook(true)" />
+    <LogbookEntrySheet v-model:open="showEntrySheet" :entry="editingEntry" @saved="handleChanged" />
     <LogbookDetailSheet :open="detailItem !== null" :item="detailItem" :date-time="(value) => dateTime(value, { utc: true })" :status-label="(status) => t(statusLabelKey(status))" @update:open="(open) => !open && (detailItem = null)" @edit="(item) => { detailItem = null; openEdit(item) }" @delete="(item) => { detailItem = null; deletingEntry = item }" />
-    <ImportAdifSheet v-model:open="showImportSheet" @imported="fetchLogbook(true)" />
+    <ImportAdifSheet v-model:open="showImportSheet" @imported="handleChanged" />
 
     <MobileFab :label="t('logbook.addEntry')" @click="openCreate" />
   </AppLayout>

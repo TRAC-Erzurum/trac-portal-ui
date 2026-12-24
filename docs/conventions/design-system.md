@@ -103,10 +103,11 @@ Badge usage:
 `better-tailwindcss/no-restricted-classes` is an error for raw palette classes and `text-[10px]` / `text-[11px]`. The message names the replacement.
 
 Classes that disable the rule, each with an inline `eslint-disable` comment and its reason:
-- Medal colors (gold, silver, bronze) in `CommunityModule.vue`: no token keeps the three apart.
+- None at present.
 
 Literal colors that are allowed. They are CSS or hex values, so the rule does not report them:
 - The landing page's own fixed palette: `src/components/landing/landing.css`. It ignores the light/dark theme, and its `--lp-*` variables are used only under `.lp-root`.
+- The auth pages' field map: the contour and sand colors in the `<style>` block of `src/components/layout/AuthBackground.vue` (root issue #195, D192). The drawing is decorative and sits behind an opaque card.
 - Report and certificate output (`src/lib/reportExportStyles.ts`, `ExportReportTemplate.vue`, the export code in `NetDetailPage.vue` and `ShareReportPage.vue`, certificate templates, editor frames and previews): the exported file must look the same in every theme.
 - Map overlay panel shadows in the `<style>` blocks of `DisasterObservationsMap.vue` and `DashboardGeographyMap.vue` (`rgb(0 0 0 / 0.1)`). Map layer, marker and choropleth colors come from tokens (`useTokenColor`).
 - Inventory status colors: chosen by the user and stored in the API; `#6b7280` is the default.
@@ -169,6 +170,10 @@ Shadow:
 - A card root has no background class other than `Card`'s `bg-card`: no `bg-background`, `bg-transparent` or `bg-muted/*`. A sub-panel inside a card (a stats box, a code box) may use `bg-muted/30`. A state tint on the root (deleted, headquarters) uses its tone (`bg-destructive/5`, `bg-primary/5`).
 - Cards (the `Card` primitive, `ListRow` containers, `DetailSheet` sections) have `shadow-card`. No dot texture.
 - Hover only on `interactive` cards: `hover:bg-accent/50`. `selected` is `border-primary bg-primary/5`.
+
+## Auth layout (QSL card)
+
+Public auth pages (login, register, password, SSO, Google link, OIDC consent) use `AuthLayout`: a static field map (`AuthBackground`) behind one card with `shadow-qsl` and an inset rule. From `md` up the card has two columns split by a dashed fold (brand and `AuthStamp` on the left, the page on the right); below `md` the brand is a header row. The theme toggle and version sit under the card. A page puts `AuthHeader` (title with a `foreground` rule, subtitle) first, and its inputs and buttons are `h-11` for 44px touch targets. `shadow-qsl` is used only here.
 
 ## Glass
 

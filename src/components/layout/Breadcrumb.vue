@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
+import { useAuthStore } from '@/stores/auth'
 import { useNavItems } from '@/composables/useNavItems'
 
 /** Top-bar breadcrumb: navigation group, parent route (`meta.parent`), then the current page. */
@@ -14,6 +15,7 @@ const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { sectionFor } = useNavItems()
+const authStore = useAuthStore()
 
 const parent = computed(() => {
   const name = route.meta.parent
@@ -22,6 +24,8 @@ const parent = computed(() => {
   // Pass the current params only when the parent path uses them (e.g. `/operators/:id`).
   const params = record.path.includes(':') ? route.params : {}
   const parentRoute = router.resolve({ name, params })
+  // No link to a parent the viewer may not open (a guest on the own profile).
+  if (parentRoute.meta.minRole && !authStore.hasRole(parentRoute.meta.minRole)) return null
   const titleKey = parentRoute.meta.titleKey
   return {
     to: parentRoute.fullPath,

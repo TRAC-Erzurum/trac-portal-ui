@@ -30,6 +30,8 @@ import {
   ApproveRejectActions,
   StatusBadge,
 } from '@/components/shared'
+import ParticipationCalendar from '@/components/shared/ParticipationCalendar.vue'
+import ProgressBar from '@/components/shared/ProgressBar.vue'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
 import { SheetFooter } from '@/components/ui/sheet'
@@ -575,6 +577,23 @@ const DEMO_WIDTHS = [
       </AlertBanner>
       <AlertBanner role="note" tone="warning" size="sm" message="Küçük boy, form içinde." />
       <AlertBanner role="note" tone="neutral" size="sm" :icon="null">İkonsuz, <strong>zengin</strong> içerik.</AlertBanner>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section class="space-y-4">
+      <SectionHeader as="h2" title="ProgressBar ve ParticipationCalendar" />
+      <ProgressBar :value="4" :max="10" label="4 / 10" />
+      <ProgressBar :value="42" :max="60" label="42 / 60" />
+      <ParticipationCalendar
+        from="2026-01-01"
+        to="2026-12-31"
+        selectable
+        :days="[
+          { date: '2026-03-02', attended: true, nets: [{ id: '1', name: 'Haftalık çevrim', attended: true }] },
+          { date: '2026-03-09', attended: false, nets: [{ id: '2', name: 'Haftalık çevrim', attended: false }] },
+        ]"
+      />
     </section>
 
     <Separator class="my-8" />

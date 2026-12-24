@@ -4,14 +4,18 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
-import { Building2, CalendarClock, Pencil, Trash2, Trophy, User, XCircle } from 'lucide-vue-next'
-import { ActionMenu, ConfirmDialog, DetailPageSkeleton, DetailSheet, EmptyState, ListRow, ListRowSkeleton, SectionHeader, StatusBadge, type ActionMenuItem, type ListRowField } from '@/components/shared'
+import { Building2, CalendarClock, ChevronRight, Pencil, Trash2, Trophy, User, XCircle } from 'lucide-vue-next'
+import { ActionMenu, ConfirmDialog, DetailPageSkeleton, DetailSheet, EmptyState, ListRow, ListRowSkeleton, PageTabs, SectionHeader, StatusBadge, type ActionMenuItem, type ListRowField } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Separator } from '@/components/ui/separator'
+import { Card } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ContestSheet from '@/components/contests/ContestSheet.vue'
+import ContestProgressCard from '@/components/contests/ContestProgressCard.vue'
+import ContestSideColumn from '@/components/contests/ContestSideColumn.vue'
+import type { PageTab } from '@/composables'
+import type { ContestProgress } from '@/types/stats-pages'
 import { translateError } from '@/i18n'
 import { contestGraceLabel, contestRecurrenceLabel } from '@/constants/contest'
 import { contestPeriodLabel } from '@/lib/contest-period'
@@ -97,7 +101,101 @@ const fetchStandings = async () => {
   }
 }
 
-watch(selectedPeriodKey, () => fetchStandings())
+const myOperatorId = computed(() => authStore.user?.operator?.id ?? null)
+
+const progress = ref<ContestProgress | null>(null)
+const isLoadingProgress = ref(false)
+const progressFailed = ref(false)
+
+const isRunning = computed(() => currentPeriod.value?.status === 'OPEN' || currentPeriod.value?.status === 'GRACE')
+
+async function fetchProgress() {
+  const key = selectedPeriodKey.value
+  progress.value = null
+  progressFailed.value = false
+  if (!key || !myOperatorId.value || !isRunning.value) return
+  isLoadingProgress.value = true
+  try {
+    const data = await api.get<ContestProgress>(`/contests/${route.params.id}/periods/${key}/my-progress`)
+    if (selectedPeriodKey.value === key) progress.value = data
+  } catch {
+    if (selectedPeriodKey.value === key) progressFailed.value = true
+  } finally {
+    isLoadingProgress.value = false
+  }
+}
+
+const myItems = ref<BreakdownItem[]>([])
+const isLoadingMyItems = ref(false)
+const myItemsFailed = ref(false)
+
+/** The viewer has a score of their own only in a period that has started and was not cancelled. */
+const showMine = computed(() =>
+  !!myOperatorId.value && currentPeriod.value?.status !== 'UPCOMING' && currentPeriod.value?.status !== 'CANCELLED',
+)
+
+async function fetchMyItems() {
+  const key = selectedPeriodKey.value
+  myItems.value = []
+  myItemsFailed.value = false
+  if (!key || !showMine.value) return
+  isLoadingMyItems.value = true
+  try {
+    const data = await api.get<BreakdownItem[]>(`/contests/${route.params.id}/periods/${key}/participants/${myOperatorId.value}`)
+    if (selectedPeriodKey.value === key) myItems.value = data
+  } catch {
+    if (selectedPeriodKey.value === key) myItemsFailed.value = true
+  } finally {
+    isLoadingMyItems.value = false
+  }
+}
+
+const showAllStandings = ref(false)
+const myStanding = computed(() => standings.value?.standings.find((r) => r.operatorId === myOperatorId.value) ?? null)
+
+/** The first five in API order, plus the viewer's row when it is not among them. */
+const shownStandings = computed(() => {
+  const rows = standings.value?.standings ?? []
+  if (showAllStandings.value) return rows
+  const top = rows.slice(0, 5)
+  return myStanding.value && !top.includes(myStanding.value) ? [...top, myStanding.value] : top
+})
+
+/** A viewer without a score is not in the standings: a "Sen" row with 0 and no rank. */
+const showZeroRow = computed(() => showMine.value && !!standings.value && !myStanding.value)
+
+const tabs = computed<PageTab[]>(() => [
+  { value: 'standings', label: t('stats.tab.standings'), count: standings.value?.standings.length ?? null },
+  {
+    value: 'mine',
+    label: t('stats.tab.mine'),
+    count: standings.value ? (myStanding.value?.score ?? 0) : null,
+    visible: showMine.value,
+  },
+  { value: 'rules', label: t('stats.tab.rules') },
+])
+
+const unit = computed(() => {
+  const keys = {
+    NET_PARTICIPATION: 'stats.contest.unit.net',
+    NET_CONTROL: 'stats.contest.unit.netControl',
+    CONFIRMED_QSO: 'stats.contest.unit.qso',
+    UNIQUE_STATIONS: 'stats.contest.unit.stations',
+  } as const
+  return contest.value ? t(keys[contest.value.metric]) : ''
+})
+
+const isQsoMetric = computed(() => contest.value?.metric === 'CONFIRMED_QSO' || contest.value?.metric === 'UNIQUE_STATIONS')
+const sideRemaining = computed(() => (isQsoMetric.value ? [] : progress.value?.remaining ?? []))
+const sidePending = computed(() => (isQsoMetric.value ? progress.value?.pendingQsoCount ?? 0 : 0))
+const hasSide = computed(() => sideRemaining.value.length > 0 || sidePending.value > 0)
+
+watch(selectedPeriodKey, () => {
+  showAllStandings.value = false
+  fetchStandings()
+  fetchProgress()
+  fetchMyItems()
+})
 
 const openBreakdown = async (row: StandingRow) => {
   breakdownOperator.value = row
@@ -122,6 +220,7 @@ const cancelContest = async () => {
     showCancelDialog.value = false
     await fetchContest()
     await fetchStandings()
+    await fetchProgress()
   } catch (e) {
     toast.error(translateError((e as ApiError).message))
   } finally {
@@ -165,6 +264,13 @@ const hasStandingOperators = computed(() =>
 const hasStandingAwards = computed(() =>
   !!standings.value?.standings.some((r) => r.awards.length > 0),
 )
+
+function breakdownLine(item: BreakdownItem): string {
+  const at = item.at ? dateTime(item.at, { utc: true }) : ''
+  return item.kind === 'net'
+    ? [item.netName, item.stationCallSign, at].filter(Boolean).join(' — ')
+    : [item.counterpart, item.band, item.mode, at].filter(Boolean).join(' · ')
+}
 
 function standingFields(row: StandingRow): ListRowField[] {
   const result: ListRowField[] = [
@@ -266,69 +372,151 @@ onMounted(() => fetchContest())
               </div>
             </div>
             <p v-if="contest.description" class="text-sm whitespace-pre-line">{{ contest.description }}</p>
-            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8">
-              <div>
-                <dt class="text-xs text-muted-foreground">{{ t('contests.sectionScoring') }}</dt>
-                <dd class="font-medium">{{ t(`contests.scoring.${contest.metric}.title`) }}</dd>
-                <dd class="text-xs text-muted-foreground">{{ t(`contests.scoring.${contest.metric}.rule`) }}</dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted-foreground">{{ t('contests.sectionCertificate') }}</dt>
-                <dd v-if="contest.rankCount" class="font-medium">
-                  {{ t('contests.rankCertificate', { count: contest.rankCount }) }}
-                  <span v-if="contest.rankCertificateTemplateName" class="block text-xs font-normal text-muted-foreground">{{ contest.rankCertificateTemplateName }}</span>
-                </dd>
-                <dd v-if="contest.thresholdValue" class="font-medium" :class="contest.rankCount ? 'mt-1' : ''">
-                  {{ t('contests.thresholdCertificate', { value: contest.thresholdValue }) }}
-                  <span v-if="contest.thresholdCertificateTemplateName" class="block text-xs font-normal text-muted-foreground">{{ contest.thresholdCertificateTemplateName }}</span>
-                </dd>
-              </div>
-              <div>
-                <dt class="text-xs text-muted-foreground">{{ t('contests.grace') }}</dt>
-                <dd class="font-medium">{{ contestGraceLabel(contest.graceHours, t) }}</dd>
-              </div>
-            </dl>
           </div>
         </div>
 
-        <Separator class="my-8" />
+        <div class="space-y-3">
+          <Select v-if="periods.length > 1" v-model="selectedPeriodKey">
+            <SelectTrigger class="w-auto min-w-40"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
+            </SelectContent>
+          </Select>
 
-        <section>
-          <SectionHeader :icon="Trophy" :title="t('contests.standings')">
-            <template v-if="periods.length > 1" #actions>
-              <Select v-model="selectedPeriodKey">
-                <SelectTrigger class="w-auto min-w-40"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem v-for="p in periods" :key="p.key" :value="p.key">{{ periodLabel(p) }} · {{ periodStatusLabels[p.status] }}</SelectItem>
-                </SelectContent>
-              </Select>
-            </template>
-          </SectionHeader>
-
-          <div v-if="currentPeriod" class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-3">
+          <div v-if="currentPeriod" class="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[currentPeriod.status]">{{ periodStatusLabels[currentPeriod.status] }}</StatusBadge>
             <span>{{ dateTime(currentPeriod.start, { utc: true }) }} – {{ dateTime(currentPeriod.end, { utc: true }) }}</span>
             <span v-if="currentPeriod.status === 'GRACE'">{{ t('contests.finalizesAt', { time: dateTime(currentPeriod.finalizesAt, { utc: true }) }) }}</span>
           </div>
+        </div>
 
-          <EmptyState v-if="currentPeriod?.status === 'UPCOMING'" :message="t('contests.notStarted')" />
-          <p v-else-if="currentPeriod && (currentPeriod.status === 'OPEN' || currentPeriod.status === 'GRACE')" class="text-xs text-muted-foreground mb-3">{{ t('contests.liveNote') }}</p>
+        <template v-if="myOperatorId && isRunning && currentPeriod">
+          <Skeleton v-if="isLoadingProgress" class="h-28 w-full rounded-lg" />
+          <EmptyState v-else-if="progressFailed" compact variant="error" @retry="fetchProgress" />
+          <ContestProgressCard
+            v-else-if="progress"
+            :progress="progress"
+            :metric="contest.metric"
+            :period="currentPeriod"
+            :unit="unit"
+          />
+        </template>
 
-          <ListRowSkeleton v-if="isLoadingStandings" :count="4" />
-          <EmptyState v-else-if="standingsFailed" variant="error" @retry="fetchStandings" />
-          <div v-else-if="standings && standings.standings.length > 0" class="flex flex-col">
-            <ListRow
-              v-for="row in standings.standings"
-              :key="row.operatorId"
-              :title="`${row.rank}. ${row.callSign}`"
-              :fields="standingFields(row)"
-              :menu="standingMenu(row)"
-              clickable
-              @select="openBreakdown(row)"
-            />
+        <div :class="['grid gap-6', hasSide && 'lg:grid-cols-[minmax(0,1fr)_20rem]']">
+          <div class="min-w-0">
+            <PageTabs :tabs="tabs" default-value="standings">
+              <template #standings>
+                <EmptyState v-if="currentPeriod?.status === 'UPCOMING'" :message="t('contests.notStarted')" />
+                <section v-else>
+                  <SectionHeader as="h2" :icon="Trophy" :title="showAllStandings ? t('contests.standings') : t('stats.contest.topTitle')" />
+                  <p v-if="isRunning" class="text-xs text-muted-foreground mb-3">{{ t('contests.liveNote') }}</p>
+
+                  <ListRowSkeleton v-if="isLoadingStandings" :count="4" />
+                  <EmptyState v-else-if="standingsFailed" variant="error" @retry="fetchStandings" />
+                  <template v-else-if="standings">
+                    <EmptyState v-if="standings.standings.length === 0" :message="t('contests.noStandings')" />
+                    <div class="flex flex-col">
+                      <ListRow
+                        v-for="row in shownStandings"
+                        :key="row.operatorId"
+                        :title="`${row.rank}. ${row.callSign}`"
+                        :fields="standingFields(row)"
+                        :menu="standingMenu(row)"
+                        :class="row.operatorId === myOperatorId ? 'bg-primary/10' : undefined"
+                        clickable
+                        @select="openBreakdown(row)"
+                      >
+                        <template v-if="row.operatorId === myOperatorId" #actions>
+                          <Button as-child variant="outline" size="sm" class="relative z-10">
+                            <RouterLink :to="`/operators/${row.operatorId}`">
+                              {{ t('stats.myCard') }}
+                              <ChevronRight class="size-4" />
+                            </RouterLink>
+                          </Button>
+                        </template>
+                      </ListRow>
+                      <ListRow
+                        v-if="showZeroRow"
+                        :title="t('stats.contest.you')"
+                        :fields="[{ label: t('list.field.points'), value: 0, numeric: true, priority: 1 }]"
+                        class="bg-primary/10"
+                      >
+                        <template #actions>
+                          <Button as-child variant="outline" size="sm">
+                            <RouterLink :to="`/operators/${myOperatorId}`">
+                              {{ t('stats.myCard') }}
+                              <ChevronRight class="size-4" />
+                            </RouterLink>
+                          </Button>
+                        </template>
+                      </ListRow>
+                    </div>
+                    <div v-if="!showAllStandings && standings.standings.length > 5" class="flex justify-center pt-4">
+                      <Button variant="outline" size="sm" @click="showAllStandings = true">{{ t('stats.contest.showAll') }}</Button>
+                    </div>
+                  </template>
+                </section>
+              </template>
+
+              <template #mine>
+                <section>
+                  <SectionHeader as="h2" :title="t('stats.contest.counted')" />
+                  <div v-if="isLoadingMyItems" class="space-y-2">
+                    <Skeleton v-for="i in 3" :key="i" class="h-16 rounded-lg" />
+                  </div>
+                  <EmptyState v-else-if="myItemsFailed" compact variant="error" @retry="fetchMyItems" />
+                  <EmptyState v-else-if="myItems.length === 0" compact :message="t('contests.noBreakdown')" />
+                  <div v-else class="space-y-2">
+                    <div v-for="(item, i) in myItems" :key="i" class="flex items-center justify-between gap-3 rounded-lg border p-3 text-sm">
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-x-2">
+                          <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
+                          <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>
+                        </div>
+                        <div class="text-xs text-muted-foreground mt-1">{{ breakdownLine(item) }}</div>
+                      </div>
+                      <Button v-if="item.netId && authStore.isVolunteer" as-child variant="outline" size="sm">
+                        <RouterLink :to="`/nets/${item.netId}`">
+                          {{ t('stats.activity.open') }}
+                          <ChevronRight class="size-4" />
+                        </RouterLink>
+                      </Button>
+                    </div>
+                  </div>
+                </section>
+              </template>
+
+              <template #rules>
+                <Card as="section">
+                  <dl class="space-y-4">
+                    <div>
+                      <dt class="text-xs text-muted-foreground">{{ t('stats.contest.ruleCounted') }}</dt>
+                      <dd class="font-medium">{{ t(`contests.scoring.${contest.metric}.title`) }}</dd>
+                      <dd class="text-sm text-muted-foreground">{{ t(`contests.scoring.${contest.metric}.rule`) }}</dd>
+                    </div>
+                    <div v-if="contest.rankCount || contest.thresholdValue">
+                      <dt class="text-xs text-muted-foreground">{{ t('stats.contest.ruleAward') }}</dt>
+                      <dd v-if="contest.rankCount" class="font-medium">
+                        {{ t('contests.rankCertificate', { count: contest.rankCount }) }}
+                        <span v-if="contest.rankCertificateTemplateName" class="block text-xs font-normal text-muted-foreground">{{ contest.rankCertificateTemplateName }}</span>
+                      </dd>
+                      <dd v-if="contest.thresholdValue" class="font-medium" :class="contest.rankCount ? 'mt-1' : ''">
+                        {{ t('contests.thresholdCertificate', { value: contest.thresholdValue }) }}
+                        <span v-if="contest.thresholdCertificateTemplateName" class="block text-xs font-normal text-muted-foreground">{{ contest.thresholdCertificateTemplateName }}</span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="text-xs text-muted-foreground">{{ t('contests.grace') }}</dt>
+                      <dd class="font-medium">{{ contestGraceLabel(contest.graceHours, t) }}</dd>
+                    </div>
+                  </dl>
+                </Card>
+              </template>
+            </PageTabs>
           </div>
-          <EmptyState v-else-if="standings && currentPeriod?.status !== 'UPCOMING'" :message="t('contests.noStandings')" />
-        </section>
+
+          <ContestSideColumn v-if="hasSide" :remaining="sideRemaining" :pending-qso-count="sidePending" />
+        </div>
       </template>
 
       <!-- Room above the mobile bottom navigation -->
@@ -360,12 +548,7 @@ onMounted(() => fetchContest())
           <span class="font-medium">{{ item.kind === 'net' ? t('contests.netItem') : t('contests.qsoItem') }}</span>
           <span v-if="!item.counted" class="text-xs text-warning-strong">{{ t('contests.notCounted') }}</span>
         </div>
-        <div v-if="item.kind === 'net'" class="text-xs text-muted-foreground mt-1">
-          {{ [item.netName, item.stationCallSign, item.at ? dateTime(item.at, { utc: true }) : ''].filter(Boolean).join(' — ') }}
-        </div>
-        <div v-else class="text-xs text-muted-foreground mt-1">
-          {{ [item.counterpart, item.band, item.mode, item.at ? dateTime(item.at, { utc: true }) : ''].filter(Boolean).join(' · ') }}
-        </div>
+        <div class="text-xs text-muted-foreground mt-1">{{ breakdownLine(item) }}</div>
       </div>
       <template #footer="{ close }">
         <Button v-if="canOpenProfiles && breakdownOperator" as-child variant="outline">

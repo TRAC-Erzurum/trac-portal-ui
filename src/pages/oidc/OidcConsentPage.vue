@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { ShieldCheck, ShieldX } from 'lucide-vue-next'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import AuthHeader from '@/components/layout/AuthHeader.vue'
 import { Button } from '@/components/ui/button'
 import { DialogFooter } from '@/components/ui/dialog'
 import { translateError } from '@/i18n'
@@ -73,29 +74,24 @@ onMounted(loadContext)
 
 <template>
   <AuthLayout>
-    <div class="w-full max-w-sm">
-      <div class="text-center mb-6">
-        <img src="/logo-s.svg" alt="TRAC" class="lg:hidden h-12 w-auto mx-auto mb-6" />
-      </div>
-
+    <div class="w-full">
       <p v-if="isLoading || isRedirecting" class="text-center text-muted-foreground" role="status">
         {{ isRedirecting ? t('oidc.consent.redirecting') : t('oidc.consent.loading') }}
       </p>
 
-      <div v-else-if="errorMessage" class="text-center space-y-3">
+      <div v-else-if="errorMessage" class="space-y-3">
         <div class="inline-flex items-center justify-center size-14 rounded-full bg-destructive/10">
           <ShieldX class="size-8 text-destructive" />
         </div>
-        <h1 class="text-xl font-bold">{{ t('oidc.consent.errorTitle') }}</h1>
-        <p class="text-muted-foreground">{{ errorMessage }}</p>
+        <AuthHeader :title="t('oidc.consent.errorTitle')" :subtitle="errorMessage" />
       </div>
 
       <div v-else class="space-y-6">
-        <div class="text-center space-y-3">
+        <div class="space-y-3">
           <div class="inline-flex items-center justify-center size-14 rounded-full bg-primary/10">
             <ShieldCheck class="size-8 text-primary" />
           </div>
-          <h1 class="text-xl font-bold break-words">{{ t('oidc.consent.heading', { client: clientName }) }}</h1>
+          <AuthHeader class="mb-0" :title="t('oidc.consent.heading', { client: clientName })" />
         </div>
 
         <div class="space-y-2">
@@ -110,10 +106,10 @@ onMounted(loadContext)
         </div>
 
         <DialogFooter>
-          <Button variant="outline" :disabled="isSubmitting" @click="decide('deny')">
+          <Button variant="outline" class="h-11" :disabled="isSubmitting" @click="decide('deny')">
             {{ t('oidc.consent.deny') }}
           </Button>
-          <Button variant="default" :disabled="isSubmitting" @click="decide('approve')">
+          <Button variant="default" class="h-11" :disabled="isSubmitting" @click="decide('approve')">
             {{ t('oidc.consent.approve') }}
           </Button>
         </DialogFooter>

@@ -4,8 +4,9 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Award, Building2, Calendar, ChevronRight, Download, Ear, Edit, History, Key, Mail, Maximize2, Package, Radio, Signal, Trash2, TrendingUp, UserCircle, Users } from 'lucide-vue-next'
+import { Award, BadgeCheck, Building2, ChevronRight, Download, Edit, History, Key, Maximize2, Package, Radio, Trash2, UserCircle } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
@@ -30,15 +31,16 @@ import {
   type ActionMenuItem,
 } from '@/components/shared'
 import { useAsyncStaleGuard, useFormat, useListQuery, type PageTab } from '@/composables'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
 import EditOperatorAdminSheet from '@/components/operators/EditOperatorAdminSheet.vue'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
+import OperatorCard from '@/components/profile/card/OperatorCard.vue'
 import UserDetailedInfoAdminSheet from '@/components/profile/UserDetailedInfoAdminSheet.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { ContestAward } from '@/types/contest'
+import type { ProfileStats } from '@/types/profile-stats'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
@@ -59,6 +61,7 @@ interface Operator {
   city?: string
   district?: string
   gridSquare?: string
+  callSignVerified?: boolean
   dmrId?: number | null
   deleteBlockers?: ('user' | 'scheduler' | 'managed' | 'attended')[]
   user?: {
@@ -71,14 +74,6 @@ interface Operator {
     expertiseAreas?: string[]
     trainings?: { title: string; institution?: string; year?: number }[]
   }
-}
-
-interface OperatorStats {
-  attendedNets: number
-  managedNets: number
-  streak: number
-  averageReadability: number
-  averageSignal: number
 }
 
 interface OperatorNetItem {
@@ -112,21 +107,20 @@ interface OperatorCertificateItem {
 }
 
 const { t } = useI18n()
-const { date } = useFormat()
+const { date, monthYear } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 
 const operator = ref<Operator | null>(null)
-const stats = ref<OperatorStats | null>(null)
+const profileStats = ref<ProfileStats | null>(null)
 const recentNets = ref<OperatorNetItem[]>([])
 const memberships = ref<UserBranchMembership[]>([])
 const loadState = ref<LoadState>('loading')
-const statsFailed = ref(false)
+const profileStatsFailed = ref(false)
 const netsFailed = ref(false)
 const membershipsFailed = ref(false)
 const certificatesFailed = ref(false)
-const isLoadingStats = ref(true)
 const isLoadingNets = ref(true)
 const isLoadingMoreNets = ref(false)
 const isLoadingMemberships = ref(true)
@@ -178,7 +172,9 @@ const editingEquipmentId = ref<string | null>(null)
 const showEditEquipmentSheet = ref(false)
 
 const operatorId = computed(() => route.params.id as string)
-const isEquipmentOwner = computed(() => authStore.user?.operator?.id === operatorId.value)
+const isOwn = computed(() => authStore.user?.operator?.id === operatorId.value)
+/** A guest reaches only the own profile, with fewer tabs (D137). */
+const isGuest = computed(() => !authStore.hasRole('volunteer'))
 
 const canEdit = computed(() => authStore.canManageRequestQueues)
 
@@ -200,11 +196,6 @@ const canViewSensitive = computed(() => {
   return isBranchAdmin
 })
 
-const hasUserAccount = computed(() => !!operator.value?.user?.id)
-
-const formatMemberSince = computed(() => {
-  return date(operator.value?.user?.createdAt)
-})
 
 const formattedCallSign = computed(() => {
   if (!operator.value) return ''
@@ -237,15 +228,13 @@ const fetchOperator = async () => {
   }
 }
 
-const fetchStats = async () => {
-  isLoadingStats.value = true
-  statsFailed.value = false
+const fetchProfileStats = async () => {
+  profileStats.value = null
+  profileStatsFailed.value = false
   try {
-    stats.value = await api.get<OperatorStats>(`/operator/${operatorId.value}/stats`)
+    profileStats.value = await api.get<ProfileStats>(`/operator/${operatorId.value}/profile-stats`)
   } catch {
-    statsFailed.value = true
-  } finally {
-    isLoadingStats.value = false
+    profileStatsFailed.value = true
   }
 }
 
@@ -323,11 +312,29 @@ const approvedMemberships = computed(() =>
 /** Branch preselected until the user picks one: the own current branch, else the first. */
 const preferredBranchId = computed(() => {
   const approved = approvedMemberships.value
-  const isOwn = authStore.user?.operator?.id === operatorId.value
   const currentId = authStore.user?.currentBranchId
-  if (isOwn && currentId && approved.some(m => m.branchId === currentId)) return currentId
+  if (isOwn.value && currentId && approved.some(m => m.branchId === currentId)) return currentId
   return approved[0]?.branchId ?? 'all'
 })
+/** Branch and role shown on the identity card. */
+const identityBranch = computed(() => {
+  const membership = approvedMemberships.value.find(m => m.branchId === preferredBranchId.value)
+  if (!membership) return null
+  const role = operator.value?.user?.role === 'super_admin' ? 'super_admin' : membership.role
+  return `${membership.branch.name} · ${t(`roles.${role}`)}`
+})
+
+const identityFields = computed(() => {
+  const op = operator.value
+  if (!op) return []
+  return [
+    { label: t('stats.identity.branch'), value: identityBranch.value },
+    { label: t('stats.identity.locator'), value: gridSquareForMap.value },
+    { label: t('stats.identity.location'), value: [op.district, op.city].filter(Boolean).join(', ') },
+    { label: t('stats.identity.since'), value: op.user?.createdAt ? monthYear(op.user.createdAt) : null },
+  ].filter((field): field is { label: string; value: string } => !!field.value)
+})
+
 const netsBranchId = computed(() => netsQuery.applied.value.branchId || preferredBranchId.value)
 
 const fetchRecentNets = async (append = false) => {
@@ -517,8 +524,8 @@ const fetchEquipment = async () => {
 }
 
 const tabs = computed<PageTab[]>(() => [
-  { value: 'overview', label: t('tabs.overview') },
-  { value: 'nets', label: t('tabs.nets') },
+  { value: 'card', label: t('stats.tab.card') },
+  { value: 'nets', label: t('tabs.nets'), visible: !isGuest.value },
   {
     value: 'certificates',
     label: t('tabs.certificates'),
@@ -526,34 +533,39 @@ const tabs = computed<PageTab[]>(() => [
       ? undefined
       : certificateCount.value + awardCount.value,
   },
-  { value: 'inventory', label: t('tabs.inventory'), count: equipmentTotal.value },
+  { value: 'inventory', label: t('tabs.inventory'), count: equipmentTotal.value, visible: !isGuest.value },
   {
     value: 'branches',
     label: t('tabs.branches'),
     count: isLoadingMemberships.value || membershipsFailed.value
       ? undefined
       : approvedMemberships.value.length,
+    visible: !isGuest.value,
   },
+  { value: 'info', label: t('stats.tab.info') },
 ])
 
 async function loadPage() {
   loadState.value = 'loading'
   await fetchOperator()
   if ((loadState.value as LoadState) !== 'ready') return
-  fetchStats()
+  fetchProfileStats()
   fetchCertificates()
   fetchAwards()
   fetchFormerCallSigns()
-  fetchEquipment()
+  if (!isGuest.value) fetchEquipment()
   await fetchMemberships()
-  fetchRecentNets()
+  if (!isGuest.value) fetchRecentNets()
 }
 
 onMounted(loadPage)
 </script>
 
 <template>
-  <AppLayout :title="formattedCallSign || t('operators.profile')" :breadcrumb-label="formattedCallSign || '...'">
+  <AppLayout
+    :title="isOwn ? t('nav.myProfile') : formattedCallSign || t('operators.profile')"
+    :breadcrumb-label="formattedCallSign || '...'"
+  >
     <template #actions>
       <ActionMenu v-if="operator && headerActions.length" :actions="headerActions" :visible="2" size="default" />
     </template>
@@ -582,170 +594,127 @@ onMounted(loadPage)
       <EmptyState v-else-if="loadState === 'error' || !operator" variant="error" @retry="loadPage" />
 
       <template v-else>
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-start">
-          <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:gap-6">
-            <div class="flex justify-center sm:justify-start shrink-0">
-              <UserAvatar :picture="operator.user?.picture" class="size-24" />
+        <Card as="section" class="flex-col gap-4 sm:flex-row sm:items-start">
+          <UserAvatar :picture="operator.user?.picture" class="size-20 shrink-0 self-center sm:self-start" />
+          <div class="min-w-0 flex-1 space-y-3">
+            <div class="text-center sm:text-left">
+              <p class="text-2xl font-bold">{{ formattedCallSign }}</p>
+              <p v-if="displayName" class="text-lg text-muted-foreground">{{ displayName }}</p>
+              <p
+                v-if="operator.callSignVerified"
+                class="mt-1 flex items-center justify-center gap-1.5 text-xs text-muted-foreground sm:justify-start"
+              >
+                <BadgeCheck class="size-4 shrink-0 text-primary" aria-hidden="true" />
+                {{ t('stats.identity.verified') }}
+              </p>
             </div>
-            <div class="min-w-0 flex-1 space-y-3">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="min-w-0 flex-1">
-                  <p class="text-2xl font-bold">{{ formattedCallSign }}</p>
-                  <p class="text-lg text-muted-foreground">{{ displayName }}</p>
-                </div>
+            <dl v-if="identityFields.length" class="grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">
+              <div v-for="field in identityFields" :key="field.label" class="min-w-0">
+                <dt class="text-xs text-muted-foreground">{{ field.label }}</dt>
+                <dd class="font-medium break-words">{{ field.value }}</dd>
               </div>
-              <div v-if="canEdit && operator.deleteBlockers?.length" class="text-xs text-muted-foreground">
-                <p v-for="blocker in operator.deleteBlockers" :key="blocker">{{ t(`operators.deleteBlocked.${blocker}`) }}</p>
-              </div>
-              <div class="flex flex-wrap items-start justify-between gap-3 text-sm text-muted-foreground">
-                <div class="flex min-w-0 flex-1 flex-col gap-y-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-4 sm:gap-y-1">
-                  <span v-if="hasUserAccount && formatMemberSince" class="flex items-center gap-1.5">
-                    <Calendar class="size-4 shrink-0" />
-                    {{ formatMemberSince }}
-                  </span>
-                  <span v-if="operator.user?.email" class="flex items-center gap-1.5">
-                    <Mail class="size-4 shrink-0" />
-                    {{ operator.user.email }}
-                  </span>
-                </div>
+            </dl>
+            <div v-if="canEdit && operator.deleteBlockers?.length" class="text-xs text-muted-foreground">
+              <p v-for="blocker in operator.deleteBlockers" :key="blocker">{{ t(`operators.deleteBlocked.${blocker}`) }}</p>
+            </div>
+          </div>
+        </Card>
+
+        <PageTabs :tabs="tabs" default-value="card">
+          <template #card>
+            <OperatorCard
+              :stats="profileStats"
+              :failed="profileStatsFailed"
+              :has-membership="approvedMemberships.length > 0"
+              @retry="fetchProfileStats"
+            />
+          </template>
+
+          <template #info>
+            <div class="space-y-6">
+              <div v-if="canEdit || isOwn" class="flex flex-wrap justify-end gap-2">
+                <Button v-if="canEdit" variant="outline" size="sm" @click="showEditSheet = true">
+                  <Edit class="size-4" />
+                  {{ t('common.edit') }}
+                </Button>
+                <Button v-if="isOwn" as-child variant="outline" size="sm">
+                  <RouterLink to="/account">
+                    {{ t('common.edit') }}
+                    <ChevronRight class="size-4" aria-hidden="true" />
+                  </RouterLink>
+                </Button>
               </div>
 
-              <!-- Inline Expertise Areas -->
-              <div v-if="operator.user?.expertiseAreas?.length" class="mt-3 space-y-1.5">
-                <p class="text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.expertiseAreas') }}</p>
+              <dl class="grid gap-3 text-sm sm:grid-cols-2">
+                <div v-if="operator.user?.email" class="min-w-0">
+                  <dt class="text-xs text-muted-foreground">{{ t('form.email') }}</dt>
+                  <dd class="font-medium break-all">{{ operator.user.email }}</dd>
+                </div>
+                <div v-if="operator.dmrId">
+                  <dt class="text-xs text-muted-foreground">{{ t('profile.dmrId') }}</dt>
+                  <dd class="font-mono font-medium">{{ operator.dmrId }}</dd>
+                </div>
+              </dl>
+
+              <section v-if="operator.user?.expertiseAreas?.length">
+                <SectionHeader size="sm" :title="t('account.expertiseAreas')" class="mb-2" />
                 <div class="flex flex-wrap gap-1.5">
                   <StatusBadge v-for="area in operator.user.expertiseAreas" :key="area">
                     {{ area }}
                   </StatusBadge>
                 </div>
-              </div>
+              </section>
 
-              <!-- Inline Trainings -->
-              <div v-if="operator.user?.trainings?.length" class="mt-4 space-y-1.5">
-                <p class="text-3xs font-bold uppercase tracking-wider text-muted-foreground/70">{{ t('account.trainings') }}</p>
+              <section v-if="operator.user?.trainings?.length">
+                <SectionHeader size="sm" :title="t('account.trainings')" class="mb-2" />
                 <div class="flex flex-wrap gap-3">
-                  <div v-for="(training, idx) in operator.user.trainings" :key="idx" 
-                    class="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/30 px-2 py-1 rounded-md border">
+                  <div
+                    v-for="(training, idx) in operator.user.trainings"
+                    :key="idx"
+                    class="flex items-center gap-1.5 rounded-md border bg-muted/30 px-2 py-1 text-xs text-muted-foreground"
+                  >
                     <Award class="size-3.5 text-primary/70" />
                     <span class="font-medium text-foreground/80">{{ training.title }}</span>
                     <span v-if="training.year" class="opacity-60">• {{ training.year }}</span>
                   </div>
                 </div>
-              </div>
-            </div>
-          </div>
+              </section>
 
-          <div class="min-w-0 space-y-3">
-            <div class="flex flex-wrap items-center justify-end gap-2">
-              <div class="min-w-0 flex-1">
-                <p class="text-xs text-muted-foreground">{{ t('profile.dmrId') }}</p>
-                <p class="text-sm font-medium font-mono">{{ operator.dmrId || '-' }}</p>
-              </div>
-              <Button
-                v-if="canEdit"
-                variant="outline"
-                size="sm"
-                @click="showEditSheet = true"
-              >
-                <Edit class="size-4" />
-                {{ t('common.edit') }}
-              </Button>
-            </div>
-            <p class="text-xs text-muted-foreground">{{ t('profile.qth') }}</p>
-            <LocatorMapPreview
-              :grid-square="gridSquareForMap"
-              @click="onLocatorMapClick"
-            />
-          </div>
-        </div>
+              <section v-if="gridSquareForMap">
+                <SectionHeader size="sm" :title="t('profile.qth')" class="mb-2" />
+                <LocatorMapPreview :grid-square="gridSquareForMap" @click="onLocatorMapClick" />
+              </section>
 
-        <PageTabs :tabs="tabs" default-value="overview">
-          <template #overview>
-            <template v-if="formerCallSigns.length">
-              <section>
+              <section v-if="formerCallSigns.length">
                 <SectionHeader :icon="History" :title="t('account.formerCallSignsPublic')" />
                 <ul class="space-y-1 text-sm">
                   <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
                 </ul>
               </section>
-              <Separator class="my-8" />
-            </template>
 
-            <section v-if="canViewSensitive" class="space-y-4">
-              <button
-                type="button"
-                class="w-full flex items-center gap-5 p-6 rounded-lg border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group"
-                @click="showDetailedInfoSheet = true"
-              >
-                <div
-                  class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/15 transition-colors"
+              <section v-if="canViewSensitive">
+                <button
+                  type="button"
+                  class="group flex w-full items-center gap-5 rounded-lg border bg-muted/20 p-6 transition-all duration-200 hover:border-primary/30 hover:bg-muted/40"
+                  @click="showDetailedInfoSheet = true"
                 >
-                  <UserCircle class="size-8" />
-                </div>
-                <div class="min-w-0 flex-1 text-left">
-                  <SectionHeader :title="t('account.detailedInfo')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
-                  <p class="text-sm text-muted-foreground mt-0.5">
-                    {{ t('account.detailedInfoProfileDesc') }}
-                  </p>
-                </div>
-                <ChevronRight
-                  class="size-5 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all"
-                />
-              </button>
-            </section>
-
-            <Separator v-if="canViewSensitive" class="my-8" />
-
-            <section>
-              <SectionHeader :icon="TrendingUp" :title="t('operators.netStatistics')" />
-
-              <div v-if="isLoadingStats" class="grid grid-cols-3 sm:grid-cols-5 gap-4">
-                <div v-for="i in 5" :key="i" class="text-center">
-                  <Skeleton class="h-8 w-12 mx-auto" />
-                  <Skeleton class="h-4 w-16 mx-auto mt-1" />
-                </div>
-              </div>
-
-              <EmptyState v-else-if="statsFailed" compact variant="error" @retry="fetchStats" />
-
-              <div v-else-if="stats" class="grid grid-cols-3 sm:grid-cols-5 gap-4 text-center">
-                <div>
-                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                    <Users class="size-5 text-muted-foreground" />
-                    {{ stats.attendedNets }}
+                  <div
+                    class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary/15"
+                  >
+                    <UserCircle class="size-8" />
                   </div>
-                  <p class="text-xs text-muted-foreground">{{ t('operators.attended') }}</p>
-                </div>
-                <div>
-                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                    <Radio class="size-5 text-muted-foreground" />
-                    {{ stats.managedNets }}
+                  <div class="min-w-0 flex-1 text-left">
+                    <SectionHeader :title="t('account.detailedInfo')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
+                    <p class="mt-0.5 text-sm text-muted-foreground">
+                      {{ t('account.detailedInfoProfileDesc') }}
+                    </p>
                   </div>
-                  <p class="text-xs text-muted-foreground">{{ t('operators.managed') }}</p>
-                </div>
-                <div>
-                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                    <TrendingUp class="size-5 text-muted-foreground" />
-                    {{ stats.streak }}
-                  </div>
-                  <p class="text-xs text-muted-foreground">{{ t('operators.streak') }}</p>
-                </div>
-                <div class="hidden sm:block">
-                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                    <Ear class="size-5 text-muted-foreground" />
-                    {{ stats.averageReadability || '—' }}
-                  </div>
-                  <p class="text-xs text-muted-foreground">{{ t('operators.readability') }}</p>
-                </div>
-                <div class="hidden sm:block">
-                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                    <Signal class="size-5 text-muted-foreground" />
-                    {{ stats.averageSignal || '—' }}
-                  </div>
-                  <p class="text-xs text-muted-foreground">{{ t('operators.signal') }}</p>
-                </div>
-              </div>
-            </section>
+                  <ChevronRight
+                    class="size-5 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary"
+                  />
+                </button>
+              </section>
+            </div>
           </template>
 
           <template #nets>
@@ -824,7 +793,7 @@ onMounted(loadPage)
                 :subtitle="`${date(cert.netDate)} · ${cert.branchName}`"
                 :fields="[{ label: t('list.p7.place'), value: [operator.city, operator.district].filter(Boolean).join(' / ') || '—', priority: 2 }]"
                 :media="{ src: certificatePreviews[cert.attendeeId]?.imagePath || '', alt: cert.netName, side: 'left' }"
-                :menu="[{ key: 'view-net', label: t('profile.viewNet'), icon: Radio, onSelect: () => goToNet(cert.netId) }]"
+                :menu="isGuest ? [] : [{ key: 'view-net', label: t('profile.viewNet'), icon: Radio, onSelect: () => goToNet(cert.netId) }]"
               >
                 <template #media>
                   <div class="h-13.5 w-18 shrink-0 overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24">
@@ -933,7 +902,7 @@ onMounted(loadPage)
       <EquipmentDetailSheet
         :open="showDetailSheet"
         :equipment-id="detailEquipmentId"
-        :can-edit="isEquipmentOwner"
+        :can-edit="isOwn"
         @update:open="showDetailSheet = $event"
         @edit="handleEquipmentDetailEdit"
         @deleted="handleEquipmentDetailDeleted"
@@ -960,7 +929,7 @@ onMounted(loadPage)
       <CertificateViewer
         :open="!!certificatePreviewDialogCert"
         :certificate="certificatePreviewDialogCert"
-        :net-id="certificatePreviewDialogCert?.netId"
+        :net-id="isGuest ? undefined : certificatePreviewDialogCert?.netId"
         :preview="certificatePreviewDialogCert ? certificatePreviews[certificatePreviewDialogCert.attendeeId] ?? null : null"
         :is-loading="isLoadingCertificatePreviews"
         :is-downloading="downloadingAttendeeId === certificatePreviewDialogCert?.attendeeId"
