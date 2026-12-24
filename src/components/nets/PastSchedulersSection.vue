@@ -2,10 +2,9 @@
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
-import { EmptyState, LoadMoreButton } from '@/components/shared'
+import { EmptyState, ListRowSkeleton, LoadMoreButton } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
-import SchedulerCard from '@/components/nets/SchedulerCard.vue'
+import SchedulerRow from '@/components/nets/SchedulerRow.vue'
 import { useAsyncStaleGuard } from '@/composables'
 import { api } from '@/lib/api'
 import type { NetSchedulerStatus } from '@/types/net-scheduler'
@@ -151,18 +150,18 @@ watch(
     </Button>
 
     <div v-show="expanded" :id="PANEL_ID" class="mt-3">
-      <div v-if="isLoading" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-        <Skeleton v-for="i in 3" :key="i" class="h-32 rounded-lg" />
+      <div v-if="isLoading" class="@container">
+        <ListRowSkeleton :count="3" />
       </div>
       <EmptyState v-else-if="loadFailed" compact variant="error" @retry="fetchList()" />
       <EmptyState v-else-if="items.length === 0" compact :message="t('common.noResults')" />
-      <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-        <SchedulerCard
+      <div v-else>
+        <SchedulerRow
           v-for="s in items"
           :key="s.id"
           :scheduler="s"
-          :show-edit-button="showEditButton"
-          @edit="emit('edit', $event)"
+          :editable="showEditButton"
+          @edit="emit('edit', s.id)"
           @updated="emit('updated')"
         />
       </div>

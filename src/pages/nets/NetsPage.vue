@@ -160,7 +160,7 @@ void loadBranches()
           <div v-if="isLoadingSchedulers" class="@container"><ListRowSkeleton :count="3" /></div>
           <EmptyState v-else-if="schedulerLoadFailed" compact variant="error" @retry="fetchSchedulers()" />
           <EmptyState v-else-if="schedulers.length === 0" compact :message="t('common.noResults')" />
-          <div v-else class="@container"><SchedulerRow v-for="scheduler in schedulers" :key="scheduler.id" :scheduler="scheduler" editable @edit="openEditScheduler(scheduler.id)" /></div>
+          <div v-else class="@container"><SchedulerRow v-for="scheduler in schedulers" :key="scheduler.id" :scheduler="scheduler" :editable="canCreate" @edit="openEditScheduler(scheduler.id)" @updated="refreshSchedulers" /></div>
           <div v-if="hasMoreSchedulers" class="flex justify-center pt-3"><LoadMoreButton :loading="isLoadingMoreSchedulers" @load-more="fetchSchedulers(true)" /></div>
           <PastSchedulersSection :query="schedulerPastQuery" :refresh-key="schedulerRefreshKey" :show-edit-button="canCreate" @edit="openEditScheduler" @updated="refreshSchedulers" />
         </section>
