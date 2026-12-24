@@ -1,3 +1,11 @@
+<script lang="ts">
+import type { CertificatePreviewData } from '@/composables/useCertificateAssets'
+import type { ContestAward } from '@/types/contest'
+
+// Previews of parent-held awards, kept so that remounting the list does not request them again.
+const previewCache = new WeakMap<ContestAward[], Record<string, CertificatePreviewData | null>>()
+</script>
+
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
@@ -8,22 +16,24 @@ import { Award, Download, Maximize2, Trophy } from 'lucide-vue-next'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import { EmptyState, IconButton, ListRow, ListRowSkeleton } from '@/components/shared'
-import type { CertificatePreviewData } from '@/composables/useCertificateAssets'
 import { translateError } from '@/i18n'
 import { api, API_BASE } from '@/lib/api'
 import { getFilenameFromContentDisposition } from '@/lib/content-disposition'
 import { contestPeriodLabel } from '@/lib/contest-period'
-import type { ContestAward } from '@/types/contest'
 
 const props = defineProps<{
   operatorId: string
   /** The rows continue a certificate list, which owns the empty state */
   continuation?: boolean
+  /** Awards already loaded by the parent; when set, the list does not fetch them itself */
+  provided?: { items: ContestAward[]; isLoading: boolean; failed: boolean }
 }>()
 
 const emit = defineEmits<{
   /** Number of awards once known; `null` while loading */
   loaded: [count: number | null]
+  /** Retry of a failed load of `provided` awards */
+  retry: []
 }>()
 
 const { t } = useI18n()
@@ -60,17 +70,35 @@ const loadPreviews = async (items: ContestAward[], token: number) => {
   const results = await Promise.allSettled(
     downloadable.map((award) => api.get<CertificatePreviewData | null>(`/contest-awards/${award.id}/preview-data`)),
   )
-  if (!guard.isCurrent(token)) return
-  previews.value = Object.fromEntries(
+  const loaded = Object.fromEntries(
     downloadable.map((award, index) => {
       const result = results[index]
       return [award.id, result?.status === 'fulfilled' ? result.value : null]
     }),
   )
+  // Cached even if the list is gone by now; a failed preview is left out so that it is retried.
+  if (props.provided && results.every((result) => result.status === 'fulfilled')) previewCache.set(items, loaded)
+  if (!guard.isCurrent(token)) return
+  previews.value = loaded
   isLoadingPreviews.value = false
 }
 
+const showProvided = () => {
+  if (!props.provided) return
+  const { items, isLoading: loading, failed } = props.provided
+  const token = guard.beginReplace()
+  const cached = previewCache.get(items)
+  awards.value = items
+  isLoading.value = loading
+  loadFailed.value = failed
+  viewerAward.value = null
+  previews.value = cached ?? {}
+  isLoadingPreviews.value = false
+  if (!cached && !loading && items.length) void loadPreviews(items, token)
+}
+
 const load = async () => {
+  if (props.provided) return showProvided()
   if (!props.operatorId) return
   const token = guard.beginReplace()
   isLoading.value = true
@@ -118,11 +146,12 @@ const download = async (award: ContestAward) => {
 
 onMounted(() => load())
 watch(() => props.operatorId, () => load())
+watch([() => props.provided?.items, () => props.provided?.isLoading, () => props.provided?.failed], showProvided)
 </script>
 
 <template>
   <ListRowSkeleton v-if="isLoading" :count="2" media="left" />
-  <EmptyState v-else-if="loadFailed" compact variant="error" @retry="load" />
+  <EmptyState v-else-if="loadFailed" compact variant="error" @retry="provided ? emit('retry') : load()" />
   <EmptyState v-else-if="awards.length === 0 && !continuation" compact :message="t('contests.noAwards')" />
   <div v-else>
     <ListRow

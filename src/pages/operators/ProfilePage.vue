@@ -38,6 +38,7 @@ import EditOperatorAdminSheet from '@/components/operators/EditOperatorAdminShee
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import UserDetailedInfoAdminSheet from '@/components/profile/UserDetailedInfoAdminSheet.vue'
 import { useAuthStore } from '@/stores/auth'
+import type { ContestAward } from '@/types/contest'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
@@ -140,12 +141,16 @@ const certificates = ref<OperatorCertificateItem[]>([])
 const isLoadingCertificates = ref(false)
 const certificatePreviewDialogCert = ref<OperatorCertificateItem | null>(null)
 const formerCallSigns = ref<CallSignPeriod[]>([])
-// Totals for the tab counts stay null until the first response. The award list is only
-// mounted on its tab, so the page asks for the award total itself.
+// Totals for the tab counts stay null until the first response.
 const certificateCount = ref<number | null>(null)
-const awardCount = ref<number | null>(null)
-/** Count reported by the mounted award list; null while it loads. */
-const awardListCount = ref<number | null>(null)
+// The page holds the awards: the list is remounted on each visit to its tab and must not refetch.
+const awards = ref<ContestAward[]>([])
+const isLoadingAwards = ref(true)
+const awardsFailed = ref(false)
+const awardsGuard = useAsyncStaleGuard()
+/** null while the awards load; a failed load counts as no rows */
+const awardListCount = computed(() => isLoadingAwards.value ? null : awards.value.length)
+const awardCount = computed(() => awardsFailed.value ? null : awardListCount.value)
 
 const {
   certificatePreviews,
@@ -288,18 +293,20 @@ const fetchCertificates = async () => {
   }
 }
 
-const fetchAwardCount = async () => {
+const fetchAwards = async () => {
+  const token = awardsGuard.beginReplace()
+  isLoadingAwards.value = true
+  awardsFailed.value = false
   try {
-    const awards = await api.get<unknown[]>(`/operator/${operatorId.value}/contest-awards`)
-    awardCount.value = awards.length
+    const items = await api.get<ContestAward[]>(`/operator/${operatorId.value}/contest-awards`)
+    if (!awardsGuard.isCurrent(token)) return
+    awards.value = items
   } catch {
-    awardCount.value = null
+    if (!awardsGuard.isCurrent(token)) return
+    awards.value = []
+    awardsFailed.value = true
   }
-}
-
-function handleAwardsLoaded(count: number | null) {
-  awardListCount.value = count
-  if (count !== null) awardCount.value = count
+  isLoadingAwards.value = false
 }
 
 // Recent nets are filtered on the client; only the branch goes to the API (#182, D62).
@@ -535,7 +542,7 @@ async function loadPage() {
   if ((loadState.value as LoadState) !== 'ready') return
   fetchStats()
   fetchCertificates()
-  fetchAwardCount()
+  fetchAwards()
   fetchFormerCallSigns()
   fetchEquipment()
   await fetchMemberships()
@@ -797,7 +804,13 @@ onMounted(loadPage)
               :label="t('certificates.groupAchievement')"
               :count="awardListCount ?? 0"
             />
-            <ContestAwardList v-if="operatorId" continuation :operator-id="operatorId" @loaded="handleAwardsLoaded" />
+            <ContestAwardList
+              v-if="operatorId"
+              continuation
+              :operator-id="operatorId"
+              :provided="{ items: awards, isLoading: isLoadingAwards, failed: awardsFailed }"
+              @retry="fetchAwards"
+            />
 
             <ListRowSkeleton v-if="isLoadingCertificates" :count="3" media="left" />
             <EmptyState v-else-if="certificatesFailed" compact variant="error" @retry="fetchCertificates" />
