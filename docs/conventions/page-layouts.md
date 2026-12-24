@@ -64,7 +64,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 ## 3. Dashboard (home) page
 
 - `DashboardPage.vue` composes feature modules from `src/components/dashboard/` in a responsive grid: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6`.
-- Reuse feature components (`ActivityFeed`, `PersonalStatsModule`) instead of duplicating their markup.
+- Reuse feature components (`ActivityFeed`, `DashboardCarousel`) instead of duplicating their markup.
 - Banners and alerts sit above the grid with `mb-4 lg:mb-6`.
 
 ## Breakpoints

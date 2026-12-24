@@ -60,7 +60,7 @@ Badge usage:
 `better-tailwindcss/no-restricted-classes` is an error for raw palette classes and `text-[10px]` / `text-[11px]`. The message names the replacement.
 
 Classes that disable the rule, each with an inline `eslint-disable` comment and its reason:
-- Medal colors (gold, silver, bronze) in `CommunityModule.vue`: no token keeps the three apart.
+- None at present.
 
 Literal colors that are allowed. They are CSS or hex values, so the rule does not report them:
 - The landing page's own fixed palette: `src/components/landing/landing.css`. It ignores the light/dark theme, and its `--lp-*` variables are used only under `.lp-root`.

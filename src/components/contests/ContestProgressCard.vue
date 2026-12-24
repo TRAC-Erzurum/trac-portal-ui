@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import ProgressBar from '@/components/shared/ProgressBar.vue'
 import { Card } from '@/components/ui/card'
 import type { ContestMetric, ContestPeriod } from '@/types/contest'
 import type { ContestProgress } from '@/types/stats-pages'
@@ -46,19 +47,7 @@ const isLastDay = computed(() => {
       </span>
     </div>
     <template v-if="props.progress.threshold != null">
-      <div
-        role="progressbar"
-        :aria-label="headline"
-        aria-valuemin="0"
-        :aria-valuemax="props.progress.threshold"
-        :aria-valuenow="Math.min(props.progress.score, props.progress.threshold)"
-        class="h-2 overflow-hidden rounded-full bg-muted"
-      >
-        <div
-          class="h-full rounded-full bg-primary"
-          :style="{ width: `${Math.min(100, (props.progress.score / props.progress.threshold) * 100)}%` }"
-        />
-      </div>
+      <ProgressBar :value="props.progress.score" :max="props.progress.threshold" :label="headline" />
       <p class="text-sm text-muted-foreground">{{ t('stats.contest.everyone') }}</p>
     </template>
     <p v-if="netsLeft" class="text-sm text-muted-foreground">{{ t('stats.contest.netsLeft', { n: netsLeft }) }}</p>

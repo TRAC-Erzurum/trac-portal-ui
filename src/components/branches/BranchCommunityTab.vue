@@ -136,8 +136,8 @@ const selected = computed(() => {
   const name = selectedProvince.value?.toLocaleLowerCase('tr-TR')
   return stats.value?.provinces.find((p) => p.province.toLocaleLowerCase('tr-TR') === name) ?? null
 })
-function selectProvince(province: unknown) {
-  if (typeof province === 'string') selectedProvince.value = province
+function selectProvince(province: string) {
+  selectedProvince.value = province
 }
 
 // Heatmap: 2024-01-01 was a Monday.
