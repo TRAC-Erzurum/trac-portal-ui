@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import EmptyState from '@/components/shared/EmptyState.vue'
 import IconButton from './IconButton.vue'
-import SegmentedControl from './SegmentedControl.vue'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { api } from '@/lib/api'
 import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasurement'
 
@@ -128,21 +128,17 @@ const elevationDiffDisplay = computed(() => {
 </script>
 
 <template>
-  <div class="flex flex-col h-full overflow-hidden">
-    <!-- Tab bar -->
-    <div class="shrink-0 border-b p-2">
-      <SegmentedControl
-        v-model="activeTab"
-        :options="[
-          { value: 'search', label: t('mapSearch.searchTab') },
-          { value: 'measure', label: t('mapSearch.measureTab') },
-        ]"
-        :aria-label="t('mapSearch.tabsAria')"
-      />
+  <Tabs v-model="activeTab" class="h-full overflow-hidden">
+    <!-- Tab bar: TabsList draws the bottom border, so the strip adds none -->
+    <div class="shrink-0">
+      <TabsList :aria-label="t('mapSearch.tabsAria')">
+        <TabsTrigger value="search">{{ t('mapSearch.searchTab') }}</TabsTrigger>
+        <TabsTrigger value="measure">{{ t('mapSearch.measureTab') }}</TabsTrigger>
+      </TabsList>
     </div>
 
     <!-- Search Tab -->
-    <div v-if="activeTab === 'search'" class="flex-1 overflow-y-auto">
+    <TabsContent value="search" class="flex-1 overflow-y-auto">
       <!-- Search input -->
       <div class="p-3">
         <div class="relative">
@@ -202,10 +198,10 @@ const elevationDiffDisplay = computed(() => {
         class="px-3"
         :message="t('mapSearch.noResults')"
       />
-    </div>
+    </TabsContent>
 
     <!-- Measure Tab -->
-    <div v-if="activeTab === 'measure'" class="flex-1 overflow-y-auto">
+    <TabsContent value="measure" class="flex-1 overflow-y-auto">
       <div class="p-3 space-y-3">
         <!-- Instruction -->
         <p class="text-xs text-muted-foreground">
@@ -344,6 +340,6 @@ const elevationDiffDisplay = computed(() => {
           </Button>
         </div>
       </div>
-    </div>
-  </div>
+    </TabsContent>
+  </Tabs>
 </template>
