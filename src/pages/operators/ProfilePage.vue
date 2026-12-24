@@ -17,17 +17,19 @@ import {
   IconButton,
   RowLinkButton,
   ListCountLine,
+  ListGroupHeader,
   ListRow,
   ListRowSkeleton,
   ListToolbar,
   LoadMoreButton,
   LocatorMapPreview,
+  PageTabs,
   SectionHeader,
   StatusBadge,
   ActionMenu,
   type ActionMenuItem,
 } from '@/components/shared'
-import { useAsyncStaleGuard, useFormat, useListQuery } from '@/composables'
+import { useAsyncStaleGuard, useFormat, useListQuery, type PageTab } from '@/composables'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -138,7 +140,12 @@ const certificates = ref<OperatorCertificateItem[]>([])
 const isLoadingCertificates = ref(false)
 const certificatePreviewDialogCert = ref<OperatorCertificateItem | null>(null)
 const formerCallSigns = ref<CallSignPeriod[]>([])
+// Totals for the tab counts stay null until the first response. The award list is only
+// mounted on its tab, so the page asks for the award total itself.
+const certificateCount = ref<number | null>(null)
 const awardCount = ref<number | null>(null)
+/** Count reported by the mounted award list; null while it loads. */
+const awardListCount = ref<number | null>(null)
 
 const {
   certificatePreviews,
@@ -157,8 +164,9 @@ const downloadProfileCertificate = (item: OperatorCertificateItem) => {
 }
 
 const equipmentItems = ref<any[]>([])
-const equipmentTotal = ref(0)
+const equipmentTotal = ref<number | null>(null)
 const equipmentLoading = ref(false)
+const equipmentFailed = ref(false)
 const detailEquipmentId = ref<string | null>(null)
 const showDetailSheet = ref(false)
 const editingEquipmentId = ref<string | null>(null)
@@ -268,14 +276,30 @@ const fetchCertificates = async () => {
     certificates.value = await api.get<OperatorCertificateItem[]>(
       `/operator/${operatorId.value}/certificates`
     )
+    certificateCount.value = certificates.value.length
     await loadCertificatePreviews(certificates.value)
   } catch {
+    certificateCount.value = null
     certificates.value = []
     resetCertificatePreviews()
     certificatesFailed.value = true
   } finally {
     isLoadingCertificates.value = false
   }
+}
+
+const fetchAwardCount = async () => {
+  try {
+    const awards = await api.get<unknown[]>(`/operator/${operatorId.value}/contest-awards`)
+    awardCount.value = awards.length
+  } catch {
+    awardCount.value = null
+  }
+}
+
+function handleAwardsLoaded(count: number | null) {
+  awardListCount.value = count
+  if (count !== null) awardCount.value = count
 }
 
 // Recent nets are filtered on the client; only the branch goes to the API (#182, D62).
@@ -469,6 +493,7 @@ const netFilters = computed<ListFilter[]>(() => [
 
 const fetchEquipment = async () => {
   equipmentLoading.value = true
+  equipmentFailed.value = false
   try {
     const response = await api.get<{ data: any[]; total: number }>(
       `/equipment/operator/${operatorId.value}?pageSize=6`
@@ -477,11 +502,32 @@ const fetchEquipment = async () => {
     equipmentTotal.value = response.total
   } catch {
     equipmentItems.value = []
-    equipmentTotal.value = 0
+    equipmentTotal.value = null
+    equipmentFailed.value = true
   } finally {
     equipmentLoading.value = false
   }
 }
+
+const tabs = computed<PageTab[]>(() => [
+  { value: 'overview', label: t('tabs.overview') },
+  { value: 'nets', label: t('tabs.nets') },
+  {
+    value: 'certificates',
+    label: t('tabs.certificates'),
+    count: certificateCount.value === null || awardCount.value === null
+      ? undefined
+      : certificateCount.value + awardCount.value,
+  },
+  { value: 'inventory', label: t('tabs.inventory'), count: equipmentTotal.value },
+  {
+    value: 'branches',
+    label: t('tabs.branches'),
+    count: isLoadingMemberships.value || membershipsFailed.value
+      ? undefined
+      : approvedMemberships.value.length,
+  },
+])
 
 async function loadPage() {
   loadState.value = 'loading'
@@ -489,6 +535,7 @@ async function loadPage() {
   if ((loadState.value as LoadState) !== 'ready') return
   fetchStats()
   fetchCertificates()
+  fetchAwardCount()
   fetchFormerCallSigns()
   fetchEquipment()
   await fetchMemberships()
@@ -605,242 +652,249 @@ onMounted(loadPage)
           </div>
         </div>
 
-        <Separator class="my-8" />
+        <PageTabs :tabs="tabs" default-value="overview">
+          <template #overview>
+            <template v-if="formerCallSigns.length">
+              <section>
+                <SectionHeader :icon="History" :title="t('account.formerCallSignsPublic')" />
+                <ul class="space-y-1 text-sm">
+                  <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
+                </ul>
+              </section>
+              <Separator class="my-8" />
+            </template>
 
-        <template v-if="formerCallSigns.length">
-          <section>
-            <SectionHeader :icon="History" :title="t('account.formerCallSignsPublic')" />
-            <ul class="space-y-1 text-sm">
-              <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
-            </ul>
-          </section>
-          <Separator class="my-8" />
-        </template>
-
-        <section v-if="canViewSensitive" class="space-y-4">
-          <button
-            type="button"
-            class="w-full flex items-center gap-5 p-6 rounded-lg border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group"
-            @click="showDetailedInfoSheet = true"
-          >
-            <div
-              class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/15 transition-colors"
-            >
-              <UserCircle class="size-8" />
-            </div>
-            <div class="min-w-0 flex-1 text-left">
-              <SectionHeader :title="t('account.detailedInfo')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
-              <p class="text-sm text-muted-foreground mt-0.5">
-                {{ t('account.detailedInfoProfileDesc') }}
-              </p>
-            </div>
-            <ChevronRight
-              class="size-5 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all"
-            />
-          </button>
-        </section>
-
-        <Separator v-if="canViewSensitive" class="my-8" />
-
-        <section>
-          <SectionHeader :icon="TrendingUp" :title="t('operators.netStatistics')" />
-          
-          <div v-if="isLoadingStats" class="grid grid-cols-3 sm:grid-cols-5 gap-4">
-            <div v-for="i in 5" :key="i" class="text-center">
-              <Skeleton class="h-8 w-12 mx-auto" />
-              <Skeleton class="h-4 w-16 mx-auto mt-1" />
-            </div>
-          </div>
-
-          <EmptyState v-else-if="statsFailed" compact variant="error" @retry="fetchStats" />
-
-          <div v-else-if="stats" class="grid grid-cols-3 sm:grid-cols-5 gap-4 text-center">
-            <div>
-              <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Users class="size-5 text-muted-foreground" />
-                {{ stats.attendedNets }}
-              </div>
-              <p class="text-xs text-muted-foreground">{{ t('operators.attended') }}</p>
-            </div>
-            <div>
-              <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Radio class="size-5 text-muted-foreground" />
-                {{ stats.managedNets }}
-              </div>
-              <p class="text-xs text-muted-foreground">{{ t('operators.managed') }}</p>
-            </div>
-            <div>
-              <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <TrendingUp class="size-5 text-muted-foreground" />
-                {{ stats.streak }}
-              </div>
-              <p class="text-xs text-muted-foreground">{{ t('operators.streak') }}</p>
-            </div>
-            <div class="hidden sm:block">
-              <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Ear class="size-5 text-muted-foreground" />
-                {{ stats.averageReadability || '—' }}
-              </div>
-              <p class="text-xs text-muted-foreground">{{ t('operators.readability') }}</p>
-            </div>
-            <div class="hidden sm:block">
-              <div class="flex items-center justify-center gap-1 text-2xl font-bold">
-                <Signal class="size-5 text-muted-foreground" />
-                {{ stats.averageSignal || '—' }}
-              </div>
-              <p class="text-xs text-muted-foreground">{{ t('operators.signal') }}</p>
-            </div>
-          </div>
-        </section>
-
-        <Separator class="my-8" />
-
-        <section>
-          <SectionHeader :icon="Radio" :title="t('operators.recentNets')" />
-
-          <ListToolbar
-            v-model:search="netsQuery.state.search"
-            :search-placeholder="t('list.search.net')"
-            :filters="netFilters"
-            :total="filteredNets.length"
-            :entity="t('list.entity.net')"
-            @change="netsQuery.set"
-          />
-          <ListCountLine
-            :shown="filteredNets.length"
-            :total="recentNets.length"
-            :entity="t('list.entity.net')"
-            :loading="isLoadingNets || netsFailed"
-          />
-
-          <ListRowSkeleton v-if="isLoadingNets" :count="6" />
-
-          <EmptyState v-else-if="netsFailed" compact variant="error" @retry="fetchRecentNets()" />
-
-          <EmptyState
-            v-else-if="filteredNets.length === 0"
-            compact
-            :message="recentNets.length === 0 ? t('operators.noNets') : t('common.noResults')"
-          />
-
-          <div v-else>
-            <ListRow
-              v-for="net in filteredNets"
-              :key="net.id"
-              :title="net.name"
-              :subtitle="date(net.date)"
-              :fields="[{ label: t('list.field.role'), value: netRoleLabel(net.role) }]"
-            >
-              <template #actions>
-                <RowLinkButton :to="`/nets/${net.id}`" :label="t('profile.viewNet')" />
-              </template>
-            </ListRow>
-          </div>
-
-          <div v-if="!isLoadingNets && hasMoreNets && recentNets.length > 0" class="flex justify-center pt-4">
-            <LoadMoreButton :loading="isLoadingMoreNets" @load-more="loadMoreNets" />
-          </div>
-        </section>
-
-        <Separator class="my-8" />
-
-        <section>
-          <SectionHeader :icon="Award" :title="t('profile.certificatesTitle')" />
-          <ListRowSkeleton v-if="isLoadingCertificates" :count="3" media="left" />
-          <EmptyState v-else-if="certificatesFailed" compact variant="error" @retry="fetchCertificates" />
-          <EmptyState v-else-if="certificates.length === 0 && awardCount === 0" compact :message="t('profile.certificatesEmpty')" />
-          <template v-else-if="certificates.length">
-            <ListCountLine :total="certificates.length + (awardCount ?? 0)" :entity="t('list.p7.certificates')" />
-            <ListRow
-              v-for="cert in certificates"
-              :key="cert.attendeeId"
-              :title="cert.netName"
-              :subtitle="`${date(cert.netDate)} · ${cert.branchName}`"
-              :fields="[{ label: t('list.p7.place'), value: [operator.city, operator.district].filter(Boolean).join(' / ') || '—', priority: 2 }]"
-              :media="{ src: certificatePreviews[cert.attendeeId]?.imagePath || '', alt: cert.netName, side: 'left' }"
-              :menu="[{ key: 'view-net', label: t('profile.viewNet'), icon: Radio, onSelect: () => goToNet(cert.netId) }]"
-            >
-              <template #media>
-                <div class="h-13.5 w-18 shrink-0 overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24">
-                  <CertificateFilledPreview
-                    v-if="certificatePreviews[cert.attendeeId]"
-                    :image-path="certificatePreviews[cert.attendeeId]!.imagePath"
-                    :elements="certificatePreviews[cert.attendeeId]!.elements"
-                    :placeholders="certificatePreviews[cert.attendeeId]!.placeholders"
-                    :max-height="72"
-                    class="size-full pointer-events-none"
-                  />
-                  <div v-else class="flex size-full items-center justify-center"><Award class="size-6 text-primary/70" /></div>
+            <section v-if="canViewSensitive" class="space-y-4">
+              <button
+                type="button"
+                class="w-full flex items-center gap-5 p-6 rounded-lg border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group"
+                @click="showDetailedInfoSheet = true"
+              >
+                <div
+                  class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/15 transition-colors"
+                >
+                  <UserCircle class="size-8" />
                 </div>
-              </template>
-              <template #actions>
-                <IconButton :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = cert">
-                  <Maximize2 class="size-4" />
-                </IconButton>
-                <IconButton :label="t('contests.download')" :loading="downloadingAttendeeId === cert.attendeeId" @click="downloadProfileCertificate(cert)">
-                  <Download class="size-4" />
-                </IconButton>
-              </template>
-            </ListRow>
+                <div class="min-w-0 flex-1 text-left">
+                  <SectionHeader :title="t('account.detailedInfo')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
+                  <p class="text-sm text-muted-foreground mt-0.5">
+                    {{ t('account.detailedInfoProfileDesc') }}
+                  </p>
+                </div>
+                <ChevronRight
+                  class="size-5 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all"
+                />
+              </button>
+            </section>
+
+            <Separator v-if="canViewSensitive" class="my-8" />
+
+            <section>
+              <SectionHeader :icon="TrendingUp" :title="t('operators.netStatistics')" />
+
+              <div v-if="isLoadingStats" class="grid grid-cols-3 sm:grid-cols-5 gap-4">
+                <div v-for="i in 5" :key="i" class="text-center">
+                  <Skeleton class="h-8 w-12 mx-auto" />
+                  <Skeleton class="h-4 w-16 mx-auto mt-1" />
+                </div>
+              </div>
+
+              <EmptyState v-else-if="statsFailed" compact variant="error" @retry="fetchStats" />
+
+              <div v-else-if="stats" class="grid grid-cols-3 sm:grid-cols-5 gap-4 text-center">
+                <div>
+                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
+                    <Users class="size-5 text-muted-foreground" />
+                    {{ stats.attendedNets }}
+                  </div>
+                  <p class="text-xs text-muted-foreground">{{ t('operators.attended') }}</p>
+                </div>
+                <div>
+                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
+                    <Radio class="size-5 text-muted-foreground" />
+                    {{ stats.managedNets }}
+                  </div>
+                  <p class="text-xs text-muted-foreground">{{ t('operators.managed') }}</p>
+                </div>
+                <div>
+                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
+                    <TrendingUp class="size-5 text-muted-foreground" />
+                    {{ stats.streak }}
+                  </div>
+                  <p class="text-xs text-muted-foreground">{{ t('operators.streak') }}</p>
+                </div>
+                <div class="hidden sm:block">
+                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
+                    <Ear class="size-5 text-muted-foreground" />
+                    {{ stats.averageReadability || '—' }}
+                  </div>
+                  <p class="text-xs text-muted-foreground">{{ t('operators.readability') }}</p>
+                </div>
+                <div class="hidden sm:block">
+                  <div class="flex items-center justify-center gap-1 text-2xl font-bold">
+                    <Signal class="size-5 text-muted-foreground" />
+                    {{ stats.averageSignal || '—' }}
+                  </div>
+                  <p class="text-xs text-muted-foreground">{{ t('operators.signal') }}</p>
+                </div>
+              </div>
+            </section>
           </template>
-          <ContestAwardList v-if="operatorId" continuation :operator-id="operatorId" @loaded="awardCount = $event" />
-        </section>
 
-        <Separator class="my-8" />
+          <template #nets>
+            <ListToolbar
+              v-model:search="netsQuery.state.search"
+              :search-placeholder="t('list.search.net')"
+              :filters="netFilters"
+              :total="filteredNets.length"
+              :entity="t('list.entity.net')"
+              @change="netsQuery.set"
+            />
+            <ListCountLine
+              :shown="filteredNets.length"
+              :total="recentNets.length"
+              :entity="t('list.entity.net')"
+              :loading="isLoadingNets || netsFailed"
+            />
 
-        <template v-if="equipmentTotal > 0 || equipmentLoading">
-          <Separator class="my-8" />
+            <ListRowSkeleton v-if="isLoadingNets" :count="6" />
 
-          <section>
-            <SectionHeader :icon="Package" :title="t('inventory.title')" />
+            <EmptyState v-else-if="netsFailed" compact variant="error" @retry="fetchRecentNets()" />
 
-            <ListRowSkeleton v-if="equipmentLoading" :count="3" />
+            <EmptyState
+              v-else-if="filteredNets.length === 0"
+              compact
+              :message="recentNets.length === 0 ? t('operators.noNets') : t('common.noResults')"
+            />
 
             <div v-else>
-              <EquipmentRow
-                v-for="eq in equipmentItems"
-                :key="eq.id"
-                :equipment="eq"
-                @select="handleEquipmentClick"
-              />
+              <ListRow
+                v-for="net in filteredNets"
+                :key="net.id"
+                :title="net.name"
+                :subtitle="date(net.date)"
+                :fields="[{ label: t('list.field.role'), value: netRoleLabel(net.role) }]"
+              >
+                <template #actions>
+                  <RowLinkButton :to="`/nets/${net.id}`" :label="t('profile.viewNet')" />
+                </template>
+              </ListRow>
             </div>
 
-            <div v-if="equipmentTotal > 6" class="mt-4">
-              <router-link :to="`/operators/${route.params.id}/inventory`" class="text-sm text-primary hover:underline flex items-center gap-1">
-                {{ t('inventory.viewAll') }} ({{ equipmentTotal }})
-                <ChevronRight class="size-4" />
-              </router-link>
+            <div v-if="!isLoadingNets && hasMoreNets && recentNets.length > 0" class="flex justify-center pt-4">
+              <LoadMoreButton :loading="isLoadingMoreNets" @load-more="loadMoreNets" />
             </div>
-          </section>
-        </template>
-
-        <section v-if="operator">
-          <SectionHeader :icon="Building2" :title="t('memberships.operatorBranches')" />
-
-          <ListRowSkeleton v-if="isLoadingMemberships" :count="2" />
-
-          <EmptyState v-else-if="membershipsFailed" compact variant="error" @retry="fetchMemberships" />
-
-          <EmptyState
-            v-else-if="approvedMemberships.length === 0"
-            compact
-            :icon="Building2"
-            :message="t('memberships.noMemberships')"
-          />
-
-          <template v-else>
-            <ListCountLine :total="approvedMemberships.length" :entity="t('list.entity.branch')" />
-            <BranchMembershipRow
-              v-for="m in approvedMemberships"
-              :key="m.id"
-              :branch-id="m.branchId"
-              :branch-name="m.branch.name"
-              :role="m.role"
-              :global-role="operator?.user?.role"
-              :status="m.status"
-            />
           </template>
-        </section>
+
+          <template #certificates>
+            <ListCountLine
+              v-if="!isLoadingCertificates && !certificatesFailed && certificates.length + (awardListCount ?? 0) > 0"
+              :total="certificates.length + (awardListCount ?? 0)"
+              :entity="t('list.p7.certificates')"
+            />
+            <ListGroupHeader
+              v-if="(awardListCount ?? 0) > 0"
+              :label="t('certificates.groupAchievement')"
+              :count="awardListCount ?? 0"
+            />
+            <ContestAwardList v-if="operatorId" continuation :operator-id="operatorId" @loaded="handleAwardsLoaded" />
+
+            <ListRowSkeleton v-if="isLoadingCertificates" :count="3" media="left" />
+            <EmptyState v-else-if="certificatesFailed" compact variant="error" @retry="fetchCertificates" />
+            <EmptyState v-else-if="certificates.length === 0 && awardListCount === 0" compact :message="t('profile.certificatesEmpty')" />
+            <div v-else-if="certificates.length">
+              <ListGroupHeader :label="t('certificates.groupParticipation')" :count="certificates.length" />
+              <ListRow
+                v-for="cert in certificates"
+                :key="cert.attendeeId"
+                :title="cert.netName"
+                :subtitle="`${date(cert.netDate)} · ${cert.branchName}`"
+                :fields="[{ label: t('list.p7.place'), value: [operator.city, operator.district].filter(Boolean).join(' / ') || '—', priority: 2 }]"
+                :media="{ src: certificatePreviews[cert.attendeeId]?.imagePath || '', alt: cert.netName, side: 'left' }"
+                :menu="[{ key: 'view-net', label: t('profile.viewNet'), icon: Radio, onSelect: () => goToNet(cert.netId) }]"
+              >
+                <template #media>
+                  <div class="h-13.5 w-18 shrink-0 overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24">
+                    <CertificateFilledPreview
+                      v-if="certificatePreviews[cert.attendeeId]"
+                      :image-path="certificatePreviews[cert.attendeeId]!.imagePath"
+                      :elements="certificatePreviews[cert.attendeeId]!.elements"
+                      :placeholders="certificatePreviews[cert.attendeeId]!.placeholders"
+                      :max-height="72"
+                      class="size-full pointer-events-none"
+                    />
+                    <div v-else class="flex size-full items-center justify-center"><Award class="size-6 text-primary/70" /></div>
+                  </div>
+                </template>
+                <template #actions>
+                  <IconButton :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = cert">
+                    <Maximize2 class="size-4" />
+                  </IconButton>
+                  <IconButton :label="t('contests.download')" :loading="downloadingAttendeeId === cert.attendeeId" @click="downloadProfileCertificate(cert)">
+                    <Download class="size-4" />
+                  </IconButton>
+                </template>
+              </ListRow>
+            </div>
+          </template>
+
+          <template #inventory>
+            <ListRowSkeleton v-if="equipmentLoading" :count="3" />
+
+            <EmptyState v-else-if="equipmentFailed" compact variant="error" @retry="fetchEquipment" />
+
+            <EmptyState
+              v-else-if="equipmentTotal === 0"
+              compact
+              :icon="Package"
+              :message="t('inventory.noEquipmentYet')"
+            />
+
+            <template v-else>
+              <div>
+                <EquipmentRow
+                  v-for="eq in equipmentItems"
+                  :key="eq.id"
+                  :equipment="eq"
+                  @select="handleEquipmentClick"
+                />
+              </div>
+
+              <div v-if="(equipmentTotal ?? 0) > 6" class="mt-4">
+                <router-link :to="`/operators/${route.params.id}/inventory`" class="text-sm text-primary hover:underline flex items-center gap-1">
+                  {{ t('inventory.viewAll') }} ({{ equipmentTotal }})
+                  <ChevronRight class="size-4" />
+                </router-link>
+              </div>
+            </template>
+          </template>
+
+          <template #branches>
+            <ListRowSkeleton v-if="isLoadingMemberships" :count="2" />
+
+            <EmptyState v-else-if="membershipsFailed" compact variant="error" @retry="fetchMemberships" />
+
+            <EmptyState
+              v-else-if="approvedMemberships.length === 0"
+              compact
+              :icon="Building2"
+              :message="t('memberships.noMemberships')"
+            />
+
+            <template v-else>
+              <ListCountLine :total="approvedMemberships.length" :entity="t('list.entity.branch')" />
+              <BranchMembershipRow
+                v-for="m in approvedMemberships"
+                :key="m.id"
+                :branch-id="m.branchId"
+                :branch-name="m.branch.name"
+                :role="m.role"
+                :global-role="operator?.user?.role"
+                :status="m.status"
+              />
+            </template>
+          </template>
+        </PageTabs>
       </template>
 
       <EditOperatorAdminSheet
