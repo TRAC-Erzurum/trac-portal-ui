@@ -2120,6 +2120,14 @@
     "hintClose": "close"
   },
   "list": {
+    "req": {
+      "membership": "Branch membership",
+      "passwordReset": "Password reset",
+      "callSign": "Call sign",
+      "branch": "Branch",
+      "date": "Requested on",
+      "note": "Details"
+    },
     "filters": "Filters",
     "openFilters": "Open filters",
     "clear": "Clear",
