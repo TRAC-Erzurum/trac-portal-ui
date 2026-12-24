@@ -22,7 +22,7 @@ import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useFormat, type PageTab } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge, EmptyState, ActionMenu, PageTabs, type ActionMenuItem } from '@/components/shared'
+import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge, EmptyState, PageTabs } from '@/components/shared'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
@@ -194,18 +194,8 @@ const tabs = computed<PageTab[]>(() => [
 ])
 
 // Without an operator the "set operator" call to action has to be the first thing seen.
-const defaultTab = computed(() => (hasOperator.value ? 'personal' : 'call-sign'))
-
-const headerActions = computed<ActionMenuItem[]>(() => {
-  if (!profile.value) return []
-  const items: ActionMenuItem[] = []
-  const to = profileUrl.value
-  if (to && !authStore.isGuest) {
-    items.push({ key: 'profile', label: t('account.viewProfile'), icon: UserCircle, onSelect: () => router.push(to) })
-  }
-  items.push({ key: 'password', label: t('profile.changePassword'), icon: Key, onSelect: () => { showChangePassword.value = true } })
-  return items
-})
+// Decided on the first profile load, so setting the operator does not move the view.
+const defaultTab = ref<string | null>(null)
 
 const gridSquareForMap = computed(() =>
   profile.value?.operator?.gridSquare?.trim() ?? null
@@ -235,6 +225,7 @@ async function fetchProfile() {
   isLoading.value = true
   try {
     profile.value = await api.get<Profile>('/user/profile')
+    defaultTab.value ??= hasOperator.value ? 'personal' : 'call-sign'
     fetchCallSigns()
   } catch {
     profile.value = null
@@ -346,7 +337,18 @@ watch(
 <template>
   <AppLayout :title="t('nav.account')">
     <template #actions>
-      <ActionMenu :actions="headerActions" :visible="2" size="default" />
+      <template v-if="profile">
+        <Button v-if="profileUrl && !authStore.isGuest" as-child variant="outline">
+          <RouterLink :to="profileUrl">
+            <UserCircle class="size-4" />
+            {{ t('account.viewProfile') }}
+          </RouterLink>
+        </Button>
+        <Button variant="outline" @click="showChangePassword = true">
+          <Key class="size-4" />
+          {{ t('profile.changePassword') }}
+        </Button>
+      </template>
     </template>
 
     <div class="space-y-6">
@@ -439,7 +441,7 @@ watch(
           </p>
         </AlertBanner>
 
-        <PageTabs :tabs="tabs" :default-value="defaultTab">
+        <PageTabs :tabs="tabs" :default-value="defaultTab ?? 'personal'" :ready="defaultTab !== null">
           <template #personal>
             <div class="space-y-6">
               <AlertBanner
