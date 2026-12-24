@@ -31,7 +31,7 @@ const FIELDS = ['Date', 'UTC', 'MHz', 'Mode', 'RST']
         <rect y="312" width="560" height="44" style="fill: var(--lp-ink)" />
       </svg>
       <div class="lp-qf-top">
-        <b>ERZURUM</b>
+        <b>TÜRKİYE</b>
         <span>{{ t('landing.qsl.country') }}</span>
       </div>
       <div class="lp-qf-call">

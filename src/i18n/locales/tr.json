@@ -346,8 +346,8 @@
       "other": "Diğer"
     },
     "hero": {
-      "title": "TRAC Erzurum üye portalı",
-      "lead": "Radyo amatörü olarak şubede yaptığımız işleri buradan yürütüyoruz: çevrim kaydı, logbook, sertifikalar ve afet sırasında sahadan bilgi toplama."
+      "title": "TRAC Portal",
+      "lead": "Radyo amatörleri olarak şubelerde yaptığımız işleri buradan yürütüyoruz: çevrim kaydı, logbook, sertifikalar ve afet sırasında sahadan bilgi toplama."
     },
     "join": "Üye ol",
     "radio": {
@@ -379,20 +379,17 @@
       "yes": "Var",
       "no": "Yok"
     },
-    "meter": "S METRE",
     "nets": {
       "title": "Çevrim kayıtları",
       "text1": "Çevrimi o an başlatabilir ya da önceden planlayabilirsiniz. Katılanlar listeye eklenir, sinyal ve okunabilirlik bilgileri de kayda geçer.",
-      "text2": "Aktif bir çevrime katıldığınızda bunu portaldan işaretleyebilirsiniz.",
-      "checkIn": "Katılımımı işaretle",
-      "checkedIn": "Katılım işaretlendi"
+      "text2": "Aktif bir çevrime katıldığınızda bunu portaldan işaretleyebilirsiniz."
     },
     "qsl": {
       "label": "QSL kartı, ön ve arka yüz",
-      "country": "TÜRKİYE · LM09",
+      "country": "TRAC",
       "callsignBox": "çağrı işareti",
-      "branch": "TRAC Erzurum Şubesi",
-      "qth": "TRAC Erzurum · QTH LM09",
+      "branch": "Türkiye Radyo Amatörleri Cemiyeti",
+      "qth": "TRAC üye portalı",
       "signature": "İmza",
       "stamp": "Katıldı"
     },
@@ -417,7 +414,6 @@
     "logbook": {
       "text1": "Görüşmelerinizi tek tek girebilir ya da ADIF dosyanızı aktarabilirsiniz. Karşı tarafın kaydıyla veya çevrim kaydıyla eşleşen görüşmeler doğrulanmış sayılır.",
       "text2": "Katıldığınız ve yönettiğiniz çevrimlerin sayısını da buradan takip edebilirsiniz. Bu bilgiler yalnızca giriş yapan üyelere açıktır.",
-      "import": "ADIF aktar",
       "date": "Tarih",
       "band": "Bant",
       "mode": "Mod",
@@ -430,7 +426,7 @@
       "title": "Yarışmalar ve sertifikalar",
       "text1": "Şubeler yarışma düzenleyebilir. Yarışma sonuçlanınca, koşulu sağlayanlar sertifikasını portaldan indirir. Çevrim katılımı için de sertifika verilebilir.",
       "text2": "Sertifikalar toplu olarak ZIP dosyası halinde de indirilebilir.",
-      "org": "Türkiye Radyo Amatörleri Cemiyeti · Erzurum Şubesi",
+      "org": "Türkiye Radyo Amatörleri Cemiyeti",
       "certificate": "Sertifika",
       "dear": "Sayın",
       "body": "koşulunu yerine getirdiğiniz için bu sertifikayı almaya hak kazandınız.",
@@ -448,7 +444,6 @@
       "yearlyText": "Yıllık çevrim katılımı"
     },
     "disaster": {
-      "ref": "Saha",
       "title": "Afet yönetimi",
       "text": "Afet veya tatbikat sırasında sahadaki ekip gördüklerini portala girer. Kayıtlar haritada ve zaman sırasıyla listelenir.",
       "mapName": "Topografik tatbikat haritası",
@@ -462,7 +457,6 @@
       "injuredNote": "Sağlık ekibi bekleniyor",
       "resourceNote": "Su ihtiyacı",
       "assemblyNote": "Açık",
-      "justAdded": "Az önce eklendi",
       "observations": "Gözlemler",
       "seenToo": "Ben de gördüm",
       "verified": "Doğrulandı",
@@ -479,7 +473,6 @@
       "drillText": "Deprem tatbikatı için de kayıt açılabilir. Biten kayıtlar arşive alınır."
     },
     "channels": {
-      "ref": "Lejant",
       "title": "İletişim kanalları",
       "text": "Röleler, EchoLink düğümleri ve APRS istasyonlarının frekans, ton ve konum bilgileri herkese açıktır; üye olmadan da bakabilirsiniz.",
       "mapName": "İstasyon haritası"
@@ -487,14 +480,14 @@
     "qth": {
       "title": "QTH haritası",
       "text": "Maidenhead locator, bir konumu kısa bir kodla anlatmaya yarar. Portaldaki haritada locator arayabilir, koordinata çevirebilir ve mesafe ölçebilirsiniz.",
-      "search": "Locator ara",
-      "show": "Haritada göster",
       "mapName": "Türkiye il haritası; tıklanan noktanın locator kodu gösterilir",
       "coordinate": "Koordinat",
-      "distance": "Erzurum’a mesafe",
       "province": "İl",
-      "formatError": "Locator KN41 ya da KN41aa gibi yazılır.",
-      "outsideError": "Bu locator haritanın dışında kalıyor."
+      "fullMap": "Tam ekran harita"
+    },
+    "mapSource": {
+      "label": "Harita kaynağı",
+      "text": "İl sınırları GADM veri setinden alınmıştır."
     },
     "more": {
       "title": "Portalda başka neler var?",
@@ -502,9 +495,6 @@
       "operatorsText": "Giriş yapan üyeler operatör arayabilir, şube ve temsilcilik bilgilerine bakabilir, üyelik başvurusu yapabilir.",
       "inventoryTitle": "Envanter",
       "inventoryText": "Cihazlarınızı fotoğraf ve özellikleriyle kaydedebilirsiniz. Şube envanteri de burada tutulur.",
-      "working": "Çalışıyor",
-      "maintenance": "Bakımda",
-      "broken": "Arızalı",
       "ssoTitle": "TRAC ile giriş yap",
       "ssoText": "Bağlı uygulamalara portal hesabınızla giriş yapabilirsiniz. Hangi bilgilerin paylaşılacağı önce size sorulur.",
       "phoneTitle": "Telefondan kullanım",
@@ -526,12 +516,11 @@
       "login": "Hesabım var, giriş yap"
     },
     "footer": {
-      "org": "Türkiye Radyo Amatörleri Cemiyeti · Erzurum Şubesi",
+      "org": "Türkiye Radyo Amatörleri Cemiyeti",
       "developedBy": "TRAC Erzurum Şubesi’nin desteğiyle gönüllü radyo amatörleri tarafından geliştirildi.",
       "map": "QTH haritası",
       "channels": "İletişim kanalları",
-      "privacy": "Gizlilik",
-      "mapData": "Harita sınırları: GADM"
+      "privacy": "Gizlilik"
     }
   },
   "privacy": {

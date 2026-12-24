@@ -31,7 +31,6 @@ function pick(id: string | number) {
 <template>
   <section id="kanallar">
     <div class="lp-wrap">
-      <div class="lp-ref"><b>B2</b>{{ t('landing.channels.ref') }}</div>
       <h2>{{ t('landing.channels.title') }}</h2>
       <p>{{ t('landing.channels.text') }}</p>
 

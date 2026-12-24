@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { observeTopo } from './topoCanvas'
 
@@ -17,18 +17,17 @@ const TYPES = {
 type ObservationType = keyof typeof TYPES
 
 interface Observation {
-  id: number
   type: ObservationType
   /** Position on the map, as fractions of its width and height. */
   x: number
   y: number
-  added: boolean
-  seen: boolean
 }
 
 const COLUMNS = ['A', 'B', 'C', 'D', 'E', 'F']
 const ROWS = [1, 2, 3, 4]
 const FLOW = ['flowOpen', 'flowSent', 'flowArrived', 'flowMet'] as const
+/** The section is a static picture (D169): status is "Yönlendirildi". */
+const CURRENT_STEP = 1
 
 const START: [ObservationType, number, number][] = [
   ['assembly', 0.2, 0.3],
@@ -37,51 +36,15 @@ const START: [ObservationType, number, number][] = [
   ['rubble', 0.4, 0.6],
 ]
 
-// Local demo only: nothing here is saved or requested.
-const observations = ref<Observation[]>(
-  START.map(([type, x, y], id) => ({
-    id,
-    type,
-    x,
-    y,
-    added: false,
-    seen: false,
-  })),
-)
-const selectedId = ref(START.length - 1)
-const armed = ref<ObservationType | null>(null)
-const flow = ref(1)
-
-const newestFirst = computed(() => [...observations.value].reverse())
-const selected = computed(() => observations.value.find((item) => item.id === selectedId.value)!)
+const observations: Observation[] = START.map(([type, x, y]) => ({ type, x, y }))
+const newestFirst = [...observations].reverse()
+const selected = newestFirst[0]!
 
 function gridRef({ x, y }: Observation): string {
   return `${COLUMNS[Math.min(5, Math.floor(x * 6))]}${Math.min(3, Math.floor(y * 4)) + 1}`
 }
 
-const map = useTemplateRef<HTMLDivElement>('map')
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
-
-function arm(type: ObservationType) {
-  armed.value = armed.value === type ? null : type
-  if (armed.value && window.innerWidth < 1000) map.value?.scrollIntoView({ block: 'center' })
-}
-
-function addAt(event: MouseEvent) {
-  if (!armed.value || !map.value) return
-  const box = map.value.getBoundingClientRect()
-  const id = observations.value.length
-  observations.value.push({
-    id,
-    type: armed.value,
-    x: (event.clientX - box.left) / box.width,
-    y: (event.clientY - box.top) / box.height,
-    added: true,
-    seen: false,
-  })
-  selectedId.value = id
-  armed.value = null
-}
 
 let stopTopo: (() => void) | undefined
 onMounted(() => {
@@ -93,25 +56,17 @@ onBeforeUnmount(() => stopTopo?.())
 <template>
   <section id="afet" class="lp-sand">
     <div class="lp-wrap">
-      <div class="lp-ref"><b>A1</b>{{ t('landing.disaster.ref') }}</div>
       <h2>{{ t('landing.disaster.title') }}</h2>
       <p>{{ t('landing.disaster.text') }}</p>
 
       <div class="lp-chips">
-        <button
-          v-for="(_, type) in TYPES"
-          :key="type"
-          type="button"
-          class="lp-chip"
-          :aria-pressed="armed === type"
-          @click="arm(type)"
-        >
+        <span v-for="(_, type) in TYPES" :key="type" class="lp-chip">
           {{ t(`landing.disaster.${type}`) }}
-        </button>
+        </span>
       </div>
 
       <div class="lp-field">
-        <div ref="map" class="lp-map" :class="{ 'lp-adding': armed }" @click="addAt">
+        <div class="lp-map">
           <canvas ref="canvas" role="img" :aria-label="t('landing.disaster.mapName')" />
           <span
             v-for="(letter, index) in COLUMNS"
@@ -131,76 +86,55 @@ onBeforeUnmount(() => stopTopo?.())
           >
             {{ row }}
           </span>
-          <button
+          <span
             v-for="item in observations"
-            :key="item.id"
-            type="button"
+            :key="item.type"
             class="lp-mk"
-            :class="TYPES[item.type].tone"
+            :class="[TYPES[item.type].tone, { 'lp-on': item === selected }]"
             :style="{ left: `${item.x * 100}%`, top: `${item.y * 100}%` }"
-            :aria-label="`${t(`landing.disaster.${item.type}`)}, ${gridRef(item)}`"
-            :aria-pressed="item.id === selectedId"
-            @click.stop="selectedId = item.id"
+            aria-hidden="true"
           >
             {{ TYPES[item.type].mark }}
-          </button>
+          </span>
         </div>
 
         <div class="lp-panel">
           <div>
             <span class="lp-engr">{{ t('landing.disaster.observations') }}</span>
             <div class="lp-list">
-              <button
-                v-for="item in newestFirst"
-                :key="item.id"
-                type="button"
-                class="lp-obs"
-                :aria-pressed="item.id === selectedId"
-                @click="selectedId = item.id"
-              >
+              <div v-for="item in newestFirst" :key="item.type" class="lp-obs">
                 <span class="lp-mk" :class="TYPES[item.type].tone" aria-hidden="true">{{ TYPES[item.type].mark }}</span>
                 <span>
                   <b>{{ t(`landing.disaster.${item.type}`) }}</b>
-                  <small>{{
-                    item.added ? t('landing.disaster.justAdded') : t(`landing.disaster.${item.type}Note`)
-                  }}</small>
+                  <small>{{ t(`landing.disaster.${item.type}Note`) }}</small>
                 </span>
                 <span class="lp-mono">{{ gridRef(item) }}</span>
-              </button>
+              </div>
             </div>
           </div>
 
-          <div aria-live="polite">
+          <div>
             <b style="font: 600 18px var(--lp-cond)">
               {{ t(`landing.disaster.${selected.type}`) }} ·
               {{ gridRef(selected) }}
             </b>
             <div style="margin-top: 6px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
-              <button
-                type="button"
-                class="lp-chip"
-                :aria-pressed="selected.seen"
-                @click="selected.seen = !selected.seen"
-              >
-                {{ t('landing.disaster.seenToo') }}
-              </button>
-              <span class="lp-mono">{{ selected.seen ? t('landing.disaster.verified') : '' }}</span>
+              <span class="lp-chip lp-on">{{ t('landing.disaster.seenToo') }}</span>
+              <span class="lp-mono">{{ t('landing.disaster.verified') }}</span>
             </div>
           </div>
 
           <div style="border: 0">
             <span class="lp-engr">{{ t('landing.disaster.flowTitle') }}</span>
             <div class="lp-flow" style="margin-top: 8px">
-              <button
+              <span
                 v-for="(step, index) in FLOW"
                 :key="step"
-                type="button"
-                :class="{ 'lp-on': index <= flow }"
-                :aria-pressed="index === flow"
-                @click="flow = index"
+                :class="{ 'lp-on': index <= CURRENT_STEP }"
+                :aria-current="index === CURRENT_STEP ? 'step' : undefined"
               >
                 {{ t(`landing.disaster.${step}`) }}
-              </button>
+              </span>
             </div>
           </div>
         </div>

@@ -346,7 +346,7 @@
       "other": "More"
     },
     "hero": {
-      "title": "TRAC Erzurum member portal",
+      "title": "TRAC Portal",
       "lead": "This is where we run our branch work as radio amateurs: net records, logbook, certificates and field reports during disasters."
     },
     "join": "Join",
@@ -379,20 +379,17 @@
       "yes": "Yes",
       "no": "No"
     },
-    "meter": "S METER",
     "nets": {
       "title": "Net records",
       "text1": "Start a net right away or plan it ahead. Participants are added to the list, with signal and readability reports.",
-      "text2": "When you join an active net, you can mark it in the portal.",
-      "checkIn": "Mark my check-in",
-      "checkedIn": "Check-in marked"
+      "text2": "When you join an active net, you can mark it in the portal."
     },
     "qsl": {
       "label": "QSL card, front and back",
-      "country": "TÜRKİYE · LM09",
+      "country": "TRAC",
       "callsignBox": "call sign",
-      "branch": "TRAC Erzurum Branch",
-      "qth": "TRAC Erzurum · QTH LM09",
+      "branch": "Turkish Radio Amateur Society",
+      "qth": "TRAC member portal",
       "signature": "Signature",
       "stamp": "Checked in"
     },
@@ -417,7 +414,6 @@
     "logbook": {
       "text1": "Enter contacts one by one or import your ADIF file. Contacts that match the other station's log or a net record count as confirmed.",
       "text2": "You can also follow how many nets you joined and ran. Only signed-in members can see this.",
-      "import": "Import ADIF",
       "date": "Date",
       "band": "Band",
       "mode": "Mode",
@@ -430,7 +426,7 @@
       "title": "Contests and certificates",
       "text1": "Branches can run contests. When a contest ends, those who meet the condition download their certificate from the portal. Certificates can also be given for net participation.",
       "text2": "Certificates can also be downloaded together as a ZIP file.",
-      "org": "Turkish Radio Amateur Society · Erzurum Branch",
+      "org": "Turkish Radio Amateur Society",
       "certificate": "Certificate",
       "dear": "Awarded to",
       "body": "for meeting this condition.",
@@ -448,7 +444,6 @@
       "yearlyText": "Yearly net participation"
     },
     "disaster": {
-      "ref": "Field",
       "title": "Disaster management",
       "text": "During a disaster or drill, the field team enters what they see. Records are shown on the map and in time order.",
       "mapName": "Topographic drill map",
@@ -462,7 +457,6 @@
       "injuredNote": "Waiting for a medical team",
       "resourceNote": "Water needed",
       "assemblyNote": "Open",
-      "justAdded": "Just added",
       "observations": "Observations",
       "seenToo": "I saw it too",
       "verified": "Verified",
@@ -479,7 +473,6 @@
       "drillText": "A record can also be opened for an earthquake drill. Finished ones are archived."
     },
     "channels": {
-      "ref": "Legend",
       "title": "Communication channels",
       "text": "Frequency, tone and location of repeaters, EchoLink nodes and APRS stations are public; you can view them without an account.",
       "mapName": "Station map"
@@ -487,14 +480,14 @@
     "qth": {
       "title": "QTH map",
       "text": "A Maidenhead locator describes a position with a short code. On the portal map you can search locators, convert them to coordinates and measure distance.",
-      "search": "Find locator",
-      "show": "Show on map",
       "mapName": "Map of Turkish provinces; shows the locator of the clicked point",
       "coordinate": "Coordinates",
-      "distance": "Distance to Erzurum",
       "province": "Province",
-      "formatError": "Write a locator like KN41 or KN41aa.",
-      "outsideError": "This locator is outside the map."
+      "fullMap": "Full-screen map"
+    },
+    "mapSource": {
+      "label": "Map source",
+      "text": "Province borders come from the GADM dataset."
     },
     "more": {
       "title": "What else is in the portal?",
@@ -502,9 +495,6 @@
       "operatorsText": "Signed-in members can search operators, view branches and representative offices, and apply for membership.",
       "inventoryTitle": "Inventory",
       "inventoryText": "Record your equipment with photos and details. Branch inventory is kept here too.",
-      "working": "Working",
-      "maintenance": "In maintenance",
-      "broken": "Faulty",
       "ssoTitle": "Sign in with TRAC",
       "ssoText": "Sign in to connected apps with your portal account. You are asked first which data will be shared.",
       "phoneTitle": "On your phone",
@@ -526,12 +516,11 @@
       "login": "I have an account, sign in"
     },
     "footer": {
-      "org": "Turkish Radio Amateur Society · Erzurum Branch",
+      "org": "Turkish Radio Amateur Society",
       "developedBy": "Developed by volunteer radio amateurs with the support of TRAC Erzurum Branch.",
       "map": "QTH map",
       "channels": "Communication channels",
-      "privacy": "Privacy",
-      "mapData": "Map boundaries: GADM"
+      "privacy": "Privacy"
     }
   },
   "privacy": {

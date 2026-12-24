@@ -20,8 +20,6 @@ const { githubRepoUrl } = useAppVersion()
         <template v-if="githubRepoUrl">
           · <a :href="githubRepoUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
         </template>
-        <br />
-        {{ t('landing.footer.mapData') }}
       </div>
     </div>
   </footer>

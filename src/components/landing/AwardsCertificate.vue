@@ -140,7 +140,7 @@ const rosette =
             font-weight="600"
             font-size="9"
           >
-            ERZURUM
+            TÜRKİYE
           </text>
         </svg>
         <span>{{ t('landing.awards.president') }}</span>
