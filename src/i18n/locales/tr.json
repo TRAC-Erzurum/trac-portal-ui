@@ -346,8 +346,8 @@
       "other": "Diğer"
     },
     "hero": {
-      "title": "TRAC Erzurum üye portalı",
-      "lead": "Radyo amatörü olarak şubede yaptığımız işleri buradan yürütüyoruz: çevrim kaydı, logbook, sertifikalar ve afet sırasında sahadan bilgi toplama."
+      "title": "TRAC üye portalı",
+      "lead": "Radyo amatörleri olarak şubelerde yaptığımız işleri buradan yürütüyoruz: çevrim kaydı, logbook, sertifikalar ve afet sırasında sahadan bilgi toplama."
     },
     "join": "Üye ol",
     "radio": {
@@ -386,10 +386,10 @@
     },
     "qsl": {
       "label": "QSL kartı, ön ve arka yüz",
-      "country": "TÜRKİYE · LM09",
+      "country": "TRAC",
       "callsignBox": "çağrı işareti",
-      "branch": "TRAC Erzurum Şubesi",
-      "qth": "TRAC Erzurum · QTH LM09",
+      "branch": "Türkiye Radyo Amatörleri Cemiyeti",
+      "qth": "TRAC üye portalı",
       "signature": "İmza",
       "stamp": "Katıldı"
     },
@@ -426,7 +426,7 @@
       "title": "Yarışmalar ve sertifikalar",
       "text1": "Şubeler yarışma düzenleyebilir. Yarışma sonuçlanınca, koşulu sağlayanlar sertifikasını portaldan indirir. Çevrim katılımı için de sertifika verilebilir.",
       "text2": "Sertifikalar toplu olarak ZIP dosyası halinde de indirilebilir.",
-      "org": "Türkiye Radyo Amatörleri Cemiyeti · Erzurum Şubesi",
+      "org": "Türkiye Radyo Amatörleri Cemiyeti",
       "certificate": "Sertifika",
       "dear": "Sayın",
       "body": "koşulunu yerine getirdiğiniz için bu sertifikayı almaya hak kazandınız.",
@@ -444,7 +444,6 @@
       "yearlyText": "Yıllık çevrim katılımı"
     },
     "disaster": {
-      "ref": "Saha",
       "title": "Afet yönetimi",
       "text": "Afet veya tatbikat sırasında sahadaki ekip gördüklerini portala girer. Kayıtlar haritada ve zaman sırasıyla listelenir.",
       "mapName": "Topografik tatbikat haritası",
@@ -474,7 +473,6 @@
       "drillText": "Deprem tatbikatı için de kayıt açılabilir. Biten kayıtlar arşive alınır."
     },
     "channels": {
-      "ref": "Lejant",
       "title": "İletişim kanalları",
       "text": "Röleler, EchoLink düğümleri ve APRS istasyonlarının frekans, ton ve konum bilgileri herkese açıktır; üye olmadan da bakabilirsiniz.",
       "mapName": "İstasyon haritası"
@@ -519,7 +517,7 @@
       "login": "Hesabım var, giriş yap"
     },
     "footer": {
-      "org": "Türkiye Radyo Amatörleri Cemiyeti · Erzurum Şubesi",
+      "org": "Türkiye Radyo Amatörleri Cemiyeti",
       "developedBy": "TRAC Erzurum Şubesi’nin desteğiyle gönüllü radyo amatörleri tarafından geliştirildi.",
       "map": "QTH haritası",
       "channels": "İletişim kanalları",

@@ -346,7 +346,7 @@
       "other": "More"
     },
     "hero": {
-      "title": "TRAC Erzurum member portal",
+      "title": "TRAC member portal",
       "lead": "This is where we run our branch work as radio amateurs: net records, logbook, certificates and field reports during disasters."
     },
     "join": "Join",
@@ -386,10 +386,10 @@
     },
     "qsl": {
       "label": "QSL card, front and back",
-      "country": "TÜRKİYE · LM09",
+      "country": "TRAC",
       "callsignBox": "call sign",
-      "branch": "TRAC Erzurum Branch",
-      "qth": "TRAC Erzurum · QTH LM09",
+      "branch": "Turkish Radio Amateur Society",
+      "qth": "TRAC member portal",
       "signature": "Signature",
       "stamp": "Checked in"
     },
@@ -426,7 +426,7 @@
       "title": "Contests and certificates",
       "text1": "Branches can run contests. When a contest ends, those who meet the condition download their certificate from the portal. Certificates can also be given for net participation.",
       "text2": "Certificates can also be downloaded together as a ZIP file.",
-      "org": "Turkish Radio Amateur Society · Erzurum Branch",
+      "org": "Turkish Radio Amateur Society",
       "certificate": "Certificate",
       "dear": "Awarded to",
       "body": "for meeting this condition.",
@@ -444,7 +444,6 @@
       "yearlyText": "Yearly net participation"
     },
     "disaster": {
-      "ref": "Field",
       "title": "Disaster management",
       "text": "During a disaster or drill, the field team enters what they see. Records are shown on the map and in time order.",
       "mapName": "Topographic drill map",
@@ -474,7 +473,6 @@
       "drillText": "A record can also be opened for an earthquake drill. Finished ones are archived."
     },
     "channels": {
-      "ref": "Legend",
       "title": "Communication channels",
       "text": "Frequency, tone and location of repeaters, EchoLink nodes and APRS stations are public; you can view them without an account.",
       "mapName": "Station map"
@@ -519,7 +517,7 @@
       "login": "I have an account, sign in"
     },
     "footer": {
-      "org": "Turkish Radio Amateur Society · Erzurum Branch",
+      "org": "Turkish Radio Amateur Society",
       "developedBy": "Developed by volunteer radio amateurs with the support of TRAC Erzurum Branch.",
       "map": "QTH map",
       "channels": "Communication channels",

@@ -244,7 +244,7 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
 .lp-root .lp-nav { position: sticky; top: 0; z-index: 20; background: var(--lp-ink); color: var(--lp-paper); }
 .lp-root .lp-nav .lp-wrap { display: flex; align-items: center; gap: 18px; height: 64px; }
 .lp-root .lp-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 18px var(--lp-cond); white-space: nowrap; }
-.lp-root .lp-brand img { height: 40px; width: auto; background: var(--lp-paper); border-radius: 3px; padding: 2px 4px; }
+.lp-root .lp-brand img { height: 40px; width: 40px; background: var(--lp-alu); border-radius: 50%; padding: 6px; }
 .lp-root .lp-links { display: flex; gap: 22px; margin-left: auto; font: 600 15px var(--lp-cond); }
 .lp-root .lp-links a { text-decoration: none; }
 .lp-root .lp-links a:hover { text-decoration: underline; }

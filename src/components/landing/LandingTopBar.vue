@@ -19,7 +19,7 @@ const links = [
     <div class="lp-wrap">
       <a class="lp-brand" href="#top" @click="scrollToSection('top', $event)">
         <img src="/logo-s.svg" :alt="t('landing.nav.logoAlt')" />
-        <span>TRAC Erzurum</span>
+        <span>TRAC</span>
       </a>
       <div class="lp-links">
         <a v-for="link in links" :key="link.id" :href="`#${link.id}`" @click="scrollToSection(link.id, $event)">

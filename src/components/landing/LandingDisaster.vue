@@ -56,7 +56,6 @@ onBeforeUnmount(() => stopTopo?.())
 <template>
   <section id="afet" class="lp-sand">
     <div class="lp-wrap">
-      <div class="lp-ref"><b>A1</b>{{ t('landing.disaster.ref') }}</div>
       <h2>{{ t('landing.disaster.title') }}</h2>
       <p>{{ t('landing.disaster.text') }}</p>
 
