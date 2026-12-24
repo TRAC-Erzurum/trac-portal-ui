@@ -1366,7 +1366,7 @@ onMounted(loadPage)
           <EmptyState v-else-if="schedulersFailed" variant="error" @retry="fetchSchedulers()" />
           <EmptyState v-else-if="schedulers.length === 0" :message="t('common.noResults')" />
           <div v-else>
-            <SchedulerRow v-for="s in schedulers" :key="s.id" :scheduler="s" editable @edit="openEditScheduler(s.id)" />
+            <SchedulerRow v-for="s in schedulers" :key="s.id" :scheduler="s" :editable="canCreateNet" @edit="openEditScheduler(s.id)" @updated="handleSchedulerUpdated" />
           </div>
           <div v-if="hasMoreSchedulers && !isLoadingSchedulers" class="flex justify-center pt-4">
             <LoadMoreButton :loading="isLoadingMoreSchedulers" :failed="loadMoreSchedulersFailed" @load-more="loadMoreSchedulers" />

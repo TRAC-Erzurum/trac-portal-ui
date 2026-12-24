@@ -2092,6 +2092,9 @@
     "apply": "Apply",
     "searchIn": "Search {label}...",
     "loadError": "The list could not be loaded",
+    "sched": {
+      "period": "Period"
+    },
     "p5": {
       "problematic": "Problematic"
     },
