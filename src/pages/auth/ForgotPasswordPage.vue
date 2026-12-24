@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { CallSignInput } from '@/components/ui/call-sign-input'
 import { FormField } from '@/components/shared'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import AuthHeader from '@/components/layout/AuthHeader.vue'
 import Captcha from '@/components/Captcha.vue'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
@@ -55,16 +56,11 @@ async function handleSubmit() {
 
 <template>
   <AuthLayout>
-    <div class="w-full max-w-sm">
-      <div class="text-center mb-8">
-        <router-link to="/">
-          <img src="/logo-s.svg" alt="TRAC" class="lg:hidden h-12 w-auto mx-auto mb-6" />
-        </router-link>
-        <h1 class="text-2xl font-bold">{{ t('auth.forgotPasswordTitle') }}</h1>
-        <p class="text-muted-foreground mt-1 hidden sm:block">
-          {{ t('auth.forgotPasswordSubtitle') }}
-        </p>
-      </div>
+    <div class="w-full">
+      <AuthHeader
+        :title="t('auth.forgotPasswordTitle')"
+        :subtitle="t('auth.forgotPasswordSubtitle')"
+      />
 
       <form @submit.prevent="handleSubmit" class="space-y-4">
         <FormField
@@ -73,19 +69,19 @@ async function handleSubmit() {
           :label="t('form.callSign')"
           :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
         >
-          <CallSignInput v-bind="field" v-model="callSign" required />
+          <CallSignInput class="h-11" v-bind="field" v-model="callSign" required />
         </FormField>
 
         <Captcha ref="captchaRef" v-model="captchaToken" />
 
-        <Button type="submit" variant="default" class="w-full" :loading="isLoading">
+        <Button type="submit" variant="default" class="w-full h-11" :loading="isLoading">
           {{ t('auth.sendRequest') }}
         </Button>
 
         <div class="text-center text-sm text-muted-foreground">
-          <RouterLink to="/login" class="text-primary hover:underline">
-            {{ t('auth.backToLogin') }}
-          </RouterLink>
+          <Button as-child variant="link" class="min-h-11">
+            <RouterLink to="/login">{{ t('auth.backToLogin') }}</RouterLink>
+          </Button>
         </div>
       </form>
     </div>

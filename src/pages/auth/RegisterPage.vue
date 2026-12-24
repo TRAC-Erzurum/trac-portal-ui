@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner'
 import { Info } from 'lucide-vue-next'
 import { PopoverContent, PopoverRoot, PopoverTrigger } from 'reka-ui'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import AuthHeader from '@/components/layout/AuthHeader.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -64,11 +65,11 @@ const { validateForm, shouldShowError, getFieldError } = useFormValidation(
     ],
     password: [
       (value: string) => value.trim() ? true : t('form.validation.required'),
-      (value: string) => value.length >= 6 ? true : 'Minimum 6 characters'
+      (value: string) => value.length >= 6 ? true : t('admin.passwordTooShort')
     ],
     passwordConfirm: [
       (value: string) => value.trim() ? true : t('form.validation.required'),
-      (value: string) => value === password.value ? true : 'Passwords do not match'
+      (value: string) => value === password.value ? true : t('admin.passwordMismatch')
     ],
     privacyAccepted: [
       (value: boolean) => value ? true : t('form.validation.required')
@@ -149,16 +150,13 @@ function handleGoogleLogin() {
 
 <template>
   <AuthLayout>
-    <div class="w-full max-w-lg my-8">
-      <div class="text-center mb-8">
-        <router-link to="/">
-          <img src="/logo-s.svg" alt="TRAC" class="lg:hidden h-12 w-auto mx-auto mb-6" />
-        </router-link>
-        <h1 class="text-2xl font-bold">{{ t('auth.register') }}</h1>
-        <p class="text-muted-foreground mt-1 hidden sm:block">{{ t('auth.registerSubtitle') }}</p>
-      </div>
+    <div class="w-full">
+      <AuthHeader
+        :title="t('auth.register')"
+        :subtitle="t('auth.registerSubtitle')"
+      />
 
-      <Button variant="outline" class="w-full" @click="handleGoogleLogin">
+      <Button variant="outline" class="w-full h-11" @click="handleGoogleLogin">
         <svg class="size-4" viewBox="0 0 24 24">
           <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
           <path fill="currentColor" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -188,7 +186,7 @@ function handleGoogleLogin() {
             required
             :error="shouldShowError('email', isSubmitted) ? getFieldError('email') : null"
           >
-            <Input
+            <Input class="h-11"
               v-bind="field"
               v-model="email"
               type="email"
@@ -206,7 +204,7 @@ function handleGoogleLogin() {
             required
             :error="shouldShowError('password', isSubmitted) ? getFieldError('password') : null"
           >
-            <PasswordInput v-bind="field" v-model="password" placeholder="••••••••" required />
+            <PasswordInput class="h-11" v-bind="field" v-model="password" placeholder="••••••••" required />
           </FormField>
           <FormField
             id="passwordConfirm"
@@ -215,7 +213,7 @@ function handleGoogleLogin() {
             required
             :error="shouldShowError('passwordConfirm', isSubmitted) ? getFieldError('passwordConfirm') : null"
           >
-            <PasswordInput v-bind="field" v-model="passwordConfirm" placeholder="••••••••" required />
+            <PasswordInput class="h-11" v-bind="field" v-model="passwordConfirm" placeholder="••••••••" required />
           </FormField>
         </div>
 
@@ -225,11 +223,11 @@ function handleGoogleLogin() {
           :label="`${t('form.callSign')} (${t('form.optionalLabel')})`"
           :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
         >
-          <CallSignInput v-bind="field" v-model="callSign" />
+          <CallSignInput class="h-11" v-bind="field" v-model="callSign" />
         </FormField>
 
         <FormField id="fullName" v-slot="{ field }" :label="t('form.fullName')">
-          <Input v-bind="field" v-model="fullName" type="text" placeholder="" />
+          <Input class="h-11" v-bind="field" v-model="fullName" type="text" placeholder="" />
         </FormField>
 
         <p class="text-xs text-muted-foreground">{{ t('auth.operatorOptionalHelper') }}</p>
@@ -286,7 +284,7 @@ function handleGoogleLogin() {
           class="pt-2"
           :error="shouldShowError('privacyAccepted', isSubmitted) ? getFieldError('privacyAccepted') : null"
         >
-          <div class="flex items-center gap-3">
+          <div class="flex min-h-11 items-center gap-3">
             <Checkbox
               v-bind="field"
               :model-value="privacyAccepted"
@@ -302,16 +300,16 @@ function handleGoogleLogin() {
 
         <Captcha ref="captchaRef" v-model="captchaToken" />
 
-        <Button type="submit" variant="default" class="w-full" :loading="isLoading">
+        <Button type="submit" variant="default" class="w-full h-11" :loading="isLoading">
           {{ t('auth.register') }}
         </Button>
       </form>
       
       <div class="mt-6 text-center text-sm text-muted-foreground">
         {{ t('auth.hasAccount') }}
-        <router-link to="/login" class="text-primary hover:underline font-medium ml-1">
-          {{ t('auth.login') }}
-        </router-link>
+        <Button as-child variant="link" class="min-h-11 ml-1">
+          <router-link to="/login">{{ t('auth.login') }}</router-link>
+        </Button>
       </div>
     </div>
   </AuthLayout>

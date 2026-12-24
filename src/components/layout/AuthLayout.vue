@@ -1,54 +1,44 @@
 <script setup lang="ts">
-import { ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import LangToggle from './LangToggle.vue'
+import AuthBackground from './AuthBackground.vue'
+import AuthStamp from './AuthStamp.vue'
 import ThemeToggle from './ThemeToggle.vue'
 import { AppVersionBox } from '@/components/shared'
 
 const { t } = useI18n()
-const logoLoaded = ref(false)
 </script>
 
 <template>
-  <div class="min-h-screen flex">
-    <div class="hidden lg:flex lg:w-1/2 bg-primary/5 items-center justify-center p-12 relative">
-      <div class="max-w-md text-center">
-        <router-link to="/">
-          <img src="/logo-s.svg" alt="TRAC" class="h-20 w-auto mx-auto mb-6" />
+  <div class="relative isolate min-h-screen flex flex-col items-center justify-center gap-4 bg-background px-2 py-3 md:px-4 md:py-8">
+    <AuthBackground />
+
+    <div class="relative w-full max-w-220 grid grid-cols-1 md:grid-cols-5 rounded-lg border bg-card text-card-foreground shadow-qsl">
+      <div class="absolute inset-1.5 rounded-sm border pointer-events-none" aria-hidden="true" />
+
+      <div class="md:col-span-2 flex md:flex-col items-center gap-4 px-5 py-4 md:px-6 md:py-10 md:text-center border-input border-dashed border-b-2 md:border-b-0 md:border-r-2">
+        <router-link to="/" class="relative shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center">
+          <img src="/logo-s.svg" alt="TRAC" class="h-14 md:h-28 w-auto" />
         </router-link>
-        <p class="text-4xl font-bold mb-4">{{ t('brand.portalTitle') }}</p>
-        <p class="text-lg text-muted-foreground">
-          {{ t('brand.tracFull') }}<br>
-          {{ t('brand.erzurumBranch') }}
-        </p>
-        <div class="mt-8 text-8xl font-bold text-primary/10">73</div>
+        <div class="min-w-0">
+          <p class="font-heading text-xl md:text-3xl font-bold leading-tight mb-0.5 md:mb-2">
+            {{ t('brand.portalTitle') }}
+          </p>
+          <p class="text-xs md:text-sm text-muted-foreground">
+            {{ t('brand.tracFull') }}<br>
+            {{ t('brand.erzurumBranch') }}
+          </p>
+        </div>
+        <AuthStamp class="hidden md:block mt-auto" />
       </div>
-      <div class="absolute bottom-6 left-6 flex items-center gap-1">
-        <ThemeToggle />
-        <LangToggle class="hidden" />
+
+      <div class="md:col-span-3 min-w-0 flex flex-col justify-center px-4 py-6 md:px-12 md:py-10">
+        <slot />
       </div>
     </div>
 
-    <div class="w-full lg:w-1/2 flex flex-col overflow-y-auto relative">
-      <img
-        v-show="logoLoaded"
-        src="/logo-s.svg"
-        alt=""
-        aria-hidden="true"
-        @load="logoLoaded = true"
-        @error="logoLoaded = false"
-        class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] max-w-100 object-contain opacity-[0.03] pointer-events-none select-none"
-      />
-      <div class="lg:hidden flex items-center justify-end p-4 gap-1 flex-shrink-0 relative z-10">
-        <ThemeToggle />
-        <LangToggle class="hidden" />
-      </div>
-      <div class="flex-1 flex flex-col items-center justify-center p-6 md:p-8 relative z-10">
-        <div class="flex-1 flex items-center justify-center w-full">
-          <slot />
-        </div>
-        <AppVersionBox class="pt-4 pb-2" />
-      </div>
+    <div class="flex items-center gap-3">
+      <ThemeToggle outline />
+      <AppVersionBox />
     </div>
   </div>
 </template>
