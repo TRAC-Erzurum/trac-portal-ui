@@ -378,6 +378,18 @@ onMounted(loadPage)
     :title="t('inventory.branchInventory')"
     :breadcrumb-label="t('inventory.title')"
   >
+    <template #actions>
+      <Button
+        v-if="isBranchAdmin"
+        variant="default"
+        class="hidden lg:inline-flex"
+        @click="showCreateSheet = true"
+      >
+        <Plus class="size-4" />
+        {{ t('inventory.addEquipment') }}
+      </Button>
+    </template>
+
     <EmptyState v-if="branchState === 'notFound'" :message="t('error.notFound')">
       <template #action>
         <Button as-child variant="outline" size="sm">
@@ -426,17 +438,6 @@ onMounted(loadPage)
               </SelectItem>
             </SelectContent>
           </Select>
-          <template #actions>
-            <Button
-              v-if="isBranchAdmin"
-              variant="default"
-              class="hidden lg:inline-flex"
-              @click="showCreateSheet = true"
-            >
-              <Plus class="size-4" />
-              {{ t('inventory.addEquipment') }}
-            </Button>
-          </template>
         </FilterBar>
 
         <div v-if="isLoadingBranch_" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">

@@ -137,6 +137,17 @@ const activeFilters = computed(() => [
 
 <template>
   <AppLayout :title="t('nav.feedback')">
+    <template #actions>
+      <Button
+        variant="outline"
+        :loading="isForwardingPending"
+        @click="forwardPending"
+      >
+        <Send class="size-4" aria-hidden="true" />
+        {{ t('feedback.admin.forwardPending') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
       <FilterBar :filters="activeFilters">
         <Select v-model="categoryFilter">
@@ -161,17 +172,6 @@ const activeFilters = computed(() => [
             </SelectItem>
           </SelectContent>
         </Select>
-
-        <template #actions>
-          <Button
-            variant="outline"
-            :loading="isForwardingPending"
-            @click="forwardPending"
-          >
-            <Send class="size-4" aria-hidden="true" />
-            {{ t('feedback.admin.forwardPending') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <p v-if="!isLoading && !loadFailed" class="text-sm text-muted-foreground">

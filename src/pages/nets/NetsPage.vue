@@ -387,6 +387,20 @@ watch([branchFilter, selectedBranchId], () => {
   fetchSchedulers()
 })
 
+// `?create=1` (command palette) opens the create sheet, also when already on this page.
+const pagePath = route.path
+watch(
+  () => route.query.create,
+  (create) => {
+    if (create !== '1' || route.path !== pagePath) return
+    if (canCreate.value) showCreateSheet.value = true
+    const query = { ...route.query }
+    delete query.create
+    router.replace({ path: route.path, query })
+  },
+  { immediate: true }
+)
+
 onMounted(async () => {
   await loadBranches()
   applyFiltersFromUrl()
@@ -413,6 +427,13 @@ const activeFilters = computed(() => [
 
 <template>
   <AppLayout :title="t('nav.nets')">
+    <template #actions>
+      <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('nets.createNet') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
       <FilterBar :filters="activeFilters">
         <template #search>
@@ -457,12 +478,6 @@ const activeFilters = computed(() => [
             </SelectItem>
           </SelectContent>
         </Select>
-        <template #actions>
-          <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-            <Plus class="size-4" />
-            {{ t('nets.createNet') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <template v-if="canCreate">

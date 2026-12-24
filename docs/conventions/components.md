@@ -75,6 +75,12 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 - `#actions="{ buttonClass }"` adds toolbar buttons next to close, for example a download `IconButton` with `:class="buttonClass"`. The default slot replaces the `<img>` (for example a certificate with its texts, see `CertificateViewer`); it is rendered in a box sized to the image's aspect ratio.
 - It is the one modal allowed on top of a sheet (`z-[950]`, above sheets at 900). A thumbnail or an inline preview in a form or editor stays at its own size; a click on it opens `ImageViewer`. Make the thumbnail a `<button>` with an `aria-label` and `cursor-zoom-in`.
 
+## Shell components
+
+- `AppLayout`: the page shell. Props `title`, `breadcrumbLabel`, `fullBleed`; slots default, `#title` (title with badges or status) and `#actions` (page-level actions, not rendered with `fullBleed`). See [page-layouts.md](page-layouts.md).
+- `MobileFab`: the create button below `lg`. It teleports into the `#mobile-dock` slot that `BottomNav` renders beside the capsule; outside `AppLayout` the target does not exist, so provide one (as `DesignSystemPage` does).
+- `CommandPalette`: mounted once in `AppLayout`; open it through `useCommandPalette`. Do not add a second search dialog.
+
 ## Buttons
 
 Variants (`@/components/ui/button`):
@@ -106,7 +112,7 @@ Rules:
 - No `w-full sm:w-auto` on buttons. Do not override a button's colors, borders or radius from feature code; pick a variant.
 
 Placement and order:
-- List page create: `variant="default" class="hidden lg:inline-flex"` in the `FilterBar` actions, plus `MobileFab` below `lg`.
+- List page create: `variant="default" class="hidden lg:inline-flex"` in the `AppLayout` `#actions` slot, plus `MobileFab` below `lg`.
 - Other header actions and card actions: `ActionMenu`. Headers show at most 2 buttons on wide screens (`:visible="2"`); cards show the first action (usually Düzenle). The rest go in the "⋯" menu (`common.moreActions`), destructive items last. Below `lg` every action is in "⋯".
 - Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24`; below `lg` each is `flex-1`, in one row, never stacked. `SheetFooter` and `DialogFooter` apply this to their direct `Button` children, so footer buttons carry no sizing classes.
 - Footer buttons have no icons.

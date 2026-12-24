@@ -7,7 +7,7 @@ Every page is one of three types. Copy the structure of a working page of the sa
 Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 1. Wrapper `div` with `space-y-4`.
-2. Filter bar and header actions.
+2. Filter bar.
 3. Count line (only when not loading).
 4. `<Separator />` (default spacing).
 5. Content: loading skeletons, empty state, or the grid.
@@ -15,15 +15,16 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 **Header**
 - Use the `title` prop with a `nav.*` key, or omit it to use `t(route.meta.titleKey)`. The title is rendered as-is (never uppercased).
-- List pages and the dashboard have no breadcrumb. Do not set `breadcrumb-label`; there is no `breadcrumb-items` prop.
+- Page actions (create, import, export) go in the `AppLayout` `#actions` slot, never in the `FilterBar`. Wide: beside the title. Narrow: in a wrapping row under the large title.
+- The breadcrumb (wide only, in the canvas top bar) is built by the shell. List pages do not set `breadcrumb-label`; there is no `breadcrumb-items` prop.
 
 **Filter bar**
-- Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters, `#actions` for page actions. It has one layout; list filters are never laid out by hand.
-- Wide (`lg` and up): one wrapping row (`flex flex-wrap items-center gap-2`): search (`flex-1 min-w-60`), filters, actions pushed right. Select triggers are `w-45`; do not add width classes to filters or to `FilterBar`.
+- Use `FilterBar`: `#search` for the `SearchInput`, the default slot for filters. It has one layout; list filters are never laid out by hand.
+- Wide (`lg` and up): one wrapping row (`flex flex-wrap items-center gap-2`): search (`flex-1 min-w-60`), filters. Select triggers are `w-45`; do not add width classes to filters or to `FilterBar`.
 - Narrow: full-width search and a "Filtreler" button (`SlidersHorizontal`, active count in parentheses) that opens a `DetailSheet` with the filters stacked. Filters apply immediately; the footer has "Filtreleri temizle" and "Kapat".
 - Pass `filters` (`ActiveFilter[]`, built with `filterChip` from `@/lib/filters`) for the values that differ from their default: they drive the count and the removable chips under the search row. When all filters share one model object, also pass `clear-all`.
 - Status tabs in a filter area use `SegmentedControl`.
-- The create button in `#actions` is the page's primary action: `variant="default" class="hidden lg:inline-flex"` with a `Plus` icon. Below `lg` the `MobileFab` replaces it.
+- The create button in the `AppLayout` `#actions` slot is the page's primary action: `variant="default" class="hidden lg:inline-flex"` with a `Plus` icon. Below `lg` the `MobileFab` replaces it.
 - Other page actions (import, export) are `variant="outline"`. EmptyState actions are `outline` too.
 
 **Count line**
@@ -39,8 +40,9 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 - Button: `<LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />`. Never numbered pagination.
 
 **Mobile FAB** (create action only; mobile only)
-- `<MobileFab :label="t('...')" @click="..." />`. The icon defaults to `Plus`.
+- `<MobileFab :label="t('...')" @click="..." />`. The icon defaults to `Plus`. It teleports into the dock slot beside the bottom capsule, so its place in the page template does not matter. A page renders at most one.
 - Every list page with a create action has one; it shows below `lg` and the header create button shows from `lg` up, so exactly one is visible. Omit it on pages without a create action.
+- A create flow that the command palette links to (`Nets`, `Logbook`) also opens on `?create=1`: watch `route.query.create`, open the sheet only if the user may create, then drop the query with `router.replace`.
 
 ## 2. Detail page
 
@@ -48,7 +50,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 - Header: `AppLayout` with the record name as `title` (or in the `#title` slot), plus `:breadcrumb-label` set to the record name or identifier. The content adds no second `<h1>`.
 - Breadcrumb: built from route meta. Each detail route sets `meta.parent` (the parent route name); the trail is the parent (`t(parent.meta.titleKey)`, linked) then the current page (`breadcrumb-label`, else `t(meta.titleKey)`). Only routes with `meta.parent` show it: `/nets/:id`, `/operators/:id`, `/operators/:id/inventory`, `/contests/:id`, `/branches/:id`, `/branches/:id/inventory`, `/disasters/:id`, `/admin/feedback/:id`. No "home" root crumb.
 - A custom title slot is acceptable when badges or status are needed (e.g. `BranchDetailPage`). A page-specific header component (e.g. `NetHeader`) is also acceptable.
-- Header actions: one `ActionMenu` (`:visible="2"`): at most two `outline` buttons on wide screens, the rest in "⋯", everything in "⋯" below `lg`. Do not keep a second copy of the buttons for mobile. Section-level actions go in the `SectionHeader` `#actions` slot as `variant="outline" size="sm"`.
+- Header actions: one `ActionMenu` (`:visible="2"`) in the `AppLayout` `#actions` slot (beside the title; right of the compact bar on narrow): at most two `outline` buttons on wide screens, the rest in "⋯", everything in "⋯" below `lg`. Do not keep a second copy of the buttons for mobile. Section-level actions go in the `SectionHeader` `#actions` slot as `variant="outline" size="sm"`.
 - Sections: `<section>` blocks separated by `<Separator class="my-8" />`. Section titles use `SectionHeader`.
 - Info grids: `grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8`, each field a label (`text-xs text-muted-foreground`) over a value (`font-medium`).
 - Filtered list sections (e.g. members, memberships): section header with the action on the right, then a `FilterBar`.
@@ -73,17 +75,21 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 - A table that would not fit becomes a list of compact `Card`s, one per row, with the fields in `flex flex-wrap gap-x-3 gap-y-1` (import previews). A narrow table keeps only its key columns and puts the other values on a second line (`text-xs text-muted-foreground`), as in contest standings.
 - Long words, URLs and code wrap (`wrap-anywhere`; code blocks `white-space: pre-wrap; overflow-wrap: anywhere`). Toolbars and button rows use `flex flex-wrap`.
 
+## Shell
+
+`AppLayout` is the shell of every signed-in page (and the public pages that use it). Props: `title`, `breadcrumbLabel`, `fullBleed`. Slots: default, `#title` (title with status or badges), `#actions`. Pages add exactly one `<h1>`, the one the shell renders. `<main id="app-main">` is the scroll container, not the window. `fullBleed` (the map) has no header and renders no `#actions`.
+
+- **Wide** (`lg` and up): the sidebar sits on the `bg-sidebar` page background; the page is a bordered `rounded-lg` canvas beside it. The sticky canvas top bar holds the sidebar collapse toggle, the breadcrumb (group, parent, current) and the pending-requests button. The `<h1>` (`text-3xl`) and `#actions` are at the top of the canvas content.
+- **Narrow** (below `lg`): no sidebar or canvas. Routes without `meta.parent` show a large title with `#actions` under it. Routes with `meta.parent` use a compact glass bar: back button, truncated title, `#actions` on the right.
+
 ## Navigation
 
-- **Narrow** (below `lg`):
-  - `BottomNav` has exactly three items for every user, guests included: "Ana Sayfa" (`/dashboard`), "Harita" (`/map`), "Menü". "Menü" toggles the full-screen menu panel (`useMenuPanel()`); "Ana Sayfa" and "Harita" close it. "Menü" shows active while the panel is open and a `bg-warning` dot when requests are pending for a user who can see `/admin/requests`. Every other page is reached through the menu panel.
-  - The header holds only the page `<h1>`, plus a back button (`IconButton` `size="icon-sm"`, `ArrowLeft`, "Geri") on routes with `meta.parent`. It goes back in history when the previous entry is inside the app, else to the parent route. No user menu or pending-requests button.
-  - `MobileFab` sits above the bottom bar (`bottom-20`).
-- **Wide** (`lg` and up):
-  - `Sidebar` lists the app sections and "Geri bildirim gönder" at its bottom. It is rendered only from `lg` up and has two states: `w-64` expanded and a `w-16` icon rail that expands on hover, switched with the toggle at its bottom.
-  - The header holds the title, the pending-requests button (text always visible) and the user menu (personal items, the Yönetim section for super admins, Çıkış).
+- `useNavItems` is the single source of the sections and their groups (Genel, Operasyon, Topluluk, Kişisel, Yönetim) for the sidebar, the Menü card, the palette and the breadcrumb. Add a navigation item there.
+- **Sidebar** (`Sidebar`, wide): logo, search entry (opens the palette), grouped sections ("Yönetim", super admins only, folds), "Geri bildirim gönder", then the user card. The user menu holds "Hesabım", theme, language, transparency and sign-out. Collapsed state (`w-16` icon rail that expands on hover) is kept in `localStorage`.
+- **Bottom capsule** (`BottomNav`, narrow): a floating glass capsule with "Ana Sayfa", "Harita" and "Menü" for every user, guests included, and the dock action (`MobileFab`) beside it. It shrinks while scrolling down. "Menü" carries a `bg-warning` dot when requests are pending.
+- **Command palette** (`CommandPalette`, mounted once in `AppLayout`): `Ctrl+K` / `⌘K`, the sidebar search entry or the Menü card search field. Pages, actions and settings, filtered by the same permission rules as navigation.
 - Permissions: an item the user cannot open is hidden, not greyed and not guarded by a toast. Route guards stay as the authority.
 
-## Menü panel
+## Menü card
 
-Below `lg`, `MobileMenuPanel` (mounted once in `AppLayout`, state in `useMenuPanel`) is a full-screen panel above the bottom bar, without backdrop. It closes on item pick, browser back and Escape. App sections come from `useNavItems`, shared with `Sidebar`; items the user may not open are hidden. Add a new navigation item there, or to the panel's `adminItems` for super admin pages.
+Below `lg`, `MobileMenuPanel` (mounted once in `AppLayout`, state in `useMenuPanel`) is a glass card above the capsule, over a `bg-black/25` scrim. It holds the palette search field, the profile row (or "Giriş yap"), pending requests, pinned items and the grouped sections. It closes on item pick, scrim tap, browser back, Escape and the "Kapat" capsule item. Items the user may not open are hidden.

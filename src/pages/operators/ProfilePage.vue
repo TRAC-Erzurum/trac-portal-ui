@@ -552,6 +552,10 @@ onMounted(loadPage)
 
 <template>
   <AppLayout :title="formattedCallSign || t('operators.profile')" :breadcrumb-label="formattedCallSign || '...'">
+    <template #actions>
+      <ActionMenu v-if="operator && headerActions.length" :actions="headerActions" :visible="2" />
+    </template>
+
     <div class="space-y-6">
       <template v-if="loadState === 'loading'">
         <div class="flex flex-col sm:flex-row gap-6">
@@ -587,7 +591,6 @@ onMounted(loadPage)
                   <p class="text-2xl font-bold">{{ formattedCallSign }}</p>
                   <p class="text-lg text-muted-foreground">{{ displayName }}</p>
                 </div>
-                <ActionMenu v-if="headerActions.length" :actions="headerActions" :visible="2" />
               </div>
               <div v-if="canEdit && operator.deleteBlockers?.length" class="text-xs text-muted-foreground">
                 <p v-for="blocker in operator.deleteBlockers" :key="blocker">{{ t(`operators.deleteBlocked.${blocker}`) }}</p>

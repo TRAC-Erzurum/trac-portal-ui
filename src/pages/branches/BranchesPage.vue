@@ -163,6 +163,13 @@ const activeFilters = computed(() =>
 
 <template>
   <AppLayout :title="t('nav.branches')">
+    <template #actions>
+      <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('branches.create') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
       <FilterBar :filters="activeFilters">
         <template #search>
@@ -184,12 +191,6 @@ const activeFilters = computed(() =>
                 {{ t('branches.showDeleted') }}
               </span>
             </div>
-        <template #actions>
-          <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-            <Plus class="size-4" />
-            {{ t('branches.create') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <Separator />

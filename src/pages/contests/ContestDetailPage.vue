@@ -177,6 +177,10 @@ onMounted(() => fetchContest())
 
 <template>
   <AppLayout :title="contest?.name ?? t('nav.contests')" :breadcrumb-label="contest?.name ?? undefined">
+    <template #actions>
+      <ActionMenu v-if="contest && headerActions.length" :actions="headerActions" :visible="2" />
+    </template>
+
     <div class="space-y-6">
       <DetailPageSkeleton v-if="loadState === 'loading'" :sections="1" />
 
@@ -212,7 +216,6 @@ onMounted(() => fetchContest())
                   {{ t('contests.periodCancelled') }}
                 </StatusBadge>
               </div>
-              <ActionMenu v-if="headerActions.length" :actions="headerActions" :visible="2" />
             </div>
             <p v-if="contest.description" class="text-sm whitespace-pre-line">{{ contest.description }}</p>
             <dl class="grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8">

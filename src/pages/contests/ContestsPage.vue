@@ -152,6 +152,13 @@ const activeFilters = computed(() => [
 
 <template>
   <AppLayout :title="t('nav.contests')">
+    <template v-if="canCreateContest" #actions>
+      <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('contests.create') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
       <FilterBar :filters="activeFilters">
         <SegmentedControl
@@ -177,12 +184,6 @@ const activeFilters = computed(() => [
             </SelectItem>
           </SelectContent>
         </Select>
-        <template v-if="canCreateContest" #actions>
-          <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-            <Plus class="size-4" />
-            {{ t('contests.create') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <p v-if="!isLoading && !loadFailed" class="text-sm text-muted-foreground">
