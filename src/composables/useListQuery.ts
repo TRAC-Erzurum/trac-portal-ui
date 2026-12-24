@@ -130,10 +130,10 @@ export function useListQuery<D extends Record<string, string>>(
       ) as Partial<Record<Key, string>>,
   )
 
-  /** Sets several keys at once; unknown keys are ignored. Fits `ListToolbar`'s `@change`. */
+  /** Sets several keys at once; unknown keys are ignored, `''` means the key's default. Fits `ListToolbar`'s `@change`. */
   function set(changes: Record<string, string>) {
     for (const [key, value] of Object.entries(changes)) {
-      if (Object.hasOwn(defaults, key)) state[key as Key] = value
+      if (Object.hasOwn(defaults, key)) state[key as Key] = value || defaults[key as Key]!
     }
   }
 
