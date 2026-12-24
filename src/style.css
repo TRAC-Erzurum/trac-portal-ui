@@ -161,6 +161,7 @@
   --font-heading: 'Barlow Semi Condensed', system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
   --shadow-card: var(--card-shadow);
+  --shadow-qsl: 6px 6px 0 var(--outline-shadow);
   --shadow-key: 0 2px 0 var(--key-edge);
   --shadow-key-outline: 0 2px 0 var(--outline-shadow);
   --shadow-key-secondary: 0 2px 0 var(--secondary-edge);

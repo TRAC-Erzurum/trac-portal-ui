@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import AuthHeader from '@/components/layout/AuthHeader.vue'
 import Captcha from '@/components/Captcha.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -125,21 +126,16 @@ async function setNewPassword() {
 
 <template>
   <AuthLayout>
-    <div class="w-full max-w-sm my-8">
-      <div class="text-center mb-8">
-        <router-link to="/">
-          <img src="/logo-s.svg" alt="TRAC" class="lg:hidden h-12 w-auto mx-auto mb-6" />
-        </router-link>
-        <h1 class="text-2xl font-bold">{{ t('auth.googleLinkTitle') }}</h1>
-        <p v-if="email" class="text-muted-foreground mt-1 text-sm break-words">
-          {{ t('auth.googleLinkSubtitle', { email }) }}
-        </p>
-      </div>
+    <div class="w-full">
+      <AuthHeader
+        :title="t('auth.googleLinkTitle')"
+        :subtitle="email ? t('auth.googleLinkSubtitle', { email }) : undefined"
+      />
 
       <template v-if="email">
         <form class="space-y-4" @submit.prevent="confirmCurrentPassword">
           <div class="space-y-1">
-            <SectionHeader as="h2" size="sm" :title="t('auth.googleLinkConfirmTitle')" class="mb-0" />
+            <SectionHeader as="h2" :title="t('auth.googleLinkConfirmTitle')" class="mb-0" />
             <p class="text-sm text-muted-foreground">{{ t('auth.googleLinkConfirmDescription') }}</p>
           </div>
           <FormField
@@ -148,12 +144,12 @@ async function setNewPassword() {
             :label="t('form.password')"
             :error="confirmSubmitted ? currentPasswordError() : null"
           >
-            <PasswordInput v-bind="field" v-model="currentPassword" />
+            <PasswordInput class="h-11" v-bind="field" v-model="currentPassword" />
           </FormField>
 
           <Captcha ref="captchaRef" v-model="captchaToken" />
 
-          <Button type="submit" variant="default" class="w-full" :loading="isLoading">
+          <Button type="submit" variant="default" class="w-full h-11" :loading="isLoading">
             {{ t('auth.googleLinkConfirmSubmit') }}
           </Button>
         </form>
@@ -166,7 +162,7 @@ async function setNewPassword() {
 
         <form class="space-y-4" @submit.prevent="setNewPassword">
           <div class="space-y-1">
-            <SectionHeader as="h2" size="sm" :title="t('auth.googleLinkNewTitle')" class="mb-0" />
+            <SectionHeader as="h2" :title="t('auth.googleLinkNewTitle')" class="mb-0" />
             <p class="text-sm text-muted-foreground">{{ t('auth.googleLinkNewDescription') }}</p>
           </div>
           <FormField
@@ -175,7 +171,7 @@ async function setNewPassword() {
             :label="t('admin.newPassword')"
             :error="newSubmitted ? newPasswordError() : null"
           >
-            <PasswordInput
+            <PasswordInput class="h-11"
               v-bind="field"
               v-model="newPassword"
               :placeholder="t('admin.newPasswordPlaceholder')"
@@ -187,14 +183,14 @@ async function setNewPassword() {
             :label="t('admin.confirmPassword')"
             :error="newSubmitted ? confirmPasswordError() : null"
           >
-            <PasswordInput
+            <PasswordInput class="h-11"
               v-bind="field"
               v-model="confirmPassword"
               :placeholder="t('admin.confirmPasswordPlaceholder')"
             />
           </FormField>
 
-          <Button type="submit" variant="outline" class="w-full" :disabled="isLoading">
+          <Button type="submit" variant="outline" class="w-full h-11" :disabled="isLoading">
             {{ t('auth.googleLinkNewSubmit') }}
           </Button>
         </form>

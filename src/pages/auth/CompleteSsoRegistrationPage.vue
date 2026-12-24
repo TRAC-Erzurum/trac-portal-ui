@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import AuthHeader from '@/components/layout/AuthHeader.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
@@ -82,16 +83,11 @@ async function handleSubmit() {
 
 <template>
   <AuthLayout>
-    <div class="w-full max-w-lg my-8">
-      <div class="text-center mb-8">
-        <router-link to="/">
-          <img src="/logo-s.svg" alt="TRAC" class="lg:hidden h-12 w-auto mx-auto mb-6" />
-        </router-link>
-        <h1 class="text-2xl font-bold">{{ t('auth.completeSsoTitle') }}</h1>
-        <p class="text-muted-foreground mt-1 text-sm">
-          {{ t('auth.completeSsoSubtitle') }}
-        </p>
-      </div>
+    <div class="w-full">
+      <AuthHeader
+        :title="t('auth.completeSsoTitle')"
+        :subtitle="t('auth.completeSsoSubtitle')"
+      />
 
       <form
         v-if="pending"
@@ -99,7 +95,7 @@ async function handleSubmit() {
         class="space-y-4"
       >
         <FormField id="email" v-slot="{ field }" :label="t('form.email')">
-          <Input
+          <Input class="h-11"
             v-bind="field"
             :model-value="pending.email"
             type="email"
@@ -108,7 +104,7 @@ async function handleSubmit() {
         </FormField>
 
         <FormField id="fullName" v-slot="{ field }" :label="t('form.fullName')">
-          <Input v-bind="field" v-model="fullName" type="text" />
+          <Input class="h-11" v-bind="field" v-model="fullName" type="text" />
         </FormField>
 
         <FormField
@@ -118,7 +114,7 @@ async function handleSubmit() {
           required
           :error="shouldShowError('callSign', isSubmitted) ? getFieldError('callSign') : null"
         >
-          <CallSignInput v-bind="field" v-model="callSign" required />
+          <CallSignInput class="h-11" v-bind="field" v-model="callSign" required />
         </FormField>
 
         <FormField
@@ -126,7 +122,7 @@ async function handleSubmit() {
           v-slot="{ field }"
           :error="shouldShowError('privacyAccepted', isSubmitted) ? getFieldError('privacyAccepted') : null"
         >
-          <div class="flex items-start gap-2">
+          <div class="flex min-h-11 items-start gap-2">
             <Checkbox
               v-bind="field"
               :model-value="privacyAccepted"
@@ -146,7 +142,7 @@ async function handleSubmit() {
         <Button
           type="submit"
           variant="default"
-          class="w-full"
+          class="w-full h-11"
           :loading="isLoading"
         >
           {{ t('auth.completeSsoSubmit') }}

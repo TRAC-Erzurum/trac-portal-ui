@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { PasswordInput } from '@/components/ui/password-input'
 import { AlertBanner, FormField } from '@/components/shared'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
+import AuthHeader from '@/components/layout/AuthHeader.vue'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api } from '@/lib/api'
@@ -30,11 +31,11 @@ const { validateForm, shouldShowError, getFieldError } = useFormValidation(
     ],
     newPassword: [
       (value: string) => value.trim() ? true : t('form.validation.required'),
-      (value: string) => value.length >= 6 ? true : 'Minimum 6 characters'
+      (value: string) => value.length >= 6 ? true : t('admin.passwordTooShort')
     ],
     confirmPassword: [
       (value: string) => value.trim() ? true : t('form.validation.required'),
-      (value: string) => value === newPassword.value ? true : 'Passwords do not match'
+      (value: string) => value === newPassword.value ? true : t('admin.passwordMismatch')
     ]
   },
   { currentPassword, newPassword, confirmPassword }
@@ -66,16 +67,11 @@ async function handleSubmit() {
 
 <template>
   <AuthLayout>
-    <div class="w-full max-w-sm">
-      <div class="text-center mb-8">
-        <router-link to="/">
-          <img src="/logo-s.svg" alt="TRAC" class="lg:hidden h-12 w-auto mx-auto mb-6" />
-        </router-link>
-        <h1 class="text-2xl font-bold">{{ t('auth.mustChangePassword') }}</h1>
-        <p class="text-muted-foreground mt-1 hidden sm:block">
-          {{ t('auth.mustChangePasswordDescription') }}
-        </p>
-      </div>
+    <div class="w-full">
+      <AuthHeader
+        :title="t('auth.mustChangePassword')"
+        :subtitle="t('auth.mustChangePasswordDescription')"
+      />
 
       <AlertBanner tone="warning" role="note" class="mb-6" :message="t('auth.temporaryPasswordNotice')" />
 
@@ -86,7 +82,7 @@ async function handleSubmit() {
           :label="t('auth.temporaryPassword')"
           :error="shouldShowError('currentPassword', isSubmitted) ? getFieldError('currentPassword') : null"
         >
-          <PasswordInput
+          <PasswordInput class="h-11"
             v-bind="field"
             v-model="currentPassword"
             :placeholder="t('auth.temporaryPasswordPlaceholder')"
@@ -100,7 +96,7 @@ async function handleSubmit() {
           :label="t('admin.newPassword')"
           :error="shouldShowError('newPassword', isSubmitted) ? getFieldError('newPassword') : null"
         >
-          <PasswordInput
+          <PasswordInput class="h-11"
             v-bind="field"
             v-model="newPassword"
             :placeholder="t('admin.newPasswordPlaceholder')"
@@ -114,7 +110,7 @@ async function handleSubmit() {
           :label="t('admin.confirmPassword')"
           :error="shouldShowError('confirmPassword', isSubmitted) ? getFieldError('confirmPassword') : null"
         >
-          <PasswordInput
+          <PasswordInput class="h-11"
             v-bind="field"
             v-model="confirmPassword"
             :placeholder="t('admin.confirmPasswordPlaceholder')"
@@ -122,7 +118,7 @@ async function handleSubmit() {
           />
         </FormField>
 
-        <Button type="submit" variant="default" class="w-full" :loading="isLoading">
+        <Button type="submit" variant="default" class="w-full h-11" :loading="isLoading">
           {{ t('auth.changePassword') }}
         </Button>
       </form>
