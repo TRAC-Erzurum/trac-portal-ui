@@ -2230,6 +2230,9 @@
       "addInfo": "Add information",
       "morePhotos": "+{count}"
     },
+    "p6": {
+      "altitude": "Altitude"
+    },
     "p7": {
       "users": "users",
       "feedback": "feedback",

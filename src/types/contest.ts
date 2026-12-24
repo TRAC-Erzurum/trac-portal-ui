@@ -1,3 +1,5 @@
+import type { Facets } from './facets'
+
 export type ContestMetric = 'NET_PARTICIPATION' | 'NET_CONTROL' | 'CONFIRMED_QSO' | 'UNIQUE_STATIONS'
 export type ContestRecurrence = 'ONE_TIME' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
 export type ContestPeriodStatus = 'UPCOMING' | 'OPEN' | 'GRACE' | 'FINALIZED' | 'CANCELLED'
@@ -99,4 +101,11 @@ export interface ContestAward {
   serial: string
   issuedAt: string
   canDownload: boolean
+}
+
+export interface ContestListResponse {
+  data: ContestSummary[]
+  total: number
+  organizers: ContestOrganizer[]
+  facets?: Facets
 }

@@ -4,8 +4,9 @@ import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useFormat } from '@/composables'
 import { toast } from 'vue-sonner'
-import { Building2, CalendarClock, Medal, Pencil, Target, Trash2, Trophy, XCircle } from 'lucide-vue-next'
-import { ActionMenu, ConfirmDialog, DetailPageSkeleton, DetailSheet, EmptyState, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
+import { Building2, CalendarClock, Pencil, Trash2, Trophy, User, XCircle } from 'lucide-vue-next'
+import { ActionMenu, ConfirmDialog, DetailPageSkeleton, DetailSheet, EmptyState, ListRow, ListRowSkeleton, SectionHeader, StatusBadge, type ActionMenuItem, type ListRowField } from '@/components/shared'
+import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Separator } from '@/components/ui/separator'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -157,6 +158,53 @@ const canDelete = computed(() =>
   !!contest.value && new Date(contest.value.startsAt).getTime() > Date.now(),
 )
 
+const hasStandingOperators = computed(() =>
+  !!standings.value?.standings.some((r) => !!r.operatorName),
+)
+
+const hasStandingAwards = computed(() =>
+  !!standings.value?.standings.some((r) => r.awards.length > 0),
+)
+
+function standingFields(row: StandingRow): ListRowField[] {
+  const result: ListRowField[] = [
+    { label: t('list.field.points'), value: row.score, numeric: true, priority: 1 },
+  ]
+  if (hasStandingOperators.value) {
+    result.push({
+      label: t('list.field.operator'),
+      value: row.operatorName || '—',
+      priority: 2,
+      width: 'lg',
+    })
+  }
+  if (hasStandingAwards.value) {
+    const awardLabels = row.awards
+      .map((a) => (a === 'RANK' ? t('contests.awardTypeRank') : t('contests.awardTypeThreshold')))
+      .join(', ')
+    result.push({
+      label: t('contests.awards'),
+      value: awardLabels || '—',
+      priority: 2,
+    })
+  }
+  return result
+}
+
+function standingMenu(row: StandingRow): ActionMenuItem[] | undefined {
+  if (!canOpenProfiles.value) return undefined
+  return [
+    {
+      key: 'profile',
+      label: t('operators.profile'),
+      icon: User,
+      onSelect: () => {
+        void router.push(`/operators/${row.operatorId}`)
+      },
+    },
+  ]
+}
+
 const headerActions = computed<ActionMenuItem[]>(() => {
   const c = contest.value
   if (!c?.canManage) return []
@@ -263,40 +311,18 @@ onMounted(() => fetchContest())
           <EmptyState v-if="currentPeriod?.status === 'UPCOMING'" :message="t('contests.notStarted')" />
           <p v-else-if="currentPeriod && (currentPeriod.status === 'OPEN' || currentPeriod.status === 'GRACE')" class="text-xs text-muted-foreground mb-3">{{ t('contests.liveNote') }}</p>
 
-          <div v-if="isLoadingStandings" class="space-y-2">
-            <Skeleton v-for="i in 4" :key="i" class="h-10 rounded-lg" />
-          </div>
+          <ListRowSkeleton v-if="isLoadingStandings" :count="4" />
           <EmptyState v-else-if="standingsFailed" variant="error" @retry="fetchStandings" />
-          <div v-else-if="standings && standings.standings.length > 0">
-            <table class="w-full text-sm">
-              <thead>
-                <tr class="text-left text-xs text-muted-foreground border-b">
-                  <th class="py-2 pr-3">{{ t('contests.rank') }}</th>
-                  <th class="w-full py-2 pr-3">{{ t('contests.callSign') }}</th>
-                  <th class="py-2 text-right">{{ t('contests.score') }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="row in standings.standings" :key="row.operatorId" class="border-b cursor-pointer hover:bg-muted/40" @click="openBreakdown(row)">
-                  <td class="py-2 pr-3 align-top font-medium">{{ row.rank }}</td>
-                  <td class="min-w-0 py-2 pr-3 align-top">
-                    <RouterLink v-if="canOpenProfiles" :to="`/operators/${row.operatorId}`" class="font-mono text-primary hover:underline" @click.stop>{{ row.callSign }}</RouterLink>
-                    <span v-else class="font-mono">{{ row.callSign }}</span>
-                    <div
-                      v-if="row.operatorName || row.awards.length > 0"
-                      class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
-                    >
-                      <span v-if="row.operatorName" class="wrap-anywhere">{{ row.operatorName }}</span>
-                      <StatusBadge v-for="a in row.awards" :key="a">
-                        <template #icon><component :is="a === 'RANK' ? Medal : Target" aria-hidden="true" /></template>
-                        {{ a === 'RANK' ? t('contests.awardTypeRank') : t('contests.awardTypeThreshold') }}
-                      </StatusBadge>
-                    </div>
-                  </td>
-                  <td class="py-2 text-right align-top">{{ row.score }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div v-else-if="standings && standings.standings.length > 0" class="flex flex-col">
+            <ListRow
+              v-for="row in standings.standings"
+              :key="row.operatorId"
+              :title="`${row.rank}. ${row.callSign}`"
+              :fields="standingFields(row)"
+              :menu="standingMenu(row)"
+              clickable
+              @select="openBreakdown(row)"
+            />
           </div>
           <EmptyState v-else-if="standings && currentPeriod?.status !== 'UPCOMING'" :message="t('contests.noStandings')" />
         </section>
@@ -338,6 +364,12 @@ onMounted(() => fetchContest())
           {{ [item.counterpart, item.band, item.mode, item.at ? dateTime(item.at, { utc: true }) : ''].filter(Boolean).join(' · ') }}
         </div>
       </div>
+      <template #footer="{ close }">
+        <Button v-if="canOpenProfiles && breakdownOperator" as-child variant="outline">
+          <RouterLink :to="`/operators/${breakdownOperator.operatorId}`">{{ t('operators.profile') }}</RouterLink>
+        </Button>
+        <Button variant="outline" @click="close">{{ t('common.close') }}</Button>
+      </template>
     </DetailSheet>
 
     <ConfirmDialog
