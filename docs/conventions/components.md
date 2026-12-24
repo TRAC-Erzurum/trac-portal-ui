@@ -43,7 +43,8 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Count, shortcut and sort of a list | `ListCountLine` | |
 | A list item | `ListRow` | a card per item, `<table>` |
 | Status inside a list row | `StatusDot` | `StatusBadge` |
-| One choice among a few short options | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons |
+| Sections of a page (tabs with counts) | `PageTabs` (see Tabs) | `SegmentedControl`, a toolbar filter, a row of buttons |
+| One mode or view of one panel, widget or field | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons; page sections |
 | Opening an image (certificate, photo, screenshot) | `ImageViewer` (full screen, at every width) | a hand-built overlay, a `Dialog`, or a link to the file in a new tab |
 
 ```vue
@@ -240,8 +241,54 @@ watch(params, reload)
 
 - Keys are the API parameter names; `''` means "all". Defaults are not written to the URL, unknown values are dropped, changes use `router.replace`, pagination stays out of the URL.
 - `state` drives the controls; `applied` (all keys) and `params` (non-default keys) follow it, `search` after 300 ms. Fetch from these, without a second debounce.
-- `prefix: 'members'` for a detail-page tab (`members.search=`).
+- `prefix: 'members'` for a tab on a detail page (`members.search=`). The prefix is the tab's value (see Tabs).
 - `facets` (`@/types/facets`) come with the first page only: keep them on "load more".
+
+## Tabs
+
+Tabs split one page into sections. They use the underline style with counts, built on the `ui/tabs` primitive (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`), which owns the look. Feature code does not restyle it.
+
+**Tabs or `SegmentedControl`**
+- Sections of a page are `PageTabs`. Never `SegmentedControl`, a toolbar filter or a row of buttons.
+- `SegmentedControl` is for one mode or view of one panel, widget or field. Its remaining uses are: the dashboard widgets (`PersonalStatsModule`, `CommunityModule`, `GeographyWidget`, `ParticipationWidget`, `PersonalLastNetsWidget`), `FeedbackMarkdownField` (write/preview), `CommChannelFormFields` (repeater mode), `ContestSheet`, `UserMenu` and the net statistics geography switch. Do not add a new use for page sections.
+- A panel that is not a page, such as the map sidebar's Ara/Ölçüm switch, may use `ui/tabs` directly. It has no URL key and no count.
+
+**`PageTabs`** (`@/components/shared/PageTabs.vue`; URL state from `usePageTab` in `@/composables/usePageTab.ts`)
+- Each tab has a value, a label, an optional count with its tone and an optional visibility flag. The tabs are in display order, with one default tab.
+- **Visibility**: a tab the user may not see is not rendered. A missing permission hides the tab, never disables it. If only one tab is visible, no tab bar renders and that tab's content shows directly.
+- **Content**: only the selected tab's content is mounted. Maps and charts mount when their tab opens. The page's data loads on page load and stays in the page, so switching tabs does not refetch.
+
+**URL**
+- The selected tab is the query key `tab`. The default tab is not written: `/branches/x`, not `?tab=overview`.
+- Selecting a tab pushes a history entry, so back and forward move between tabs. Filters inside a tab keep using `replace`.
+- Other query keys stay. Keys scoped to a tab keep the tab's value as their prefix (`members.search`).
+- An unknown or hidden `tab` value falls back to the default with `replace`.
+
+**Counts**
+- Only a tab whose content is one record list with a known total shows a count. Forms, summaries, maps and statistics have no count.
+- The count equals that list's total for the tab's current filters, the same number as its `ListCountLine`.
+- Before the first response there is no count: no `0`, no spinner. A real `0` is shown (`Plan 0`). Counts above 999 show as `999+`.
+- Tone is neutral by default. Use `warning` only for items the user should act on; it keeps its look on the active tab.
+
+**Placement, overflow and sticky**
+- On a detail page the bar sits directly under the header block; on a list page directly under the page header. It spans the content width, and the content starts `pt-4` below it.
+- The bar never wraps and never scrolls sideways. Tabs that do not fit move into a trailing **"Daha fazla"** menu at every width. The trigger looks like a tab with a `ChevronDown` icon; menu items show the label and the count, muted and right-aligned.
+- The selected tab is always in the bar. If it would not fit, it takes the last visible slot and the tab it displaces moves into the menu.
+- The bar is sticky with `bg-background`. Wide: below the canvas top bar (`lg:top-12`). Narrow: below the compact bar, including the safe-area inset.
+
+**Keyboard and screen readers**
+- Arrow keys, Home and End move focus without selecting. Enter or Space selects, so moving focus never writes history.
+- The count is part of the accessible name, for example "Üyeler, 24".
+
+**Headings inside a tab**
+- When a whole section becomes a tab, its `SectionHeader` goes: the tab label replaces it. Keep the section's subtitle as the first line of the tab (`text-xs text-muted-foreground`).
+- Section-level buttons (create, link) move to a right-aligned row at the top of the tab (`flex justify-end`), with the same variant and size.
+- A tab that holds several sections keeps those sections' `SectionHeader`s.
+
+**Limits**
+- Tabs are never nested.
+- Status filters on a list stay in the toolbar (`ListToolbar`). A status tab needs an owner decision.
+- Dashboard and statistics pages have no tabs.
 
 ## Cards
 
