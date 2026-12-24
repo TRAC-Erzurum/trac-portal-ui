@@ -22,8 +22,7 @@ import EditNetSchedulerSheet from '@/components/nets/EditNetSchedulerSheet.vue'
 import NetRow from '@/components/nets/NetRow.vue'
 import SchedulerPlanList from '@/components/nets/SchedulerPlanList.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import CommunityModule from '@/components/dashboard/CommunityModule.vue'
-import NetsAttendeesTrendWidget from '@/components/dashboard/widgets/NetsAttendeesTrendWidget.vue'
+import BranchCommunityTab from '@/components/branches/BranchCommunityTab.vue'
 import {
   AlertBanner,
   ConfirmDialog,
@@ -133,10 +132,7 @@ const showDeleteDialog = ref(false)
 const isDeleting = ref(false)
 const deleteBranchNameConfirm = ref('')
 
-const communityStats = ref<any>(null)
-const isLoadingCommunity = ref(false)
 // Keeps the trend chart from refetching when the Genel tab is opened again
-const trendCache = new Map<string, unknown>()
 
 const channels = ref<CommunicationChannel[]>([])
 const channelsTotal = ref<number>()
@@ -277,7 +273,7 @@ const planList = useSchedulerPlanList({
 })
 
 const tabs = computed<PageTab[]>(() => [
-  { value: 'overview', label: t('tabs.overview') },
+  { value: 'community', label: t('stats.tab.community') },
   { value: 'members', label: t('tabs.members'), count: membersTotal.value, visible: isBranchMember.value },
   { value: 'nets', label: t('tabs.nets'), count: netsTotal.value },
   { value: 'plan', label: t('tabs.plan'), count: planList.total, visible: canCreateNet.value },
@@ -332,32 +328,10 @@ const fetchBranch = async () => {
     const data = await api.get<Branch>(`/branches/${route.params.id}`)
     branch.value = data
     loadState.value = 'ready'
-    await fetchCommunityStats()
   } catch (error) {
     loadState.value = loadFailureState(error)
   }
 }
-
-const communityPeriod = ref<'all' | '7d' | '30d'>('all')
-
-const fetchCommunityStats = async () => {
-  const branchId = route.params.id as string
-  if (!branchId) return
-  try {
-    isLoadingCommunity.value = true
-    communityStats.value = await api.get(
-      `/insights/community?branchId=${branchId}&period=${communityPeriod.value}`
-    )
-  } catch {
-    communityStats.value = null
-  } finally {
-    isLoadingCommunity.value = false
-  }
-}
-
-watch(communityPeriod, () => {
-  fetchCommunityStats()
-})
 
 const fetchMembers = async (append = false) => {
   if (!route.params.id) return
@@ -1136,24 +1110,14 @@ onMounted(loadPage)
         </div>
       </div>
 
-      <PageTabs :tabs="tabs" default-value="overview" :ready="isMembershipChecked">
-        <template #overview>
-          <div>
-            <CommunityModule
-              v-model:period="communityPeriod"
-              :stats="communityStats"
-              :branch-name="branch?.name ?? null"
-              :is-loading="isLoadingCommunity"
-              :show-global-section="false"
-              :show-monthly-stats="false"
-              :show-totals="false"
-              show-period-filter
-            />
-
-            <div class="mt-6">
-              <NetsAttendeesTrendWidget :branch-id="route.params.id as string" :cache="trendCache" />
-            </div>
-          </div>
+      <PageTabs :tabs="tabs" default-value="community" :ready="isMembershipChecked">
+        <template #community>
+          <BranchCommunityTab
+            :key="route.params.id as string"
+            :branch-id="route.params.id as string"
+            :can-create-net="canCreateNet"
+            :can-manage="canManage"
+          />
         </template>
         <template #members>
           <div class="space-y-4">
