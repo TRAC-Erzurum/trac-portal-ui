@@ -29,7 +29,7 @@ const buttonType = computed(() => (props.as === "button" ? "button" : undefined)
     :type="buttonType"
     :class="
       cn(
-        'flex flex-col gap-3 rounded-lg border bg-card p-4 text-left text-card-foreground',
+        'flex flex-col gap-3 rounded-lg border bg-card p-4 text-left text-card-foreground shadow-card',
         compact && 'gap-2 p-3',
         interactive && 'cursor-pointer outline-none transition-colors hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring',
         selected && 'border-primary bg-primary/5',

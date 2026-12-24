@@ -5,6 +5,7 @@ import L from 'leaflet'
 import type { Map as LeafletMap } from 'leaflet'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
+import { useTokenColor } from '@/composables'
 import { useThemeStore } from '@/stores/theme'
 import { withCartoApiKey } from '@/lib/carto'
 
@@ -30,6 +31,7 @@ const props = defineProps<{
 
 const { t } = useI18n()
 const themeStore = useThemeStore()
+const tokenColor = useTokenColor()
 
 const mapRef = ref<{ leafletObject: LeafletMap } | null>(null)
 const mapInstance = ref<LeafletMap | null>(null)
@@ -101,56 +103,17 @@ function normalizedByLog(value: number, max: number): number {
   return Math.log1p(value) / Math.log1p(max)
 }
 
-type ColorStop = {
-  at: number
-  rgb: [number, number, number]
-}
+const mapColors = computed(() => ({
+  empty: tokenColor('muted-foreground'),
+  filled: tokenColor('primary'),
+  border: tokenColor('border'),
+}))
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t
-}
-
-function interpolateColor(stops: ColorStop[], ratio: number): [number, number, number] {
-  if (ratio <= stops[0].at) return stops[0].rgb
-  if (ratio >= stops[stops.length - 1].at) return stops[stops.length - 1].rgb
-
-  for (let i = 0; i < stops.length - 1; i++) {
-    const left = stops[i]
-    const right = stops[i + 1]
-    if (ratio >= left.at && ratio <= right.at) {
-      const span = right.at - left.at || 1
-      const t = (ratio - left.at) / span
-      return [
-        Math.round(lerp(left.rgb[0], right.rgb[0], t)),
-        Math.round(lerp(left.rgb[1], right.rgb[1], t)),
-        Math.round(lerp(left.rgb[2], right.rgb[2], t)),
-      ]
-    }
-  }
-
-  return stops[stops.length - 1].rgb
-}
-
-function shadeColor(value: number, max: number): string {
+/** Single-hue ramp: the more participants, the more opaque the `primary` fill. */
+function shadeStyle(value: number, max: number): L.PathOptions {
   const ratio = normalizedByLog(value, max)
-  const isDark = themeStore.effectiveTheme === 'dark'
-
-  if (ratio <= 0) return isDark ? 'rgba(82,82,91,0.16)' : 'rgba(212,212,216,0.28)'
-
-  // Monochrome ramp requested by user: very light blue -> deep navy.
-  const stops: ColorStop[] = isDark
-    ? [
-        { at: 0, rgb: [138, 170, 210] },
-        { at: 1, rgb: [42, 78, 128] },
-      ]
-    : [
-        { at: 0, rgb: [214, 228, 245] },
-        { at: 1, rgb: [43, 92, 161] },
-      ]
-
-  const [r, g, b] = interpolateColor(stops, ratio)
-  const alpha = isDark ? 0.64 : 0.56
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+  if (ratio <= 0) return { fillColor: mapColors.value.empty, fillOpacity: 0.12 }
+  return { fillColor: mapColors.value.filled, fillOpacity: 0.18 + 0.62 * ratio }
 }
 
 function cityOverrideColor(cityName: string): string | null {
@@ -162,10 +125,6 @@ function cityOverrideColor(cityName: string): string | null {
   return normalized ?? null
 }
 
-function baseBorder(): string {
-  return themeStore.effectiveTheme === 'dark' ? '#3f3f46' : '#d4d4d8'
-}
-
 function provinceFeatureStyle(feature: { properties?: Record<string, unknown> | null }): L.PathOptions {
   const p = (feature.properties ?? {}) as Record<string, unknown>
   const provinceName = String(p.NAME_1 ?? p.name_1 ?? '')
@@ -173,9 +132,8 @@ function provinceFeatureStyle(feature: { properties?: Record<string, unknown> | 
   const count = provinceCountByName.value.get(province) ?? 0
   const override = cityOverrideColor(provinceName)
   return {
-    fillColor: override ?? shadeColor(count, maxProvince.value),
-    fillOpacity: 0.86,
-    color: baseBorder(),
+    ...(override ? { fillColor: override, fillOpacity: 0.86 } : shadeStyle(count, maxProvince.value)),
+    color: mapColors.value.border,
     weight: 0.8,
   }
 }
@@ -290,7 +248,7 @@ function onMapReady(leafletMap: LeafletMap) {
 }
 
 watch(
-  [provinceCountByName, () => themeStore.effectiveTheme, () => props.mode, () => props.cityColors],
+  [provinceCountByName, mapColors, () => props.mode, () => props.cityColors],
   () => {
     restyleProvinceLayer()
   },

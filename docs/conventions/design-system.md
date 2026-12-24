@@ -8,11 +8,54 @@ Run `yarn dev` and open `/design-system` to see every token, primitive and share
 
 - Use semantic token classes: `bg-background`, `text-foreground`, `bg-primary`, `text-primary-foreground`, `text-muted-foreground`, `border`, `bg-muted`, `text-destructive`.
 - Never hardcode hex/oklch values in templates or `<style>`. Tokens are defined on `:root` and `.dark` in `src/style.css`.
-- Primary: `oklch(0.28 0.18 265)` in light theme (renders as `#030a7f`) and `oklch(0.55 0.2 265)` in dark theme (`#3665e4`). Brand material names TRAC Blue as `#0c0563`; the tokens are what the app renders. The base palette is neutral gray.
+- Primary (also `ring`): forest `#34472e` in light theme, LCD green `#b4c46c` in dark theme. The base palette is warm: paper in light, olive-black in dark.
 - `components.json` names the base color `stone`; the actual tokens in `style.css` are authoritative.
-- ECharts and Leaflet need literal color strings, and ECharts cannot parse `oklch()`. Resolve tokens with `useTokenColor()` (`@/composables`) inside a `computed`: `tokenColor('chart-1', 0.2)` returns `rgba(...)` and follows the theme.
+- The landing page keeps its own fixed palette in both app themes.
+- ECharts and Leaflet need literal color strings, not `var()`. Resolve tokens with `useTokenColor()` (`@/composables`) inside a `computed`: `tokenColor('chart-1', 0.2)` returns `rgba(...)` and follows the theme.
 - Dark mode: token classes switch automatically. Do not write `dark:` color variants for them.
 - Never rely on color alone to convey state (see `accessibility.md`).
+
+### Palette
+
+Hex values are the source of the tokens.
+
+| Token | Light | Dark |
+|---|---|---|
+| `background` | `#f4eedf` | `#1b1e1a` |
+| `foreground`, `card-foreground`, `popover-foreground`, `accent-foreground`, `secondary-foreground` | `#1d201c` | `#f1ebdc` |
+| `card` | `#fbf8f0` | `#252824` |
+| `popover` | `#fbf8f0` | `#2b2e2c` |
+| `muted` | `#ebe4d0` | `#30342e` |
+| `muted-foreground` | `#5c5e54` | `#aea894` |
+| `secondary` | `#e2d9bd` | `#363a33` |
+| `accent` | `#e8e0c8` | `#33372f` |
+| `border` | `#d8ceb2` | `#3b3f38` |
+| `input` | `#c4b996` | `#4b5046` |
+| `primary`, `ring` | `#34472e` | `#b4c46c` |
+| `primary-foreground` | `#f4eedf` | `#1d201c` |
+| `destructive` | `#b0352a` | `#e07a66` |
+| `destructive-strong` | `#8f2a21` | `#ec9988` |
+| `destructive-solid` | `#b0352a` | `#b0352a` |
+| `destructive-foreground` | `#f4eedf` | `#f4eedf` |
+| `success` / `success-strong` | `#3f8a4f` / `#2b6237` | `#6fbf7d` / `#93d59e` |
+| `warning` / `warning-strong` | `#c8901e` / `#7f550b` | `#e0b04a` / `#efc872` |
+| `info` / `info-strong` | `#4d6f8f` / `#34506e` | `#8fb0cf` / `#adc6de` |
+| `severity-high` / `severity-high-strong` | `#c4622d` / `#8a4019` | `#e08a55` / `#eda57a` |
+| `chart-1` … `chart-5` | `#34472e`, `#9c8055`, `#4d6f8f`, `#c8901e`, `#b0352a` | `#b4c46c`, `#c9a877`, `#8fb0cf`, `#e0b04a`, `#e07a66` |
+| `sidebar` | `#ece5d1` | `#212420` |
+| `sidebar-foreground`, `sidebar-accent-foreground` | `#1d201c` | `#f1ebdc` |
+| `sidebar-primary`, `sidebar-ring` | `#34472e` | `#b4c46c` |
+| `sidebar-primary-foreground` | `#f4eedf` | `#1d201c` |
+| `sidebar-accent` | `#e0d6b8` | `#30342e` |
+| `sidebar-border` | `#d8ceb2` | `#3b3f38` |
+| `glass` / `glass-border` / `glass-highlight` | `#fbf8f099` / `#fbf8f0bf` / `#ffffffd9` | `#2b2e2c8c` / `#ffffff21` / `#ffffff26` |
+| `key-edge` (bottom edge of primary buttons) | `#1d201c` | `#6c7836` |
+| `outline-edge` (outline button and chip border) | `#1d201c` | `#8b8676` |
+| `outline-shadow` | `#1d201c55` | `#00000080` |
+| `secondary-edge` | `#b9ad87` | `#121411` |
+| `destructive-edge` | `#6e1f18` | `#5e1a14` |
+
+Contrast (WCAG): `foreground` on `background` 14.2:1 in both themes; `muted-foreground` on `background` at least 5.7:1; `primary-foreground` on `primary` at least 8.6:1; `destructive-foreground` on `destructive-solid` 5.35:1; every `-strong` token on its own `/20` tint over `card` at least 4.99:1.
 
 ### Status tokens
 
@@ -27,7 +70,7 @@ Run `yarn dev` and open `/design-system` to see every token, primitive and share
 - The base token (`-500` shades) is for fills: `bg-success` dots, `bg-success/10` or `/15` tints, `border-success/30`.
 - The `-strong` token (`-600` to `-800` shades in light, `-200` to `-400` in dark) is for text and icons: `text-success-strong`. Do not use the base token for text. Two exceptions: `text-destructive` for form errors, required marks and delete actions on the plain page background, and large decorative icons with `aria-hidden`.
 - `-strong` text is at least 4.5:1 on its own tint up to `/20`, on `background` and `card`, in both themes. Do not put it on a stronger tint.
-- `destructive-solid` is the fill of the `destructive-solid` button only, with `destructive-foreground` (white) text. It equals `destructive` in light and keeps the light red in dark, so white text is 4.76:1 in both themes (the dark `destructive` would give 2.89:1). Do not use it elsewhere.
+- `destructive-solid` is the fill of the `destructive-solid` button only, with `destructive-foreground` text. It is the same red in both themes, so the text is 5.35:1 in both. Do not use it elsewhere.
 - For grays use `muted`, `muted-foreground`, `accent` or `border`, not `zinc-*` or `slate-*`. For hues with no status meaning use `primary` or `chart-1` to `chart-5`.
 - Communication channel types reuse status tokens as category colors: repeater `info`, EchoLink `success`, APRS `severity-high` (`commChannelOptions.ts`).
 
@@ -65,8 +108,9 @@ Classes that disable the rule, each with an inline `eslint-disable` comment and 
 Literal colors that are allowed. They are CSS or hex values, so the rule does not report them:
 - The landing page's own fixed palette: `src/components/landing/landing.css`. It ignores the light/dark theme, and its `--lp-*` variables are used only under `.lp-root`.
 - Report and certificate output (`src/lib/reportExportStyles.ts`, `ExportReportTemplate.vue`, the export code in `NetDetailPage.vue` and `ShareReportPage.vue`, certificate templates, editor frames and previews): the exported file must look the same in every theme.
-- Map internals: marker, cluster and popup styles in `src/style.css`, layer and measurement colors in `MapPage.vue`, marker colors in `DisasterObservationsMap.vue`, and the choropleth in `DashboardGeographyMap.vue`. They must stay distinct from each other and readable on map tiles.
+- Map overlay panel shadows in the `<style>` blocks of `DisasterObservationsMap.vue` and `DashboardGeographyMap.vue` (`rgb(0 0 0 / 0.1)`). Map layer, marker and choropleth colors come from tokens (`useTokenColor`).
 - Inventory status colors: chosen by the user and stored in the API; `#6b7280` is the default.
+- The shadow utilities in `src/style.css` (see Shape and depth): the only literal colors there outside the token blocks.
 - `black` and `white` on photo and dialog overlays (`bg-black/80`, `text-white`): the backdrop is dark in both themes.
 
 For a new exception, use one inline `eslint-disable-next-line` with the reason, and add it to this list. Do not turn the rule off for a file or folder.
@@ -75,8 +119,16 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 
 ## Typography
 
-- Font: Rajdhani, bundled in `src/assets/fonts/` and declared with `@font-face` in `src/style.css`. Do not load other font families. An Orbitron font file is bundled but not referenced by `style.css`; do not use it without a decision.
-- The landing page is the one exception to "Rajdhani only": it uses Barlow Semi Condensed, IBM Plex Sans and IBM Plex Mono, self-hosted in `src/assets/fonts/` (with their OFL license files) and declared in `src/components/landing/landing.css`. No other page uses them.
+- Three families, self-hosted in `src/assets/fonts/` (with their OFL license files), declared with `@font-face` in `src/style.css` and shared by the app and the landing page. Do not load other font families or fonts from a CDN.
+
+| Role | Family | Weights | Class |
+|---|---|---|---|
+| Body, inputs, tables, badges | IBM Plex Sans | 400, 500, 600, 700 | `font-sans` (default) |
+| Headings `h1`–`h3`, buttons, tabs, filter chips, section labels | Barlow Semi Condensed | 500, 600, 700 | `font-heading` |
+| Call signs, frequencies, locators, counts in tabs and chips | IBM Plex Mono | 500, 600 | `font-mono` |
+
+- `h1`–`h3` get `font-heading` in the base layer; do not add the class to them. There is no 300 weight: `font-light` renders as 400.
+- The report export (`src/lib/reportExportStyles.ts`) uses IBM Plex Sans and Barlow Semi Condensed.
 - Page title: the `<h1>` in the `AppLayout` header, `text-lg font-bold truncate lg:text-3xl`, visible at every width. It comes from the `title` prop, else `t(route.meta.titleKey)`; the `#title` slot replaces its content. Titles are never uppercased. Every rendered page has exactly one `<h1>`: content adds no second one (a record name repeated in the content is a `<p>`), and `AuthLayout`'s brand title is a `<p>`.
 - Section headings use `SectionHeader`, never a hand-written `<h2>`/`<h3>`. Pick the level with `as` (`h2`/`h3`/`h4`) and the look with `size`:
   - `size="md"` (default): a section of a page. `text-base font-semibold text-foreground`, icon `size-4`.
@@ -88,23 +140,34 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 
 ## Shape and depth
 
-Corner radius (the base token is `--radius`, 0.625rem):
-- Boxes (cards, panels, thumbnails, drop zones, alert banners): `rounded-lg`.
-- Controls (button, input, select, textarea, segmented control, menu item): `rounded-md`. The inner segment of `SegmentedControl` is the one nested element and uses `rounded-sm`.
-- Badges, avatars, `MobileFab`, indicator dots: `rounded-full`.
+Corner radius (the base token is `--radius`, 0.375rem):
+- Cards, panels, popovers, menus, thumbnails, drop zones: `rounded-lg`.
+- Buttons, inputs, selects, textareas, menu items, alert banners: `rounded-md`.
+- Badges, filter chips, segmented choices, checkboxes: `rounded-sm`. Filter chips and checkboxes have a 1px border.
+- Avatars, `MobileFab`, indicator dots: `rounded-full`.
 - `rounded-xl` and `rounded-2xl` are used only as `rounded-t-xl` on the top corners of a bottom sheet, apart from the shell surfaces: the bottom capsule and dock action are `rounded-full`, the Menü card is `rounded-3xl`, its rows are `rounded-2xl`, the command palette is `rounded-xl`. Plain `rounded` is not used.
 
 Shadow:
-- Only floating layers have a shadow, and all of them use `shadow-md`. A floating layer sits above the page: dialogs, sheets, dropdown menus, select and combobox lists, popovers, tooltips, toasts, `MobileFab`, the cookie banner, map overlay panels, controls and popups, carousel controls, the full-screen image viewer.
-- Nothing else has a shadow: not inputs, selects, textareas, `SegmentedControl` or buttons, and not cards, tabs, thumbnails or page boxes. Separate content with borders and `Separator`.
-- Exempt: certificate and report export output, and map marker styles (map internals listed under the lint exceptions).
+
+| Utility | Value | Use |
+|---|---|---|
+| `shadow-card` | `--card-shadow`: `0 1px 0 #e2d9bd, 0 10px 20px -14px #1d201c66` (light), `0 1px 0 #00000055, 0 12px 22px -14px #000000cc` (dark) | cards, popovers, menus |
+| `shadow-key` | `0 2px 0 var(--key-edge)` | `default` button |
+| `shadow-key-outline` | `0 2px 0 var(--outline-shadow)` | `outline` button |
+| `shadow-key-secondary` | `0 2px 0 var(--secondary-edge)` | unused: there is no `secondary` button variant |
+| `shadow-key-destructive` | `0 2px 0 var(--destructive-edge)` | `destructive-solid` button |
+
+- Buttons carry only their edge shadow (see `components.md`, Buttons).
+- Other floating layers use `shadow-md`: dialogs, sheets, comboboxes, toasts, `MobileFab`, the cookie banner, map overlay panels and controls, carousel controls, the full-screen image viewer.
+- Nothing else has a shadow: not inputs, selects, textareas, chips, tabs or thumbnails.
+- Exempt: certificate and report export output, and map marker styles.
 
 ### Cards
 
 - One box style for every repeated item: the `Card` primitive (`rounded-lg border bg-card p-4`, `compact` is `p-3`). Props and root element rules: `components.md`, Lists.
 - Border color always comes from the base style: `style.css` applies `border-border` to every element. Do not write `border-border` or `border-border/NN` anywhere in `src/`. Colored borders with a meaning stay (`border-primary`, `border-destructive/50`, `border-success/30`, `border-dashed` drop zones).
 - A card root has no background class other than `Card`'s `bg-card`: no `bg-background`, `bg-transparent` or `bg-muted/*`. A sub-panel inside a card (a stats box, a code box) may use `bg-muted/30`. A state tint on the root (deleted, headquarters) uses its tone (`bg-destructive/5`, `bg-primary/5`).
-- Cards have no shadow.
+- Cards (the `Card` primitive, `ListRow` containers, `DetailSheet` sections) have `shadow-card`. No dot texture.
 - Hover only on `interactive` cards: `hover:bg-accent/50`. `selected` is `border-primary bg-primary/5`.
 
 ## Glass

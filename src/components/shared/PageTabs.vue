@@ -173,7 +173,7 @@ const inMenu = computed(() => items.value.filter((tab) => !inBar.value.includes(
                   <span>{{ tab.label }}</span>
                   <span
                     v-if="tab.badge !== undefined"
-                    class="text-muted-foreground tabular-nums"
+                    class="font-mono text-muted-foreground tabular-nums"
                   >{{ tab.badge }}</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
