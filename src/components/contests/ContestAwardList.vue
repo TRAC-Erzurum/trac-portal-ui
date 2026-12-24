@@ -151,14 +151,14 @@ watch([() => props.provided?.items, () => props.provided?.isLoading, () => props
         </div>
       </template>
       <template #actions>
-        <IconButton v-if="previews[award.id]" :label="t('certificates.previewFull')" @click="viewerAward = award">
+        <IconButton v-if="previews[award.id]" variant="outline" :label="t('certificates.previewFull')" @click="viewerAward = award">
           <Maximize2 class="size-4" />
         </IconButton>
-        <IconButton v-if="award.canDownload" :label="t('contests.download')" :loading="downloadingId === award.id" @click="download(award)">
+        <IconButton v-if="award.canDownload" variant="outline" :label="t('contests.download')" :loading="downloadingId === award.id" @click="download(award)">
           <Download class="size-4" />
         </IconButton>
         <!-- Below lg there is no row menu and, without a preview, no viewer either. -->
-        <IconButton v-if="!previews[award.id]" class="lg:hidden" :label="t('list.p10.goToContest')" @click="goToContest(award.contestId)">
+        <IconButton v-if="!previews[award.id]" class="lg:hidden" variant="outline" :label="t('list.p10.goToContest')" @click="goToContest(award.contestId)">
           <Trophy class="size-4" />
         </IconButton>
       </template>

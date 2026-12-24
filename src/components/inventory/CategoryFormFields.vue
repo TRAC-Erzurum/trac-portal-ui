@@ -212,6 +212,7 @@ function handlePhotoChange(event: Event) {
             </div>
             <div class="flex items-center gap-1 ml-2">
               <IconButton
+                variant="outline"
                 :label="t('inventory.editProperty')"
                 @click="editingPropertyKey = getPropertyKey(prop)"
               >

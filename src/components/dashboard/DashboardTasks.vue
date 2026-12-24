@@ -198,6 +198,7 @@ async function download(attendeeId?: string) {
               <RowLinkButton v-if="row.to" :to="row.to" :label="row.actionLabel" />
               <IconButton
                 v-else
+                variant="outline"
                 :label="row.actionLabel"
                 :disabled="!!downloadingAttendeeId"
                 @click="download(row.attendeeId)"

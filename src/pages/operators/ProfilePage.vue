@@ -413,8 +413,9 @@ const headerActions = computed<ActionMenuItem[]>(() => {
   if (authStore.hasRole('admin') && op.user?.id) {
     items.push({ key: 'resetPassword', label: t('admin.resetPassword'), icon: Key, onSelect: () => { showResetPasswordSheet.value = true } })
   }
-  if (canEdit.value && (op.deleteBlockers?.length ?? 0) === 0) {
-    items.push({ key: 'delete', label: t('operators.deleteOperator'), icon: Trash2, destructive: true, loading: isDeleting.value, onSelect: handleDeleteClick })
+  if (canEdit.value) {
+    const disabledReason = op.deleteBlockers?.map((blocker) => t(`operators.deleteBlocked.${blocker}`)).join('\n')
+    items.push({ key: 'delete', label: t('operators.deleteOperator'), icon: Trash2, destructive: true, disabledReason, loading: isDeleting.value, onSelect: handleDeleteClick })
   }
   return items
 })
@@ -614,9 +615,6 @@ onMounted(loadPage)
                 <dd class="font-medium break-words">{{ field.value }}</dd>
               </div>
             </dl>
-            <div v-if="canEdit && operator.deleteBlockers?.length" class="text-xs text-muted-foreground">
-              <p v-for="blocker in operator.deleteBlockers" :key="blocker">{{ t(`operators.deleteBlocked.${blocker}`) }}</p>
-            </div>
           </div>
         </Card>
 
@@ -809,10 +807,10 @@ onMounted(loadPage)
                   </div>
                 </template>
                 <template #actions>
-                  <IconButton :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = cert">
+                  <IconButton variant="outline" :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = cert">
                     <Maximize2 class="size-4" />
                   </IconButton>
-                  <IconButton :label="t('contests.download')" :loading="downloadingAttendeeId === cert.attendeeId" @click="downloadProfileCertificate(cert)">
+                  <IconButton variant="outline" :label="t('contests.download')" :loading="downloadingAttendeeId === cert.attendeeId" @click="downloadProfileCertificate(cert)">
                     <Download class="size-4" />
                   </IconButton>
                 </template>
