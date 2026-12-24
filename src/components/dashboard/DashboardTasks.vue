@@ -9,6 +9,7 @@ import { useFormat } from '@/composables'
 import { useCertificateAssets, type CertificateAssetItem } from '@/composables/useCertificateAssets'
 import { api } from '@/lib/api'
 import { istanbulDay } from '@/lib/istanbul-day'
+import { planDisplayName } from '@/lib/scheduler-name'
 import { translateError } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import type { DashboardTask, TaskGroup } from '@/types/dashboard'
@@ -17,7 +18,7 @@ import { useBlockData } from './useBlockData'
 
 const GROUPS: TaskGroup[] = ['setup', 'leadership', 'branch', 'own']
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { date } = useFormat()
 const authStore = useAuthStore()
 const { downloadingAttendeeId, downloadCertificate } = useCertificateAssets()
@@ -108,7 +109,10 @@ function describe(item: DashboardTask): Omit<Row, 'key' | 'group'> {
     case 'planEnding':
       return {
         title: t('home.todo.planEnding'),
-        subtitle: joined(item.name, item.date ? date(item.date) : undefined),
+        subtitle: joined(
+          item.name ? planDisplayName({ name: item.name, plan: item.plan }, item.date, locale.value) : undefined,
+          item.date ? date(item.date) : undefined,
+        ),
         actionLabel: t('home.todo.openPlan'),
         to: '/nets?tab=plan',
       }

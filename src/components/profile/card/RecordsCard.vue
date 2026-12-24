@@ -8,6 +8,7 @@ import { Card } from '@/components/ui/card'
 import SectionHeader from '@/components/shared/SectionHeader.vue'
 import CardRow from './CardRow.vue'
 import { useFormat } from '@/composables/useFormat'
+import { planDisplayName } from '@/lib/scheduler-name'
 import type { ProfileRecords } from '@/types/profile-stats'
 
 const props = defineProps<{
@@ -19,7 +20,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{ showCalendar: [] }>()
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { date } = useFormat()
 
 interface Row {
@@ -36,6 +37,9 @@ const rows = computed<Row[]>(() => {
   const netButton = (label: string, netId: string) =>
     own && props.canOpenNets ? { label: t(label), to: `/nets/${netId}` } : undefined
 
+  const streakName = (streak: ProfileRecords['streaks'][number]) =>
+    planDisplayName(streak, streak.recent?.at(-1)?.date, locale.value)
+
   const running = r.streaks
     .filter((streak) => (streak.current ?? 0) >= 2)
     .sort((a, b) => b.current! - a.current! || b.longest - a.longest || a.name.localeCompare(b.name, 'tr'))[0]
@@ -43,14 +47,14 @@ const rows = computed<Row[]>(() => {
     out.push({
       key: 'streak',
       label: t('stats.records.streak'),
-      value: t('stats.records.streakValue', { name: running.name, n: running.current! }),
+      value: t('stats.records.streakValue', { name: streakName(running), n: running.current! }),
       button: own && props.hasCalendar ? { label: t('stats.records.calendar'), icon: Calendar } : undefined,
     })
   }
   for (const streak of r.streaks) {
     out.push({
       key: `longest-${streak.schedulerId}`,
-      label: t('stats.records.longest', { name: streak.name }),
+      label: t('stats.records.longest', { name: streakName(streak) }),
       value: t('stats.records.longestValue', {
         n: streak.longest,
         range: `${date(streak.longestFrom)} – ${date(streak.longestTo)}`,
@@ -61,7 +65,7 @@ const rows = computed<Row[]>(() => {
     out.push({
       key: 'top',
       label: t(own ? 'stats.records.topOwn' : 'stats.records.topOther'),
-      value: t('stats.records.times', { name: r.topSeries.name, n: r.topSeries.count }),
+      value: t('stats.records.times', { name: planDisplayName(r.topSeries, r.topSeries.lastDate, locale.value), n: r.topSeries.count }),
       button: netButton('stats.records.lastNet', r.topSeries.lastNetId),
     })
   }

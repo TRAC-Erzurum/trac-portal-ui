@@ -1,3 +1,5 @@
+import type { SchedulerForResolve } from '@/lib/scheduler-name'
+
 /** API shapes of the home page (root issue #191, D167, D170, D174–D176, and #190 D140, D143, D146, D151, D154). */
 import type { ContestMetric } from './contest'
 import type { ObservationSeverity, ObservationType } from '@/types/disaster'
@@ -96,6 +98,7 @@ export interface DashboardTask {
   callSign?: string
   requestType?: 'registration' | 'renewal' | 'historical'
   date?: string
+  plan?: SchedulerForResolve | null
 }
 
 export interface LastNet {
@@ -135,6 +138,7 @@ export interface StreakRecord {
   name: string
   current: number | null
   longest: number
+  plan?: SchedulerForResolve | null
   recent: { netId: string; date: string; attended: boolean }[]
 }
 
