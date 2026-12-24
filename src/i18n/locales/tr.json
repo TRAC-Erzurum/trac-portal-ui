@@ -1152,6 +1152,8 @@
     "downloadAll": "Sertifikaları indir (ZIP)",
     "downloadSuccess": "Sertifika indirildi",
     "downloadAllSuccess": "Sertifikalar indirildi",
+    "groupAchievement": "Başarı",
+    "groupParticipation": "Katılım",
     "title": "Sertifika şablonları",
     "create": "Sertifika şablonu oluştur",
     "edit": "Sertifika şablonunu düzenle",

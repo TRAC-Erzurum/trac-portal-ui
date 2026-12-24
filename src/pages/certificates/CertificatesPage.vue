@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Download, Maximize2, UserRoundSearch } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, IconButton, ListCountLine, ListRow, ListRowSkeleton, ListToolbar } from '@/components/shared'
+import { EmptyState, IconButton, ListCountLine, ListGroupHeader, ListRow, ListRowSkeleton, ListToolbar } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
@@ -285,6 +285,12 @@ const downloadAllCertificates = async () => {
 
       <section>
         <ListCountLine v-if="!isLoadingCertificates && !certificatesFailed" :total="certificates.length + (selectedOperator ? awardCount ?? 0 : 0)" :entity="t('list.p7.certificates')" />
+        <ListGroupHeader
+          v-if="selectedOperator && (awardCount ?? 0) > 0"
+          :label="t('certificates.groupAchievement')"
+          :count="awardCount ?? 0"
+        />
+        <ContestAwardList v-if="selectedOperator" continuation :operator-id="selectedOperator.id" @loaded="awardCount = $event" />
         <div v-if="isLoadingCertificates || isLoadingCertificatePreviews">
           <ListRowSkeleton :count="6" media="left" />
         </div>
@@ -303,6 +309,7 @@ const downloadAllCertificates = async () => {
         />
 
         <div v-else-if="certificates.length">
+          <ListGroupHeader :label="t('certificates.groupParticipation')" :count="certificates.length" />
           <ListRow
             v-for="item in certificates"
             :key="item.attendeeId"
@@ -331,7 +338,6 @@ const downloadAllCertificates = async () => {
             </template>
           </ListRow>
         </div>
-        <ContestAwardList v-if="selectedOperator" continuation :operator-id="selectedOperator.id" @loaded="awardCount = $event" />
       </section>
     </div>
 
