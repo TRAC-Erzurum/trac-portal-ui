@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { provideLandingChannels } from '@/composables/useLandingChannels'
 import LandingTopBar from '@/components/landing/LandingTopBar.vue'
 import LandingHero from '@/components/landing/LandingHero.vue'
 import LandingMeterStrip from '@/components/landing/LandingMeterStrip.vue'
@@ -12,6 +13,8 @@ import LandingMore from '@/components/landing/LandingMore.vue'
 import LandingStart from '@/components/landing/LandingStart.vue'
 import LandingFooter from '@/components/landing/LandingFooter.vue'
 import '@/components/landing/landing.css'
+
+provideLandingChannels()
 </script>
 
 <template>
