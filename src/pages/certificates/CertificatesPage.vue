@@ -4,9 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Download, Maximize2, UserRoundSearch } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, IconButton, ListCountLine, ListRow, ListRowSkeleton, ListToolbar, SectionHeader } from '@/components/shared'
+import { EmptyState, IconButton, ListCountLine, ListRow, ListRowSkeleton, ListToolbar } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
@@ -59,6 +58,7 @@ const isSearchingOperators = ref(false)
 const isLoadingCertificates = ref(false)
 const certificatesFailed = ref(false)
 const isDownloadingAll = ref(false)
+const awardCount = ref<number | null>(null)
 const certificatePreviewDialogCert = ref<OperatorCertificateItem | null>(null)
 
 const {
@@ -284,7 +284,7 @@ const downloadAllCertificates = async () => {
       </section>
 
       <section>
-        <ListCountLine v-if="!isLoadingCertificates && !certificatesFailed" :total="certificates.length" :entity="t('list.p7.certificates')" />
+        <ListCountLine v-if="!isLoadingCertificates && !certificatesFailed" :total="certificates.length + (selectedOperator ? awardCount ?? 0 : 0)" :entity="t('list.p7.certificates')" />
         <div v-if="isLoadingCertificates || isLoadingCertificatePreviews">
           <ListRowSkeleton :count="6" media="left" />
         </div>
@@ -296,25 +296,24 @@ const downloadAllCertificates = async () => {
         />
 
         <EmptyState
-          v-else-if="certificates.length === 0"
+          v-else-if="certificates.length === 0 && (!selectedOperator || awardCount === 0)"
           :icon="Award"
           :title="t('certificates.noCertificates')"
           class="rounded-lg border border-dashed bg-card/60 px-6 py-10"
         />
 
-        <div v-else>
+        <div v-else-if="certificates.length">
           <ListRow
             v-for="item in certificates"
             :key="item.attendeeId"
             :title="item.netName"
             :subtitle="`${date(item.netDate)} · ${item.branchName}`"
             :fields="[{ label: t('list.p7.place'), value: [selectedOperator?.city, selectedOperator?.district].filter(Boolean).join(' / ') || '—', priority: 2 }]"
-            clickable
+            :menu="[]"
             :media="{ src: certificatePreviews[item.attendeeId]?.imagePath || '', alt: item.netName, side: 'left' }"
-            @select="certificatePreviewDialogCert = item"
           >
             <template #media>
-              <div class="h-13.5 w-18 shrink-0 cursor-zoom-in overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24" @click="certificatePreviewDialogCert = item">
+              <div class="h-13.5 w-18 shrink-0 overflow-hidden rounded border bg-muted/20 lg:h-18 lg:w-24">
               <CertificateFilledPreview
                 v-if="certificatePreviews[item.attendeeId]"
                 :image-path="certificatePreviews[item.attendeeId]!.imagePath"
@@ -332,12 +331,7 @@ const downloadAllCertificates = async () => {
             </template>
           </ListRow>
         </div>
-      </section>
-
-      <section v-if="selectedOperator" aria-labelledby="certificates-awards-heading">
-        <Separator class="my-8" />
-        <SectionHeader heading-id="certificates-awards-heading" :title="t('contests.awardsHeading')" />
-        <ContestAwardList :operator-id="selectedOperator.id" />
+        <ContestAwardList v-if="selectedOperator" continuation :operator-id="selectedOperator.id" @loaded="awardCount = $event" />
       </section>
     </div>
 

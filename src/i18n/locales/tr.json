@@ -2283,7 +2283,8 @@
       "activeNets": "{count} aktif"
     },
     "p10": {
-      "viewNet": "Çevrimi gör"
+      "viewNet": "Çevrimi gör",
+      "goToContest": "Yarışmaya git"
     },
     "p7": {
       "users": "kullanıcı",

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Download, Radio } from 'lucide-vue-next'
+import { Download, Radio, Trophy } from 'lucide-vue-next'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import { IconButton, ImageViewer, type ImageViewerImage } from '@/components/shared'
 import { getUploadedFileUrl } from '@/composables'
@@ -11,9 +11,10 @@ import type { CertificateAssetItem, CertificatePreviewData } from '@/composables
 const props = withDefaults(
   defineProps<{
     open: boolean
-    certificate: CertificateAssetItem | null
+    certificate: Pick<CertificateAssetItem, 'netName' | 'netDate' | 'branchName'> | null
     preview: CertificatePreviewData | null
     netId?: string | null
+    contestId?: string | null
     isDownloading?: boolean
     isLoading?: boolean
   }>(),
@@ -27,6 +28,7 @@ const emit = defineEmits<{
   'update:open': [value: boolean]
   download: []
   'view-net': []
+  'view-contest': []
 }>()
 
 const { t } = useI18n()
@@ -75,6 +77,15 @@ const images = computed<ImageViewerImage[]>(() =>
         @click="emit('view-net')"
       >
         <Radio class="size-5" />
+      </IconButton>
+      <IconButton
+        v-if="props.contestId"
+        :label="t('list.p10.goToContest')"
+        size="icon"
+        :class="buttonClass"
+        @click="emit('view-contest')"
+      >
+        <Trophy class="size-5" />
       </IconButton>
     </template>
   </ImageViewer>
