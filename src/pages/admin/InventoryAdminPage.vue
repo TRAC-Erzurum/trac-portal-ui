@@ -133,15 +133,16 @@ onMounted(() => {
 
 <template>
   <AppLayout :title="t('inventory.inventoryManagement')">
+    <template #actions>
+      <Button variant="outline" size="sm" @click="isCreateCategorySheetOpen = true">
+        <Plus class="size-4" />
+        {{ t('inventory.createCategory') }}
+      </Button>
+    </template>
+
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
       <div>
         <SectionHeader :icon="Boxes" :title="t('inventory.categories')">
-          <template #actions>
-            <Button variant="outline" size="sm" @click="isCreateCategorySheetOpen = true">
-              <Plus class="size-4" />
-              {{ t('inventory.createCategory') }}
-            </Button>
-          </template>
         </SectionHeader>
 
         <div v-if="isLoadingCategories" class="space-y-2">

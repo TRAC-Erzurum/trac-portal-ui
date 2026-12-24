@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { Send } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
+import { Button } from '@/components/ui/button'
 import FeedbackDetailSheet from '@/components/feedback/FeedbackDetailSheet.vue'
 import { EmptyState, LoadMoreButton, ListCountLine, ListRow, ListRowSkeleton, ListToolbar } from '@/components/shared'
 import { useAsyncStaleGuard, useFormat, useListQuery } from '@/composables'
@@ -134,12 +135,18 @@ const sortOptions = computed(() => [{ value: 'newest', label: t('list.p7.sort.ne
 
 <template>
   <AppLayout :title="t('nav.feedback')">
+    <template #actions>
+      <Button
+        variant="outline"
+        :loading="isForwardingPending"
+        @click="forwardPending"
+      >
+        <Send class="size-4" aria-hidden="true" />
+        {{ t('feedback.admin.forwardPending') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
-      <div class="flex justify-end">
-        <Button variant="outline" :loading="isForwardingPending" @click="forwardPending">
-          <Send class="size-4" aria-hidden="true" /> {{ t('feedback.admin.forwardPending') }}
-        </Button>
-      </div>
       <ListToolbar :total="total" :entity="t('list.p7.feedback')" :filters="[
         { key: 'category', label: t('feedback.admin.categoryFilter'), value: state.category, options: categoryOptions, defaultValue: '' },
         { key: 'githubStatus', label: t('feedback.admin.statusFilter'), value: state.githubStatus, options: statusOptions, defaultValue: '' },

@@ -23,14 +23,13 @@ declare module 'vue-router' {
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  scrollBehavior(_to, _from, savedPosition) {
-    if (savedPosition) {
-      return savedPosition
-    }
-    if (_to.path === _from.path && _to.hash === _from.hash && JSON.stringify(_to.query) !== JSON.stringify(_from.query)) {
-      return false
-    }
-    return { top: 0 }
+  scrollBehavior(to, from, savedPosition) {
+    const queryOnly =
+      to.path === from.path && to.hash === from.hash && JSON.stringify(to.query) !== JSON.stringify(from.query)
+    if (queryOnly) return savedPosition ?? false
+    // App pages scroll inside `#app-main` (see AppLayout); public pages scroll the window.
+    document.getElementById('app-main')?.scrollTo({ top: 0 })
+    return savedPosition ?? { top: 0 }
   },
   routes: [
     {

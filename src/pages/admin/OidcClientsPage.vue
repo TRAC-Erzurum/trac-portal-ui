@@ -15,6 +15,7 @@ import {
   type ActionMenuItem,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import {
@@ -203,14 +204,7 @@ onMounted(fetchClients)
 
 <template>
   <AppLayout :title="t('oidc.clients.title')">
-    <p class="text-muted-foreground mb-4">{{ t('oidc.clients.description') }}</p>
-
-    <Card compact class="mb-6 text-sm">
-      <p class="text-muted-foreground">{{ t('oidc.clients.discoveryUrl') }}</p>
-      <p class="font-mono break-all select-all">{{ discoveryUrl }}</p>
-    </Card>
-
-    <div class="flex flex-wrap gap-2 mb-6">
+    <template #actions>
       <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
         <Plus class="size-4" />
         {{ t('oidc.clients.add') }}
@@ -219,7 +213,14 @@ onMounted(fetchClients)
         <KeyRound class="size-4" />
         {{ t('oidc.clients.rotateKey') }}
       </Button>
-    </div>
+    </template>
+
+    <p class="text-muted-foreground mb-4">{{ t('oidc.clients.description') }}</p>
+
+    <Card compact class="mb-6 text-sm">
+      <p class="text-muted-foreground">{{ t('oidc.clients.discoveryUrl') }}</p>
+      <p class="font-mono break-all select-all">{{ discoveryUrl }}</p>
+    </Card>
 
     <div v-if="isLoading">
       <ListRowSkeleton :count="3" />

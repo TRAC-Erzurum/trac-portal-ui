@@ -90,7 +90,7 @@ Corner radius (the base token is `--radius`, 0.625rem):
 - Boxes (cards, panels, thumbnails, drop zones, alert banners): `rounded-lg`.
 - Controls (button, input, select, textarea, segmented control, menu item): `rounded-md`. The inner segment of `SegmentedControl` is the one nested element and uses `rounded-sm`.
 - Badges, avatars, `MobileFab`, indicator dots: `rounded-full`.
-- `rounded-xl` and `rounded-2xl` are used only as `rounded-t-xl` on the top corners of a bottom sheet. Plain `rounded` is not used.
+- `rounded-xl` and `rounded-2xl` are used only as `rounded-t-xl` on the top corners of a bottom sheet, apart from the shell surfaces: the bottom capsule and dock action are `rounded-full`, the Menü card is `rounded-3xl`, its rows are `rounded-2xl`, the command palette is `rounded-xl`. Plain `rounded` is not used.
 
 Shadow:
 - Only floating layers have a shadow, and all of them use `shadow-md`. A floating layer sits above the page: dialogs, sheets, dropdown menus, select and combobox lists, popovers, tooltips, toasts, `MobileFab`, the cookie banner, map overlay panels, controls and popups, carousel controls, the full-screen image viewer.
@@ -104,6 +104,13 @@ Shadow:
 - A card root has no background class other than `Card`'s `bg-card`: no `bg-background`, `bg-transparent` or `bg-muted/*`. A sub-panel inside a card (a stats box, a code box) may use `bg-muted/30`. A state tint on the root (deleted, headquarters) uses its tone (`bg-destructive/5`, `bg-primary/5`).
 - Cards have no shadow.
 - Hover only on `interactive` cards: `hover:bg-accent/50`. `selected` is `border-primary bg-primary/5`.
+
+## Glass
+
+- One utility, `trac-glass` (`src/style.css`): translucent background from the `--glass`, `--glass-border` and `--glass-highlight` tokens, `blur(24px) saturate(180%)`, `shadow-md` plus an inset highlight.
+- Used on floating chrome and short-lived floating surfaces only: the bottom capsule, the Menü card, the command palette, dropdown menus (and submenus), select lists, popovers, the narrow compact header bar and map overlay controls.
+- Not used on sheets, dialogs, cards, the sidebar, the canvas or the dock action (it is the view's primary button).
+- Fallback: the `glass-off` class on `<html>` (transparency set to off, `prefers-reduced-transparency`, or no `backdrop-filter` support) makes the surface opaque `--popover` with a normal border and shadow. The user setting is in the user menu, the Menü card and the palette.
 
 ## Spacing
 

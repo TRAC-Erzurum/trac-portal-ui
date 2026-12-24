@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Award, Building2, Clock, Play, Radio, Settings, Square, TowerControl, Trash2, Users, XCircle } from 'lucide-vue-next'
-import { ActionMenu, type ActionMenuItem } from '@/components/shared'
+import { type ActionMenuItem } from '@/components/shared'
 import { useFormat } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { NET_STATUS_TONE } from '@/lib/status-tones'
@@ -163,6 +163,8 @@ const formatDuration = (net: Net) => {
   return `${minutes}m`
 }
 
+// The page renders these in the shell header (`AppLayout #actions`).
+defineExpose({ headerActions })
 </script>
 
 <template>
@@ -183,7 +185,6 @@ const formatDuration = (net: Net) => {
           <p class="text-2xl font-bold min-w-0 truncate">{{ net.name }}</p>
           <span class="text-lg text-muted-foreground shrink-0">· {{ statusLabel }}</span>
         </div>
-        <ActionMenu :actions="headerActions" :visible="2" />
       </div>
       <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         <span v-if="dateTimeRange" class="flex items-center gap-2">

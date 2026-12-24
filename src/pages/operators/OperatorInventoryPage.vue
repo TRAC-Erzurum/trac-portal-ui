@@ -118,7 +118,7 @@ async function fetchEquipment(append = false) {
     const params = new URLSearchParams()
     params.set('pageNumber', String(append ? pageNumber.value : 1))
     params.set('pageSize', String(pageSize))
-    for (const [key, value] of Object.entries(query.params)) if (value) params.set(key, value)
+    for (const [key, value] of Object.entries(query.params.value)) if (value) params.set(key, value)
 
     const result = await api.get<FacetedList<Equipment>>(
       `/equipment/operator/${operatorId.value}?${params.toString()}`,
@@ -237,6 +237,18 @@ onMounted(() => {
     :title="t('inventory.operatorInventory')"
     :breadcrumb-label="t('inventory.title')"
   >
+    <template #actions>
+      <Button
+        v-if="isOwner"
+        variant="default"
+        class="hidden lg:inline-flex"
+        @click="showCreateSheet = true"
+      >
+        <Plus class="size-4" />
+        {{ t('inventory.addEquipment') }}
+      </Button>
+    </template>
+
     <EmptyState v-if="operatorState === 'notFound'" :message="t('error.notFound')">
       <template #action>
         <Button as-child variant="outline" size="sm">
@@ -248,12 +260,6 @@ onMounted(() => {
     <EmptyState v-else-if="operatorState === 'error'" variant="error" @retry="loadPage" />
 
     <div v-else class="space-y-4">
-      <div v-if="isOwner" class="flex justify-end gap-2">
-        <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-          <Plus class="size-4" />
-          {{ t('inventory.addEquipment') }}
-        </Button>
-      </div>
       <ListToolbar v-model:search="query.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="toolbarFilters" :total="equipmentTotal" :entity="t('list.entity.equipment')" @change="query.set" />
       <ListCountLine :shown="equipment.length" :total="equipmentTotal" :entity="t('list.entity.equipment')" :loading="isLoadingEquipment" :shortcut="shortcut" :sort="query.state.sort" :sort-options="sortOptions" @change="query.set" />
 

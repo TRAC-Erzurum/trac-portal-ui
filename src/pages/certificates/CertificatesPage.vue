@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Award, Download, Maximize2, UserRoundSearch } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { EmptyState, FilterBar, IconButton, ListCountLine, ListRow, ListRowSkeleton, SearchInput, SectionHeader } from '@/components/shared'
+import { EmptyState, IconButton, ListCountLine, ListRow, ListRowSkeleton, ListToolbar, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
+import { Separator } from '@/components/ui/separator'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
@@ -226,28 +227,22 @@ const downloadAllCertificates = async () => {
 
 <template>
   <AppLayout :title="t('nav.certificates')">
+    <template #actions>
+      <Button
+        variant="outline"
+        :loading="isDownloadingAll"
+        v-if="certificates.length"
+        :disabled="isLoadingCertificates"
+        @click="downloadAllCertificates"
+      >
+        <Download class="size-4" />
+        {{ t('certificates.downloadAll') }}
+      </Button>
+    </template>
+
     <div class="space-y-6">
       <section class="space-y-4">
-        <FilterBar class="mb-0">
-          <template #search>
-            <SearchInput
-              v-model="searchQuery"
-              :placeholder="t('certificates.searchPlaceholder')"
-            />
-          </template>
-          <template #actions>
-          <Button
-            variant="outline"
-            :loading="isDownloadingAll"
-            v-if="certificates.length"
-            :disabled="isLoadingCertificates"
-            @click="downloadAllCertificates"
-          >
-            <Download class="size-4" />
-            {{ t('certificates.downloadAll') }}
-          </Button>
-          </template>
-        </FilterBar>
+        <ListToolbar v-model:search="searchQuery" :search-placeholder="t('certificates.searchPlaceholder')" />
 
         <div
           v-if="showSearchResults"

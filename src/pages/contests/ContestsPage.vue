@@ -231,13 +231,14 @@ watch(
 
 <template>
   <AppLayout :title="t('nav.contests')">
+    <template v-if="canCreateContest" #actions>
+      <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('contests.create') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
-      <div v-if="canCreateContest" class="hidden justify-end gap-2 lg:flex">
-        <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-          <Plus class="size-4" />
-          {{ t('contests.create') }}
-        </Button>
-      </div>
 
       <ListToolbar
         :filters="filters"

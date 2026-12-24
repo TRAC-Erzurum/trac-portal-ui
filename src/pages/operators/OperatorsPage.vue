@@ -94,10 +94,19 @@ watch(query.params, () => { void fetchOperators() }, { immediate: true })
 
 <template>
   <AppLayout :title="t('nav.operators')">
+    <template #actions>
+      <Button
+        v-if="authStore.canManageRequestQueues"
+        variant="outline"
+        size="sm"
+        @click="isImportSheetOpen = true"
+      >
+        <Upload class="size-4" />
+        {{ t('operators.import') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
-      <div v-if="authStore.canManageRequestQueues" class="flex justify-end gap-2">
-        <Button variant="outline" @click="isImportSheetOpen = true"><Upload class="size-4" />{{ t('operators.import') }}</Button>
-      </div>
       <ListToolbar v-model:search="query.state.search" :search-placeholder="t('operators.searchPlaceholder')" :filters="toolbarFilters" :total="total" :entity="t('operators.name')" @change="query.set" />
       <ListCountLine :shown="operators.length" :total="total" :entity="t('operators.name')" :loading="isLoading" :sort="query.state.sort" :sort-options="sortOptions" @change="query.set" />
       <div v-if="isLoading" class="@container"><ListRowSkeleton :count="6" /></div>

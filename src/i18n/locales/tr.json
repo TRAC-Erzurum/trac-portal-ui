@@ -773,7 +773,33 @@
     "userManagement": "Kullanıcı yönetimi",
     "oidcClients": "Bağlı uygulamalar",
     "feedback": "Geri bildirimler",
-    "administration": "Yönetim"
+    "administration": "Yönetim",
+    "groups": {
+      "general": "Genel",
+      "operations": "Operasyon",
+      "community": "Topluluk",
+      "personal": "Kişisel",
+      "admin": "Yönetim"
+    },
+    "search": "Ara",
+    "searchPlaceholder": "Sayfa veya eylem ara",
+    "pinned": "Sabitlenenler",
+    "sections": "Bölümler",
+    "p3": {
+      "theme": "Tema",
+      "language": "Dil",
+      "langTr": "TR",
+      "langEn": "EN"
+    },
+    "p5": {
+      "searchTitle": "Komut paleti",
+      "close": "Kapat"
+    },
+    "p4": {
+      "pin": "{name}: sabitle",
+      "theme": "Tema",
+      "language": "Dil"
+    }
   },
   "logbook": {
     "importFile": "ADIF dosyası",
@@ -1522,7 +1548,8 @@
     "previousMonth": "Önceki ay",
     "nextMonth": "Sonraki ay",
     "selectFileFirst": "Önce bir dosya seçin",
-    "noImportableRows": "İçe aktarılacak geçerli satır yok"
+    "noImportableRows": "İçe aktarılacak geçerli satır yok",
+    "done": "Bitti"
   },
   "inventory": {
     "photoDeleted": "Fotoğraf silindi",
@@ -2079,6 +2106,21 @@
       "description": "Bu afetin gözlemlerini başka bir sistemle paylaşın. Yalnızca bu afetin yöneticileri değiştirebilir.",
       "saved": "Paylaşım ayarları kaydedildi."
     }
+  },
+  "appearance": {
+    "transparency": "Saydamlık",
+    "auto": "Otomatik",
+    "off": "Kapalı"
+  },
+  "palette": {
+    "pages": "Sayfalar",
+    "actions": "Eylemler",
+    "settings": "Ayarlar",
+    "createNet": "Çevrim oluştur",
+    "addLogbookEntry": "Logbook kaydı ekle",
+    "hintMove": "gezin",
+    "hintOpen": "aç",
+    "hintClose": "kapat"
   },
   "list": {
     "filters": "Filtreler",

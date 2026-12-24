@@ -58,8 +58,14 @@ watch(query.params, () => { void fetchBranches() }, { immediate: true })
 
 <template>
   <AppLayout :title="t('nav.branches')">
+    <template #actions>
+      <Button v-if="canCreate" variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('branches.create') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
-      <div v-if="canCreate" class="flex justify-end gap-2"><Button class="hidden lg:inline-flex" @click="showCreateSheet = true"><Plus class="size-4" />{{ t('branches.create') }}</Button></div>
       <ListToolbar v-model:search="query.state.search" :search-placeholder="t('branches.searchPlaceholder')" :filters="toolbarFilters" :total="total" :entity="t('branches.nameEntity')" @change="query.set" />
       <ListCountLine :shown="branches.length" :total="total" :entity="t('branches.nameEntity')" :loading="isLoading" />
       <div v-if="isLoading" class="@container"><ListRowSkeleton :count="6" /></div>
