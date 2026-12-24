@@ -9,16 +9,16 @@ import {
   ListCountLine,
   ListRow,
   ListRowSkeleton,
-  ListToolbar,
   LoadMoreButton,
   MobileFab,
+  PageTabs,
   RowLinkButton,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { useAsyncStaleGuard, useFormat, useListQuery } from '@/composables'
+import { useAsyncStaleGuard, useFormat, usePageTab, type PageTab } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { api } from '@/lib/api'
-import { withFacetCounts, type ListFilter } from '@/lib/filters'
+import { facetCount } from '@/lib/filters'
 import { DISASTER_STATUS_TONE } from '@/lib/status-tones'
 import type { Disaster, DisasterListResponse } from '@/types/disaster'
 import type { Facets } from '@/types/facets'
@@ -26,11 +26,6 @@ import type { Facets } from '@/types/facets'
 const { t } = useI18n()
 const { dateTime } = useFormat()
 const authStore = useAuthStore()
-
-const { state, applied, params, set } = useListQuery(
-  { status: 'active' },
-  { allowed: { status: ['active', 'archived'] } },
-)
 
 const disasters = ref<Disaster[]>([])
 const facets = ref<Facets>({})
@@ -47,22 +42,17 @@ const listGuard = useAsyncStaleGuard()
 
 const canCreate = computed(() => authStore.canCreateDisaster)
 
-const filters = computed<ListFilter[]>(() => [
-  {
-    key: 'status',
-    label: t('list.filter.status'),
-    value: state.status,
-    defaultValue: 'active',
-    options: withFacetCounts(
-      [
-        { value: 'active', label: t('list.value.active') },
-        { value: 'archived', label: t('list.value.archived') },
-      ],
-      facets.value,
-      'status',
-    ),
-  },
+// Counts show only after the first response, so a tab never reads 0 while loading.
+function statusCount(value: string): number | null {
+  return facets.value.status ? facetCount(facets.value, 'status', value) : null
+}
+
+const tabs = computed<PageTab[]>(() => [
+  { value: 'active', label: t('tabs.active'), count: statusCount('active') },
+  { value: 'archived', label: t('tabs.archived'), count: statusCount('archived') },
 ])
+
+const { current, select } = usePageTab(tabs, 'active')
 
 async function fetchDisasters(append = false) {
   const token = append ? listGuard.beginAppend() : listGuard.beginReplace()
@@ -77,7 +67,7 @@ async function fetchDisasters(append = false) {
   try {
     const offset = append ? disasters.value.length : 0
     const query = new URLSearchParams()
-    query.set('status', applied.value.status)
+    query.set('status', current.value)
     query.set('limit', String(pageSize))
     query.set('offset', String(offset))
 
@@ -115,16 +105,17 @@ function loadMore() {
   void fetchDisasters(true)
 }
 
+// Selecting a tab changes `current`, and the watch below refetches.
 function handleCreated() {
-  if (applied.value.status === 'active') {
-    void fetchDisasters()
+  if (current.value !== 'active') {
+    select('active')
   } else {
-    set({ status: 'active' })
+    void fetchDisasters()
   }
 }
 
 watch(
-  params,
+  current,
   () => {
     void fetchDisasters()
   },
@@ -141,50 +132,46 @@ watch(
       </Button>
     </template>
 
-    <div class="space-y-4">
+    <PageTabs :tabs="tabs" default-value="active">
+      <template v-for="tab in tabs" :key="tab.value" #[tab.value]>
+        <div class="space-y-4">
+          <ListCountLine
+            :shown="disasters.length"
+            :total="total"
+            :entity="t('list.entity.disaster')"
+            :loading="isLoading"
+          />
 
-      <ListToolbar
-        :filters="filters"
-        :total="total"
-        :entity="t('list.entity.disaster')"
-        @change="set"
-      />
+          <ListRowSkeleton v-if="isLoading" :count="6" />
 
-      <ListCountLine
-        :shown="disasters.length"
-        :total="total"
-        :entity="t('list.entity.disaster')"
-        :loading="isLoading"
-      />
+          <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchDisasters()" />
+          <EmptyState v-else-if="disasters.length === 0" :message="t('disaster.noResults')" />
 
-      <ListRowSkeleton v-if="isLoading" :count="6" />
+          <div v-else class="flex flex-col">
+            <ListRow
+              v-for="disaster in disasters"
+              :key="disaster.id"
+              :title="disaster.name"
+              :subtitle="`${t(`disaster.disasterType.${disaster.type}`)} · ${dateTime(disaster.createdAt)}`"
+              :status="[
+                {
+                  label: disaster.archivedAt ? t('list.value.archived') : t('list.value.active'),
+                  tone: DISASTER_STATUS_TONE[disaster.archivedAt ? 'archived' : 'active'],
+                },
+              ]"
+            >
+              <template #actions>
+                <RowLinkButton :to="`/disasters/${disaster.id}`" :label="t('common.detail')" />
+              </template>
+            </ListRow>
+          </div>
 
-      <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchDisasters()" />
-      <EmptyState v-else-if="disasters.length === 0" :message="t('disaster.noResults')" />
-
-      <div v-else class="flex flex-col">
-        <ListRow
-          v-for="disaster in disasters"
-          :key="disaster.id"
-          :title="disaster.name"
-          :subtitle="`${t(`disaster.disasterType.${disaster.type}`)} · ${dateTime(disaster.createdAt)}`"
-          :status="[
-            {
-              label: disaster.archivedAt ? t('list.value.archived') : t('list.value.active'),
-              tone: DISASTER_STATUS_TONE[disaster.archivedAt ? 'archived' : 'active'],
-            },
-          ]"
-        >
-          <template #actions>
-            <RowLinkButton :to="`/disasters/${disaster.id}`" :label="t('common.detail')" />
-          </template>
-        </ListRow>
-      </div>
-
-      <div v-if="hasMore && !isLoading && !loadFailed" class="pt-4 pb-16 lg:pb-0">
-        <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
-      </div>
-    </div>
+          <div v-if="hasMore && !isLoading && !loadFailed" class="pt-4 pb-16 lg:pb-0">
+            <LoadMoreButton :loading="isLoadingMore" :failed="loadMoreFailed" @load-more="loadMore" />
+          </div>
+        </div>
+      </template>
+    </PageTabs>
 
     <MobileFab v-if="canCreate" :label="t('disaster.create')" @click="showCreateSheet = true" />
 
