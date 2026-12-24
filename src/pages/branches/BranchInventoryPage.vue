@@ -82,6 +82,8 @@ const memberFilters = computed(() => [
   { key: 'categoryId', label: t('list.filter.category'), value: memberQuery.state.categoryId, options: [{ value: '', label: t('list.all') }, ...facetOptions(memberFacets.value, 'categoryId')] },
   { key: 'statusId', label: t('list.filter.status'), value: memberQuery.state.statusId, options: [{ value: '', label: t('list.all') }, { value: 'non-default', label: t('list.p5.problematic'), count: facetCount(memberFacets.value, 'statusId', 'non-default') }, ...facetOptions(memberFacets.value, 'statusId').filter((option) => option.value !== 'non-default')] },
 ])
+const branchQueryActive = computed(() => Boolean(branchQuery.state.search || branchQuery.state.categoryId || branchQuery.state.statusId))
+const memberQueryActive = computed(() => Boolean(memberQuery.state.search || memberQuery.state.categoryId || memberQuery.state.statusId))
 const branchShortcut = computed(() => ({ key: 'statusId', value: 'non-default', current: branchQuery.state.statusId, count: facetCount(branchFacets.value, 'statusId', 'non-default'), label: t('list.shortcut.problem', { count: facetCount(branchFacets.value, 'statusId', 'non-default') }), tone: 'danger' as const }))
 const memberShortcut = computed(() => ({ key: 'statusId', value: 'non-default', current: memberQuery.state.statusId, count: facetCount(memberFacets.value, 'statusId', 'non-default'), label: t('list.shortcut.problem', { count: facetCount(memberFacets.value, 'statusId', 'non-default') }), tone: 'danger' as const }))
 
@@ -353,7 +355,7 @@ onMounted(loadPage)
         </div>
 
         <EmptyState v-else-if="branchEquipmentFailed" variant="error" @retry="fetchBranchEquipment()" />
-        <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
+        <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="branchQueryActive ? t('common.noResults') : t('inventory.noEquipmentYet')" />
 
         <div v-else class="@container">
           <template v-if="branchQuery.state.sort === 'category'">
@@ -384,7 +386,7 @@ onMounted(loadPage)
         </div>
 
         <EmptyState v-else-if="memberEquipmentFailed" variant="error" @retry="fetchMemberEquipment()" />
-        <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="t('inventory.emptyState')" />
+        <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="memberQueryActive ? t('common.noResults') : t('inventory.emptyState')" />
 
         <div v-else class="@container">
           <template v-if="memberQuery.state.sort === 'category'">

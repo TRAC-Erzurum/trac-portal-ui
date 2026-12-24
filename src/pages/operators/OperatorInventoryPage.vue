@@ -68,6 +68,7 @@ const hasMore = computed(() => equipment.value.length < equipmentTotal.value)
 
 const query = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'category' }, { allowed: { sort: ['category', 'name', 'newest'] } })
 const facets = ref<Facets>()
+const queryActive = computed(() => Boolean(query.state.search || query.state.categoryId || query.state.statusId))
 const toolbarFilters = computed(() => [
   { key: 'categoryId', label: t('list.filter.category'), value: query.state.categoryId, options: [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'categoryId')] },
   { key: 'statusId', label: t('list.filter.status'), value: query.state.statusId, options: [{ value: '', label: t('list.all') }, { value: 'non-default', label: t('list.p5.problematic'), count: facetCount(facets.value, 'statusId', 'non-default') }, ...facetOptions(facets.value, 'statusId').filter((option) => option.value !== 'non-default')] },
@@ -272,7 +273,7 @@ onMounted(() => {
       <EmptyState
         v-else-if="equipment.length === 0"
         :icon="Package"
-        :message="isOwner ? t('inventory.noEquipmentYet') : t('inventory.emptyState')"
+        :message="queryActive ? t('common.noResults') : isOwner ? t('inventory.noEquipmentYet') : t('inventory.emptyState')"
       />
 
       <div v-else class="@container">
