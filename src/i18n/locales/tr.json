@@ -1235,6 +1235,10 @@
     "pastPlansSection": "Geçmiş ve duraklatılan planlar ({total})",
     "statusPaused": "Duraklatıldı",
     "statusEnded": "Bitti",
+    "filterCurrent": "Aktif ve duraklatılan",
+    "groupActive": "Aktif",
+    "groupPaused": "Duraklatıldı",
+    "groupEnded": "Bitti",
     "pause": "Duraklat",
     "resume": "Devam ettir",
     "end": "Bitir",
@@ -2241,12 +2245,14 @@
     },
     "search": {
       "callSign": "Çağrı işareti ara...",
+      "plan": "Plan ara...",
       "net": "Çevrim ara...",
       "channel": "Kanal ara...",
       "member": "Operatör ara..."
     },
     "entity": {
       "entry": "kayıt",
+      "plan": "plan",
       "net": "çevrim",
       "channel": "kanal",
       "operator": "operatör",

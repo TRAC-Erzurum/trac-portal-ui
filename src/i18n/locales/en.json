@@ -1235,6 +1235,10 @@
     "pastPlansSection": "Past and paused plans ({total})",
     "statusPaused": "Paused",
     "statusEnded": "Ended",
+    "filterCurrent": "Active and paused",
+    "groupActive": "Active",
+    "groupPaused": "Paused",
+    "groupEnded": "Ended",
     "pause": "Pause",
     "resume": "Resume",
     "end": "End",
@@ -2241,12 +2245,14 @@
     },
     "search": {
       "callSign": "Search call sign...",
+      "plan": "Search schedules...",
       "net": "Search nets...",
       "channel": "Search channels...",
       "member": "Search operators..."
     },
     "entity": {
       "entry": "entries",
+      "plan": "schedules",
       "net": "nets",
       "channel": "channels",
       "operator": "operators",
