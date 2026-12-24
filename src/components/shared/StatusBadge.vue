@@ -38,7 +38,7 @@ defineSlots<{
     :as="props.as"
     data-slot="status-badge"
     :class="cn(
-      'inline-flex w-fit items-center gap-1 rounded-full py-0.5 font-medium [&_svg]:shrink-0',
+      'inline-flex w-fit items-center gap-1 rounded-sm py-px font-medium [&_svg]:shrink-0',
       props.size === 'sm' ? 'px-1.5 text-3xs [&_svg]:size-3.5' : 'px-2 text-xs [&_svg]:size-3.5',
       props.as !== 'span' && 'underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring',
       TONE_BADGE_CLASS[props.tone],

@@ -224,7 +224,7 @@ function onKeydown(event: KeyboardEvent) {
           <span v-if="option.value === selected" class="size-2 rounded-full bg-primary" />
         </span>
         <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
-        <span v-if="option.count !== undefined" class="text-muted-foreground tabular-nums">{{ option.count }}</span>
+        <span v-if="option.count !== undefined" class="font-mono text-muted-foreground tabular-nums">{{ option.count }}</span>
       </button>
     </div>
     <p v-if="!visible.length" class="px-2 py-1.5 text-sm text-muted-foreground">{{ t('common.noResults') }}</p>
@@ -243,7 +243,11 @@ function onKeydown(event: KeyboardEvent) {
     <ReuseOptions />
   </section>
 
-  <div v-else ref="root" data-slot="toolbar-filter" :class="cn('flex min-w-0 items-center', props.variant === 'bar' && 'border-l border-border')">
+  <div v-else ref="root" data-slot="toolbar-filter" :class="cn(
+      'flex min-w-0 items-center',
+      props.variant === 'bar' && 'my-1 mr-1 rounded-sm border border-outline-edge bg-card font-heading font-semibold',
+      props.variant === 'bar' && isActive && 'border-primary bg-primary text-primary-foreground',
+    )">
     <Popover :open="open" @update:open="onOpenChange">
       <PopoverTrigger as-child>
         <Button
@@ -262,15 +266,15 @@ function onKeydown(event: KeyboardEvent) {
           type="button"
           data-filter-trigger
           :class="cn(
-            'flex h-full min-w-0 items-center gap-1.5 px-3 text-sm outline-hidden hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+            'flex h-full min-w-0 items-center gap-1.5 px-3 text-sm outline-hidden hover:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
             isActive && 'pr-1.5',
           )"
           @keydown.down.prevent="onOpenChange(true)"
         >
-          <span :class="cn('whitespace-nowrap', isActive ? 'text-primary' : 'text-muted-foreground')">
+          <span :class="cn('whitespace-nowrap', !isActive && 'text-muted-foreground')">
             {{ showsDefault ? `${filter.label}:` : filter.label }}
           </span>
-          <span v-if="isActive" class="max-w-36 truncate font-semibold text-primary">{{ valueLabel }}</span>
+          <span v-if="isActive" class="max-w-36 truncate">{{ valueLabel }}</span>
           <span v-else-if="showsDefault" class="max-w-36 truncate">{{ valueLabel }}</span>
           <ChevronDown v-if="!isActive" class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         </button>

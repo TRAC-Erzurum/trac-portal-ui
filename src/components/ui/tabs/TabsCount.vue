@@ -14,10 +14,10 @@ const props = withDefaults(defineProps<{
   <span
     data-slot="tabs-count"
     :class="cn(
-      'rounded-full px-1.5 text-xs font-semibold tabular-nums',
+      'rounded-full px-1.5 font-mono text-xs font-semibold tabular-nums',
       props.tone === 'warning'
         ? 'bg-warning/15 text-warning-strong'
-        : 'bg-muted text-muted-foreground group-data-[state=active]:bg-primary group-data-[state=active]:text-primary-foreground',
+        : 'bg-muted text-muted-foreground group-data-[state=active]:bg-primary/16 group-data-[state=active]:text-primary',
     )"
   >{{ props.count }}</span>
 </template>
