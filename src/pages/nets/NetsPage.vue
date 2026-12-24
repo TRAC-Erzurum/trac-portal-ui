@@ -75,7 +75,7 @@ const branchFilterOptions = computed(() => [
 ])
 const toolbarFilters = computed(() => [
   { key: 'status', label: t('list.filter.status'), value: query.state.status, options: withFacetCounts([
-    { value: '', label: t('list.all') }, ...(['active', 'pending', 'completed', 'cancelled'] as const).map((value) => ({ value, label: t(`nets.status${value[0]!.toUpperCase()}${value.slice(1)}`) })),
+    { value: '', label: t('list.all') }, ...(['active', 'pending', 'completed', 'cancelled'] as const).map((value) => ({ value, label: t(`list.value.${value}`) })),
   ], facets.value, 'status') },
   { key: 'dateFilter', label: t('list.filter.date'), value: query.state.dateFilter, options: withFacetCounts([
     { value: '', label: t('nets.dateAll') }, { value: 'week', label: t('nets.dateWeek') }, { value: 'month', label: t('nets.dateMonth') }, { value: '3months', label: t('nets.date3Months') },
@@ -83,7 +83,7 @@ const toolbarFilters = computed(() => [
   { key: 'branchFilter', label: t('list.filter.branch'), value: query.state.branchFilter === 'selected' ? `branch:${query.state.branchId}` : query.state.branchFilter, collapses: true, options: branchFilterOptions.value },
 ])
 const activeCount = computed(() => facetCount(facets.value, 'status', 'active'))
-const shortcut = computed(() => ({ key: 'status', value: 'active', current: query.state.status, count: activeCount.value, label: t('list.p4.activeShortcut', { count: activeCount.value }), tone: NET_STATUS_TONE.active }))
+const shortcut = computed(() => ({ key: 'status', value: 'active', current: query.state.status, count: activeCount.value, label: t('list.shortcut.active', { count: activeCount.value }), tone: NET_STATUS_TONE.active }))
 const groups = computed(() => groupConsecutive(nets.value, (net) => (net.scheduledAt || net.startedAt || net.createdAt || '').slice(0, 7)))
 const schedulerPastQuery = computed(() => {
   const applied = query.applied.value

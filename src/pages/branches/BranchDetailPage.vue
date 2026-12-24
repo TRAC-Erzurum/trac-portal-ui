@@ -1053,7 +1053,7 @@ const netFilters = computed<ListFilter[]>(() => [
     label: t('list.filter.status'),
     value: netQuery.state.status,
     options: withFacetCounts(
-      [{ value: '', label: t('list.all') }, ...(['active', 'pending', 'completed', 'cancelled'] as const).map((value) => ({ value, label: t(`nets.status${value[0]!.toUpperCase()}${value.slice(1)}`) }))],
+      [{ value: '', label: t('list.all') }, ...(['active', 'pending', 'completed', 'cancelled'] as const).map((value) => ({ value, label: t(`list.value.${value}`) }))],
       netFacets.value,
       'status',
     ),

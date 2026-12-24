@@ -45,7 +45,7 @@ const sortOptions = [
   { value: 'callSign', label: t('list.sortBy.callSign') },
 ]
 const toolbarFilters = computed(() => [{
-  key: 'membership', label: t('operators.membership'), value: query.state.membership,
+  key: 'membership', label: t('list.filter.membership'), value: query.state.membership,
   options: withFacetCounts([
     { value: '', label: t('list.all') },
     { value: 'registered', label: t('operators.membershipRegistered') },

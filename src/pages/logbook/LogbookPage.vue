@@ -48,7 +48,7 @@ const toolbarFilters = computed(() => [
   { key: 'status', label: t('list.filter.status'), value: query.state.status, options: withFacetCounts([{ value: '', label: t('list.all') }, { value: 'UNCONFIRMED', label: t('logbook.filterUnconfirmed') }, { value: 'CONFIRMED', label: t('logbook.filterConfirmed') }, { value: 'NET', label: t('logbook.filterNet') }], facets.value, 'status') },
   { key: 'band', label: t('list.filter.band'), value: query.state.band, collapses: false, options: [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'band')] },
   { key: 'mode', label: t('list.filter.mode'), value: query.state.mode, collapses: true, options: [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'mode')] },
-  { type: 'date-range' as const, key: 'date', label: t('logbook.colTime'), from: query.state.from, to: query.state.to },
+  { type: 'date-range' as const, key: 'date', label: t('list.filter.date'), from: query.state.from, to: query.state.to },
 ])
 const sortOptions = [{ value: 'newest', label: t('list.sortBy.newest') }, { value: 'oldest', label: t('list.sortBy.oldest') }, { value: 'callSign', label: t('list.sortBy.callSign') }]
 
