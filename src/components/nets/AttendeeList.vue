@@ -37,11 +37,14 @@ interface Props {
   showCertificateDownload?: boolean
   canDownloadOthersCertificates?: boolean
   currentUserOperatorId?: string
+  /** Marks the viewer's own row. */
+  highlightOwn?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   showCertificateDownload: false,
-  canDownloadOthersCertificates: false
+  canDownloadOthersCertificates: false,
+  highlightOwn: false
 })
 
 const emit = defineEmits<{
@@ -80,6 +83,9 @@ const fieldsFor = (attendee: Attendee): ListRowField[] => [
   { label: t('operators.signal'), value: attendee.signalStrength ?? '—', numeric: true },
   { label: t('operators.readability'), value: attendee.readability ?? '—', numeric: true },
 ]
+
+const isOwnRow = (attendee: Attendee) =>
+  props.highlightOwn && !!props.currentUserOperatorId && attendee.operatorId === props.currentUserOperatorId
 
 const canDownloadCertificate = (attendee: Attendee) => {
   if (!props.showCertificateDownload) return false
@@ -156,9 +162,14 @@ function runFromSheet(action: ActionMenuItem) {
           :subtitle="locationFor(attendee) || undefined"
           :fields="fieldsFor(attendee)"
           :menu="actionsFor(attendee)"
+          :class="isOwnRow(attendee) ? 'bg-primary/10' : undefined"
           clickable
           @select="selectedId = attendee.id"
-        />
+        >
+          <template v-if="isOwnRow(attendee)" #title-suffix>
+            <span class="text-xs font-normal text-muted-foreground">{{ t('stats.contest.you') }}</span>
+          </template>
+        </ListRow>
       </div>
     </div>
   </div>
