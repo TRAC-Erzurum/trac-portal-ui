@@ -13,6 +13,7 @@ import {
   ListToolbar,
   LoadMoreButton,
   MobileFab,
+  RowLinkButton,
   type ListRowStatus,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
@@ -264,8 +265,11 @@ watch(
           :title="c.name"
           :subtitle="contestSubtitle(c)"
           :status="contestStatus(c)"
-          :to="`/contests/${c.id}`"
-        />
+        >
+          <template #actions>
+            <RowLinkButton :to="`/contests/${c.id}`" :label="t('list.p10.goToContest')" />
+          </template>
+        </ListRow>
       </div>
 
       <div v-if="hasMore && !isLoading && !loadFailed" class="pt-4 pb-16 lg:pb-0">

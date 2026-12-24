@@ -6,7 +6,7 @@ import { Card } from '@/components/ui/card'
 
 import { Radio, Users } from 'lucide-vue-next'
 import StatCard from '../StatCard.vue'
-import { EmptyState } from '@/components/shared'
+import { EmptyState, RowLinkButton } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
@@ -88,10 +88,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
         <Card
           v-for="net in activeList"
           :key="net.id"
-          as="RouterLink"
-          :to="`/nets/${net.netId ?? net.id}`"
           compact
-          interactive
           class="flex-row items-center"
         >
           <Users v-if="listScope === 'attended'" class="size-4 text-muted-foreground shrink-0" />
@@ -100,6 +97,7 @@ watch([() => props.scope, () => props.branchId], fetchData)
             <p class="font-medium text-sm truncate">{{ net.name }}</p>
             <p class="text-xs text-muted-foreground">{{ dateTime(net.date) }}</p>
           </div>
+          <RowLinkButton :to="`/nets/${net.netId ?? net.id}`" :label="t('profile.viewNet')" />
         </Card>
       </div>
       <EmptyState v-else compact :message="t('dashboard.noStats')" />

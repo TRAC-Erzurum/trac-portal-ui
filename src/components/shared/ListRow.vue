@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, type HTMLAttributes } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
-import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import ActionMenu, { type ActionMenuItem } from './ActionMenu.vue'
 import StatusDot from './StatusDot.vue'
 import type { Tone } from '@/lib/tone'
@@ -36,8 +35,9 @@ export interface ListRowMedia {
  * One row of a list (#182, D54/D55). Stacked below `lg` or in a list narrower than 560px,
  * columns otherwise; it measures its own width, so it works in pages, tabs and widgets.
  *
- * Interaction: `to` makes the title a link, `clickable` makes it a button that emits `select`;
- * in both the hit area covers the row. `menu` is the wide-screen "⋯" (below `lg` put the actions
+ * Interaction: a row never navigates. It is either not clickable, or `clickable`: the title is a
+ * button covering the row that emits `select` (open a Sheet). A page is reached through a button in
+ * the `actions` slot (`RowLinkButton`). `menu` is the wide-screen "⋯" (below `lg` put the actions
  * in the Sheet footer). Buttons in the `actions` slot stay visible on every screen.
  */
 interface Props {
@@ -51,7 +51,6 @@ interface Props {
    * the columns stay aligned; omit for types without statuses.
    */
   status?: ListRowStatus[]
-  to?: RouteLocationRaw
   clickable?: boolean
   media?: ListRowMedia
   /** Wide-screen "⋯" menu. Pass `[]` to keep its space in a list where other rows have one. */
@@ -61,13 +60,15 @@ interface Props {
   class?: HTMLAttributes['class']
 }
 
+// Extra listeners and attributes are dropped, so a caller cannot turn the row into a link.
+defineOptions({ inheritAttrs: false })
+
 const props = withDefaults(defineProps<Props>(), {
   titleSecondary: undefined,
   subtitle: undefined,
   description: undefined,
   fields: () => [],
   status: undefined,
-  to: undefined,
   clickable: false,
   media: undefined,
   menu: undefined,
@@ -76,14 +77,14 @@ const props = withDefaults(defineProps<Props>(), {
 })
 
 const emit = defineEmits<{
-  /** Row activated (`clickable` without `to`) */
+  /** Row activated (`clickable`): open a Sheet */
   select: []
 }>()
 
 const slots = defineSlots<{
   /** Inline after the title: the `EyeOff` of a hidden item, gözlem status dots */
   'title-suffix'?: () => unknown
-  /** Direct icon buttons that stay in the row (download, full-screen preview; D55) */
+  /** Direct icon buttons that stay in the row (go to page, download, full-screen preview; D55) */
   actions?: () => unknown
   /** Replaces the `media` image */
   media?: () => unknown
@@ -92,7 +93,6 @@ const slots = defineSlots<{
 const isWide = useMediaQuery('(min-width: 1024px)')
 const mediaSide = computed(() => props.media?.side ?? 'right')
 const hasMedia = computed(() => !!props.media || !!slots.media)
-const interactive = computed(() => !!props.to || props.clickable)
 
 const PRIORITY_CLASS: Record<1 | 2 | 3, string> = {
   1: '',
@@ -119,7 +119,7 @@ const stretched =
       data-slot="list-row"
       :class="cn(
         'group relative flex items-start gap-3 border-b border-border px-1.5 py-3 lg:@min-[560px]:items-center',
-        interactive && 'cursor-pointer hover:bg-accent/50',
+        props.clickable && 'cursor-pointer hover:bg-accent/50',
         props.dimmed && 'opacity-70',
         props.class,
       )"
@@ -135,11 +135,10 @@ const stretched =
           <div class="flex items-start gap-2">
             <div class="flex min-w-0 flex-1 items-center gap-1.5">
               <component
-                :is="props.to ? RouterLink : props.clickable ? 'button' : 'span'"
-                :to="props.to"
-                :type="!props.to && props.clickable ? 'button' : undefined"
-                :class="cn('min-w-0 truncate font-semibold', interactive && stretched)"
-                @click="!props.to && props.clickable && emit('select')"
+                :is="props.clickable ? 'button' : 'span'"
+                :type="props.clickable ? 'button' : undefined"
+                :class="cn('min-w-0 truncate font-semibold', props.clickable && stretched)"
+                @click="props.clickable && emit('select')"
               >
                 {{ props.title }}<span v-if="props.titleSecondary" class="font-normal"> · {{ props.titleSecondary }}</span>
               </component>

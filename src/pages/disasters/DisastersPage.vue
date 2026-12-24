@@ -12,6 +12,7 @@ import {
   ListToolbar,
   LoadMoreButton,
   MobileFab,
+  RowLinkButton,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { useAsyncStaleGuard, useFormat, useListQuery } from '@/composables'
@@ -173,8 +174,11 @@ watch(
               tone: DISASTER_STATUS_TONE[disaster.archivedAt ? 'archived' : 'active'],
             },
           ]"
-          :to="`/disasters/${disaster.id}`"
-        />
+        >
+          <template #actions>
+            <RowLinkButton :to="`/disasters/${disaster.id}`" :label="t('common.detail')" />
+          </template>
+        </ListRow>
       </div>
 
       <div v-if="hasMore && !isLoading && !loadFailed" class="pt-4 pb-16 lg:pb-0">

@@ -15,6 +15,7 @@ import {
   DetailPageSkeleton,
   EmptyState,
   IconButton,
+  RowLinkButton,
   ListCountLine,
   ListRow,
   ListRowSkeleton,
@@ -728,9 +729,12 @@ onMounted(loadPage)
               :key="net.id"
               :title="net.name"
               :subtitle="date(net.date)"
-              :to="`/nets/${net.id}`"
               :fields="[{ label: t('list.field.role'), value: netRoleLabel(net.role) }]"
-            />
+            >
+              <template #actions>
+                <RowLinkButton :to="`/nets/${net.id}`" :label="t('profile.viewNet')" />
+              </template>
+            </ListRow>
           </div>
 
           <div v-if="!isLoadingNets && hasMoreNets && recentNets.length > 0" class="flex justify-center pt-4">

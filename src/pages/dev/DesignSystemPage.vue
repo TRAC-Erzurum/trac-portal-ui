@@ -15,6 +15,7 @@ import {
   ListGroupHeader,
   ListRow,
   ListRowSkeleton,
+  RowLinkButton,
   ListToolbar,
   StatusDot,
   FormField,
@@ -727,7 +728,7 @@ const DEMO_WIDTHS = [
           clickable
           @select="openSheet('md')"
         />
-        <ListRow title="TA9XYZ" subtitle="22.12.2026 21:15" :fields="DEMO_FIELDS" :status="[]" :menu="demoMenu" clickable />
+        <ListRow title="TA9XYZ" subtitle="22.12.2026 21:15" :fields="DEMO_FIELDS" :status="[]" :menu="demoMenu" clickable @select="openSheet('md')" />
         <ListRow
           title="Bina hasarı"
           subtitle="Yakutiye · 14:20 · TA9ABC"
@@ -735,6 +736,7 @@ const DEMO_WIDTHS = [
           :fields="[{ label: 'Güncelleme', value: '—' }, { label: 'Oy', value: '3 / 0' }]"
           :media="{ src: viewerImages[0]!.src, alt: 'Gözlem fotoğrafı', count: 2 }"
           clickable
+          @select="openSheet('md')"
         />
         <ListRow
           title="Pazartesi çevrimi"
@@ -742,6 +744,7 @@ const DEMO_WIDTHS = [
           :fields="[{ label: 'Yer', value: 'Yakutiye', priority: 2 }]"
           :media="{ src: viewerImages[0]!.src, alt: 'Sertifika', side: 'left' }"
           clickable
+          @select="openSheet('md')"
         >
           <template #actions>
             <IconButton label="Tam ekran önizle" size="icon-sm"><Maximize2 /></IconButton>
@@ -753,8 +756,9 @@ const DEMO_WIDTHS = [
       <div>
         <p class="text-xs text-muted-foreground">Gruplu</p>
         <ListGroupHeader label="Telsiz" :count="4" />
-        <ListRow title="Yaesu FT-60" subtitle="Telsiz › El" :fields="[{ label: 'Adet', value: 2, numeric: true }]" to="/design-system">
+        <ListRow title="Yaesu FT-60" subtitle="Telsiz › El" :fields="[{ label: 'Adet', value: 2, numeric: true }]">
           <template #title-suffix><EyeOff class="size-4 shrink-0 text-muted-foreground" aria-label="Gizli" /></template>
+          <template #actions><RowLinkButton to="/design-system" label="Detay" /></template>
         </ListRow>
       </div>
 

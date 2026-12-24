@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ListRow } from '@/components/shared'
+import { ListRow, RowLinkButton } from '@/components/shared'
 import { INACTIVE_TONE } from '@/lib/status-tones'
 
 interface CallSign { id: string; callSign: string; isDefault: boolean }
@@ -17,5 +17,9 @@ const status = computed(() => props.isActive ? [] : [{ label: t('branches.delete
 </script>
 
 <template>
-  <ListRow :title="name" :subtitle="subtitle" :to="`/branches/${id}`" :status="status" :dimmed="!isActive" />
+  <ListRow :title="name" :subtitle="subtitle" :status="status" :dimmed="!isActive">
+    <template #actions>
+      <RowLinkButton :to="`/branches/${id}`" :label="t('common.detail')" />
+    </template>
+  </ListRow>
 </template>

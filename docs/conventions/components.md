@@ -194,13 +194,14 @@ Every list is one column of labelled rows (#182, D54–D65), never a grid of car
 | `description` | `string?` | third line: one line wide, two lines stacked |
 | `fields` | `{ label, value, numeric?, priority?: 1\|2\|3, width?: 'md'\|'lg' }[]` | labelled values; `priority` 2 hides below a 720px list, 3 up to 900px; the stacked layout shows all |
 | `status` | `{ label, tone }[]?` | exceptions only. Pass `[]` on normal rows of a type with statuses (keeps columns aligned); omit for types without |
-| `to` | `RouteLocationRaw?` | row with a detail page: the title is a link covering the row |
-| `clickable` | `boolean?` | row without a detail page: the title is a button covering the row, emits `select` (open a `DetailSheet`) |
+| `clickable` | `boolean?` | the title is a button covering the row, emits `select`; only to open a `DetailSheet` |
 | `media` | `{ src, alt, side?: 'left'\|'right', count? }?` | right: 64px square with photo count (D69); left: 4:3 preview (D70) |
 | `menu` | `ActionMenuItem[]?` | "⋯" from `lg` up, visible on hover, focus and touch. Pass `[]` on rows without actions in a list that has some |
 | `dimmed` | `boolean?` | closed or refuted items |
 
-Slots: `title-suffix` (hidden-item `EyeOff`, gözlem status dots), `actions` (icon buttons that stay on every screen: download and full-screen preview only), `media`.
+**Row click:** a row click never navigates to another page. A row is either not clickable, or clicking it (or Enter on its focused title) opens a detail Sheet, the same on mobile and desktop. A page is reached only through an explicit button on the right of the row: `<RowLinkButton :to :label />` in the `actions` slot. `ListRow` has no `to`/`href` prop and drops extra attributes and listeners; hand-built rows and cards in lists follow the same rule, with hover and pointer cursor only when they open a Sheet.
+
+Slots: `title-suffix` (hidden-item `EyeOff`, gözlem status dots), `actions` (icon buttons that stay on every screen: go to page, download and full-screen preview only), `media`.
 
 - Below `lg` there is no "⋯": the actions go in the Sheet footer (or are on the detail page). An action the user may not perform is not passed.
 - Interactive content inside a row needs `relative z-10` (the `actions` and `menu` areas already have it).

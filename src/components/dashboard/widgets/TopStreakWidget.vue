@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
 import StatCard from '../StatCard.vue'
-import { EmptyState } from '@/components/shared'
+import { EmptyState, RowLinkButton } from '@/components/shared'
 import { api } from '@/lib/api'
 import { buildStatsQuery, defaultStatsScope, type StatsScope } from '@/composables/useStatsScope'
 
@@ -56,17 +55,17 @@ watch([() => props.scope, () => props.branchId], fetchData)
   >
     <template v-if="data.length">
       <div class="space-y-1">
-        <component
-          :is="entry.operatorId ? RouterLink : 'div'"
+        <div
           v-for="entry in data"
           :key="entry.operatorId ?? entry.callSign"
-          :to="entry.operatorId ? `/operators/${entry.operatorId}` : undefined"
-          class="flex w-full items-center gap-2 p-2 -mx-2 rounded-lg hover:bg-muted/30 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="flex w-full items-center gap-2 py-1 text-sm"
         >
           <span class="w-5 font-bold text-muted-foreground">{{ entry.rank }}.</span>
           <span class="flex-1 font-medium truncate">{{ entry.callSign }}</span>
           <span class="text-muted-foreground">{{ entry.value }}</span>
-        </component>
+          <RowLinkButton v-if="entry.operatorId" :to="`/operators/${entry.operatorId}`" :label="t('operators.profile')" />
+          <span v-else class="size-8 shrink-0" aria-hidden="true" />
+        </div>
       </div>
     </template>
     <EmptyState v-else-if="!loading && !error" compact :message="t('dashboard.noStats')" />

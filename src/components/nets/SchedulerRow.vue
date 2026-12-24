@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useMediaQuery } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import { Calendar, Pause, Pencil, Play, Square, Trash2 } from 'lucide-vue-next'
 import { type ActionMenuItem, ConfirmDialog, ListRow, type ListRowField } from '@/components/shared'
@@ -19,7 +18,6 @@ const props = withDefaults(defineProps<{ scheduler: Scheduler; editable?: boolea
 const emit = defineEmits<{ edit: []; updated: [] }>()
 const { t, locale } = useI18n()
 const { date } = useFormat()
-const isWide = useMediaQuery('(min-width: 1024px)')
 
 const state = computed<NetSchedulerStatus>(() => props.scheduler.status ?? 'active')
 const status = computed(() => state.value === 'active' ? [] : [{ label: t(`scheduler.status${state.value === 'paused' ? 'Paused' : 'Ended'}`), tone: NET_SCHEDULER_STATUS_TONE[state.value] }])
@@ -67,8 +65,6 @@ const menu = computed<ActionMenuItem[]>(() => {
   return [...actions.value.slice(0, 1), planned, ...actions.value.slice(1)]
 })
 
-const opensSheet = computed(() => props.editable && !isWide.value)
-
 const runAction = async () => {
   const action = pendingAction.value
   if (!action || isActionBusy.value) return
@@ -98,7 +94,7 @@ const runAction = async () => {
       :subtitle="subtitle"
       :status="status"
       :fields="fields"
-      :clickable="opensSheet"
+      :clickable="editable"
       :menu="menu"
       :dimmed="state === 'ended'"
       @select="sheetOpen = true"

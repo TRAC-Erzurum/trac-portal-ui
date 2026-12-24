@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ListRow } from '@/components/shared'
+import { ListRow, RowLinkButton } from '@/components/shared'
 import type { Tone } from '@/lib/tone'
 
 /** Row of a branch membership (#182, D67). Only `pending` and `rejected` show a status (D56). */
@@ -25,5 +25,9 @@ const exception = computed(() => {
 </script>
 
 <template>
-  <ListRow :title="branchName" :subtitle="roleLabel" :to="`/branches/${branchId}`" :status="exception" />
+  <ListRow :title="branchName" :subtitle="roleLabel" :status="exception">
+    <template #actions>
+      <RowLinkButton :to="`/branches/${branchId}`" :label="t('common.detail')" />
+    </template>
+  </ListRow>
 </template>

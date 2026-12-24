@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BarChart3, ChevronRight, Mic2, Radio, Star, TrendingUp, Users } from 'lucide-vue-next'
-import { RouterLink } from 'vue-router'
-import { SectionHeader } from '@/components/shared'
+import { BarChart3, Mic2, Radio, Star, TrendingUp, Users } from 'lucide-vue-next'
+import { RowLinkButton, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { Card } from '@/components/ui/card'
@@ -235,19 +234,18 @@ const setPeriod = (p: Period) => {
             {{ t('dashboard.topParticipants') }}
           </p>
           <div class="space-y-1">
-            <component
-              :is="entry.operatorId ? RouterLink : 'div'"
+            <div
               v-for="entry in effectiveBlock.topParticipants"
               :key="entry.rank"
-              :to="entry.operatorId ? `/operators/${entry.operatorId}` : undefined"
-              class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              class="flex w-full items-center gap-2 py-1 text-sm"
             >
               <span class="w-5 font-bold flex-shrink-0" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
               <UserAvatar :picture="entry.picture" class="size-6 flex-shrink-0" />
               <span class="flex-1 truncate font-medium text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
-              <ChevronRight class="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-            </component>
+              <RowLinkButton v-if="entry.operatorId" :to="`/operators/${entry.operatorId}`" :label="t('operators.profile')" />
+              <span v-else class="size-8 shrink-0" aria-hidden="true" />
+            </div>
           </div>
         </div>
         <div class="hidden lg:block w-px bg-border" />
@@ -258,19 +256,18 @@ const setPeriod = (p: Period) => {
             {{ t('dashboard.topNetManagers') }}
           </p>
           <div class="space-y-1">
-            <component
-              :is="entry.operatorId ? RouterLink : 'div'"
+            <div
               v-for="entry in effectiveBlock.topManagers"
               :key="entry.rank"
-              :to="entry.operatorId ? `/operators/${entry.operatorId}` : undefined"
-              class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              class="flex w-full items-center gap-2 py-1 text-sm"
             >
               <span class="w-5 font-bold flex-shrink-0" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
               <UserAvatar :picture="entry.picture" class="size-6 flex-shrink-0" />
               <span class="flex-1 truncate font-medium text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
-              <ChevronRight class="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-            </component>
+              <RowLinkButton v-if="entry.operatorId" :to="`/operators/${entry.operatorId}`" :label="t('operators.profile')" />
+              <span v-else class="size-8 shrink-0" aria-hidden="true" />
+            </div>
           </div>
         </div>
         <div class="hidden lg:block w-px bg-border" />
@@ -281,18 +278,17 @@ const setPeriod = (p: Period) => {
             {{ t('dashboard.topNets') }}
           </p>
           <div class="space-y-1">
-            <component
-              :is="entry.netId ? RouterLink : 'div'"
+            <div
               v-for="entry in effectiveBlock.topNets"
               :key="entry.rank"
-              :to="entry.netId ? `/nets/${entry.netId}` : undefined"
-              class="flex w-full items-center gap-2 text-sm p-2 -mx-2 rounded-lg hover:bg-muted/30 transition-colors group min-h-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              class="flex w-full items-center gap-2 py-1 text-sm"
             >
               <span class="w-5 font-bold" :class="getRankClass(entry.rank)">{{ entry.rank }}.</span>
               <span class="flex-1 truncate text-left">{{ entry.callSign }}</span>
               <span class="text-muted-foreground text-xs">{{ entry.value }}</span>
-              <ChevronRight class="size-3.5 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
-            </component>
+              <RowLinkButton v-if="entry.netId" :to="`/nets/${entry.netId}`" :label="t('profile.viewNet')" />
+              <span v-else class="size-8 shrink-0" aria-hidden="true" />
+            </div>
           </div>
         </div>
       </div>
