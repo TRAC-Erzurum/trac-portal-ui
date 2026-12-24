@@ -188,6 +188,18 @@ const activeFilters = computed(() => [
 
 <template>
   <AppLayout :title="t('nav.operators')">
+    <template #actions>
+      <Button
+        v-if="authStore.canManageRequestQueues"
+        variant="outline"
+        size="sm"
+        @click="isImportSheetOpen = true"
+      >
+        <Upload class="size-4" />
+        {{ t('operators.import') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
       <FilterBar :filters="activeFilters">
         <template #search>
@@ -206,17 +218,6 @@ const activeFilters = computed(() => [
                 <SelectItem value="unregistered">{{ t('operators.membershipUnregistered') }}</SelectItem>
               </SelectContent>
             </Select>
-        <template #actions>
-          <Button
-            v-if="authStore.canManageRequestQueues"
-            variant="outline"
-            size="sm"
-            @click="isImportSheetOpen = true"
-          >
-            <Upload class="size-4" />
-            {{ t('operators.import') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <Separator />

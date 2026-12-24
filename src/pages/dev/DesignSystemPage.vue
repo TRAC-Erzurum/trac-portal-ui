@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { Clock, Download, Package, Pencil, Plus, Radio, Save, Search, Trash2, X } from 'lucide-vue-next'
 import ThemeToggle from '@/components/layout/ThemeToggle.vue'
+import { useThemeStore } from '@/stores/theme'
 import {
   ActionMenu,
   AlertBanner,
@@ -63,6 +64,7 @@ import { TONES, TONE_DOT_CLASS, TONE_TEXT_CLASS } from '@/lib/tone'
  * Development-only catalog of tokens and shared components (route `/design-system`).
  * Not part of the production bundle, so its sample text is hardcoded in Turkish.
  */
+const themeStore = useThemeStore()
 const confirm = useConfirm()
 const tokenColor = useTokenColor()
 
@@ -626,9 +628,6 @@ async function askTwice() {
           <SelectTrigger aria-label="Filtre"><SelectValue placeholder="Filtre" /></SelectTrigger>
           <SelectContent><SelectItem value="a">Birinci</SelectItem></SelectContent>
         </Select>
-        <template #actions>
-          <Button variant="default" class="hidden lg:inline-flex"><Plus class="size-4" />Oluştur</Button>
-        </template>
       </FilterBar>
       <p class="mb-2 text-xs text-muted-foreground">inline</p>
       <FilterBar>
@@ -651,8 +650,11 @@ async function askTwice() {
       <SectionHeader size="sm" title="SectionHeader size=&quot;sm&quot;, kart içi alt başlık" :icon="Package" />
       <SectionHeader as="h2" title="LoadMoreButton" />
       <LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" />
-      <p class="mt-4 text-sm text-muted-foreground lg:hidden">MobileFab sağ altta görünür.</p>
+      <p class="mt-4 text-sm text-muted-foreground lg:hidden">
+        MobileFab, AppLayout içinde alt kapsülün yanındaki dock yuvasına taşınır. Bu sayfada AppLayout olmadığı için aşağıdaki yerel dock'ta görünür.
+      </p>
       <p class="mt-4 hidden text-sm text-muted-foreground lg:block">MobileFab yalnızca lg altında görünür.</p>
+      <div id="mobile-dock" class="group/dock mt-4 flex justify-center lg:hidden" />
       <MobileFab label="Yeni kayıt" @click="openSheet('md')" />
     </section>
 
@@ -660,6 +662,17 @@ async function askTwice() {
 
     <section class="space-y-6">
       <SectionHeader as="h2" title="Gölge, köşe ve ikon boyutu" />
+      <div class="space-y-2">
+        <SectionHeader size="sm" title="Cam yüzeyler: trac-glass" class="mb-0" />
+        <Button variant="outline" size="sm" @click="themeStore.setTransparency(themeStore.transparency === 'off' ? 'auto' : 'off')">
+          Saydamlık: {{ themeStore.transparency === 'off' ? 'kapalı' : 'otomatik' }}
+        </Button>
+        <div class="flex flex-wrap items-end gap-4 rounded-md bg-linear-to-r from-primary/40 via-warning/40 to-success/40 p-4">
+          <div class="trac-glass flex h-16 w-64 items-center justify-center rounded-full text-sm shadow-md">Alt kapsül</div>
+          <div class="trac-glass flex h-32 w-64 items-center justify-center rounded-2xl text-sm shadow-md">Menü kartı</div>
+          <div class="trac-glass flex h-24 w-40 items-center justify-center rounded-md text-sm">Açılır menü</div>
+        </div>
+      </div>
       <div class="space-y-2">
         <SectionHeader size="sm" title="Gölge: yalnızca yüzen katmanlar, shadow-md" class="mb-0" />
         <div class="flex flex-wrap gap-4">

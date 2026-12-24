@@ -2,6 +2,7 @@
 import { filterChip } from '@/lib/filters'
 import { ref, computed, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { BookOpen, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -25,6 +26,8 @@ import { Card } from '@/components/ui/card'
 const { t } = useI18n()
 const { date, dateTime } = useFormat()
 const authStore = useAuthStore()
+const route = useRoute()
+const router = useRouter()
 
 const PAGE_SIZE = 20
 
@@ -94,6 +97,20 @@ watch([fromDate, toDate, statusFilter], () => {
   fetchLogbook(true)
 })
 
+// `?create=1` (command palette) opens the entry sheet, also when already on this page.
+const pagePath = route.path
+watch(
+  () => route.query.create,
+  (create) => {
+    if (create !== '1' || route.path !== pagePath) return
+    if (authStore.hasOperator) openCreate()
+    const query = { ...route.query }
+    delete query.create
+    router.replace({ path: route.path, query })
+  },
+  { immediate: true }
+)
+
 onMounted(() => {
   fetchLogbook(true)
 })
@@ -160,6 +177,17 @@ const activeFilters = computed(() => [
 
 <template>
   <AppLayout :title="t('nav.logbook')">
+    <template #actions>
+      <Button variant="outline" @click="showImportSheet = true">
+        <FileUp class="size-4" />
+        {{ t('logbook.importAdif') }}
+      </Button>
+      <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
+        <Plus class="size-4" />
+        {{ t('logbook.addEntry') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
       <FilterBar :filters="activeFilters">
         <DateTimePicker
@@ -189,16 +217,6 @@ const activeFilters = computed(() => [
             <SelectItem value="NET">{{ t('logbook.filterNet') }}</SelectItem>
           </SelectContent>
         </Select>
-        <template #actions>
-          <Button variant="outline" @click="showImportSheet = true">
-            <FileUp class="size-4" />
-            {{ t('logbook.importAdif') }}
-          </Button>
-          <Button variant="default" class="hidden lg:inline-flex" @click="openCreate">
-            <Plus class="size-4" />
-            {{ t('logbook.addEntry') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <p v-if="!isLoading && (total > 0 || items.length > 0)" class="text-sm text-muted-foreground">

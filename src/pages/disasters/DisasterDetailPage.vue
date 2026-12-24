@@ -330,6 +330,10 @@ onMounted(loadAll)
     :title="disaster?.name ?? t('nav.disasters')"
     :breadcrumb-label="disaster?.name"
   >
+    <template #actions>
+      <ActionMenu v-if="disaster && isDisasterAdmin" :actions="headerActions" :visible="2" />
+    </template>
+
     <div v-if="loadState === 'loading'" class="space-y-4">
       <Skeleton class="h-8 w-64" />
       <Skeleton class="h-24 w-full" />
@@ -360,8 +364,6 @@ onMounted(loadAll)
           {{ dateTime(disaster.createdAt) }}
         </p>
       </div>
-
-      <ActionMenu v-if="isDisasterAdmin" :actions="headerActions" :visible="2" />
 
       <AlertBanner v-if="isArchived" tone="warning" role="note" :message="t('disaster.archivedReadOnly')" />
 
