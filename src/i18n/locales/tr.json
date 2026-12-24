@@ -1280,7 +1280,17 @@
       "award_type": "Ödül türü"
     },
     "uploadImageFirst": "Önce arka plan görselini yükleyin",
-    "allPlaceholdersAdded": "Tüm alanlar eklendi"
+    "allPlaceholdersAdded": "Tüm alanlar eklendi",
+    "templateDetail": {
+      "usedIn": "Kullanıldığı yerler",
+      "notUsed": "Henüz kullanılmıyor",
+      "nets": "Çevrimler ve planlar",
+      "contests": "Yarışmalar",
+      "sampleOperatorName": "Örnek Operatör",
+      "sampleNetName": "Örnek Çevrim",
+      "sampleContestName": "Örnek Yarışma",
+      "sampleAwardType": "Katılım"
+    }
   },
   "scheduler": {
     "updateSuccess": "Plan güncellendi",
