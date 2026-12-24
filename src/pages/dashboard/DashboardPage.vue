@@ -95,7 +95,7 @@ const homeNets = ref<HomeNet[]>([])
 // Home net rows show no operator field: /dashboard/nets/home does not return the operator (#182).
 const netStatusBadges = (status: HomeNet['status']): ListRowStatus[] =>
   status === 'completed' ? [] : [{
-    label: t(`nets.status${status[0]!.toUpperCase()}${status.slice(1)}`),
+    label: t(`list.value.${status}`),
     tone: NET_STATUS_TONE[status],
   }]
 

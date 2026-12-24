@@ -71,8 +71,8 @@ const entries = computed<PaletteEntry[]>(() => {
   actions.push({ id: 'action:feedback', label: t('feedback.openSheet'), section: t('palette.actions'), icon: Search, run: () => feedbackStore.openSheet() })
 
   const settings: PaletteEntry[] = [
-    { id: 'setting:theme', label: t('nav.p5.theme'), section: t('palette.settings'), icon: themeStore.mode === 'light' ? Sun : themeStore.mode === 'dark' ? Moon : SunMoon, run: () => themeStore.cycleMode() },
-    { id: 'setting:locale', label: t('nav.p5.language'), section: t('palette.settings'), icon: Languages, run: () => localeStore.setMode(localeStore.getEffectiveLocale() === 'tr' ? 'en' : 'tr') },
+    { id: 'setting:theme', label: t('nav.p4.theme'), section: t('palette.settings'), icon: themeStore.mode === 'light' ? Sun : themeStore.mode === 'dark' ? Moon : SunMoon, run: () => themeStore.cycleMode() },
+    { id: 'setting:locale', label: t('nav.p4.language'), section: t('palette.settings'), icon: Languages, run: () => localeStore.setMode(localeStore.getEffectiveLocale() === 'tr' ? 'en' : 'tr') },
     { id: 'setting:transparency', label: t('appearance.transparency'), section: t('palette.settings'), icon: Waves, run: () => themeStore.setTransparency(themeStore.transparency === 'auto' ? 'off' : 'auto') },
   ]
   if (authStore.isAuthenticated) {

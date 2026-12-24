@@ -17,7 +17,7 @@ interface Props {
 const props = defineProps<Props>()
 const { t } = useI18n()
 const status = computed(() => props.status === 'completed' ? [] : [{
-  label: t(`nets.status${props.status[0]!.toUpperCase()}${props.status.slice(1)}`),
+  label: t(`list.value.${props.status}`),
   tone: NET_STATUS_TONE[props.status],
 }])
 </script>

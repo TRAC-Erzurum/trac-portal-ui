@@ -368,7 +368,7 @@ onMounted(fetchPending)
             <ListRow v-for="m in branch.pendingMemberships" :key="m.id"
               :title="getMemberLabel(m)"
               :subtitle="`${m.operator?.user?.fullName || m.operator?.fullName || ''} · ${date(m.createdAt)} · ${branch.branchName}`"
-              :status="[{ label: t('admin.pending'), tone: 'warning' }]"
+              :status="[{ label: t('list.value.pending'), tone: 'warning' }]"
             >
               <template #actions>
                 <div class="relative z-10 flex flex-wrap items-center gap-2">
@@ -407,7 +407,7 @@ onMounted(fetchPending)
             :title="getCallSignRequestedLabel(req)"
             :subtitle="`${req.user.fullName} · ${date(req.createdAt)}`"
             :fields="[{ label: t('list.p7.type'), value: getCallSignTypeLabel(req.type), priority: 1 }]"
-            :status="[{ label: t('admin.pending'), tone: 'warning' }]"
+            :status="[{ label: t('list.value.pending'), tone: 'warning' }]"
             :description="[getCallSignDatesLabel(req), req.recordCount ? t('admin.callSignRecordCount', { recordCount: req.recordCount }) : '', req.incomingDmrId ? t('admin.callSignIncomingDmrId', { incomingDmrId: req.incomingDmrId }) : '', isCallSignConflict(req) ? t('admin.callSignConflict') : ''].filter(Boolean).join(' · ')"
           >
             <template #actions>
@@ -453,7 +453,7 @@ onMounted(fetchPending)
             :key="req.id"
             :title="req.callSign"
             :subtitle="`${req.operator?.fullName || ''} · ${date(req.createdAt)}`"
-            :status="[{ label: t('admin.pending'), tone: 'warning' }]"
+            :status="[{ label: t('list.value.pending'), tone: 'warning' }]"
           >
             <template #actions>
               <div class="relative z-10 flex flex-wrap gap-2">
