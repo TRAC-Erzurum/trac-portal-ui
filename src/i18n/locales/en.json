@@ -1280,7 +1280,17 @@
       "award_type": "Award type"
     },
     "uploadImageFirst": "Upload the background image first",
-    "allPlaceholdersAdded": "All fields have been added"
+    "allPlaceholdersAdded": "All fields have been added",
+    "templateDetail": {
+      "usedIn": "Used in",
+      "notUsed": "Not used yet",
+      "nets": "Nets and plans",
+      "contests": "Contests",
+      "sampleOperatorName": "Sample Operator",
+      "sampleNetName": "Sample Net",
+      "sampleContestName": "Sample Contest",
+      "sampleAwardType": "Participation"
+    }
   },
   "scheduler": {
     "updateSuccess": "Plan updated",

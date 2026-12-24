@@ -9,6 +9,7 @@ import AddMemberSheet from '@/components/branches/AddMemberSheet.vue'
 import MemberRow from '@/components/branches/MemberRow.vue'
 import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
+import CertificateTemplateDetailSheet from '@/components/certificates/CertificateTemplateDetailSheet.vue'
 import CertificateTemplateRow from '@/components/certificates/CertificateTemplateRow.vue'
 import CreateCertificateTemplateSheet from '@/components/certificates/CreateCertificateTemplateSheet.vue'
 import EditCertificateTemplateSheet from '@/components/certificates/EditCertificateTemplateSheet.vue'
@@ -747,7 +748,7 @@ const openEditCertificateTemplate = (template: CertificateTemplate) => {
   isEditCertificateTemplateSheetOpen.value = true
 }
 
-/** Narrow screens: the row opens a Sheet with the actions (D55). */
+/** The row opens the template's detail sheet, with the actions (D55). */
 const actionsTemplate = ref<CertificateTemplate | null>(null)
 const openCertificateTemplateActions = (template: CertificateTemplate) => {
   actionsTemplate.value = template
@@ -1342,20 +1343,15 @@ onMounted(loadPage)
       @open-tutorial="openTutorial"
     />
 
-    <DetailSheet
-      :open="!!actionsTemplate"
-      :title="actionsTemplate?.name ?? ''"
-      @update:open="(open) => { if (!open) actionsTemplate = null }"
-    >
-      <template #footer>
-        <Button variant="destructive" @click="deleteFromActions">
-          {{ t('common.delete') }}
-        </Button>
-        <Button variant="outline" @click="editFromActions">
-          {{ t('common.edit') }}
-        </Button>
-      </template>
-    </DetailSheet>
+    <CertificateTemplateDetailSheet
+      :template="actionsTemplate"
+      :branch-id="branch?.id ?? ''"
+      :branch-name="branch?.name ?? ''"
+      :branch-call-sign="branch?.callSigns.find((c) => c.isDefault)?.callSign ?? branch?.callSigns[0]?.callSign ?? ''"
+      @close="actionsTemplate = null"
+      @edit="editFromActions"
+      @delete="deleteFromActions"
+    />
 
     <EquipmentDetailSheet
       :open="showDetailSheet"
