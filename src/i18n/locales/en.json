@@ -334,41 +334,204 @@
     "developedBy": "Developed by volunteer radio amateurs with the support of TRAC Erzurum Branch \"YM9KE\"."
   },
   "landing": {
-    "heroDescription": "Join nets, track your statistics, become part of the community.",
-    "heroMapLink": "QTH map",
-    "heroChannelsLink": "Communication channels",
-    "whatsHere": {
-      "title": "What's here?",
-      "nets": "Nets and activities",
-      "netsDesc": "Join nets organised by your branch via handheld or EchoLink. Mark each net you attend; your personal statistics and signal reports update automatically. Rise on the leaderboards with regular participation.",
-      "map": "QTH map",
-      "mapDesc": "Express your location in a few characters with the Maidenhead locator. Search any locator on the map, convert to coordinates, or create a link to share your QTH. This globally used system lets you explore locations quickly on the map.",
-      "channels": "Communication channels",
-      "channelsDesc": "View frequency, tone and location details for VHF/UHF repeaters, EchoLink nodes and APRS stations in one place. Discover nearby repeaters, save them to your rig, or explore the communication infrastructure on the map.",
-      "community": "Operators and leaderboards",
-      "communityDesc": "Search operators across Turkey by call sign, city and QTH. Follow the most active operators on branch and overall leaderboards; export your statistics as PDF or Excel."
+    "nav": {
+      "label": "Top bar",
+      "logoAlt": "TRAC logo",
+      "nets": "Nets",
+      "awards": "Awards",
+      "disaster": "Disaster",
+      "channels": "Channels",
+      "login": "Sign in",
+      "sections": "Sections",
+      "other": "More"
     },
-    "howItWorks": {
-      "title": "How do I get started?",
-      "step1": "Register",
-      "step1Desc": "Create a free account with email or Google.",
-      "step2": "Choose a branch, wait for approval",
-      "step2Desc": "Select the branch you want to join; your account is activated after admin approval.",
-      "step3": "Join nets and mark your participation",
-      "step3Desc": "Join active nets and mark when you attend; your statistics will update as you go."
+    "hero": {
+      "title": "TRAC Erzurum member portal",
+      "lead": "This is where we run our branch work as radio amateurs: net records, logbook, certificates and field reports during disasters."
+    },
+    "join": "Join",
+    "radio": {
+      "squelch": "Squelch",
+      "sqlShort": "SQL",
+      "light": "Light",
+      "lightName": "Screen light",
+      "vfoName": "Channel knob",
+      "prev": "Previous channel",
+      "next": "Next channel",
+      "pttName": "PTT: shows the RX frequency while held",
+      "repeaters": "Repeaters",
+      "emptyKey": "Empty key",
+      "loading": "Loading…",
+      "noChannel": "No active channel",
+      "error": "Could not load channels",
+      "typeDmr": "DMR repeater",
+      "typeVhf": "VHF repeater",
+      "typeUhf": "UHF repeater",
+      "typeRepeater": "Repeater",
+      "tone": "Tone",
+      "mode": "Mode",
+      "altitude": "Altitude",
+      "network": "Network",
+      "networkOther": "Other",
+      "status": "Status",
+      "active": "Active",
+      "path": "Path",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "meter": "S METER",
+    "nets": {
+      "title": "Net records",
+      "text1": "Start a net right away or plan it ahead. Participants are added to the list, with signal and readability reports.",
+      "text2": "When you join an active net, you can mark it in the portal.",
+      "checkIn": "Mark my check-in",
+      "checkedIn": "Check-in marked"
+    },
+    "qsl": {
+      "label": "QSL card, front and back",
+      "country": "TÜRKİYE · LM09",
+      "callsignBox": "call sign",
+      "branch": "TRAC Erzurum Branch",
+      "qth": "TRAC Erzurum · QTH LM09",
+      "signature": "Signature",
+      "stamp": "Checked in"
+    },
+    "plans": {
+      "title": "Recurring plans",
+      "text": "With a plan, nets are created automatically.",
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "calendar": "Net days created by the plan"
+    },
+    "participants": {
+      "title": "Participant list",
+      "text": "The list fills while the net runs. Members can also see on the map where check-ins come from.",
+      "sample": "Participant {n}",
+      "you": "You"
+    },
+    "report": {
+      "title": "Net report",
+      "text": "Share the report by QR code or link, or download it as PDF or Excel."
+    },
+    "logbook": {
+      "text1": "Enter contacts one by one or import your ADIF file. Contacts that match the other station's log or a net record count as confirmed.",
+      "text2": "You can also follow how many nets you joined and ran. Only signed-in members can see this.",
+      "import": "Import ADIF",
+      "date": "Date",
+      "band": "Band",
+      "mode": "Mode",
+      "status": "Status",
+      "confirmed": "Confirmed",
+      "netRecord": "Net record",
+      "pending": "Pending"
+    },
+    "awards": {
+      "title": "Contests and certificates",
+      "text1": "Branches can run contests. When a contest ends, those who meet the condition download their certificate from the portal. Certificates can also be given for net participation.",
+      "text2": "Certificates can also be downloaded together as a ZIP file.",
+      "org": "Turkish Radio Amateur Society · Erzurum Branch",
+      "certificate": "Certificate",
+      "dear": "Awarded to",
+      "body": "for meeting this condition.",
+      "date": "Date",
+      "president": "Branch President",
+      "periodName": "Certificate period",
+      "periodGroup": "Period",
+      "once": "One-off",
+      "weekly": "Weekly",
+      "monthly": "Monthly",
+      "yearly": "Yearly",
+      "onceText": "Contest result",
+      "weeklyText": "Weekly net participation",
+      "monthlyText": "Monthly net participation",
+      "yearlyText": "Yearly net participation"
+    },
+    "disaster": {
+      "ref": "Field",
+      "title": "Disaster management",
+      "text": "During a disaster or drill, the field team enters what they see. Records are shown on the map and in time order.",
+      "mapName": "Topographic drill map",
+      "rubble": "Rubble",
+      "road": "Blocked road",
+      "injured": "Injured",
+      "resource": "Resource need",
+      "assembly": "Assembly area",
+      "rubbleNote": "Rescue needed",
+      "roadNote": "Observation with photo",
+      "injuredNote": "Waiting for a medical team",
+      "resourceNote": "Water needed",
+      "assemblyNote": "Open",
+      "justAdded": "Just added",
+      "observations": "Observations",
+      "seenToo": "I saw it too",
+      "verified": "Verified",
+      "flowTitle": "Resource need status",
+      "flowOpen": "Open",
+      "flowSent": "Dispatched",
+      "flowArrived": "Arrived",
+      "flowMet": "Met",
+      "verifyTitle": "Verification",
+      "verifyText": "Another team member can confirm a record (“I saw it too”) or add different information.",
+      "teamTitle": "Disaster team",
+      "teamText": "Managers and field officers are added to the team. Records are not public.",
+      "drillTitle": "Drills",
+      "drillText": "A record can also be opened for an earthquake drill. Finished ones are archived."
+    },
+    "channels": {
+      "ref": "Legend",
+      "title": "Communication channels",
+      "text": "Frequency, tone and location of repeaters, EchoLink nodes and APRS stations are public; you can view them without an account.",
+      "mapName": "Station map"
     },
     "qth": {
-      "cta": "Open map"
+      "title": "QTH map",
+      "text": "A Maidenhead locator describes a position with a short code. On the portal map you can search locators, convert them to coordinates and measure distance.",
+      "search": "Find locator",
+      "show": "Show on map",
+      "mapName": "Map of Turkish provinces; shows the locator of the clicked point",
+      "coordinate": "Coordinates",
+      "distance": "Distance to Erzurum",
+      "province": "Province",
+      "formatError": "Write a locator like KN41 or KN41aa.",
+      "outsideError": "This locator is outside the map."
     },
-    "cta": {
-      "title": "Join the community",
-      "line": "Create a free account and start joining nets."
+    "more": {
+      "title": "What else is in the portal?",
+      "operatorsTitle": "Operators and branches",
+      "operatorsText": "Signed-in members can search operators, view branches and representative offices, and apply for membership.",
+      "inventoryTitle": "Inventory",
+      "inventoryText": "Record your equipment with photos and details. Branch inventory is kept here too.",
+      "working": "Working",
+      "maintenance": "In maintenance",
+      "broken": "Faulty",
+      "ssoTitle": "Sign in with TRAC",
+      "ssoText": "Sign in to connected apps with your portal account. You are asked first which data will be shared.",
+      "phoneTitle": "On your phone",
+      "phoneText": "The portal works on phone screens, in Turkish and English."
+    },
+    "start": {
+      "eyebrow": "User manual",
+      "title": "How do I start?",
+      "step1": "Register",
+      "step1Text": "Create a free account with email or Google.",
+      "step2": "Choose a branch and wait for approval",
+      "step2Text": "Choose the branch you want to join; your account is activated after an administrator approves it.",
+      "step3": "Join nets",
+      "step3Text": "Join active nets and mark your check-in."
+    },
+    "joinSection": {
+      "title": "To become a member",
+      "text": "An account is free. Choose your branch and apply.",
+      "login": "I have an account, sign in"
     },
     "footer": {
-      "platform": "Platform",
-      "links": "Links",
-      "ariaMainNav": "Main menu",
-      "ariaFooterLinks": "Footer links"
+      "org": "Turkish Radio Amateur Society · Erzurum Branch",
+      "developedBy": "Developed by volunteer radio amateurs with the support of TRAC Erzurum Branch.",
+      "map": "QTH map",
+      "channels": "Communication channels",
+      "privacy": "Privacy",
+      "mapData": "Map boundaries: GADM"
     }
   },
   "privacy": {

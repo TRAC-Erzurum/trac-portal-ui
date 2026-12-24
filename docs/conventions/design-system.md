@@ -63,6 +63,7 @@ Classes that disable the rule, each with an inline `eslint-disable` comment and 
 - Medal colors (gold, silver, bronze) in `CommunityModule.vue`: no token keeps the three apart.
 
 Literal colors that are allowed. They are CSS or hex values, so the rule does not report them:
+- The landing page's own fixed palette: `src/components/landing/landing.css`. It ignores the light/dark theme, and its `--lp-*` variables are used only under `.lp-root`.
 - Report and certificate output (`src/lib/reportExportStyles.ts`, `ExportReportTemplate.vue`, the export code in `NetDetailPage.vue` and `ShareReportPage.vue`, certificate templates, editor frames and previews): the exported file must look the same in every theme.
 - Map internals: marker, cluster and popup styles in `src/style.css`, layer and measurement colors in `MapPage.vue`, marker colors in `DisasterObservationsMap.vue`, and the choropleth in `DashboardGeographyMap.vue`. They must stay distinct from each other and readable on map tiles.
 - Inventory status colors: chosen by the user and stored in the API; `#6b7280` is the default.
@@ -75,6 +76,7 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 ## Typography
 
 - Font: Rajdhani, bundled in `src/assets/fonts/` and declared with `@font-face` in `src/style.css`. Do not load other font families. An Orbitron font file is bundled but not referenced by `style.css`; do not use it without a decision.
+- The landing page is the one exception to "Rajdhani only": it uses Barlow Semi Condensed, IBM Plex Sans and IBM Plex Mono, self-hosted in `src/assets/fonts/` (with their OFL license files) and declared in `src/components/landing/landing.css`. No other page uses them.
 - Page title: the `<h1>` in the `AppLayout` header, `text-lg font-bold truncate lg:text-3xl`, visible at every width. It comes from the `title` prop, else `t(route.meta.titleKey)`; the `#title` slot replaces its content. Titles are never uppercased. Every rendered page has exactly one `<h1>`: content adds no second one (a record name repeated in the content is a `<p>`), and `AuthLayout`'s brand title is a `<p>`.
 - Section headings use `SectionHeader`, never a hand-written `<h2>`/`<h3>`. Pick the level with `as` (`h2`/`h3`/`h4`) and the look with `size`:
   - `size="md"` (default): a section of a page. `text-base font-semibold text-foreground`, icon `size-4`.

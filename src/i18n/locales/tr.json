@@ -334,41 +334,204 @@
     "developedBy": "TRAC Erzurum Şubesi \"YM9KE\" destekleriyle gönüllü radyo amatörleri tarafından geliştirildi."
   },
   "landing": {
-    "heroDescription": "Çevrimlere katılın, istatistiklerinizi takip edin, topluluğun bir parçası olun.",
-    "heroMapLink": "QTH haritası",
-    "heroChannelsLink": "İletişim kanalları",
-    "whatsHere": {
-      "title": "Burada neler var?",
-      "nets": "Çevrimler ve aktiviteler",
-      "netsDesc": "Şubenizin düzenlediği çevrimlere katılın, el telsizinizle veya EchoLink ile bağlanın. Katıldığınız her çevrimi işaretleyin; kişisel istatistikleriniz ve sinyal raporlarınız kendiliğinden güncellenir. Düzenli katılımla sıralamalarda yükselin.",
-      "map": "QTH haritası",
-      "mapDesc": "Maidenhead locator ile konumunuzu birkaç karakterle ifade edin. Haritada herhangi bir locator arayın, koordinata çevirin veya QTH’nizi paylaşmak için link oluşturun. Radyo amatörleri arasında dünya çapında kullanılan bu sistem, harita üzerinde hızlı keşif imkânı sunar.",
-      "channels": "İletişim kanalları",
-      "channelsDesc": "VHF/UHF röleler, EchoLink düğümleri ve APRS istasyonlarının frekans, ton ve konum bilgilerini tek yerden görün. Yakınınızdaki röleleri keşfedin, cihazınıza kaydedin veya harita üzerinde iletişim altyapısını inceleyin.",
-      "community": "Operatörler ve sıralamalar",
-      "communityDesc": "Türkiye genelindeki operatörleri çağrı işareti, şehir ve QTH ile arayın. Şube ve genel sıralama tablolarında en aktif operatörleri takip edin; istatistiklerinizi PDF veya Excel olarak dışa aktarın."
+    "nav": {
+      "label": "Üst çubuk",
+      "logoAlt": "TRAC logosu",
+      "nets": "Çevrimler",
+      "awards": "Ödüller",
+      "disaster": "Afet",
+      "channels": "Kanallar",
+      "login": "Giriş yap",
+      "sections": "Bölümler",
+      "other": "Diğer"
     },
-    "howItWorks": {
-      "title": "Nasıl başlarım?",
-      "step1": "Kayıt olun",
-      "step1Desc": "E-posta veya Google ile ücretsiz hesap oluşturun.",
-      "step2": "Şube seçin, onay bekleyin",
-      "step2Desc": "Üye olmak istediğiniz şubeyi seçin; yönetici onayından sonra hesabınız etkinleşir.",
-      "step3": "Çevrimlere katılın, katılımlarınızı işaretleyin",
-      "step3Desc": "Aktif çevrimlere katılın; katıldıkça işaretleyin, istatistikleriniz kendiliğinden dolsun."
+    "hero": {
+      "title": "TRAC Erzurum üye portalı",
+      "lead": "Radyo amatörü olarak şubede yaptığımız işleri buradan yürütüyoruz: çevrim kaydı, logbook, sertifikalar ve afet sırasında sahadan bilgi toplama."
+    },
+    "join": "Üye ol",
+    "radio": {
+      "squelch": "Squelch",
+      "sqlShort": "SQL",
+      "light": "Işık",
+      "lightName": "Ekran ışığı",
+      "vfoName": "Kanal düğmesi",
+      "prev": "Önceki kanal",
+      "next": "Sonraki kanal",
+      "pttName": "PTT: basılı tutulduğunda RX frekansını gösterir",
+      "repeaters": "Röleler",
+      "emptyKey": "Boş tuş",
+      "loading": "Yükleniyor…",
+      "noChannel": "Aktif kanal yok",
+      "error": "Kanal bilgisi alınamadı",
+      "typeDmr": "DMR röle",
+      "typeVhf": "VHF röle",
+      "typeUhf": "UHF röle",
+      "typeRepeater": "Röle",
+      "tone": "Ton",
+      "mode": "Mod",
+      "altitude": "Rakım",
+      "network": "Ağ",
+      "networkOther": "Diğer",
+      "status": "Durum",
+      "active": "Aktif",
+      "path": "Yol",
+      "yes": "Var",
+      "no": "Yok"
+    },
+    "meter": "S METRE",
+    "nets": {
+      "title": "Çevrim kayıtları",
+      "text1": "Çevrimi o an başlatabilir ya da önceden planlayabilirsiniz. Katılanlar listeye eklenir, sinyal ve okunabilirlik bilgileri de kayda geçer.",
+      "text2": "Aktif bir çevrime katıldığınızda bunu portaldan işaretleyebilirsiniz.",
+      "checkIn": "Katılımımı işaretle",
+      "checkedIn": "Katılım işaretlendi"
+    },
+    "qsl": {
+      "label": "QSL kartı, ön ve arka yüz",
+      "country": "TÜRKİYE · LM09",
+      "callsignBox": "çağrı işareti",
+      "branch": "TRAC Erzurum Şubesi",
+      "qth": "TRAC Erzurum · QTH LM09",
+      "signature": "İmza",
+      "stamp": "Katıldı"
+    },
+    "plans": {
+      "title": "Tekrarlayan planlar",
+      "text": "Plan yaparsanız çevrimler kendiliğinden oluşturulur.",
+      "daily": "Günlük",
+      "weekly": "Haftalık",
+      "monthly": "Aylık",
+      "calendar": "Plana göre oluşan çevrim günleri"
+    },
+    "participants": {
+      "title": "Katılımcı listesi",
+      "text": "Liste çevrim sürerken dolar. Üyeler katılımın nereden geldiğini haritada da görebilir.",
+      "sample": "Katılımcı {n}",
+      "you": "Siz"
+    },
+    "report": {
+      "title": "Çevrim raporu",
+      "text": "Rapor QR kod veya bağlantıyla paylaşılır, PDF ve Excel olarak indirilebilir."
+    },
+    "logbook": {
+      "text1": "Görüşmelerinizi tek tek girebilir ya da ADIF dosyanızı aktarabilirsiniz. Karşı tarafın kaydıyla veya çevrim kaydıyla eşleşen görüşmeler doğrulanmış sayılır.",
+      "text2": "Katıldığınız ve yönettiğiniz çevrimlerin sayısını da buradan takip edebilirsiniz. Bu bilgiler yalnızca giriş yapan üyelere açıktır.",
+      "import": "ADIF aktar",
+      "date": "Tarih",
+      "band": "Bant",
+      "mode": "Mod",
+      "status": "Durum",
+      "confirmed": "Doğrulandı",
+      "netRecord": "Çevrim kaydı",
+      "pending": "Onay bekliyor"
+    },
+    "awards": {
+      "title": "Yarışmalar ve sertifikalar",
+      "text1": "Şubeler yarışma düzenleyebilir. Yarışma sonuçlanınca, koşulu sağlayanlar sertifikasını portaldan indirir. Çevrim katılımı için de sertifika verilebilir.",
+      "text2": "Sertifikalar toplu olarak ZIP dosyası halinde de indirilebilir.",
+      "org": "Türkiye Radyo Amatörleri Cemiyeti · Erzurum Şubesi",
+      "certificate": "Sertifika",
+      "dear": "Sayın",
+      "body": "koşulunu yerine getirdiğiniz için bu sertifikayı almaya hak kazandınız.",
+      "date": "Tarih",
+      "president": "Şube Başkanı",
+      "periodName": "Sertifika dönemi",
+      "periodGroup": "Dönem",
+      "once": "Tek sefer",
+      "weekly": "Haftalık",
+      "monthly": "Aylık",
+      "yearly": "Yıllık",
+      "onceText": "Yarışma sonucu",
+      "weeklyText": "Haftalık çevrim katılımı",
+      "monthlyText": "Aylık çevrim katılımı",
+      "yearlyText": "Yıllık çevrim katılımı"
+    },
+    "disaster": {
+      "ref": "Saha",
+      "title": "Afet yönetimi",
+      "text": "Afet veya tatbikat sırasında sahadaki ekip gördüklerini portala girer. Kayıtlar haritada ve zaman sırasıyla listelenir.",
+      "mapName": "Topografik tatbikat haritası",
+      "rubble": "Enkaz",
+      "road": "Kapalı yol",
+      "injured": "Yaralı",
+      "resource": "Kaynak ihtiyacı",
+      "assembly": "Toplanma alanı",
+      "rubbleNote": "Kurtarma gerekli",
+      "roadNote": "Fotoğraflı gözlem",
+      "injuredNote": "Sağlık ekibi bekleniyor",
+      "resourceNote": "Su ihtiyacı",
+      "assemblyNote": "Açık",
+      "justAdded": "Az önce eklendi",
+      "observations": "Gözlemler",
+      "seenToo": "Ben de gördüm",
+      "verified": "Doğrulandı",
+      "flowTitle": "Kaynak ihtiyacının durumu",
+      "flowOpen": "Açık",
+      "flowSent": "Yönlendirildi",
+      "flowArrived": "Ulaştı",
+      "flowMet": "Karşılandı",
+      "verifyTitle": "Doğrulama",
+      "verifyText": "Ekipteki başka biri kaydı doğrulayabilir (“Ben de gördüm”) veya farklı bilgi ekleyebilir.",
+      "teamTitle": "Afet ekibi",
+      "teamText": "Ekibe yönetici ve saha görevlisi eklenir. Kayıtlar herkese açık değildir.",
+      "drillTitle": "Tatbikat",
+      "drillText": "Deprem tatbikatı için de kayıt açılabilir. Biten kayıtlar arşive alınır."
+    },
+    "channels": {
+      "ref": "Lejant",
+      "title": "İletişim kanalları",
+      "text": "Röleler, EchoLink düğümleri ve APRS istasyonlarının frekans, ton ve konum bilgileri herkese açıktır; üye olmadan da bakabilirsiniz.",
+      "mapName": "İstasyon haritası"
     },
     "qth": {
-      "cta": "Haritayı aç"
+      "title": "QTH haritası",
+      "text": "Maidenhead locator, bir konumu kısa bir kodla anlatmaya yarar. Portaldaki haritada locator arayabilir, koordinata çevirebilir ve mesafe ölçebilirsiniz.",
+      "search": "Locator ara",
+      "show": "Haritada göster",
+      "mapName": "Türkiye il haritası; tıklanan noktanın locator kodu gösterilir",
+      "coordinate": "Koordinat",
+      "distance": "Erzurum’a mesafe",
+      "province": "İl",
+      "formatError": "Locator KN41 ya da KN41aa gibi yazılır.",
+      "outsideError": "Bu locator haritanın dışında kalıyor."
     },
-    "cta": {
-      "title": "Topluluğa katılın",
-      "line": "Ücretsiz hesap açın, çevrimlere katılmaya başlayın."
+    "more": {
+      "title": "Portalda başka neler var?",
+      "operatorsTitle": "Operatörler ve şubeler",
+      "operatorsText": "Giriş yapan üyeler operatör arayabilir, şube ve temsilcilik bilgilerine bakabilir, üyelik başvurusu yapabilir.",
+      "inventoryTitle": "Envanter",
+      "inventoryText": "Cihazlarınızı fotoğraf ve özellikleriyle kaydedebilirsiniz. Şube envanteri de burada tutulur.",
+      "working": "Çalışıyor",
+      "maintenance": "Bakımda",
+      "broken": "Arızalı",
+      "ssoTitle": "TRAC ile giriş yap",
+      "ssoText": "Bağlı uygulamalara portal hesabınızla giriş yapabilirsiniz. Hangi bilgilerin paylaşılacağı önce size sorulur.",
+      "phoneTitle": "Telefondan kullanım",
+      "phoneText": "Portal telefon ekranına uyumludur. Türkçe ve İngilizce kullanılabilir."
+    },
+    "start": {
+      "eyebrow": "Kullanım kılavuzu",
+      "title": "Nasıl başlarım?",
+      "step1": "Kayıt olun",
+      "step1Text": "E-posta veya Google ile ücretsiz hesap oluşturun.",
+      "step2": "Şube seçin, onay bekleyin",
+      "step2Text": "Üye olmak istediğiniz şubeyi seçin; yönetici onayından sonra hesabınız etkinleşir.",
+      "step3": "Çevrimlere katılın",
+      "step3Text": "Aktif çevrimlere katılın ve katılımınızı işaretleyin."
+    },
+    "joinSection": {
+      "title": "Üye olmak için",
+      "text": "Hesap açmak ücretsizdir. Şubenizi seçip başvurunuzu yapabilirsiniz.",
+      "login": "Hesabım var, giriş yap"
     },
     "footer": {
-      "platform": "Platform",
-      "links": "Bağlantılar",
-      "ariaMainNav": "Ana menü",
-      "ariaFooterLinks": "Footer bağlantıları"
+      "org": "Türkiye Radyo Amatörleri Cemiyeti · Erzurum Şubesi",
+      "developedBy": "TRAC Erzurum Şubesi’nin desteğiyle gönüllü radyo amatörleri tarafından geliştirildi.",
+      "map": "QTH haritası",
+      "channels": "İletişim kanalları",
+      "privacy": "Gizlilik",
+      "mapData": "Harita sınırları: GADM"
     }
   },
   "privacy": {
