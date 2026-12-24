@@ -2,7 +2,7 @@
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { useFormat } from '@/composables'
+import { useFormat, useListQuery } from '@/composables'
 import { toast } from 'vue-sonner'
 import { Archive, CalendarPlus, Pencil, RotateCcw, Send, Siren, Users } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -10,6 +10,8 @@ import AddInformationSheet from '@/components/disasters/AddInformationSheet.vue'
 import CreateObservationSheet from '@/components/disasters/CreateObservationSheet.vue'
 import DisasterObservationsMap from '@/components/disasters/DisasterObservationsMap.vue'
 import ObservationFilterBar from '@/components/disasters/ObservationFilterBar.vue'
+import ObservationRow from '@/components/disasters/ObservationRow.vue'
+import ObservationSheet from '@/components/disasters/ObservationSheet.vue'
 import EditDisasterSheet from '@/components/disasters/EditDisasterSheet.vue'
 import ManageMembersSheet from '@/components/disasters/ManageMembersSheet.vue'
 import PublishingSheet from '@/components/disasters/PublishingSheet.vue'
@@ -19,7 +21,6 @@ import {
   AlertBanner,
   ConfirmDialog,
   EmptyState,
-  ObservationCard,
   StatusBadge,
   type ActionMenuItem,
 } from '@/components/shared'
@@ -68,6 +69,7 @@ const showPublishingSheet = ref(false)
 const addInformationParent = ref<Observation | null>(null)
 const addInformationType = ref<ObservationType | undefined>(undefined)
 const highlightedObservationId = ref<string | null>(null)
+const selectedObservationId = ref<string | null>(null)
 
 const showArchiveDialog = ref(false)
 const showReactivateDialog = ref(false)
@@ -93,6 +95,7 @@ const headerActions = computed<ActionMenuItem[]>(() => {
 const rootObservations = computed(() =>
   allObservations.value.filter(o => !o.parentObservationId),
 )
+const selectedObservation = computed(() => rootObservations.value.find(o => o.id === selectedObservationId.value) ?? null)
 
 const childrenByParentId = computed(() => {
   const map = new Map<string, RankedObservation[]>()
@@ -105,13 +108,30 @@ const childrenByParentId = computed(() => {
   return map
 })
 
-const filters = ref<ObservationFilters>({
-  severity: 'all',
-  confidence: 'all',
-  openState: 'open',
-  resourceKind: 'all',
-  province: 'all',
-  district: 'all',
+const observationQuery = useListQuery({ severity: '', confidence: '', openState: 'open', resourceKind: '', province: '' }, {
+  allowed: {
+    severity: ['', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL'],
+    confidence: ['', 'LIKELY_TRUE', 'NEEDS_CONFIRMATION', 'CONFLICTING', 'MISLEADING'],
+    openState: ['open', 'closed', 'all'],
+    resourceKind: ['', 'WATER', 'FOOD', 'SHELTER', 'MEDICAL_SUPPLIES', 'ENERGY', 'PERSONNEL', 'OTHER'],
+  },
+})
+const filters = computed({
+  get: (): ObservationFilters => ({
+    severity: (observationQuery.state.severity || 'all') as ObservationFilters['severity'],
+    confidence: (observationQuery.state.confidence || 'all') as ObservationFilters['confidence'],
+    openState: observationQuery.state.openState as ObservationFilters['openState'],
+    resourceKind: (observationQuery.state.resourceKind || 'all') as ObservationFilters['resourceKind'],
+    province: observationQuery.state.province || 'all',
+    district: 'all',
+  }),
+  set: (value: ObservationFilters) => observationQuery.set({
+    severity: value.severity === 'all' ? '' : value.severity,
+    confidence: value.confidence === 'all' ? '' : value.confidence,
+    openState: value.openState,
+    resourceKind: value.resourceKind === 'all' ? '' : value.resourceKind,
+    province: value.province === 'all' ? '' : value.province,
+  }),
 })
 
 function uniqueSortedLocations(values: Array<string | null>): string[] {
@@ -121,14 +141,6 @@ function uniqueSortedLocations(values: Array<string | null>): string[] {
 
 const provinceOptions = computed(() =>
   uniqueSortedLocations(allObservations.value.map(o => o.province)),
-)
-
-const districtOptions = computed(() =>
-  uniqueSortedLocations(
-    allObservations.value
-      .filter(o => filters.value.province === 'all' || o.province === filters.value.province)
-      .map(o => o.district),
-  ),
 )
 
 function matchesFilters(root: RankedObservation): boolean {
@@ -260,9 +272,7 @@ function handleCreateAt(payload: { lat: number; lng: number; type: ObservationTy
 
 function handleMapSelect(id: string) {
   highlightedObservationId.value = id
-  nextTick(() => {
-    document.getElementById(`observation-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-  })
+  selectedObservationId.value = id
 }
 
 function handleShowOnMap(id: string) {
@@ -397,7 +407,6 @@ onMounted(loadAll)
         v-if="rootObservations.length > 0"
         v-model="filters"
         :provinces="provinceOptions"
-        :districts="districtOptions"
       />
 
       <section id="disaster-map-heading" :aria-label="t('disaster.mapTitle')" class="scroll-mt-4">
@@ -426,25 +435,32 @@ onMounted(loadAll)
           :message="t('disaster.filters.noResults')"
         />
 
-        <div v-else class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <ObservationCard
+        <div v-else class="@container">
+          <ObservationRow
             v-for="obs in filteredRootObservations"
             :key="obs.id"
             :observation="obs"
             :children="childrenByParentId.get(obs.id) ?? []"
-            :read-only="readOnly"
-            :user-feedback-map="userFeedbackMap"
-            :highlighted="highlightedObservationId === obs.id"
-            :current-user-id="authStore.user?.id"
-            @support="(id) => handleFeedback(id, 'SUPPORT')"
-            @contradict="(id) => handleFeedback(id, 'CONTRADICT')"
-            @add-information="(type) => openAddInformation(obs, type)"
-            @show-on-map="handleShowOnMap(obs.id)"
+            @select="selectedObservationId = obs.id"
           />
         </div>
       </section>
 
     </div>
+
+    <ObservationSheet
+      :open="selectedObservationId !== null"
+      :observation="selectedObservation"
+      :children="selectedObservation ? (childrenByParentId.get(selectedObservation.id) ?? []) : []"
+      :read-only="readOnly"
+      :user-feedback-map="userFeedbackMap"
+      :current-user-id="authStore.user?.id"
+      @update:open="(open) => !open && (selectedObservationId = null)"
+      @support="(id) => handleFeedback(id, 'SUPPORT')"
+      @contradict="(id) => handleFeedback(id, 'CONTRADICT')"
+      @add-information="(type) => selectedObservation && openAddInformation(selectedObservation, type)"
+      @show-on-map="selectedObservation && handleShowOnMap(selectedObservation.id)"
+    />
 
     <EditDisasterSheet
       v-model:open="showEditSheet"

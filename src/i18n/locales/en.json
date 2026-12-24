@@ -2244,6 +2244,10 @@
       "place": "Location",
       "type": "Type",
       "certificates": "certificates"
+    },
+    "p8": {
+      "latestUpdate": "UPDATE",
+      "votes": "VOTES"
     }
   }
 }
