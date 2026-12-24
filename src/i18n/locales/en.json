@@ -2229,6 +2229,9 @@
       "showOnMap": "Show on map",
       "addInfo": "Add information",
       "morePhotos": "+{count}"
+    },
+    "p6": {
+      "altitude": "Altitude"
     }
   }
 }

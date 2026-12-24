@@ -2229,6 +2229,9 @@
       "showOnMap": "Haritada göster",
       "addInfo": "Bilgi ekle",
       "morePhotos": "+{count}"
+    },
+    "p6": {
+      "altitude": "Rakım"
     }
   }
 }
