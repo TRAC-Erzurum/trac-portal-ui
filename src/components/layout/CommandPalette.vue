@@ -157,7 +157,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKeydown))
         data-command-palette
         :aria-describedby="undefined"
         :class="[
-          'trac-glass fixed z-50 flex flex-col overflow-hidden border bg-background/80 p-0 shadow-md outline-none motion-reduce:animate-none',
+          'trac-glass fixed z-50 flex flex-col overflow-hidden border p-0 shadow-md outline-none motion-reduce:animate-none',
           'inset-0 h-dvh w-full rounded-none pt-[env(safe-area-inset-top,0px)] lg:inset-x-auto lg:left-1/2 lg:right-auto lg:top-24 lg:h-auto lg:max-h-[min(70vh,38rem)] lg:w-[calc(100%-2rem)] lg:max-w-xl lg:-translate-x-1/2 lg:rounded-xl',
         ]"
         @escape-key-down="palette.close()"
