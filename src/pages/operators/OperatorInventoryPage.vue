@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, MobileFab, SearchInput } from '@/components/shared'
-import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
-import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
+import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
+import { ListRowSkeleton } from '@/components/shared'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
@@ -97,16 +97,6 @@ const showEditSheet = ref(false)
 const showDeleteDialog = ref(false)
 const deletingEquipment = ref<Equipment | null>(null)
 const isDeleting = ref(false)
-
-function buildCategoryPath(category: Equipment['category']): string {
-  const parts: string[] = []
-  let current: any = category
-  while (current) {
-    parts.unshift(current.name)
-    current = current.parent
-  }
-  return parts.join(' > ')
-}
 
 async function fetchOperator() {
   operatorState.value = 'loading'
@@ -205,16 +195,6 @@ function handleDetailDeleted() {
   showDetailSheet.value = false
   detailEquipmentId.value = null
   fetchEquipment()
-}
-
-function handleEditClick(id: string) {
-  editingEquipmentId.value = id
-  showEditSheet.value = true
-}
-
-function handleDeleteClick(id: string) {
-  deletingEquipment.value = equipment.value.find((e) => e.id === id) || null
-  showDeleteDialog.value = true
 }
 
 async function confirmDelete() {
@@ -344,8 +324,8 @@ const activeFilters = computed(() => [
         </template>
       </FilterBar>
 
-      <div v-if="isLoadingEquipment" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-        <EquipmentCardSkeleton v-for="i in 6" :key="i" />
+      <div v-if="isLoadingEquipment" class="@container">
+        <ListRowSkeleton :count="6" />
       </div>
 
       <EmptyState v-else-if="equipmentFailed" variant="error" @retry="fetchEquipment()" />
@@ -356,27 +336,8 @@ const activeFilters = computed(() => [
         :message="isOwner ? t('inventory.noEquipmentYet') : t('inventory.emptyState')"
       />
 
-      <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-        <EquipmentCard
-          v-for="item in equipment"
-          :key="item.id"
-          :id="item.id"
-          :label="item.label"
-          :category-name="item.category.name"
-          :category-path="buildCategoryPath(item.category)"
-          :category-photo-path="item.category.photoPath"
-          :status-name="item.status.name"
-          :status-color="item.status.color"
-          :quantity="item.quantity"
-          :is-visible="item.isVisible"
-          :properties="item.propertyValues.map((pv) => ({ name: pv.propertyDefinition.name, value: pv.value, type: pv.propertyDefinition.type }))"
-          :photo-paths="item.photos.map((p) => p.filePath)"
-          :thumbnail-path="item.photos[0]?.filePath"
-          :show-actions="isOwner"
-          @click="handleCardClick"
-          @edit="handleEditClick"
-          @delete="handleDeleteClick"
-        />
+      <div v-else class="@container">
+        <EquipmentRow v-for="item in equipment" :key="item.id" :equipment="item" @select="handleCardClick" />
       </div>
 
       <div v-if="hasMore && !isLoadingEquipment" class="pt-4 pb-16 lg:pb-0">

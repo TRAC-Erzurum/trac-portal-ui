@@ -10,8 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, MobileFab, SearchInput, SectionHeader } from '@/components/shared'
-import EquipmentCard from '@/components/inventory/EquipmentCard.vue'
-import EquipmentCardSkeleton from '@/components/inventory/EquipmentCardSkeleton.vue'
+import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
+import { ListRowSkeleton } from '@/components/shared'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
@@ -111,16 +111,6 @@ const showEditSheet = ref(false)
 const showDeleteDialog = ref(false)
 const deletingEquipment = ref<Equipment | null>(null)
 const isDeleting = ref(false)
-
-function buildCategoryPath(category: Equipment['category']): string {
-  const parts: string[] = []
-  let current: any = category
-  while (current) {
-    parts.unshift(current.name)
-    current = current.parent
-  }
-  return parts.join(' > ')
-}
 
 async function fetchBranch() {
   branchState.value = 'loading'
@@ -264,16 +254,6 @@ function handleBranchCardClick(id: string) {
   detailEquipmentId.value = id
   detailCanEdit.value = isBranchAdmin.value
   showDetailSheet.value = true
-}
-
-function handleBranchEditClick(id: string) {
-  editingEquipmentId.value = id
-  showEditSheet.value = true
-}
-
-function handleBranchDeleteClick(id: string) {
-  deletingEquipment.value = branchEquipment.value.find((e) => e.id === id) || null
-  showDeleteDialog.value = true
 }
 
 function handleMemberCardClick(id: string) {
@@ -439,32 +419,15 @@ onMounted(loadPage)
           </template>
         </FilterBar>
 
-        <div v-if="isLoadingBranch_" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <EquipmentCardSkeleton v-for="i in 6" :key="i" />
+        <div v-if="isLoadingBranch_" class="@container">
+          <ListRowSkeleton :count="6" />
         </div>
 
         <EmptyState v-else-if="branchEquipmentFailed" variant="error" @retry="fetchBranchEquipment()" />
         <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
 
-        <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <EquipmentCard
-            v-for="item in branchEquipment"
-            :key="item.id"
-            :id="item.id"
-            :label="item.label"
-            :category-name="item.category.name"
-            :category-path="buildCategoryPath(item.category)"
-            :category-photo-path="item.category.photoPath"
-            :status-name="item.status.name"
-            :status-color="item.status.color"
-            :is-visible="item.isVisible"
-            :properties="item.propertyValues.map((pv) => ({ name: pv.propertyDefinition.name, value: pv.value, type: pv.propertyDefinition.type }))"
-            :thumbnail-path="item.photos[0]?.filePath"
-            :show-actions="isBranchAdmin"
-            @click="handleBranchCardClick"
-            @edit="handleBranchEditClick"
-            @delete="handleBranchDeleteClick"
-          />
+        <div v-else class="@container">
+          <EquipmentRow v-for="item in branchEquipment" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
         </div>
 
         <div v-if="hasBranchMore && !isLoadingBranch_" class="pt-4">
@@ -513,31 +476,20 @@ onMounted(loadPage)
           </Select>
         </FilterBar>
 
-        <div v-if="isLoadingMember" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <EquipmentCardSkeleton v-for="i in 6" :key="i" />
+        <div v-if="isLoadingMember" class="@container">
+          <ListRowSkeleton :count="6" />
         </div>
 
         <EmptyState v-else-if="memberEquipmentFailed" variant="error" @retry="fetchMemberEquipment()" />
         <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="t('inventory.emptyState')" />
 
-        <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-          <EquipmentCard
+        <div v-else class="@container">
+          <EquipmentRow
             v-for="item in memberEquipment"
             :key="item.id"
-            :id="item.id"
-            :label="item.label"
-            :category-name="item.category.name"
-            :category-path="buildCategoryPath(item.category)"
-            :category-photo-path="item.category.photoPath"
-            :status-name="item.status.name"
-            :status-color="item.status.color"
-            :is-visible="item.isVisible"
-            :properties="item.propertyValues.map((pv) => ({ name: pv.propertyDefinition.name, value: pv.value, type: pv.propertyDefinition.type }))"
-            :thumbnail-path="item.photos[0]?.filePath"
-            :owner-call-sign="item.operator?.callSign"
-            :operator-id="item.operator?.id"
-            :show-actions="false"
-            @click="handleMemberCardClick"
+            :equipment="{ ...item, ownerName: item.operator?.callSign }"
+            owner-shown
+            @select="handleMemberCardClick"
           />
         </div>
 
