@@ -149,7 +149,14 @@ onMounted(async () => {
               stroke-width=".7"
               opacity=".5"
             />
-            <text v-for="square in squares" :key="square.label" :x="square.x" :y="square.y" opacity=".75">
+            <text
+              v-for="square in squares"
+              :key="square.label"
+              class="lp-sq"
+              :x="square.x"
+              :y="square.y"
+              opacity=".75"
+            >
               {{ square.label }}
             </text>
           </g>

@@ -522,7 +522,7 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
 @media (max-width: 640px) {
   .lp-root .lp-read { grid-template-columns: 1fr 1fr; }
   .lp-root .lp-read b { font-size: 15px; }
-  .lp-root .lp-tr text { display: none; }
+  .lp-root .lp-tr .lp-sq { display: none; }
   .lp-root .lp-tr circle { r: 11px; }
 }
 

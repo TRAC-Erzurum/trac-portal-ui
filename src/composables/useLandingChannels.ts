@@ -197,6 +197,43 @@ function shuffle<T>(items: T[]): T[] {
   return result
 }
 
+interface LandingSnapshot {
+  items: { channel: CommunicationChannel; meterBase: number }[]
+  keyIds: string[]
+}
+
+/**
+ * Fetched once per page load: the list, the repeater key shuffle and the meter bases are reused on
+ * every later mount. A failed fetch is not kept, so the next mount retries.
+ */
+let snapshot: LandingSnapshot | null = null
+let pendingSnapshot: Promise<LandingSnapshot> | null = null
+
+async function fetchSnapshot(): Promise<LandingSnapshot> {
+  const response = await api.get<CommunicationChannelListResponse>('/communication-channel?pageSize=200')
+  const list = (response.data ?? []).filter((channel) => channel.type in KINDS)
+  const repeaters = list.filter((channel) => channel.type === 'vhf_uhf_repeater')
+  return {
+    items: list.map((channel) => ({ channel, meterBase: 6 + Math.floor(Math.random() * 8) })),
+    keyIds: shuffle(repeaters.map((channel) => channel.id)).slice(0, KEY_COUNT),
+  }
+}
+
+function loadSnapshot(): Promise<LandingSnapshot> {
+  if (snapshot) return Promise.resolve(snapshot)
+  if (!pendingSnapshot) {
+    pendingSnapshot = fetchSnapshot()
+      .then((result) => {
+        snapshot = result
+        return result
+      })
+      .finally(() => {
+        pendingSnapshot = null
+      })
+  }
+  return pendingSnapshot
+}
+
 export function useLandingChannels(): LandingChannelsContext {
   const { t } = useI18n()
 
@@ -246,14 +283,12 @@ export function useLandingChannels(): LandingChannelsContext {
 
   async function load() {
     try {
-      const response = await api.get<CommunicationChannelListResponse>('/communication-channel?pageSize=200')
-      const list = (response.data ?? []).filter((channel) => channel.type in KINDS)
-      const repeaters = list.filter((channel) => channel.type === 'vhf_uhf_repeater')
-      keyIds.value = shuffle(repeaters.map((channel) => channel.id)).slice(0, KEY_COUNT)
-      loaded.value = list.map((channel) => ({ channel, meterBase: 6 + Math.floor(Math.random() * 8) }))
-      const first = list.findIndex((channel) => channel.id === keyIds.value[0])
-      selectedIndex.value = list.length ? Math.max(first, 0) : -1
-      state.value = list.length ? 'ready' : 'empty'
+      const result = await loadSnapshot()
+      keyIds.value = result.keyIds
+      loaded.value = result.items
+      const first = result.items.findIndex((item) => item.channel.id === result.keyIds[0])
+      selectedIndex.value = result.items.length ? Math.max(first, 0) : -1
+      state.value = result.items.length ? 'ready' : 'empty'
     } catch {
       state.value = 'error'
     }
