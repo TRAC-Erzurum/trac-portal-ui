@@ -45,7 +45,7 @@ import type { DistrictGroup } from '@/components/nets/NetSummaryMap.vue'
 import type { NetSummary } from '@/types/stats-pages'
 import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
-import QRCode from 'qrcode'
+import { useReportShare } from '@/composables/useReportShare'
 import type { Map as LeafletMap } from 'leaflet'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
@@ -158,11 +158,10 @@ const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(
 const exportAttendees = ref<Attendee[]>([])
 const isExporting = ref(false)
 const netHeader = ref<InstanceType<typeof NetHeader> | null>(null)
-const isSharing = ref(false)
-const shareDialogOpen = ref(false)
-const shareToken = ref('')
-const shareUrl = ref('')
-const shareQrDataUrl = ref('')
+const { isSharing, shareDialogOpen, shareUrl, shareQrDataUrl, openShareFlow } = useReportShare(
+  () => (net.value ? String(route.params.id) : undefined),
+  () => isExporting.value,
+)
 const certificatePreview = ref<CertificatePreview | null>(null)
 const isLoadingCertificatePreview = ref(false)
 const showAddAttendeeForm = ref(false)
@@ -455,40 +454,6 @@ watch(
   { immediate: true }
 )
 
-let shareReportEventSource: EventSource | null = null
-
-function connectShareReportSSE() {
-  if (shareReportEventSource) return
-  const url = `${API_BASE}/net/report/share/sse`
-  const es = new EventSource(url)
-  es.onmessage = (e: MessageEvent) => {
-    try {
-      const data = JSON.parse(e.data) as { token?: string }
-      if (data?.token && shareDialogOpen.value && shareToken.value === data.token) {
-        toast.success(t('netDetail.shareLinkOpened'))
-        shareDialogOpen.value = false
-      }
-    } catch {
-      // ignore parse errors
-    }
-  }
-  es.onerror = () => {
-    es.close()
-    shareReportEventSource = null
-  }
-  shareReportEventSource = es
-}
-
-function closeShareReportSSE() {
-  shareReportEventSource?.close()
-  shareReportEventSource = null
-}
-
-watch(shareDialogOpen, (open) => {
-  if (open) connectShareReportSSE()
-  else closeShareReportSSE()
-})
-
 function loadPage() {
   loadState.value = 'loading'
   Promise.all([fetchNet(), fetchAttendees()]).then(() => {
@@ -504,8 +469,6 @@ function loadPage() {
 onMounted(loadPage)
 
 onUnmounted(() => {
-  shareReportEventSource?.close()
-  shareReportEventSource = null
   if (clusterGroupInstance && leafletMapInstance.value) {
     leafletMapInstance.value.removeLayer(clusterGroupInstance)
     clusterGroupInstance = null
@@ -938,33 +901,6 @@ const exportToPng = async () => {
     toast.error(t('error.serverError'))
   } finally {
     isExporting.value = false
-  }
-}
-
-const openShareFlow = async () => {
-  if (!net.value || isSharing.value || isExporting.value) return
-  isSharing.value = true
-  try {
-    const data = await api.post<{ token: string }>(`/net/${route.params.id}/report/share`)
-    const baseUrl = typeof window !== 'undefined' ? window.location.origin : ''
-    const url = `${baseUrl}/share-report/${data.token}`
-    shareToken.value = data.token
-    shareUrl.value = url
-    const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024
-    if (isDesktop) {
-      shareQrDataUrl.value = await QRCode.toDataURL(url, { width: 256, margin: 1 })
-      shareDialogOpen.value = true
-    } else {
-      window.location.href = url
-    }
-  } catch (e: unknown) {
-    if ((e as Error)?.name === 'AbortError') {
-      return
-    }
-    const msg = (e as { message?: string })?.message ?? (e instanceof Error ? e.message : null) ?? 'error.serverError'
-    toast.error(translateError(msg))
-  } finally {
-    isSharing.value = false
   }
 }
 

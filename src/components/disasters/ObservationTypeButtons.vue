@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { TileGrid, type TileGridItem } from '@/components/shared'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import type { ObservationType } from '@/types/disaster'
 
@@ -27,6 +28,10 @@ function iconForType(type: ObservationType) {
   return getObservationTypeIcon(type)
 }
 
+const tiles = computed<TileGridItem[]>(() =>
+  props.types.map((type) => ({ key: type, label: t(`disaster.observationType.${type}`), icon: iconForType(type) })),
+)
+
 function handleSelect(type: ObservationType) {
   emit('select', type)
 }
@@ -36,30 +41,12 @@ function handleSelect(type: ObservationType) {
   <div>
     <p v-if="label" class="text-xs text-muted-foreground mb-2">{{ label }}</p>
 
-    <div
+    <TileGrid
       v-if="variant === 'card'"
-      class="grid grid-cols-[repeat(auto-fit,minmax(4.5rem,1fr))] gap-2"
-      role="group"
-      :aria-label="listboxLabel"
-    >
-      <button
-        v-for="obsType in types"
-        :key="obsType"
-        type="button"
-        class="w-full h-20 flex flex-col items-center justify-center gap-1 p-1.5 text-center rounded-lg border bg-background hover:bg-muted/50 active:bg-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/60 transition-colors"
-        :aria-label="t(`disaster.observationType.${obsType}`)"
-        @click="handleSelect(obsType)"
-      >
-        <component
-          :is="iconForType(obsType)"
-          class="size-5 text-muted-foreground shrink-0"
-          aria-hidden="true"
-        />
-        <span class="text-3xs font-medium leading-tight">
-          {{ t(`disaster.observationType.${obsType}`) }}
-        </span>
-      </button>
-    </div>
+      :items="tiles"
+      :label="listboxLabel"
+      @select="(key) => handleSelect(key as ObservationType)"
+    />
 
     <div
       v-else

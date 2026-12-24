@@ -63,9 +63,9 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 
 ## 3. Dashboard (home) page
 
-- `DashboardPage.vue` composes feature modules from `src/components/dashboard/` in a responsive grid: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6`.
-- Reuse feature components (`ActivityFeed`, `DashboardCarousel`) instead of duplicating their markup.
-- Banners and alerts sit above the grid with `mb-4 lg:mb-6`.
+- `DashboardPage.vue` only composes block components from `src/components/dashboard/`, in `max-w-6xl space-y-4 lg:space-y-6`: active disasters, çevrim (guests: apply to a branch), quick actions, then a two-column grid (`lg:grid-cols-5`, 3 + 2). Narrow screens use one column ordered with `order-*`.
+- A block with a header uses `DashboardWidget`. A block without data is not rendered; each block loads and fails on its own (skeleton, `EmptyState variant="error" compact` with retry).
+- No filled (`default`) buttons on the dashboard; colour only as a small accent.
 
 ## Breakpoints
 
@@ -75,7 +75,7 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 ## No horizontal scrolling
 
 - Content that does not fit wraps or reflows; it never scrolls sideways. Do not use `overflow-x-auto`, `overflow-x-scroll`, `snap-x` or CSS `overflow-x: auto`. Pages must work at 320px wide.
-- Carousels and photo galleries swipe sideways as their normal way of working; that is not overflow (`DashboardCarousel`).
+- Carousels and photo galleries swipe sideways as their normal way of working; that is not overflow.
 - A table that would not fit becomes a list of compact `Card`s, one per row, with the fields in `flex flex-wrap gap-x-3 gap-y-1` (import previews). A narrow table keeps only its key columns and puts the other values on a second line (`text-xs text-muted-foreground`), as in contest standings.
 - Long words, URLs and code wrap (`wrap-anywhere`; code blocks `white-space: pre-wrap; overflow-wrap: anywhere`). Toolbars and button rows use `flex flex-wrap`.
 

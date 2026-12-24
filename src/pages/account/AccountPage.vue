@@ -95,6 +95,7 @@ const showEditOperator = ref(false)
 const showSetOperator = ref(false)
 const showChangePassword = ref(false)
 const pendingEditOperator = ref(false)
+const pendingEditEmergency = ref(false)
 const showRenewCallSign = ref(false)
 const showAddFormerCallSign = ref(false)
 const callSignOverview = ref<CallSignsOverview | null>(null)
@@ -313,6 +314,9 @@ watch(
     if (edit === 'operator') {
       pendingEditOperator.value = true
       router.replace({ path: '/account', query: {} })
+    } else if (edit === 'emergency') {
+      pendingEditEmergency.value = true
+      router.replace({ path: '/account', query: {} })
     }
   },
   { immediate: true }
@@ -328,6 +332,17 @@ watch(
       } else {
         showSetOperator.value = true
       }
+    }
+  },
+  { immediate: true }
+)
+
+watch(
+  () => [profile.value, pendingEditEmergency.value] as const,
+  ([p, pending]) => {
+    if (pending && p) {
+      pendingEditEmergency.value = false
+      showEditEmergency.value = true
     }
   },
   { immediate: true }
