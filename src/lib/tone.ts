@@ -18,11 +18,11 @@ export const TONES: readonly Tone[] = [
 export const TONE_BADGE_CLASS: Readonly<Record<Tone, string>> = {
   neutral: 'bg-muted text-muted-foreground',
   primary: 'bg-primary/10 text-primary',
-  info: 'bg-info/15 text-info-strong',
-  success: 'bg-success/15 text-success-strong',
-  warning: 'bg-warning/15 text-warning-strong',
-  high: 'bg-severity-high/15 text-severity-high-strong',
-  danger: 'bg-destructive/15 text-destructive-strong',
+  info: 'border border-info/30 bg-info/15 text-info-strong',
+  success: 'border border-success/30 bg-success/15 text-success-strong',
+  warning: 'border border-warning/30 bg-warning/15 text-warning-strong',
+  high: 'border border-severity-high/30 bg-severity-high/15 text-severity-high-strong',
+  danger: 'border border-destructive/30 bg-destructive/15 text-destructive-strong',
 }
 
 /** Solid fill, for status dots and similar marks. */
@@ -60,11 +60,11 @@ export const TONE_TEXT_CLASS: Readonly<Record<Tone, string>> = {
 
 /** Border + light tint + readable text, for banners and callouts. */
 export const TONE_ALERT_CLASS: Readonly<Record<Tone, string>> = {
-  neutral: 'bg-muted/50 text-foreground',
-  primary: 'border-primary/30 bg-primary/5 text-foreground',
-  info: 'border-info/30 bg-info/10 text-info-strong',
-  success: 'border-success/30 bg-success/10 text-success-strong',
-  warning: 'border-warning/30 bg-warning/10 text-warning-strong',
-  high: 'border-severity-high/30 bg-severity-high/10 text-severity-high-strong',
-  danger: 'border-destructive/30 bg-destructive/10 text-destructive-strong',
+  neutral: 'border-border bg-muted text-foreground',
+  primary: 'border-primary/30 bg-primary/15 text-foreground',
+  info: 'border-info/30 bg-info/15 text-info-strong',
+  success: 'border-success/30 bg-success/15 text-success-strong',
+  warning: 'border-warning/30 bg-warning/15 text-warning-strong',
+  high: 'border-severity-high/30 bg-severity-high/15 text-severity-high-strong',
+  danger: 'border-destructive/30 bg-destructive/15 text-destructive-strong',
 }

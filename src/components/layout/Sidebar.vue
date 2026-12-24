@@ -165,7 +165,7 @@ function openFeedbackSheet() {
                       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                       !effectiveExpanded && 'justify-center',
                       isActive(item)
-                        ? 'bg-background font-semibold text-foreground'
+                        ? 'relative overflow-hidden border-transparent bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-0 before:left-0 before:w-0.75 before:bg-primary'
                         : 'border-transparent text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground',
                     ]"
                   >
@@ -190,7 +190,7 @@ function openFeedbackSheet() {
                     'flex items-center rounded-md border py-1.5 pr-3 pl-11 text-sm transition-colors',
                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
                     isActive(child)
-                      ? 'bg-background font-semibold text-foreground'
+                      ? 'relative overflow-hidden border-transparent bg-sidebar-accent font-semibold text-sidebar-accent-foreground before:absolute before:inset-y-0 before:left-0 before:w-0.75 before:bg-primary'
                       : 'border-transparent text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground',
                   ]"
                 >

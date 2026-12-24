@@ -146,9 +146,9 @@ const maxValue = computed(() => dayBound(props.maxDate, true))
       :aria-label="prefix"
       :aria-invalid="invalid || undefined"
       :class="cn(
-        'border-input dark:bg-input/30 flex h-9 w-full min-w-0 items-center rounded-md border bg-transparent pl-3 pr-1 text-base transition-[color,box-shadow] outline-none md:text-sm',
-        'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3',
-        'aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40',
+        'border-input flex h-9 w-full min-w-0 items-center rounded-md border bg-card pl-3 pr-1 text-base transition-[color,box-shadow] outline-none md:text-sm',
+        'focus-within:border-ring focus-within:ring-ring/25 focus-within:ring-3',
+        'aria-invalid:border-destructive aria-invalid:ring-destructive/20',
         'data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50',
         props.class,
       )"
@@ -180,20 +180,20 @@ const maxValue = computed(() => dayBound(props.maxDate, true))
     <DatePickerContent
       :side-offset="4"
       align="end"
-      class="bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 z-[1000] rounded-md border p-3 shadow-md"
+      class="bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 z-[1000] rounded-lg border p-3 shadow-card"
     >
       <DatePickerCalendar v-slot="{ weekDays, grid }">
         <DatePickerHeader class="flex items-center justify-between gap-2">
           <DatePickerPrev
             :aria-label="t('common.previousMonth')"
-            class="inline-flex size-8 items-center justify-center rounded-md border border-input bg-transparent outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+            class="inline-flex size-8 items-center justify-center rounded-md border border-input bg-card outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <ChevronLeft class="size-4" aria-hidden="true" />
           </DatePickerPrev>
           <DatePickerHeading class="text-sm font-medium capitalize" />
           <DatePickerNext
             :aria-label="t('common.nextMonth')"
-            class="inline-flex size-8 items-center justify-center rounded-md border border-input bg-transparent outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+            class="inline-flex size-8 items-center justify-center rounded-md border border-input bg-card outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <ChevronRight class="size-4" aria-hidden="true" />
           </DatePickerNext>
