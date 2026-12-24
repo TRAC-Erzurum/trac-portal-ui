@@ -217,8 +217,6 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
 .lp-root .lp-card .lp-in { border: 1.5px solid var(--lp-forest); padding: 20px; }
 
 /* field map frame (disaster, channels) */
-.lp-root .lp-ref { display: inline-flex; gap: 10px; align-items: center; font: 600 12px var(--lp-mono); margin-bottom: 12px; }
-.lp-root .lp-ref b { border: 1.5px solid; padding: 1px 8px; }
 .lp-root .lp-field { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); border: 2px solid var(--lp-ink); background: var(--lp-paper); margin-top: 18px; }
 .lp-root .lp-map { position: relative; height: 460px; overflow: hidden; border-right: 2px solid var(--lp-ink); }
 .lp-root .lp-map canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
