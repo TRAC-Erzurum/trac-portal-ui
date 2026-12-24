@@ -1,3 +1,4 @@
+import type { SchedulerForResolve } from '@/lib/scheduler-name'
 import type { ContestAward, ContestMetric } from './contest'
 
 /** `GET /operator/:id/profile-stats` (root issue #190, D140 and D143). Missing data is omitted or `null`. */
@@ -37,12 +38,20 @@ export interface PlanStreak {
   longest: number
   longestFrom: string
   longestTo: string
+  plan?: SchedulerForResolve | null
+  recent?: { date: string }[]
 }
 
 export interface ProfileRecords {
   streaks: PlanStreak[]
   first: { netId: string; name: string; date: string } | null
-  topSeries: { name: string; count: number; lastNetId: string } | null
+  topSeries: {
+    name: string
+    count: number
+    lastNetId: string
+    lastDate?: string
+    plan?: SchedulerForResolve | null
+  } | null
   totalParticipations: number
   managedCount: number
   qso?: { entries: number; stations: number }

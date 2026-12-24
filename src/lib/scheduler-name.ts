@@ -10,7 +10,7 @@ export interface SchedulerForResolve {
   startDate: string
   endDate?: string | null
   recurrence: string
-  scheduledTime?: string
+  scheduledTime?: string | null
   branch?: { name?: string } | null
   branchCallSign?: { callSign?: string } | null
   callSign?: string | null
@@ -167,4 +167,14 @@ export function resolveSchedulerName(
     out.replace(/\{\{[^}]+\}\}/g, '').trim() ||
     scheduler.name.replace(/\{\{[^}]+\}\}/g, '').trim()
   )
+}
+
+/** Display name of a plan-based record: the plan's name template resolved for the record's date. */
+export function planDisplayName(
+  item: { name: string; plan?: SchedulerForResolve | null },
+  dateStr: string | undefined,
+  locale: string,
+): string {
+  if (!item.plan || !dateStr) return item.name
+  return resolveSchedulerName(item.plan, dateStr, locale === 'tr' ? 'tr' : 'en')
 }

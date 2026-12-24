@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useFormat } from '@/composables'
 import { api } from '@/lib/api'
 import { istanbulDay } from '@/lib/istanbul-day'
+import { planDisplayName } from '@/lib/scheduler-name'
 import { useAuthStore } from '@/stores/auth'
 import type { ContestGoal, ProfileStats } from '@/types/dashboard'
 import DashboardWidget from './widgets/DashboardWidget.vue'
@@ -14,7 +15,7 @@ import { useBlockData } from './useBlockData'
 
 const SEGMENT_LIMIT = 30
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { date } = useFormat()
 const authStore = useAuthStore()
 const operatorId = authStore.user?.operator?.id
@@ -47,6 +48,10 @@ const streak = computed(() => {
     (a, b) => (b.current ?? 0) - (a.current ?? 0) || b.longest - a.longest || a.name.localeCompare(b.name),
   )[0]
 })
+
+const streakName = computed(() =>
+  streak.value ? planDisplayName(streak.value, streak.value.recent?.at(-1)?.date, locale.value) : '',
+)
 
 const sentence = computed(() => {
   const calendar = data.value?.calendar
@@ -193,7 +198,7 @@ const sessionLabel = (session: { date: string; attended: boolean }) =>
           </li>
         </ul>
         <p v-if="streak.recent?.length" class="text-xs text-muted-foreground">
-          {{ t('home.progress.sessions', { n: streak.recent.length, plan: streak.name }) }}
+          {{ t('home.progress.sessions', { n: streak.recent.length, plan: streakName }) }}
         </p>
       </div>
     </div>
