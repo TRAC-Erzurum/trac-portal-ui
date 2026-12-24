@@ -613,7 +613,7 @@ onBeforeUnmount(() => {
       v-if="canClear && !disabled"
       type="button"
       variant="link"
-      class="text-xs text-muted-foreground hover:text-foreground"
+      class="text-xs"
       @click="clearLocation"
     >
       {{ t('location.clear') }}

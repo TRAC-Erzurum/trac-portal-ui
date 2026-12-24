@@ -6,6 +6,7 @@ import { toast } from 'vue-sonner'
 import { ShieldCheck, ShieldX } from 'lucide-vue-next'
 import AuthLayout from '@/components/layout/AuthLayout.vue'
 import { Button } from '@/components/ui/button'
+import { DialogFooter } from '@/components/ui/dialog'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import type { OidcClaim, OidcConsentContext, OidcRedirect } from '@/types/oidc'
@@ -108,14 +109,14 @@ onMounted(loadContext)
           <p class="text-xs text-muted-foreground">{{ t('oidc.consent.remembered') }}</p>
         </div>
 
-        <div class="flex gap-3">
-          <Button variant="outline" class="flex-1" :disabled="isSubmitting" @click="decide('deny')">
+        <DialogFooter>
+          <Button variant="outline" :disabled="isSubmitting" @click="decide('deny')">
             {{ t('oidc.consent.deny') }}
           </Button>
-          <Button variant="default" class="flex-1" :disabled="isSubmitting" @click="decide('approve')">
+          <Button variant="default" :disabled="isSubmitting" @click="decide('approve')">
             {{ t('oidc.consent.approve') }}
           </Button>
-        </div>
+        </DialogFooter>
       </div>
     </div>
   </AuthLayout>

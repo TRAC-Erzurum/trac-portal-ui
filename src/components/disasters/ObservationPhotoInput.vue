@@ -89,7 +89,8 @@ function removePhoto(index: number) {
         </button>
         <IconButton variant="destructive"
           :label="t('common.delete')"
-          class="absolute -top-2 -right-2 size-5 rounded-full"
+          size="icon-xs"
+            class="absolute -top-2 -right-2"
           @click="removePhoto(idx)"
         >
           <X class="size-3.5" />

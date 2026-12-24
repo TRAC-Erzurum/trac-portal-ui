@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 /**
- * Icon-only button: `ghost` (or `destructive` for delete), with `label` as its `aria-label` and
+ * Icon-only button: `ghost` (`destructive` for delete, `overlay`/`floating` over images and carousels), with `label` as its `aria-label` and
  * Tooltip. Put the icon in the default slot. Other attributes (`@click`, `disabled`, `as`, `to`)
  * go to the `Button`.
  */
@@ -13,7 +13,7 @@ defineOptions({ inheritAttrs: false })
 interface Props {
   /** Accessible name and tooltip text */
   label: string
-  variant?: 'ghost' | 'destructive'
+  variant?: 'ghost' | 'destructive' | 'overlay' | 'floating'
   size?: 'icon-xs' | 'icon-sm' | 'icon' | 'icon-lg'
   type?: 'button' | 'submit'
   class?: HTMLAttributes['class']

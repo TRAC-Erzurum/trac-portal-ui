@@ -38,7 +38,7 @@ function clear() {
       v-if="modelValue"
       :label="t('common.clear')"
       size="icon-xs"
-      class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+      class="absolute right-2 top-1/2 -translate-y-1/2"
       @click="clear"
     >
       <X class="size-4" />

@@ -13,6 +13,7 @@ import MobileMenuPanel from './MobileMenuPanel.vue'
 import PendingApprovalBanner from './PendingApprovalBanner.vue'
 import Sidebar from './Sidebar.vue'
 import { Button } from '@/components/ui/button'
+import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { useAuthStore } from '@/stores/auth'
 import { api } from '@/lib/api'
 
@@ -136,11 +137,11 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
             </IconButton>
             <Breadcrumb :current-label="breadcrumbLabel" class="flex-1" />
             <Button v-if="showRequestsButton" variant="outline" size="sm"
-              class="ml-auto shrink-0 border-warning/50 bg-warning/5 hover:bg-warning/10 text-warning-strong gap-1.5"
+              class="ml-auto"
               @click="goToRequests">
               <ClipboardList class="size-4" />
               <span>{{ t('admin.pendingRequests') }}</span>
-              <span class="tabular-nums">({{ pendingRequestsCount }})</span>
+              <StatusBadge tone="warning" size="sm" class="tabular-nums">{{ pendingRequestsCount }}</StatusBadge>
             </Button>
           </div>
 
@@ -183,7 +184,8 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
                 <IconButton
                   v-if="isDetail && parentRoute"
                   :label="t('common.back')"
-                  class="size-11 shrink-0 rounded-full lg:hidden"
+                  size="icon-lg"
+                  class="lg:hidden"
                   @click="goBack"
                 >
                   <ChevronLeft class="size-5" />

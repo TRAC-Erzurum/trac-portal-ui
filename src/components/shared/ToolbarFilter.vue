@@ -248,7 +248,7 @@ function onKeydown(event: KeyboardEvent) {
       <PopoverTrigger as-child>
         <Button
           v-if="props.variant === 'sort'"
-          variant="ghost"
+          variant="outline"
           size="sm"
           data-filter-trigger
           :aria-label="`${filter.label}: ${valueLabel}`"
@@ -283,7 +283,7 @@ function onKeydown(event: KeyboardEvent) {
         <div ref="panel">
           <ReuseOptions />
           <div v-if="props.variant === 'bar' && isActive" class="mt-1 border-t border-border pt-1">
-            <Button variant="ghost" size="sm" @click="clear">{{ t('list.clear') }}</Button>
+            <Button variant="link" size="sm" @click="clear">{{ t('list.clear') }}</Button>
           </div>
         </div>
       </PopoverContent>
@@ -291,7 +291,7 @@ function onKeydown(event: KeyboardEvent) {
     <IconButton
       v-if="props.variant === 'bar' && isActive"
       size="icon-xs"
-      class="mr-1.5 shrink-0 text-primary"
+      class="mr-1.5 shrink-0"
       :label="t('list.clearFilter', { label: filter.label })"
       @click="clearFromBar"
     >

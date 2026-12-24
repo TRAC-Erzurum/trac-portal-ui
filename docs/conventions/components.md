@@ -76,7 +76,7 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 `ImageViewer` notes:
 - Props: `open` (`v-model:open`), `images: { src, alt }[]`, `index` (`v-model:index`), optional `title`, `description` and `loading`. Every image needs a real `alt`; it names the dialog when there is no `title`.
 - The image sits centered (`object-contain`) on a black full-screen layer, with a white close button ("Kapat") top right. Escape closes it. With several images it shows previous/next arrows and a counter, and the arrow keys and a horizontal swipe change the image.
-- `#actions="{ buttonClass }"` adds toolbar buttons next to close, for example a download `IconButton` with `:class="buttonClass"`. The default slot replaces the `<img>` (for example a certificate with its texts, see `CertificateViewer`); it is rendered in a box sized to the image's aspect ratio.
+- `#actions` adds toolbar buttons next to close, for example a download `IconButton` with `variant="overlay"`. The default slot replaces the `<img>` (for example a certificate with its texts, see `CertificateViewer`); it is rendered in a box sized to the image's aspect ratio.
 - It is the one modal allowed on top of a sheet (`z-[950]`, above sheets at 900). A thumbnail or an inline preview in a form or editor stays at its own size; a click on it opens `ImageViewer`. Make the thumbnail a `<button>` with an `aria-label` and `cursor-zoom-in`.
 
 ## Shell components
@@ -96,7 +96,9 @@ Variants (`@/components/ui/button`):
 | `ghost` | no border | icon-only buttons, through `IconButton` |
 | `destructive` | red outline | delete and other destructive actions on pages, cards and menus |
 | `destructive-solid` | solid red | the confirm button of a destructive `ConfirmDialog` |
-| `link` | text link | inline text actions; no height or padding |
+| `link` | text link | inline text actions, such as "Temizle" in `ListToolbar`/`ToolbarFilter`; no height or padding |
+| `overlay` | white on dark | icon buttons drawn on the `ImageViewer` layer |
+| `floating` | round, raised | carousel previous/next `IconButton`s |
 
 There is no `secondary` variant. Sizes: `sm`, `default`, `lg`, and `icon-xs` (`size-6`), `icon-sm`, `icon`, `icon-lg` for icon-only buttons.
 
@@ -108,7 +110,9 @@ There is no `secondary` variant. Sizes: `sm`, `default`, `lg`, and `icon-xs` (`s
 - the guest "Giriş yap" button in a header or menu (other sign-in links in page content stay `outline`);
 - the submit of a filter control ("Uygula", "N sonucu göster").
 
-Every other text button is `outline`, including the button of an informational dialog, the "Düzenle" of a detail sheet and a `DetailSheet` footer action. The one exception to "`ghost` is icon-only" is the text "Temizle" inside `ListToolbar`/`ToolbarFilter`, and menu rows in the mobile menu.
+Every other text button is `outline`, including the button of an informational dialog, the "Düzenle" of a detail sheet and a `DetailSheet` footer action. `ghost` is never used on a button with text.
+
+The only places that may style buttons differently are unauthenticated pages (sign-in, landing, register, password reset, shared report) and map overlay controls. Everywhere else follows this section.
 
 Rules:
 - `loading` prop: shows a spinner (it replaces a leading icon), keeps the label, disables the button and sets `aria-busy`. Do not swap the label to "…ing"/"Yükleniyor" text. `FormSheet` (`submitting`), `ConfirmDialog` (`loading`) and `LoadMoreButton` pass it.
@@ -116,7 +120,7 @@ Rules:
 - Icon-only buttons use `IconButton` (ghost, or `variant="destructive"`), with a `label`. It sets `aria-label` and shows a tooltip. Do not put `title` on buttons.
 - Toggles use `SegmentedControl` (or `aria-pressed`/`aria-checked` styling with `aria-*:` variants), never a selected state through a conditional class.
 - A raw `<button>` is allowed only for: clickable card or list-row roots, selection tiles (`role="radio"` inside a `role="radiogroup"`), image thumbnails, carousel dots and file drop zones. Everything else uses `Button` or `IconButton`.
-- Size: page header buttons (including header `ActionMenu`s, `size="default"`) use the default size. Section, card, row, empty-state and in-form buttons use `sm`. Footer and auth buttons use the default size (`ApproveRejectActions` keeps its own `sm`). Compact map overlays may stay smaller.
+- Size: page header buttons (including header `ActionMenu`s, `size="default"`) use the default size. Section, card, row, empty-state and in-form buttons use `sm`. Footer and auth buttons use the default size. Map overlay controls may stay smaller.
 - Icons: a leading `size-4` icon says what the action is (`Plus` for add, `Download`, `Upload`). A trailing `ChevronRight`/`ArrowRight` means "go to". Footer buttons have none.
 - "Add one more row" inside a form section, when it spans the width, is `variant="outline" class="w-full border-dashed"`.
 - Wording comes from i18n: "Kaydet" `common.save`, "İptal" `common.cancel`, "Kapat" `common.close`, "Sil" `common.delete`. Do not add page-specific copies. Create and edit sheets both submit with "Kaydet"; pass `submitLabel` only when submitting does something else (send a request, import, approve).
@@ -125,16 +129,16 @@ Rules:
 
 Approve and reject a request with `ApproveRejectActions` (`@/components/shared`), never with two hand-built buttons:
 
-- Fixed look: "Onayla" (`outline`, check icon), then "Reddet" (`destructive`, x icon), both `sm`.
+- It is a sheet-footer pair: put it straight in the `#footer` slot (it renders the two buttons without a wrapper). "Reddet" (`destructive`) first, then "Onayla" (`outline`); default size, no icons.
 - `processing` (`'approve'`, `'reject'` or `null`) shows the spinner on that button and disables both. `approveDisabled` blocks only approve (no role selected, a conflict).
 - It only emits `approve` and `reject`. The role select, confirm dialog, reason sheet and permission checks stay at the call site.
-- The OIDC consent screen is not a request: it keeps its "İzin ver" / "Reddet" footer.
+- The OIDC consent screen is not a request: it has its own `DialogFooter` with "Reddet" (`outline`), then "İzin ver" (`default`).
 
 Placement and order:
 - List page create: `variant="default" class="hidden lg:inline-flex"` in the `AppLayout` `#actions` slot, plus `MobileFab` below `lg`.
 - Other header actions and card actions: `ActionMenu`. Headers show at most 2 buttons on wide screens (`:visible="2"`); cards show the first action (usually Düzenle). The rest go in the "⋯" menu (`common.moreActions`), destructive items last. Below `lg` every action is in "⋯".
 - Footers (sheet, dialog): right-aligned, secondary before primary (Cancel, then Save). A "Geri" button sits far left with `mr-auto`. Buttons are `min-w-24`; below `lg` each is `flex-1`, in one row, never stacked. `SheetFooter` and `DialogFooter` apply this to their direct `Button` children, so footer buttons carry no sizing classes.
-- Footer buttons have no icons (`ApproveRejectActions` is the exception).
+- Footer buttons have no icons.
 - In a `DetailSheet` footer with several actions, destructive ones come first (far left), then the others, then "Kapat". Sort a generated list with `destructiveFirst` (`@/lib/actions`).
 - No `FormSheet` (create or edit) footer contains a delete button; only a `DetailSheet` footer that stands in for a row menu may. In an edit sheet, delete lives in the "⋯" menu in the sheet header, or in a "Tehlikeli bölge" row at the bottom of the sheet body (a `destructive` button with one line of explanation). Never in the footer.
 - An informational dialog has a single `outline` "Kapat" button.

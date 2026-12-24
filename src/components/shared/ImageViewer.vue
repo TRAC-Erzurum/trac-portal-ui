@@ -12,8 +12,8 @@ import IconButton from './IconButton.vue'
  *
  * The default slot replaces the plain `<img>` (for example a certificate with text drawn over it); it
  * is rendered inside a box sized to the current image's aspect ratio, so `w-full` content fits.
- * The `actions` slot adds toolbar buttons next to close (for example a download button); use the
- * `buttonClass` it passes for the white-on-black style.
+ * The `actions` slot adds toolbar buttons next to close (for example a download button); give
+ * them `variant="overlay"`, the white-on-black style.
  *
  * z-[950] keeps it above sheets (900); it is the one modal allowed on top of a sheet (D18).
  */
@@ -48,12 +48,10 @@ const emit = defineEmits<{
 
 defineSlots<{
   default?: (props: { image: ImageViewerImage; index: number }) => unknown
-  actions?: (props: { buttonClass: string }) => unknown
+  actions?: () => unknown
 }>()
 
 const { t } = useI18n()
-
-const BUTTON_CLASS = 'text-white hover:bg-white/20 hover:text-white focus-visible:ring-white/60'
 
 const currentIndex = ref(props.index)
 watch(
@@ -184,8 +182,8 @@ function onOpenAutoFocus(event: Event) {
           <span v-if="hasSeveral" class="pt-2 text-sm tabular-nums text-white/70" aria-live="polite">
             {{ currentIndex + 1 }} / {{ count }}
           </span>
-          <slot name="actions" :button-class="BUTTON_CLASS" />
-          <IconButton :label="t('common.close')" size="icon" :class="BUTTON_CLASS" @click="close">
+          <slot name="actions" />
+          <IconButton :label="t('common.close')" size="icon" variant="overlay" @click="close">
             <X class="size-5" />
           </IconButton>
         </div>
@@ -219,7 +217,8 @@ function onOpenAutoFocus(event: Event) {
             <IconButton
               :label="t('common.previousImage')"
               size="icon-lg"
-              :class="`absolute left-2 top-1/2 -translate-y-1/2 bg-black/40 ${BUTTON_CLASS}`"
+              variant="overlay"
+              class="absolute left-2 top-1/2 -translate-y-1/2 bg-black/40"
               @click="go(-1)"
             >
               <ChevronLeft class="size-6" />
@@ -227,7 +226,8 @@ function onOpenAutoFocus(event: Event) {
             <IconButton
               :label="t('common.nextImage')"
               size="icon-lg"
-              :class="`absolute right-2 top-1/2 -translate-y-1/2 bg-black/40 ${BUTTON_CLASS}`"
+              variant="overlay"
+              class="absolute right-2 top-1/2 -translate-y-1/2 bg-black/40"
               @click="go(1)"
             >
               <ChevronRight class="size-6" />

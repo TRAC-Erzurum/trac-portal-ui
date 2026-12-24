@@ -30,6 +30,7 @@ import {
 } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Button, type ButtonVariants } from '@/components/ui/button'
+import { SheetFooter } from '@/components/ui/sheet'
 import StatCard from '@/components/dashboard/StatCard.vue'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -368,10 +369,10 @@ const DEMO_WIDTHS = [
 
     <section class="space-y-3">
       <SectionHeader as="h2" title="ApproveRejectActions" />
-      <ApproveRejectActions @approve="toast.success('Onaylandı')" @reject="toast.success('Reddedildi')" />
-      <ApproveRejectActions approve-disabled />
-      <ApproveRejectActions processing="approve" />
-      <ApproveRejectActions processing="reject" />
+      <SheetFooter><ApproveRejectActions @approve="toast.success('Onaylandı')" @reject="toast.success('Reddedildi')" /></SheetFooter>
+      <SheetFooter><ApproveRejectActions approve-disabled /></SheetFooter>
+      <SheetFooter><ApproveRejectActions processing="approve" /></SheetFooter>
+      <SheetFooter><ApproveRejectActions processing="reject" /></SheetFooter>
     </section>
 
     <section>
@@ -609,8 +610,8 @@ const DEMO_WIDTHS = [
         title="Sertifika"
         description="Erzurum şubesi · 23 Aralık 2026"
       >
-        <template #actions="{ buttonClass }">
-          <IconButton label="İndir" size="icon" :class="buttonClass" @click="toast.success('İndirildi')">
+        <template #actions>
+          <IconButton label="İndir" size="icon" variant="overlay" @click="toast.success('İndirildi')">
             <Download class="size-5" />
           </IconButton>
         </template>

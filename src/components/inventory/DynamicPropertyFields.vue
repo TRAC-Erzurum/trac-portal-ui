@@ -182,7 +182,7 @@ function rangeHint(prop: PropertyDefinition): string {
             <IconButton
               :label="t('common.delete')"
               size="icon-xs"
-              class="absolute right-0.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+              class="absolute right-0.5 top-1/2 -translate-y-1/2"
               @click="removeNumberArrayElement(prop.id, idx)"
             >
               <X class="size-3.5" />

@@ -109,7 +109,7 @@ const {
               v-else
               :label="t('branches.setDefault')"
               size="icon-xs"
-              class="absolute right-1 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-warning"
+              class="absolute right-1 top-1/2 -translate-y-1/2"
               @click="setDefaultCallSign(index)"
             >
               <Star class="size-4" />
