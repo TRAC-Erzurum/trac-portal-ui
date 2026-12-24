@@ -4,7 +4,15 @@ import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Building2, CheckCircle2, Key, Radio } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ApproveRejectActions, EmptyState, FormField, FormSheet, ListRow, SectionHeader } from '@/components/shared'
+import {
+  ApproveRejectActions,
+  DetailSheet,
+  EmptyState,
+  FormField,
+  FormSheet,
+  ListRow,
+  SectionHeader,
+} from '@/components/shared'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -79,6 +87,9 @@ function processingOf(current: Processing | null, id: string) {
   return current?.id === id ? current.action : null
 }
 const processingCallSign = ref<Processing | null>(null)
+/** The request shown in the details sheet. */
+const selected = ref<{ kind: 'membership' | 'callSign' | 'password'; id: string } | null>(null)
+const showDetailSheet = ref(false)
 type RejectTarget =
   | { kind: 'callSign'; requestId: string }
   | { kind: 'membership'; branchId: string; membershipId: string }
@@ -126,6 +137,7 @@ async function approveMembership(branchId: string, membershipId: string) {
   try {
     await api.patch(`/branches/${branchId}/members/${membershipId}/approve`, { role })
     toast.success(t('admin.roleUpdated'))
+    closeDetails(membershipId)
     await fetchPending()
     await refreshPendingRequestsCount?.()
   } catch (e) {
@@ -166,6 +178,7 @@ async function rejectMembership(branchId: string, membershipId: string) {
   try {
     await api.patch(`/branches/${branchId}/members/${membershipId}/reject`, { rejectionReason: reason })
     toast.success(t('admin.membershipRejected'))
+    closeDetails(membershipId)
     await fetchPending()
     await refreshPendingRequestsCount?.()
   } catch (e) {
@@ -206,6 +219,7 @@ async function confirmApprovePasswordReset() {
       newPassword: approvePwNewPassword.value,
     })
     toast.success(t('admin.passwordReset'))
+    closeDetails(requestId)
     passwordResetRequests.value = passwordResetRequests.value.filter((r) => r.id !== requestId)
     await refreshPendingRequestsCount?.()
   } catch (e) {
@@ -229,6 +243,7 @@ async function rejectPasswordReset(requestId: string) {
   try {
     await api.post(`/auth/password-reset-requests/${requestId}/reject`)
     toast.success(t('admin.passwordResetRejected'))
+    closeDetails(requestId)
     passwordResetRequests.value = passwordResetRequests.value.filter((r) => r.id !== requestId)
     await refreshPendingRequestsCount?.()
   } catch (e) {
@@ -266,6 +281,7 @@ async function approveCallSignRequest(r: AdminCallSignRequest) {
   try {
     await api.post(`/call-sign-requests/${r.id}/approve`)
     toast.success(t('admin.callSignApproved'))
+    closeDetails(r.id)
     callSignRequests.value = callSignRequests.value.filter((x) => x.id !== r.id)
     await fetchPending({ silent: true })
     await refreshPendingRequestsCount?.()
@@ -288,6 +304,7 @@ async function rejectCallSignRequest(requestId: string) {
   try {
     await api.post(`/call-sign-requests/${requestId}/reject`, { reason })
     toast.success(t('admin.callSignRejected'))
+    closeDetails(requestId)
     callSignRequests.value = callSignRequests.value.filter((x) => x.id !== requestId)
     await fetchPending({ silent: true })
     await refreshPendingRequestsCount?.()
@@ -300,9 +317,86 @@ async function rejectCallSignRequest(requestId: string) {
   }
 }
 
-function getMemberLabel(m: PendingMembership): string {
-  if (m.operator?.callSign) return m.operator.callSign
-  return m.operator?.fullName || m.operator?.user?.fullName || m.id.slice(0, 8)
+function memberName(m: PendingMembership): string {
+  return m.operator?.user?.fullName || m.operator?.fullName || m.operator?.callSign || m.id.slice(0, 8)
+}
+
+/** "Call sign · date" under the name; the call sign is left out when it already is the title. */
+function rowSubtitle(name: string, callSign: string | undefined, createdAt: string): string {
+  return [callSign === name ? '' : callSign, date(createdAt)].filter(Boolean).join(' · ')
+}
+
+function openDetails(kind: 'membership' | 'callSign' | 'password', id: string) {
+  selected.value = { kind, id }
+  showDetailSheet.value = true
+}
+
+function closeDetails(id: string) {
+  if (selected.value?.id === id) showDetailSheet.value = false
+}
+
+const selectedMembership = computed(() => {
+  if (selected.value?.kind !== 'membership') return undefined
+  for (const branch of membershipRequests.value) {
+    const membership = branch.pendingMemberships.find((m) => m.id === selected.value?.id)
+    if (membership) return { ...membership, branchId: branch.branchId, branchName: branch.branchName }
+  }
+  return undefined
+})
+const selectedCallSign = computed(() =>
+  selected.value?.kind === 'callSign' ? callSignRequests.value.find((r) => r.id === selected.value?.id) : undefined
+)
+const selectedPassword = computed(() =>
+  selected.value?.kind === 'password' ? passwordResetRequests.value.find((r) => r.id === selected.value?.id) : undefined
+)
+
+/** Title, subtitle and labelled values of the request in the details sheet. */
+const details = computed(() => {
+  const m = selectedMembership.value
+  if (m) {
+    return {
+      title: memberName(m),
+      description: t('list.req.membership'),
+      items: [
+        { label: t('list.req.callSign'), value: m.operator?.callSign },
+        { label: t('list.req.branch'), value: m.branchName },
+        { label: t('list.req.date'), value: date(m.createdAt) },
+      ],
+    }
+  }
+  const c = selectedCallSign.value
+  if (c) {
+    return {
+      title: c.user.fullName || c.currentCallSign,
+      description: getCallSignTypeLabel(c.type),
+      items: [
+        { label: t('list.req.callSign'), value: getCallSignRequestedLabel(c) },
+        { label: t('list.req.date'), value: date(c.createdAt) },
+        { label: t('list.req.note'), value: callSignNotes(c) },
+      ],
+    }
+  }
+  const p = selectedPassword.value
+  if (p) {
+    return {
+      title: p.operator?.fullName || p.callSign,
+      description: t('list.req.passwordReset'),
+      items: [
+        { label: t('list.req.callSign'), value: p.callSign },
+        { label: t('list.req.date'), value: date(p.createdAt) },
+      ],
+    }
+  }
+  return undefined
+})
+
+function callSignNotes(r: AdminCallSignRequest): string {
+  return [
+    getCallSignDatesLabel(r),
+    r.recordCount ? t('admin.callSignRecordCount', { recordCount: r.recordCount }) : '',
+    r.incomingDmrId ? t('admin.callSignIncomingDmrId', { incomingDmrId: r.incomingDmrId }) : '',
+    isCallSignConflict(r) ? t('admin.callSignConflict') : '',
+  ].filter(Boolean).join(' · ')
 }
 
 const branchesWithMembershipRequests = computed(() =>
@@ -319,10 +413,6 @@ const hasAnyRequests = computed(() => totalPendingCount.value > 0)
 const membershipCount = computed(() =>
   branchesWithMembershipRequests.value.reduce((s, b) => s + b.pendingMemberships.length, 0)
 )
-
-function hasSelectedRole(membershipId: string): boolean {
-  return !!approveRole.value[membershipId]
-}
 
 onMounted(fetchPending)
 </script>
@@ -369,30 +459,16 @@ onMounted(fetchPending)
             v-for="branch in branchesWithMembershipRequests"
             :key="branch.branchId"
           >
-            <ListRow v-for="m in branch.pendingMemberships" :key="m.id"
-              :title="getMemberLabel(m)"
-              :subtitle="`${m.operator?.user?.fullName || m.operator?.fullName || ''} · ${date(m.createdAt)} · ${branch.branchName}`"
+            <ListRow
+              v-for="m in branch.pendingMemberships"
+              :key="m.id"
+              :title="memberName(m)"
+              :subtitle="rowSubtitle(memberName(m), m.operator?.callSign, m.createdAt)"
+              :fields="[{ label: t('list.req.branch'), value: branch.branchName, width: 'lg' }]"
               :status="[{ label: t('list.value.pending'), tone: 'warning' }]"
-            >
-              <template #actions>
-                <div class="relative z-10 flex flex-wrap items-center gap-2">
-                  <Select :model-value="approveRole[m.id] ?? ''" @update:model-value="(v) => (approveRole[m.id] = v ? String(v) : '')">
-                    <SelectTrigger class="h-8 w-32"><SelectValue :placeholder="t('admin.selectRole')" /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="volunteer">{{ t('roles.volunteer') }}</SelectItem><SelectItem value="member">{{ t('roles.member') }}</SelectItem>
-                      <SelectItem value="admin">{{ t('roles.admin') }}</SelectItem><SelectItem value="president">{{ t('roles.president') }}</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <ApproveRejectActions
-                    :processing="processingOf(processingMembership, m.id)"
-                    :approve-disabled="!hasSelectedRole(m.id)"
-                    @approve="approveMembership(branch.branchId, m.id)"
-                    @reject="openRejectSheet({ kind: 'membership', branchId: branch.branchId, membershipId: m.id })"
-                  />
-                </div>
-              </template>
-            </ListRow>
-
+              clickable
+              @select="openDetails('membership', m.id)"
+            />
           </div>
         </div>
         <EmptyState v-else compact :message="t('admin.noMembershipRequests')" />
@@ -412,23 +488,14 @@ onMounted(fetchPending)
           <ListRow
             v-for="req in callSignRequests"
             :key="req.id"
-            :title="getCallSignRequestedLabel(req)"
-            :subtitle="`${req.user.fullName} · ${date(req.createdAt)}`"
-            :fields="[{ label: t('list.p7.type'), value: getCallSignTypeLabel(req.type), priority: 1 }]"
+            :title="req.user.fullName || req.currentCallSign"
+            :subtitle="rowSubtitle(req.user.fullName || req.currentCallSign, getCallSignRequestedLabel(req), req.createdAt)"
+            :fields="[{ label: t('list.p7.type'), value: getCallSignTypeLabel(req.type), width: 'lg' }]"
             :status="[{ label: t('list.value.pending'), tone: 'warning' }]"
-            :description="[getCallSignDatesLabel(req), req.recordCount ? t('admin.callSignRecordCount', { recordCount: req.recordCount }) : '', req.incomingDmrId ? t('admin.callSignIncomingDmrId', { incomingDmrId: req.incomingDmrId }) : '', isCallSignConflict(req) ? t('admin.callSignConflict') : ''].filter(Boolean).join(' · ')"
-          >
-            <template #actions>
-              <div class="relative z-10 flex flex-wrap gap-2">
-              <ApproveRejectActions
-                :processing="processingOf(processingCallSign, req.id)"
-                :approve-disabled="isCallSignConflict(req)"
-                @approve="approveCallSignRequest(req)"
-                @reject="openRejectSheet({ kind: 'callSign', requestId: req.id })"
-              />
-              </div>
-            </template>
-          </ListRow>
+            :description="isCallSignConflict(req) ? t('admin.callSignConflict') : undefined"
+            clickable
+            @select="openDetails('callSign', req.id)"
+          />
         </div>
         <EmptyState v-else compact :message="t('admin.noCallSignRequests')" />
       </section>
@@ -447,24 +514,77 @@ onMounted(fetchPending)
           <ListRow
             v-for="req in passwordResetRequests"
             :key="req.id"
-            :title="req.callSign"
-            :subtitle="`${req.operator?.fullName || ''} · ${date(req.createdAt)}`"
+            :title="req.operator?.fullName || req.callSign"
+            :subtitle="rowSubtitle(req.operator?.fullName || req.callSign, req.callSign, req.createdAt)"
+            :fields="[{ label: t('list.p7.type'), value: t('list.req.passwordReset'), width: 'lg' }]"
             :status="[{ label: t('list.value.pending'), tone: 'warning' }]"
-          >
-            <template #actions>
-              <div class="relative z-10 flex flex-wrap gap-2">
-              <ApproveRejectActions
-                :processing="processingOf(processingPasswordReset, req.id)"
-                @approve="openApprovePwSheet(req.id)"
-                @reject="rejectPasswordReset(req.id)"
-              />
-              </div>
-            </template>
-          </ListRow>
+            clickable
+            @select="openDetails('password', req.id)"
+          />
         </div>
         <EmptyState v-else compact :message="t('admin.noPasswordResetRequests')" />
       </section>
     </div>
+
+    <!-- Details and actions of one request -->
+    <DetailSheet
+      v-model:open="showDetailSheet"
+      size="sm"
+      :title="details?.title ?? ''"
+      :description="details?.description"
+      body-class="space-y-4"
+    >
+      <dl class="space-y-3">
+        <template v-for="item in details?.items" :key="item.label">
+          <div v-if="item.value">
+            <dt class="text-xs text-muted-foreground">{{ item.label }}</dt>
+            <dd class="text-sm break-words">{{ item.value }}</dd>
+          </div>
+        </template>
+      </dl>
+      <FormField
+        v-if="selectedMembership"
+        v-slot="{ field }"
+        :label="t('list.field.role')"
+        :hint="approveRole[selectedMembership.id] ? undefined : t('admin.selectRoleToApprove')"
+      >
+        <Select
+          :model-value="approveRole[selectedMembership.id] ?? ''"
+          @update:model-value="(v) => (approveRole[selectedMembership!.id] = v ? String(v) : '')"
+        >
+          <SelectTrigger v-bind="field" class="w-full">
+            <SelectValue :placeholder="t('admin.selectRole')" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem v-for="role in ['volunteer', 'member', 'admin', 'president']" :key="role" :value="role">
+              {{ t(`roles.${role}`) }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FormField>
+      <template #footer>
+        <ApproveRejectActions
+          v-if="selectedMembership"
+          :processing="processingOf(processingMembership, selectedMembership.id)"
+          :approve-disabled="!approveRole[selectedMembership.id]"
+          @approve="approveMembership(selectedMembership.branchId, selectedMembership.id)"
+          @reject="openRejectSheet({ kind: 'membership', branchId: selectedMembership.branchId, membershipId: selectedMembership.id })"
+        />
+        <ApproveRejectActions
+          v-else-if="selectedCallSign"
+          :processing="processingOf(processingCallSign, selectedCallSign.id)"
+          :approve-disabled="isCallSignConflict(selectedCallSign)"
+          @approve="approveCallSignRequest(selectedCallSign)"
+          @reject="openRejectSheet({ kind: 'callSign', requestId: selectedCallSign.id })"
+        />
+        <ApproveRejectActions
+          v-else-if="selectedPassword"
+          :processing="processingOf(processingPasswordReset, selectedPassword.id)"
+          @approve="openApprovePwSheet(selectedPassword.id)"
+          @reject="rejectPasswordReset(selectedPassword.id)"
+        />
+      </template>
+    </DetailSheet>
 
     <!-- Membership and call sign reject: optional reason -->
     <FormSheet

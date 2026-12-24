@@ -2120,6 +2120,14 @@
     "hintClose": "kapat"
   },
   "list": {
+    "req": {
+      "membership": "Şube üyeliği",
+      "passwordReset": "Parola sıfırlama",
+      "callSign": "Çağrı işareti",
+      "branch": "Şube",
+      "date": "Talep tarihi",
+      "note": "Ayrıntı"
+    },
     "filters": "Filtreler",
     "openFilters": "Filtreleri aç",
     "clear": "Temizle",
