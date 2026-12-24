@@ -751,6 +751,7 @@ onMounted(loadPage)
               :fields="[{ label: t('list.p7.place'), value: [operator.city, operator.district].filter(Boolean).join(' / ') || '—', priority: 2 }]"
               clickable
               :media="{ src: certificatePreviews[cert.attendeeId]?.imagePath || '', alt: cert.netName, side: 'left' }"
+              :menu="[{ key: 'view-net', label: t('profile.viewNet'), icon: Radio, onSelect: () => goToNet(cert.netId) }]"
               @select="certificatePreviewDialogCert = cert"
             >
               <template #media>
@@ -767,9 +768,6 @@ onMounted(loadPage)
                 </div>
               </template>
               <template #actions>
-                <IconButton :label="t('profile.viewNet')" @click="goToNet(cert.netId)">
-                  <Radio class="size-4" />
-                </IconButton>
                 <IconButton :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = cert">
                   <Maximize2 class="size-4" />
                 </IconButton>
