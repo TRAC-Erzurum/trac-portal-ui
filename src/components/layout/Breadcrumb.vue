@@ -3,11 +3,9 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { ChevronRight } from 'lucide-vue-next'
+import { useNavItems } from '@/composables/useNavItems'
 
-/**
- * Detail-page breadcrumb, built from route meta: parent route, then the current page.
- * Shown only on routes that set `meta.parent` (D37).
- */
+/** Top-bar breadcrumb: navigation group, parent route (`meta.parent`), then the current page. */
 const props = defineProps<{
   currentLabel?: string
 }>()
@@ -15,6 +13,7 @@ const props = defineProps<{
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
+const { sectionFor } = useNavItems()
 
 const parent = computed(() => {
   const name = route.meta.parent
@@ -30,6 +29,12 @@ const parent = computed(() => {
   }
 })
 
+/** The route's own section; a detail route outside every section takes its parent's. */
+const groupLabel = computed(() => {
+  const section = sectionFor(route.path) ?? (parent.value ? sectionFor(parent.value.to) : undefined)
+  return section ? t(`nav.groups.${section.group}`) : ''
+})
+
 const currentLabel = computed(() => {
   if (props.currentLabel) return props.currentLabel
   return route.meta.titleKey ? t(route.meta.titleKey) : ''
@@ -37,11 +42,17 @@ const currentLabel = computed(() => {
 </script>
 
 <template>
-  <nav v-if="parent" :aria-label="t('nav.breadcrumb')" class="flex items-center gap-1 text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4">
-    <router-link :to="parent.to" class="hover:text-foreground transition-colors">
-      {{ parent.label }}
-    </router-link>
-    <ChevronRight v-if="currentLabel" class="size-3.5 shrink-0" aria-hidden="true" />
-    <span v-if="currentLabel" class="text-foreground truncate max-w-50 sm:max-w-none" aria-current="page">{{ currentLabel }}</span>
+  <nav :aria-label="t('nav.breadcrumb')" class="flex min-w-0 items-center gap-1 text-sm text-muted-foreground">
+    <template v-if="groupLabel">
+      <span class="shrink-0 whitespace-nowrap">{{ groupLabel }}</span>
+      <ChevronRight class="size-4 shrink-0" aria-hidden="true" />
+    </template>
+    <template v-if="parent">
+      <router-link :to="parent.to" class="shrink-0 whitespace-nowrap hover:text-foreground transition-colors">
+        {{ parent.label }}
+      </router-link>
+      <ChevronRight class="size-4 shrink-0" aria-hidden="true" />
+    </template>
+    <span class="min-w-0 truncate text-foreground" aria-current="page">{{ currentLabel }}</span>
   </nav>
 </template>

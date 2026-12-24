@@ -787,10 +787,13 @@
     "sections": "Sections",
     "p5": {
       "searchTitle": "Command palette",
-      "close": "Close",
-      "theme": "Theme",
-      "language": "Language"
-    }
+      "close": "Close"
+    },
+    "p4": {
+      "pin": "Pin {name}"
+    },
+    "theme": "Theme",
+    "language": "Language"
   },
   "logbook": {
     "importFile": "ADIF file",

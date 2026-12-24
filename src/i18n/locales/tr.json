@@ -787,10 +787,13 @@
     "sections": "Bölümler",
     "p5": {
       "searchTitle": "Komut paleti",
-      "close": "Kapat",
-      "theme": "Tema",
-      "language": "Dil"
-    }
+      "close": "Kapat"
+    },
+    "p4": {
+      "pin": "{name}: sabitle"
+    },
+    "theme": "Tema",
+    "language": "Dil"
   },
   "logbook": {
     "importFile": "ADIF dosyası",
