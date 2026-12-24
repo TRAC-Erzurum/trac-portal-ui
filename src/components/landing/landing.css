@@ -349,6 +349,8 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
 
 /* == nets/qsl == */
 
+.lp-root .lp-chip.lp-plan { display: inline-flex; align-items: center; cursor: default; }
+.lp-root .lp-chip.lp-plan[aria-current='true'] { background: var(--lp-forest); border-color: var(--lp-forest); color: var(--lp-paper); }
 .lp-root .lp-fields { display: grid; grid-template-columns: 1.2fr 1fr 1.2fr 1fr .8fr; border: 1.5px solid var(--lp-forest); margin-top: 8px; }
 .lp-root .lp-fields div { border-right: 1px solid var(--lp-forest); text-align: center; min-width: 0; }
 .lp-root .lp-fields div:last-child { border: 0; }

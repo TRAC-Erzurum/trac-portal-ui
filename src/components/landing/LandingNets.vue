@@ -1,20 +1,20 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDocumentVisibility, useIntersectionObserver } from '@vueuse/core'
 import NetsQslCard from './NetsQslCard.vue'
 
 const { t } = useI18n()
 
 const CELL_MS = 220
 const STAMP_MS = 1250
+const PLAN_MS = 2500
 
-const checkedIn = ref(false)
 const stamped = ref(false)
 const values = ref(['', '', '', '', ''])
 const timers: number[] = []
 
 function checkIn() {
-  checkedIn.value = true
   const now = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
   const entry = [
@@ -35,10 +35,42 @@ function checkIn() {
 
 onBeforeUnmount(() => timers.forEach((timer) => window.clearTimeout(timer)))
 
+/* The card fills itself the first time it is seen. */
+const card = useTemplateRef<InstanceType<typeof NetsQslCard>>('card')
+const cardObserver = useIntersectionObserver(
+  () => card.value?.$el as HTMLElement | undefined,
+  (entries) => {
+    if ((entries.at(-1)?.intersectionRatio ?? 0) < 0.4) return
+    cardObserver.stop()
+    checkIn()
+  },
+  { threshold: 0.4 },
+)
+
 const PLANS = ['daily', 'weekly', 'monthly'] as const
 type Plan = (typeof PLANS)[number]
 
 const plan = ref<Plan>('weekly')
+
+/* The plan view cycles by itself while it is on screen. */
+const planTool = useTemplateRef<HTMLElement>('planTool')
+const planInView = ref(false)
+const visibility = useDocumentVisibility()
+const still = ref(true)
+onMounted(() => (still.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches))
+
+useIntersectionObserver(planTool, (entries) => (planInView.value = entries.at(-1)?.isIntersecting ?? false))
+
+watch(
+  () => planInView.value && visibility.value === 'visible' && !still.value,
+  (running, _, onCleanup) => {
+    if (!running) return
+    const interval = window.setInterval(() => {
+      plan.value = PLANS[(PLANS.indexOf(plan.value) + 1) % PLANS.length]!
+    }, PLAN_MS)
+    onCleanup(() => window.clearInterval(interval))
+  },
+)
 
 /** The calendar is four weeks of seven days. */
 function isNetDay(day: number) {
@@ -57,31 +89,23 @@ const PARTICIPANTS = ['59', '57', '59']
           <h2>{{ t('landing.nets.title') }}</h2>
           <p>{{ t('landing.nets.text1') }}</p>
           <p style="margin-top: 12px">{{ t('landing.nets.text2') }}</p>
-          <div class="lp-cta">
-            <button type="button" class="lp-btn" :disabled="checkedIn" @click="checkIn">
-              <span class="lp-lamp lp-on"></span>
-              <span>{{ t(checkedIn ? 'landing.nets.checkedIn' : 'landing.nets.checkIn') }}</span>
-            </button>
-          </div>
         </div>
-        <NetsQslCard :values="values" :stamped="stamped" />
+        <NetsQslCard ref="card" :values="values" :stamped="stamped" />
       </div>
 
       <div class="lp-tools">
-        <div class="lp-tool">
+        <div ref="planTool" class="lp-tool">
           <h3>{{ t('landing.plans.title') }}</h3>
           <p>{{ t('landing.plans.text') }}</p>
           <div class="lp-chips">
-            <button
+            <span
               v-for="option in PLANS"
               :key="option"
-              type="button"
-              class="lp-chip"
-              :aria-pressed="plan === option"
-              @click="plan = option"
+              class="lp-chip lp-plan"
+              :aria-current="plan === option ? 'true' : undefined"
             >
               {{ t(`landing.plans.${option}`) }}
-            </button>
+            </span>
           </div>
           <div class="lp-cal" role="img" :aria-label="t('landing.plans.calendar')">
             <i v-for="day in 28" :key="day" :class="{ 'lp-on': isNetDay(day - 1) }"></i>
