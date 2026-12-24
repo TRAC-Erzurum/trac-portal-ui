@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { IconButton } from '@/components/shared'
-import { computed, onMounted, provide, ref, useSlots, useTemplateRef } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, useSlots, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useIntersectionObserver, useLocalStorage, useMediaQuery } from '@vueuse/core'
@@ -106,9 +106,11 @@ const goToRequests = () => {
 }
 
 onMounted(fetchPendingRequestsCount)
-router.afterEach(() => {
-  if (authStore.canManageRequestQueues) fetchPendingRequestsCount()
+// Query-only navigations (filters, tabs) cannot change the count.
+const removeAfterEach = router.afterEach((to, from) => {
+  if (to.path !== from.path) fetchPendingRequestsCount()
 })
+onUnmounted(removeAfterEach)
 provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
 </script>
 
