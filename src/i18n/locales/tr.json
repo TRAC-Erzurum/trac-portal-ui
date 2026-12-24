@@ -2092,6 +2092,9 @@
     "apply": "Uygula",
     "searchIn": "{label} ara...",
     "loadError": "Liste yüklenemedi",
+    "p5": {
+      "problematic": "Sorunlu"
+    },
     "date": {
       "today": "Bugün",
       "last7Days": "Son 7 gün",
