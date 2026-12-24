@@ -79,8 +79,7 @@ const themeStore = useThemeStore()
 const confirm = useConfirm()
 const tokenColor = useTokenColor()
 
-// The key and edge tokens are not part of `ColorToken`; the resolver reads any custom property.
-const TOKENS = [
+const TOKENS: ColorToken[] = [
   'background', 'foreground', 'card', 'popover', 'primary', 'primary-foreground', 'secondary',
   'muted', 'muted-foreground', 'accent', 'border', 'input', 'ring',
   'destructive', 'destructive-strong', 'success', 'success-strong', 'warning', 'warning-strong',
@@ -89,7 +88,7 @@ const TOKENS = [
   'destructive-solid', 'destructive-foreground',
   'key-edge', 'outline-edge', 'outline-shadow', 'secondary-edge', 'destructive-edge',
 ]
-const swatches = computed(() => TOKENS.map((name) => ({ name, value: tokenColor(name as ColorToken) })))
+const swatches = computed(() => TOKENS.map((name) => ({ name, value: tokenColor(name) })))
 
 const FONT_ROLES = [
   { name: 'font-sans', family: 'IBM Plex Sans', usage: 'gövde, girdi, tablo, rozet', class: 'font-sans' },
@@ -101,7 +100,6 @@ const SHADOWS = [
   { name: 'shadow-card', class: 'border bg-card shadow-card' },
   { name: 'shadow-key', class: 'border border-key-edge bg-primary text-primary-foreground shadow-key' },
   { name: 'shadow-key-outline', class: 'border border-outline-edge bg-card shadow-key-outline' },
-  { name: 'shadow-key-secondary', class: 'border border-secondary-edge bg-secondary shadow-key-secondary' },
   {
     name: 'shadow-key-destructive',
     class: 'border border-destructive-edge bg-destructive-solid text-destructive-foreground shadow-key-destructive',
@@ -157,9 +155,9 @@ const FLAT_VARIANTS: string[] = ['ghost', 'link', 'floating', 'overlay']
 const stateClass = (variant: string, stateClasses: string) =>
   stateClasses === PRESSED_CLASS && FLAT_VARIANTS.includes(variant) ? '' : stateClasses
 
-const TEXT_BUTTON_VARIANTS = [
-  'default', 'outline', 'secondary', 'destructive', 'destructive-solid', 'link',
-] as ButtonVariant[]
+const TEXT_BUTTON_VARIANTS: ButtonVariant[] = [
+  'default', 'outline', 'destructive', 'destructive-solid', 'link',
+]
 const ICON_BUTTON_VARIANTS = ['ghost', 'floating', 'overlay'] as const
 
 const cardOptions = ['Seçenek A', 'Seçenek B', 'Seçenek C'] as const
@@ -972,7 +970,7 @@ const DEMO_WIDTHS = [
         </div>
       </div>
       <div class="space-y-2">
-        <SectionHeader size="sm" title="Gölge: yalnızca yüzen katmanlar, shadow-md" class="mb-0" />
+        <SectionHeader size="sm" title="Gölge: yüzen katmanlar shadow-md, kartlar shadow-card" class="mb-0" />
         <div class="flex flex-wrap gap-4">
           <div class="rounded-lg border bg-popover p-4 text-sm shadow-md">Yüzen katman (shadow-md)</div>
           <div class="rounded-lg border bg-background p-4 text-sm">Kutu (gölge yok)</div>

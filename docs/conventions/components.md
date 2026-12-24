@@ -94,7 +94,6 @@ Variants (`@/components/ui/button`):
 |---|---|---|
 | `default` | solid primary, raised edge | the one primary action of a screen (list below) |
 | `outline` | card fill, dark border, raised edge | every other action with text: secondary, edit, header and card actions, `EmptyState` actions |
-| `secondary` | secondary fill, raised edge | only where a design decision asks for it |
 | `ghost` | flat, no border | icon-only buttons, through `IconButton` |
 | `destructive` | red outline | delete and other destructive actions on pages, cards and menus |
 | `destructive-solid` | solid red, raised edge | the confirm button of a destructive `ConfirmDialog` |
@@ -107,7 +106,6 @@ Sizes: `sm`, `default`, `lg`, and `icon-xs` (`size-6`), `icon-sm`, `icon`, `icon
 Look ("measured tactile"):
 - `default`: `bg-primary text-primary-foreground`, 1px `key-edge` border, `shadow-key` and a 1px white highlight inside the top edge (`inset 0 1px 0`, white at 14%).
 - `outline`: `bg-card`, 1px `outline-edge` border, `shadow-key-outline`.
-- `secondary`: `bg-secondary`, 1px `secondary-edge` border, `shadow-key-secondary`.
 - `destructive-solid`: `bg-destructive-solid text-destructive-foreground`, 1px `destructive-edge` border, `shadow-key-destructive`, same top highlight as `default`.
 - `ghost` and `link` are flat: no border, no shadow. A text-only destructive action ("Reddet") is a ghost button with `text-destructive-strong`.
 - Pressed (`:active`): moves down 2px and loses the edge shadow. Disabled: no shadow, reduced opacity. Focus: 2px `ring` outline with 2px offset.

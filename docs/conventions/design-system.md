@@ -108,7 +108,7 @@ Classes that disable the rule, each with an inline `eslint-disable` comment and 
 Literal colors that are allowed. They are CSS or hex values, so the rule does not report them:
 - The landing page's own fixed palette: `src/components/landing/landing.css`. It ignores the light/dark theme, and its `--lp-*` variables are used only under `.lp-root`.
 - Report and certificate output (`src/lib/reportExportStyles.ts`, `ExportReportTemplate.vue`, the export code in `NetDetailPage.vue` and `ShareReportPage.vue`, certificate templates, editor frames and previews): the exported file must look the same in every theme.
-- Map internals: layer and measurement colors in `MapPage.vue`, marker colors in `DisasterObservationsMap.vue`, and the choropleth in `DashboardGeographyMap.vue`. They must stay distinct from each other and readable on map tiles.
+- Map overlay panel shadows in the `<style>` blocks of `DisasterObservationsMap.vue` and `DashboardGeographyMap.vue` (`rgb(0 0 0 / 0.1)`). Map layer, marker and choropleth colors come from tokens (`useTokenColor`).
 - Inventory status colors: chosen by the user and stored in the API; `#6b7280` is the default.
 - The shadow utilities in `src/style.css` (see Shape and depth): the only literal colors there outside the token blocks.
 - `black` and `white` on photo and dialog overlays (`bg-black/80`, `text-white`): the backdrop is dark in both themes.
@@ -143,7 +143,7 @@ The rule sees `class` attributes and bindings (strings, arrays, objects, templat
 Corner radius (the base token is `--radius`, 0.375rem):
 - Cards, panels, popovers, menus, thumbnails, drop zones: `rounded-lg`.
 - Buttons, inputs, selects, textareas, menu items, alert banners: `rounded-md`.
-- Badges, filter chips, segmented choices, checkboxes: `rounded-sm`.
+- Badges, filter chips, segmented choices, checkboxes: `rounded-sm`. Filter chips and checkboxes have a 1px border.
 - Avatars, `MobileFab`, indicator dots: `rounded-full`.
 - `rounded-xl` and `rounded-2xl` are used only as `rounded-t-xl` on the top corners of a bottom sheet, apart from the shell surfaces: the bottom capsule and dock action are `rounded-full`, the Menü card is `rounded-3xl`, its rows are `rounded-2xl`, the command palette is `rounded-xl`. Plain `rounded` is not used.
 
@@ -154,7 +154,7 @@ Shadow:
 | `shadow-card` | `--card-shadow`: `0 1px 0 #e2d9bd, 0 10px 20px -14px #1d201c66` (light), `0 1px 0 #00000055, 0 12px 22px -14px #000000cc` (dark) | cards, popovers, menus |
 | `shadow-key` | `0 2px 0 var(--key-edge)` | `default` button |
 | `shadow-key-outline` | `0 2px 0 var(--outline-shadow)` | `outline` button |
-| `shadow-key-secondary` | `0 2px 0 var(--secondary-edge)` | `secondary` button |
+| `shadow-key-secondary` | `0 2px 0 var(--secondary-edge)` | unused: there is no `secondary` button variant |
 | `shadow-key-destructive` | `0 2px 0 var(--destructive-edge)` | `destructive-solid` button |
 
 - Buttons carry only their edge shadow (see `components.md`, Buttons).
