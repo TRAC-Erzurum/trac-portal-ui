@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import MapSourceInfo from './MapSourceInfo.vue'
 import { loadProvinces, MAP_HEIGHT, MAP_WIDTH, project, stationViewBox, type Province } from './turkeyMap'
 import type { LandingChannelView } from '@/composables/useLandingChannels'
 
@@ -86,5 +87,6 @@ onBeforeUnmount(() => observer?.disconnect())
       <svg class="lp-sym" aria-hidden="true"><use :href="`#lp-sym-${marker.station.kind}`" /></svg>
       <span v-if="marker.labelled" class="lp-st-label" aria-hidden="true">{{ marker.station.name }}</span>
     </button>
+    <MapSourceInfo />
   </div>
 </template>
