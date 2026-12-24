@@ -151,7 +151,3 @@ export interface ProfileStats {
   }
   goals?: ContestGoal[]
 }
-
-export interface InactiveMember {
-  operatorId: string
-}

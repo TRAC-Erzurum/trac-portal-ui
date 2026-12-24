@@ -2403,7 +2403,7 @@
   },
   "stats": {
     "tab": {
-      "card": "Operatör kartı",
+      "card": "Özet",
       "info": "Bilgiler",
       "community": "Topluluk",
       "standings": "Sıralama",
@@ -2527,7 +2527,7 @@
       "pendingOwn": "{n} QSO’n onay bekliyor",
       "pendingHint": "Karşı istasyon kaydedince sayılır."
     },
-    "myCard": "Operatör kartım",
+    "myCard": "Profilim",
     "profile": "Profil",
     "net": {
       "title": "Çevrim özeti",
@@ -2546,10 +2546,6 @@
       "duration": "Süre",
       "absent": "Bu çevrime katılmadın.",
       "average": "Kesik çizgi: ortalama {average}",
-      "openCard": "Operatör kartımı aç",
-      "mapCaption": "Katılımcılar ilçelerine göre.",
-      "outside": "{province} dışından {n} katılımcı.",
-      "mapMine": "Yeşil: senin ilçen.",
       "mapTitle": "Katılımcı haritası",
       "tileAttendees": "Katılımcı",
       "tileCities": "İl",
@@ -2601,12 +2597,6 @@
       "plans": "Çevrim planları",
       "topTitle": "{year} katılımı · ilk 5 ve sen",
       "netCount": "{n} çevrim",
-      "followTitle": "Takip",
-      "inactive": "{n} üye 6 aydır hiçbir çevrime katılmadı",
-      "adminsOnly": "Yalnız yöneticiler görür.",
-      "openMembers": "Üyeleri aç",
-      "inactiveTitle": "6 aydır katılmayan üyeler",
-      "never": "Hiç katılmadı",
       "empty": "Henüz tamamlanmış çevrim yok."
     }
   },
@@ -2638,7 +2628,7 @@
       "freqRepeater": "Frekans · {name} rölesi",
       "freqSimplex": "Frekans · Simpleks",
       "freq": "Frekans",
-      "offset": "Kayma",
+      "offset": "Shift",
       "tone": "Ton",
       "mode": "Mod",
       "station": "İstasyon",
@@ -2718,8 +2708,8 @@
       "addContact": "Kişi ekle"
     },
     "progress": {
-      "title": "İlerlemen",
-      "card": "Operatör kartı",
+      "title": "Katılım özeti",
+      "card": "Profil",
       "more": "Son 12 ayda {n} çevrime katıldın, önceki 12 aydan {d} fazla.",
       "less": "Son 12 ayda {n} çevrime katıldın, önceki 12 aydan {d} az.",
       "same": "Son 12 ayda {n} çevrime katıldın, önceki 12 ayla aynı.",
@@ -2759,8 +2749,6 @@
       "report": "Raporun",
       "chart": "Bu planın son {n} çevriminde katılımcı sayısı",
       "bar": "{n} katılımcı",
-      "inactive": "{n} üye 6 aydır hiçbir çevrime katılmadı.",
-      "viewMembers": "Üyeleri gör",
       "share": "Raporu paylaş"
     },
     "freq": {

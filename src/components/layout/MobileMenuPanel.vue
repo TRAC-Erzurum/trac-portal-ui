@@ -292,7 +292,7 @@ onBeforeUnmount(() => {
             <span v-else class="block truncate text-sm text-muted-foreground">{{ authStore.user?.email }}</span>
           </span>
           <span class="flex shrink-0 items-center text-sm text-primary">
-            {{ ownCardRoute ? t('stats.tab.card') : t('nav.account') }}
+            {{ ownCardRoute ? t('stats.profile') : t('nav.account') }}
             <ChevronRight class="size-4" aria-hidden="true" />
           </span>
         </a>

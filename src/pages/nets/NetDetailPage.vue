@@ -41,7 +41,6 @@ import ImportAttendeesSheet from '@/components/nets/ImportAttendeesSheet.vue'
 import { ActionMenu, type ActionMenuItem, ConfirmDialog, DetailPageSkeleton, EmptyState, PageTabs, SectionHeader } from '@/components/shared'
 import NetSummaryCard from '@/components/nets/NetSummaryCard.vue'
 import NetStatsTab from '@/components/nets/NetStatsTab.vue'
-import type { DistrictGroup } from '@/components/nets/NetSummaryMap.vue'
 import type { NetSummary } from '@/types/stats-pages'
 import { Separator } from '@/components/ui/separator'
 import html2canvas from 'html2canvas'
@@ -177,9 +176,6 @@ interface AttendeePoint {
   attendee: Attendee
   lat: number
   lng: number
-  /** city|district|country, and the geocoded point before the marker offset. */
-  key: string
-  base: { lat: number; lng: number }
 }
 const attendeePoints = ref<AttendeePoint[]>([])
 const mapLoading = ref(false)
@@ -268,8 +264,6 @@ async function buildAttendeePoints() {
       const col = idx % 4
       out.push({
         attendee: a,
-        key: k,
-        base: coords,
         lat: coords.lat + (row - 1.5) * offset,
         lng: coords.lng + (col - 1.5) * offset
       })
@@ -563,21 +557,6 @@ watch(
     if (key) void fetchSummary()
   },
 )
-
-const districtGroups = computed<DistrictGroup[]>(() => {
-  if (!showMapSection.value) return []
-  const mineId = myAttendee.value?.id
-  const groups = new Map<string, DistrictGroup>()
-  for (const point of attendeePoints.value) {
-    const { attendee, base, key } = point
-    const group = groups.get(key)
-      ?? { label: attendee.district?.trim() || attendee.city?.trim() || '', ...base, count: 0, mine: false }
-    group.count += 1
-    if (attendee.id === mineId) group.mine = true
-    groups.set(key, group)
-  }
-  return [...groups.values()]
-})
 
 const fetchNet = async () => {
   try {
@@ -1028,15 +1007,9 @@ const confirmDeleteNet = async () => {
         <NetSummaryCard
           :summary="summary"
           :failed="summaryFailed"
-          :my-operator-id="auth.user?.operator?.id ?? null"
           :show-certificate="showDownloadMyCertificate"
           :can-share="canManageNet"
           :is-sharing="isSharing || isExporting"
-          :map-groups="districtGroups"
-          :tile-url="tileLayerUrl"
-          :tile-attribution="tileLayerAttribution"
-          :branch-city="net.branch?.city"
-          :attendee-cities="attendeesWithCity.map((a) => a.city!)"
           @certificate="myAttendee && downloadCertificate(myAttendee)"
           @share="openShareFlow"
           @retry="fetchSummary"

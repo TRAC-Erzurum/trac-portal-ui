@@ -2403,7 +2403,7 @@
   },
   "stats": {
     "tab": {
-      "card": "Operator card",
+      "card": "Overview",
       "info": "Details",
       "community": "Community",
       "standings": "Standings",
@@ -2527,7 +2527,7 @@
       "pendingOwn": "{n} of your QSOs pending",
       "pendingHint": "Counts once the other station logs it."
     },
-    "myCard": "My operator card",
+    "myCard": "My profile",
     "profile": "Profile",
     "net": {
       "title": "Çevrim summary",
@@ -2546,10 +2546,6 @@
       "duration": "Duration",
       "absent": "You did not join this çevrim.",
       "average": "Dashed line: average {average}",
-      "openCard": "Open my operator card",
-      "mapCaption": "Participants by district.",
-      "outside": "{n} participants from outside {province}.",
-      "mapMine": "Green: your district.",
       "mapTitle": "Participant map",
       "tileAttendees": "Participants",
       "tileCities": "Provinces",
@@ -2601,12 +2597,6 @@
       "plans": "Çevrim plans",
       "topTitle": "{year} participation · top 5 and you",
       "netCount": "{n} çevrims",
-      "followTitle": "Follow-up",
-      "inactive": "{n} members have not joined any çevrim for 6 months",
-      "adminsOnly": "Visible to admins only.",
-      "openMembers": "Open members",
-      "inactiveTitle": "Members absent for 6 months",
-      "never": "Never joined",
       "empty": "No completed çevrim yet."
     }
   },
@@ -2718,8 +2708,8 @@
       "addContact": "Add contact"
     },
     "progress": {
-      "title": "Your progress",
-      "card": "Operator card",
+      "title": "Attendance summary",
+      "card": "Profile",
       "more": "You joined {n} nets in the last 12 months, {d} more than in the 12 before.",
       "less": "You joined {n} nets in the last 12 months, {d} fewer than in the 12 before.",
       "same": "You joined {n} nets in the last 12 months, the same as in the 12 before.",
@@ -2759,8 +2749,6 @@
       "report": "Your report",
       "chart": "Participants in the last {n} nets of this plan",
       "bar": "{n} participants",
-      "inactive": "{n} members have not joined a net for 6 months.",
-      "viewMembers": "View members",
       "share": "Share report"
     },
     "freq": {

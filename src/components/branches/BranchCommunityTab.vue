@@ -5,16 +5,16 @@ import { RouterLink } from 'vue-router'
 import { ChevronRight } from 'lucide-vue-next'
 import VChart from 'vue-echarts'
 import '@/lib/echarts'
-import { DetailSheet, EmptyState, SectionHeader } from '@/components/shared'
+import { EmptyState, SectionHeader } from '@/components/shared'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useFormat, useTokenColor } from '@/composables'
+import { useTokenColor } from '@/composables'
 import { api } from '@/lib/api'
 import { toIntlLocale } from '@/lib/formatters'
 import { istanbulDay } from '@/lib/istanbul-day'
 import { useAuthStore } from '@/stores/auth'
-import type { CommunityStats, InactiveMember } from '@/types/stats-pages'
+import type { CommunityStats } from '@/types/stats-pages'
 
 const DashboardGeographyMap = defineAsyncComponent(
   () => import('@/components/dashboard/widgets/DashboardGeographyMap.vue'),
@@ -23,12 +23,9 @@ const DashboardGeographyMap = defineAsyncComponent(
 const props = defineProps<{
   branchId: string
   canCreateNet: boolean
-  /** Branch leaders also see who has not joined for 6 months. */
-  canManage: boolean
 }>()
 
 const { t, locale } = useI18n()
-const { date } = useFormat()
 const tokenColor = useTokenColor()
 const auth = useAuthStore()
 
@@ -44,7 +41,7 @@ async function load() {
   try {
     const [data, nets] = await Promise.all([
       api.get<CommunityStats>(`/branches/${props.branchId}/community-stats`),
-      api.get<{ data: { id: string }[] }>(`/branches/${props.branchId}/nets?status=completed&sort=newest&pageNumber=1&pageSize=1`),
+      api.get<{ data: { id: string }[] }>(`/branches/${props.branchId}/nets?status=completed&sort=newest&limit=1&offset=0`),
     ])
     stats.value = data
     lastNetId.value = nets.data[0]?.id ?? null
@@ -55,23 +52,8 @@ async function load() {
   }
 }
 
-const inactive = ref<InactiveMember[]>([])
-const inactiveFailed = ref(false)
-const showInactive = ref(false)
-
-async function loadInactive() {
-  if (!props.canManage) return
-  inactiveFailed.value = false
-  try {
-    inactive.value = await api.get<InactiveMember[]>(`/branches/${props.branchId}/inactive-members`)
-  } catch {
-    inactiveFailed.value = true
-  }
-}
-
 onMounted(() => {
   void load()
-  void loadInactive()
 })
 
 const myOperatorId = computed(() => auth.user?.operator?.id ?? null)
@@ -292,37 +274,4 @@ const topRows = computed(() => {
       </Card>
     </div>
   </div>
-
-  <template v-if="props.canManage">
-    <EmptyState v-if="inactiveFailed" compact variant="error" @retry="loadInactive" />
-    <Card v-else-if="inactive.length" as="section" class="mt-4 items-start">
-      <SectionHeader as="h2" :title="t('stats.branch.followTitle')" class="mb-0" />
-      <p class="text-sm font-medium">{{ t('stats.branch.inactive', { n: inactive.length }) }}</p>
-      <p class="text-xs text-muted-foreground">{{ t('stats.branch.adminsOnly') }}</p>
-      <Button variant="outline" size="sm" @click="showInactive = true">
-        {{ t('stats.branch.openMembers') }}
-        <ChevronRight class="size-4" />
-      </Button>
-    </Card>
-
-    <DetailSheet :open="showInactive" :title="t('stats.branch.inactiveTitle')" @update:open="showInactive = $event">
-      <ul class="divide-y">
-        <li v-for="member in inactive" :key="member.operatorId" class="flex items-center justify-between gap-3 py-2">
-          <div class="min-w-0">
-            <p class="truncate text-sm font-medium">{{ member.callSign }}</p>
-            <p v-if="member.fullName" class="truncate text-xs text-muted-foreground">{{ member.fullName }}</p>
-            <p class="text-xs text-muted-foreground">
-              {{ member.lastParticipation ? date(member.lastParticipation) : t('stats.branch.never') }}
-            </p>
-          </div>
-          <Button as-child variant="outline" size="sm">
-            <RouterLink :to="`/operators/${member.operatorId}`">
-              {{ t('stats.profile') }}
-              <ChevronRight class="size-4" />
-            </RouterLink>
-          </Button>
-        </li>
-      </ul>
-    </DetailSheet>
-  </template>
 </template>
