@@ -1361,6 +1361,12 @@
     }
   },
   "netDetail": {
+    "summary": {
+      "attendees": "Attendees",
+      "duration": "Duration",
+      "countries": "Countries",
+      "cities": "Cities"
+    },
     "shareReport": "Share report",
     "attendeeAdded": "Attendee added",
     "cancelledAt": "Cancelled: {date}",
@@ -2313,5 +2319,29 @@
       "observationEntity": "observations",
       "attendeeEntity": "attendees"
     }
+  },
+  "tabs": {
+    "more": "More",
+    "overview": "Overview",
+    "nets": "Nets",
+    "plan": "Schedule",
+    "members": "Members",
+    "channels": "Channels",
+    "inventory": "Inventory",
+    "certificates": "Certificates",
+    "branches": "Branches",
+    "active": "Active",
+    "archived": "Archive",
+    "personal": "Personal",
+    "callSign": "Call sign",
+    "emergency": "Emergency",
+    "expertise": "Expertise",
+    "attendees": "Attendees",
+    "map": "Map",
+    "stats": "Statistics",
+    "membership": "Membership",
+    "passwordReset": "Password reset",
+    "branchInventory": "Branch inventory",
+    "memberInventory": "Member inventory"
   }
 }

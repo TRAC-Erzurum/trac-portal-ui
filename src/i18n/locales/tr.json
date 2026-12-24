@@ -1361,6 +1361,12 @@
     }
   },
   "netDetail": {
+    "summary": {
+      "attendees": "Katılımcı",
+      "duration": "Süre",
+      "countries": "Ülke",
+      "cities": "Şehir"
+    },
     "shareReport": "Paylaşım raporu",
     "attendeeAdded": "Katılımcı eklendi",
     "cancelledAt": "İptal edildi: {date}",
@@ -2313,5 +2319,29 @@
       "observationEntity": "gözlem",
       "attendeeEntity": "katılımcı"
     }
+  },
+  "tabs": {
+    "more": "Daha fazla",
+    "overview": "Genel",
+    "nets": "Çevrimler",
+    "plan": "Plan",
+    "members": "Üyeler",
+    "channels": "Kanallar",
+    "inventory": "Envanter",
+    "certificates": "Sertifikalar",
+    "branches": "Şubeler",
+    "active": "Aktif",
+    "archived": "Arşiv",
+    "personal": "Kişisel",
+    "callSign": "Çağrı işareti",
+    "emergency": "Acil durum",
+    "expertise": "Uzmanlık",
+    "attendees": "Katılımcılar",
+    "map": "Harita",
+    "stats": "İstatistik",
+    "membership": "Üyelik",
+    "passwordReset": "Parola sıfırlama",
+    "branchInventory": "Şube envanteri",
+    "memberInventory": "Üye envanteri"
   }
 }
