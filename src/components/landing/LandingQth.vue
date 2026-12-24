@@ -12,6 +12,7 @@ import {
   unproject,
   type Province,
 } from './turkeyMap'
+import MapSourceInfo from './MapSourceInfo.vue'
 
 const { t } = useI18n()
 
@@ -107,85 +108,88 @@ onMounted(async () => {
           <span class="lp-mono" aria-live="polite">{{ error ? t(`landing.qth.${error}`) : '' }}</span>
         </form>
 
-        <svg
-          ref="svg"
-          class="lp-tr"
-          :viewBox="`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`"
-          role="img"
-          :aria-label="t('landing.qth.mapName')"
-          @click="pick"
-        >
-          <path
-            v-for="province in provinces"
-            :key="province.name"
-            class="lp-il"
-            :d="province.d"
-            :data-name="province.name"
-          />
-
-          <g
-            pointer-events="none"
-            style="stroke: var(--lp-forest); fill: var(--lp-forest)"
-            font-family="IBM Plex Mono, monospace"
-            font-size="11"
+        <div class="lp-trbox">
+          <svg
+            ref="svg"
+            class="lp-tr"
+            :viewBox="`0 0 ${MAP_WIDTH} ${MAP_HEIGHT}`"
+            role="img"
+            :aria-label="t('landing.qth.mapName')"
+            @click="pick"
           >
-            <line
-              v-for="x in meridians"
-              :key="`x${x}`"
-              :x1="x"
-              y1="0"
-              :x2="x"
-              :y2="MAP_HEIGHT"
-              stroke-width=".7"
-              opacity=".5"
+            <path
+              v-for="province in provinces"
+              :key="province.name"
+              class="lp-il"
+              :d="province.d"
+              :data-name="province.name"
             />
-            <line
-              v-for="y in parallels"
-              :key="`y${y}`"
-              x1="0"
-              :y1="y"
-              :x2="MAP_WIDTH"
-              :y2="y"
-              stroke-width=".7"
-              opacity=".5"
-            />
-            <text
-              v-for="square in squares"
-              :key="square.label"
-              class="lp-sq"
-              :x="square.x"
-              :y="square.y"
-              opacity=".75"
-            >
-              {{ square.label }}
-            </text>
-          </g>
 
-          <g pointer-events="none">
-            <circle :cx="erzurum.x" :cy="erzurum.y" r="7" style="fill: var(--lp-red)" />
-            <text
-              :x="erzurum.x"
-              :y="erzurum.y"
-              dy="-13"
-              text-anchor="middle"
-              style="fill: var(--lp-ink)"
+            <g
+              pointer-events="none"
+              style="stroke: var(--lp-forest); fill: var(--lp-forest)"
               font-family="IBM Plex Mono, monospace"
-              font-weight="600"
-              font-size="19"
+              font-size="11"
             >
-              Erzurum
-            </text>
-            <template v-if="pin">
-              <path
-                :d="`M${erzurum.x} ${erzurum.y}L${pin.x} ${pin.y}`"
-                style="stroke: var(--lp-ink); fill: none"
-                stroke-width="2"
-                stroke-dasharray="7 5"
+              <line
+                v-for="x in meridians"
+                :key="`x${x}`"
+                :x1="x"
+                y1="0"
+                :x2="x"
+                :y2="MAP_HEIGHT"
+                stroke-width=".7"
+                opacity=".5"
               />
-              <circle :cx="pin.x" :cy="pin.y" r="6" style="fill: var(--lp-ink)" />
-            </template>
-          </g>
-        </svg>
+              <line
+                v-for="y in parallels"
+                :key="`y${y}`"
+                x1="0"
+                :y1="y"
+                :x2="MAP_WIDTH"
+                :y2="y"
+                stroke-width=".7"
+                opacity=".5"
+              />
+              <text
+                v-for="square in squares"
+                :key="square.label"
+                class="lp-sq"
+                :x="square.x"
+                :y="square.y"
+                opacity=".75"
+              >
+                {{ square.label }}
+              </text>
+            </g>
+
+            <g pointer-events="none">
+              <circle :cx="erzurum.x" :cy="erzurum.y" r="7" style="fill: var(--lp-red)" />
+              <text
+                :x="erzurum.x"
+                :y="erzurum.y"
+                dy="-13"
+                text-anchor="middle"
+                style="fill: var(--lp-ink)"
+                font-family="IBM Plex Mono, monospace"
+                font-weight="600"
+                font-size="19"
+              >
+                Erzurum
+              </text>
+              <template v-if="pin">
+                <path
+                  :d="`M${erzurum.x} ${erzurum.y}L${pin.x} ${pin.y}`"
+                  style="stroke: var(--lp-ink); fill: none"
+                  stroke-width="2"
+                  stroke-dasharray="7 5"
+                />
+                <circle :cx="pin.x" :cy="pin.y" r="6" style="fill: var(--lp-ink)" />
+              </template>
+            </g>
+          </svg>
+          <MapSourceInfo />
+        </div>
 
         <div class="lp-read" aria-live="polite">
           <div>
@@ -206,6 +210,9 @@ onMounted(async () => {
           </div>
         </div>
       </div>
+      <router-link class="lp-open" :to="{ path: '/map', query: { locator: readout.locator } }">
+        {{ t('landing.qth.openMap') }}
+      </router-link>
     </div>
   </section>
 </template>

@@ -22,13 +22,13 @@ provideLandingChannels()
     <LandingTopBar />
     <LandingHero />
     <LandingMeterStrip />
+    <LandingQth />
     <LandingNets />
     <LandingLogbook />
     <LandingAwards />
-    <LandingMeterStrip />
+    <LandingMeterStrip variant="70cm" />
     <LandingDisaster />
     <LandingChannels />
-    <LandingQth />
     <LandingMore />
     <LandingStart />
     <LandingFooter />

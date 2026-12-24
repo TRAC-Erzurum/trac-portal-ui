@@ -215,12 +215,12 @@ onBeforeUnmount(() => {
 })
 
 const sectionKeys = computed(() => [
+  { id: 'harita', label: 'QTH' },
   { id: 'cevrim', label: t('landing.nav.nets') },
   { id: 'logbook', label: 'Logbook' },
   { id: 'odul', label: t('landing.nav.awards') },
   { id: 'afet', label: t('landing.nav.disaster') },
   { id: 'kanallar', label: t('landing.nav.channels') },
-  { id: 'harita', label: 'QTH' },
   { id: 'diger', label: t('landing.nav.other') },
   { id: 'katil', label: t('landing.join') },
 ])

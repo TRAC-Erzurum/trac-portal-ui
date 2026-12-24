@@ -494,7 +494,12 @@
       "distance": "Erzurum’a mesafe",
       "province": "İl",
       "formatError": "Locator KN41 ya da KN41aa gibi yazılır.",
-      "outsideError": "Bu locator haritanın dışında kalıyor."
+      "outsideError": "Bu locator haritanın dışında kalıyor.",
+      "openMap": "Büyük haritada aç"
+    },
+    "mapSource": {
+      "label": "Harita kaynağı",
+      "text": "İl sınırları GADM veri setinden alınmıştır."
     },
     "more": {
       "title": "Portalda başka neler var?",
@@ -530,8 +535,7 @@
       "developedBy": "TRAC Erzurum Şubesi’nin desteğiyle gönüllü radyo amatörleri tarafından geliştirildi.",
       "map": "QTH haritası",
       "channels": "İletişim kanalları",
-      "privacy": "Gizlilik",
-      "mapData": "Harita sınırları: GADM"
+      "privacy": "Gizlilik"
     }
   },
   "privacy": {

@@ -494,7 +494,12 @@
       "distance": "Distance to Erzurum",
       "province": "Province",
       "formatError": "Write a locator like KN41 or KN41aa.",
-      "outsideError": "This locator is outside the map."
+      "outsideError": "This locator is outside the map.",
+      "openMap": "Open the full map"
+    },
+    "mapSource": {
+      "label": "Map source",
+      "text": "Province borders come from the GADM dataset."
     },
     "more": {
       "title": "What else is in the portal?",
@@ -530,8 +535,7 @@
       "developedBy": "Developed by volunteer radio amateurs with the support of TRAC Erzurum Branch.",
       "map": "QTH map",
       "channels": "Communication channels",
-      "privacy": "Privacy",
-      "mapData": "Map boundaries: GADM"
+      "privacy": "Privacy"
     }
   },
   "privacy": {
