@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { Calendar, Camera, ChevronRight, Edit, History, Key, LogIn, Mail, Plus, RefreshCw, Radio, Trash2, UserCircle, Phone, MapPin, HeartPulse, Briefcase, GraduationCap } from 'lucide-vue-next'
+import { Calendar, Camera, Edit, History, Key, LogIn, Mail, Plus, RefreshCw, Radio, Trash2, UserCircle, Phone, MapPin, Briefcase, GraduationCap } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import AddFormerCallSignSheet from '@/components/profile/AddFormerCallSignSheet.vue'
 import RenewCallSignSheet from '@/components/profile/RenewCallSignSheet.vue'
@@ -19,10 +19,10 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import ContestAwardList from '@/components/contests/ContestAwardList.vue'
-import { useFormat } from '@/composables'
+import { useFormat, type PageTab } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
-import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge, EmptyState } from '@/components/shared'
+import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge, EmptyState, ActionMenu, PageTabs, type ActionMenuItem } from '@/components/shared'
 import { MAX_UPLOAD_BYTES } from '@/constants/upload'
 import { api, type ApiError } from '@/lib/api'
 import { formatCallSign } from '@/lib/formatters'
@@ -186,6 +186,27 @@ const displayName = computed(() => {
   return profile.value?.fullName || profile.value?.email || '-'
 })
 
+const tabs = computed<PageTab[]>(() => [
+  { value: 'personal', label: t('tabs.personal') },
+  { value: 'call-sign', label: t('tabs.callSign') },
+  { value: 'emergency', label: t('tabs.emergency') },
+  { value: 'expertise', label: t('tabs.expertise') },
+])
+
+// Without an operator the "set operator" call to action has to be the first thing seen.
+const defaultTab = computed(() => (hasOperator.value ? 'personal' : 'call-sign'))
+
+const headerActions = computed<ActionMenuItem[]>(() => {
+  if (!profile.value) return []
+  const items: ActionMenuItem[] = []
+  const to = profileUrl.value
+  if (to && !authStore.isGuest) {
+    items.push({ key: 'profile', label: t('account.viewProfile'), icon: UserCircle, onSelect: () => router.push(to) })
+  }
+  items.push({ key: 'password', label: t('profile.changePassword'), icon: Key, onSelect: () => { showChangePassword.value = true } })
+  return items
+})
+
 const gridSquareForMap = computed(() =>
   profile.value?.operator?.gridSquare?.trim() ?? null
 )
@@ -324,6 +345,10 @@ watch(
 
 <template>
   <AppLayout :title="t('nav.account')">
+    <template #actions>
+      <ActionMenu :actions="headerActions" :visible="2" size="default" />
+    </template>
+
     <div class="space-y-6">
       <template v-if="isLoading">
         <div class="space-y-8">
@@ -397,8 +422,6 @@ watch(
           </div>
         </div>
 
-        <Separator class="my-8" />
-
         <AlertBanner v-if="callSignStatus" tone="neutral" role="note" :icon="null">
           <p class="font-medium flex flex-wrap items-center gap-x-3 gap-y-1">
             <span>{{ callSignStatus.text }}</span>
@@ -416,286 +439,260 @@ watch(
           </p>
         </AlertBanner>
 
-        <div v-if="!hasOperator" class="w-full min-w-0">
-          <div class="rounded-lg border border-dashed p-4 sm:p-6 space-y-4">
-            <div class="flex items-start gap-4">
-              <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <Radio class="size-6" />
-              </div>
-              <div class="min-w-0 flex-1 space-y-2">
-                <SectionHeader :title="t('account.setOperatorTitle')" class="mb-0" />
-                <p class="text-sm text-muted-foreground">{{ t('account.setOperatorDesc') }}</p>
-              </div>
-            </div>
-            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-              <Button
-                variant="outline"
+        <PageTabs :tabs="tabs" :default-value="defaultTab">
+          <template #personal>
+            <div class="space-y-6">
+              <AlertBanner
+                tone="neutral"
                 size="sm"
-                @click="showSetOperator = true"
-                :aria-label="t('account.setOperatorAction')"
-              >
-                <Radio class="size-4" />
-                {{ t('account.setOperatorAction') }}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                @click="showChangePassword = true"
-                :aria-label="t('profile.changePassword')"
-              >
-                <Key class="size-4" />
-                {{ t('profile.changePassword') }}
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        <div v-else class="w-full min-w-0 space-y-3">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-            <div class="min-w-0 flex-1">
-              <p class="text-xs text-muted-foreground">{{ t('profile.dmrId') }}</p>
-              <p class="text-sm font-medium font-mono">{{ profile.operator?.dmrId || '-' }}</p>
-            </div>
-            <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap w-full sm:w-auto shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                @click="openOperatorSheet"
-                :aria-label="t('profile.editOperatorAction')"
-              >
-                <Edit class="size-4" />
-                {{ t('common.edit') }}
-              </Button>
-              <Button
-                v-if="canChangeCallSign"
-                variant="outline"
-                size="sm"
-                @click="showRenewCallSign = true"
-                :aria-label="t('account.renewCallSign')"
-              >
-                <RefreshCw class="size-4" />
-                {{ t('account.renewCallSign') }}
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                @click="showChangePassword = true"
-                :aria-label="t('profile.changePassword')"
-              >
-                <Key class="size-4" />
-                {{ t('profile.changePassword') }}
-              </Button>
-            </div>
-          </div>
-          <p class="text-xs text-muted-foreground">{{ t('profile.qth') }}</p>
-          <LocatorMapPreview :grid-square="gridSquareForMap" @click="onLocatorMapClick" />
-
-          <section v-if="callSignOverview" class="space-y-3">
-            <SectionHeader :icon="History" :title="t('account.formerCallSigns')" class="mb-0">
-              <template #actions>
-                <Button
-                  v-if="canChangeCallSign"
-                  variant="outline"
-                  size="sm"
-                  class="shrink-0"
-                  @click="showAddFormerCallSign = true"
-                  :aria-label="t('account.addFormerCallSign')"
-                >
-                  <Plus class="size-4" />
-                  {{ t('account.addFormerCallSign') }}
-                </Button>
-              </template>
-            </SectionHeader>
-            <ul v-if="endedCallSigns.length" class="space-y-1 text-sm">
-              <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
-            </ul>
-            <EmptyState v-else compact :message="t('account.noFormerCallSigns')" />
-          </section>
-        </div>
-
-        <Separator class="my-8" />
-
-        <AlertBanner
-          tone="neutral"
-          size="sm"
-          role="note"
-          :icon="null"
-          class="text-muted-foreground"
-          :message="t('account.sensitiveDataNotice')"
-        />
-        <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-          <!-- Contact Info Section -->
-          <div class="space-y-4 rounded-lg border p-5">
-            <SectionHeader :icon="Phone" :title="t('account.contactInfo')" class="mb-0">
-              <template #actions>
-                <Button variant="outline" size="sm" class="shrink-0"
-                  @click="showEditContact = true"
-                  :aria-label="t('account.contactInfo')">
-                  <Edit class="size-4" />
-                  {{ t('common.edit') }}
-                </Button>
-              </template>
-            </SectionHeader>
-            <div class="space-y-3">
-              <div v-if="profile.phoneNumbers?.length" class="space-y-1">
-                <p class="text-xs text-muted-foreground">{{ t('account.phoneNumbers') }}</p>
-                <div v-for="phone in profile.phoneNumbers" :key="phone" class="text-sm">{{ phone }}</div>
-              </div>
-              <div v-if="profile.addresses?.length" class="space-y-1">
-                <p class="text-xs text-muted-foreground">{{ t('account.addresses') }}</p>
-                <div v-for="(addr, idx) in profile.addresses" :key="idx" class="border-l-2 pl-3 py-1 space-y-1">
-                  <div class="flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground">
-                    <span v-if="addr.type === 'home'">{{ t('account.addressHome') }}</span>
-                    <span v-else-if="addr.type === 'work'">{{ t('account.addressWork') }}</span>
-                    <span v-else>{{ t('account.addressOther') }}</span>
-                    <StatusBadge v-if="addr.qth" size="sm">
-                      <template #icon><MapPin aria-hidden="true" /></template>
-                      {{ addr.qth }}
-                    </StatusBadge>
+                role="note"
+                :icon="null"
+                class="text-muted-foreground"
+                :message="t('account.sensitiveDataNotice')"
+              />
+              <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+                <!-- Contact Info Section -->
+                <div class="space-y-4 rounded-lg border p-5">
+                  <SectionHeader :icon="Phone" :title="t('account.contactInfo')" class="mb-0">
+                    <template #actions>
+                      <Button variant="outline" size="sm" class="shrink-0"
+                        @click="showEditContact = true"
+                        :aria-label="t('account.contactInfo')">
+                        <Edit class="size-4" />
+                        {{ t('common.edit') }}
+                      </Button>
+                    </template>
+                  </SectionHeader>
+                  <div class="space-y-3">
+                    <div v-if="profile.phoneNumbers?.length" class="space-y-1">
+                      <p class="text-xs text-muted-foreground">{{ t('account.phoneNumbers') }}</p>
+                      <div v-for="phone in profile.phoneNumbers" :key="phone" class="text-sm">{{ phone }}</div>
+                    </div>
+                    <div v-if="profile.addresses?.length" class="space-y-1">
+                      <p class="text-xs text-muted-foreground">{{ t('account.addresses') }}</p>
+                      <div v-for="(addr, idx) in profile.addresses" :key="idx" class="border-l-2 pl-3 py-1 space-y-1">
+                        <div class="flex items-center gap-2 text-xs font-medium uppercase text-muted-foreground">
+                          <span v-if="addr.type === 'home'">{{ t('account.addressHome') }}</span>
+                          <span v-else-if="addr.type === 'work'">{{ t('account.addressWork') }}</span>
+                          <span v-else>{{ t('account.addressOther') }}</span>
+                          <StatusBadge v-if="addr.qth" size="sm">
+                            <template #icon><MapPin aria-hidden="true" /></template>
+                            {{ addr.qth }}
+                          </StatusBadge>
+                        </div>
+                        <div v-if="addr.district || addr.city" class="text-xs text-muted-foreground">{{ [addr.district, addr.city].filter(Boolean).join(', ') }}</div>
+                        <div class="text-sm whitespace-pre-wrap">{{ addr.address }}</div>
+                      </div>
+                    </div>
+                    <div v-if="!profile.phoneNumbers?.length && !profile.addresses?.length"
+                      class="text-sm text-muted-foreground italic">
+                      {{ t('common.noData') }}
+                    </div>
                   </div>
-                  <div v-if="addr.district || addr.city" class="text-xs text-muted-foreground">{{ [addr.district, addr.city].filter(Boolean).join(', ') }}</div>
-                  <div class="text-sm whitespace-pre-wrap">{{ addr.address }}</div>
+                </div>
+
+                <!-- Personal Info Section -->
+                <div class="space-y-4 rounded-lg border p-5">
+                  <SectionHeader :icon="UserCircle" :title="t('account.personalInfo')" class="mb-0">
+                    <template #actions>
+                      <Button variant="outline" size="sm" class="shrink-0"
+                        @click="showEditPersonalBasics = true"
+                        :aria-label="t('account.personalInfo')">
+                        <Edit class="size-4" />
+                        {{ t('common.edit') }}
+                      </Button>
+                    </template>
+                  </SectionHeader>
+                  <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div class="space-y-1">
+                      <p class="text-xs text-muted-foreground">{{ t('account.profession') }}</p>
+                      <p class="text-sm font-medium flex items-center gap-2">
+                        <Briefcase class="size-4 text-muted-foreground" />
+                        {{ profile.profession || '-' }}
+                      </p>
+                    </div>
+                    <div class="space-y-1">
+                      <p class="text-xs text-muted-foreground">{{ t('account.birthDate') }}</p>
+                      <p class="text-sm font-medium flex items-center gap-2">
+                        <Calendar class="size-4 text-muted-foreground" />
+                        {{ date(profile.birthDate) }}
+                      </p>
+                    </div>
+                    <div class="space-y-1 sm:col-span-2">
+                      <p class="text-xs text-muted-foreground">{{ t('account.idNumber') }}</p>
+                      <p class="text-sm font-medium flex items-center gap-2">
+                        <UserCircle class="size-4 text-muted-foreground" />
+                        {{ profile.idNumber || '-' }}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div v-if="!profile.phoneNumbers?.length && !profile.addresses?.length"
-                class="text-sm text-muted-foreground italic">
-                {{ t('common.noData') }}
+            </div>
+          </template>
+          <template #call-sign>
+            <div v-if="!hasOperator" class="w-full min-w-0">
+              <div class="rounded-lg border border-dashed p-4 sm:p-6 space-y-4">
+                <div class="flex items-start gap-4">
+                  <div class="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                    <Radio class="size-6" />
+                  </div>
+                  <div class="min-w-0 flex-1 space-y-2">
+                    <SectionHeader :title="t('account.setOperatorTitle')" class="mb-0" />
+                    <p class="text-sm text-muted-foreground">{{ t('account.setOperatorDesc') }}</p>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    @click="showSetOperator = true"
+                    :aria-label="t('account.setOperatorAction')"
+                  >
+                    <Radio class="size-4" />
+                    {{ t('account.setOperatorAction') }}
+                  </Button>
+                </div>
               </div>
             </div>
-          </div>
+            <div v-else class="w-full min-w-0 space-y-3">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs text-muted-foreground">{{ t('profile.dmrId') }}</p>
+                  <p class="text-sm font-medium font-mono">{{ profile.operator?.dmrId || '-' }}</p>
+                </div>
+                <div class="flex flex-col gap-2 sm:flex-row sm:flex-wrap w-full sm:w-auto shrink-0">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    @click="openOperatorSheet"
+                    :aria-label="t('profile.editOperatorAction')"
+                  >
+                    <Edit class="size-4" />
+                    {{ t('common.edit') }}
+                  </Button>
+                  <Button
+                    v-if="canChangeCallSign"
+                    variant="outline"
+                    size="sm"
+                    @click="showRenewCallSign = true"
+                    :aria-label="t('account.renewCallSign')"
+                  >
+                    <RefreshCw class="size-4" />
+                    {{ t('account.renewCallSign') }}
+                  </Button>
+                </div>
+              </div>
+              <p class="text-xs text-muted-foreground">{{ t('profile.qth') }}</p>
+              <LocatorMapPreview :grid-square="gridSquareForMap" @click="onLocatorMapClick" />
 
-          <!-- Personal Info Section -->
-          <div class="space-y-4 rounded-lg border p-5">
-            <SectionHeader :icon="UserCircle" :title="t('account.personalInfo')" class="mb-0">
-              <template #actions>
-                <Button variant="outline" size="sm" class="shrink-0"
-                  @click="showEditPersonalBasics = true"
-                  :aria-label="t('account.personalInfo')">
-                  <Edit class="size-4" />
-                  {{ t('common.edit') }}
-                </Button>
-              </template>
-            </SectionHeader>
-            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div class="space-y-1">
-                <p class="text-xs text-muted-foreground">{{ t('account.profession') }}</p>
-                <p class="text-sm font-medium flex items-center gap-2">
-                  <Briefcase class="size-4 text-muted-foreground" />
-                  {{ profile.profession || '-' }}
-                </p>
-              </div>
-              <div class="space-y-1">
-                <p class="text-xs text-muted-foreground">{{ t('account.birthDate') }}</p>
-                <p class="text-sm font-medium flex items-center gap-2">
-                  <Calendar class="size-4 text-muted-foreground" />
-                  {{ date(profile.birthDate) }}
-                </p>
-              </div>
-              <div class="space-y-1 sm:col-span-2">
-                <p class="text-xs text-muted-foreground">{{ t('account.idNumber') }}</p>
-                <p class="text-sm font-medium flex items-center gap-2">
-                  <UserCircle class="size-4 text-muted-foreground" />
-                  {{ profile.idNumber || '-' }}
-                </p>
-              </div>
+              <section v-if="callSignOverview" class="space-y-3">
+                <SectionHeader :icon="History" :title="t('account.formerCallSigns')" class="mb-0">
+                  <template #actions>
+                    <Button
+                      v-if="canChangeCallSign"
+                      variant="outline"
+                      size="sm"
+                      class="shrink-0"
+                      @click="showAddFormerCallSign = true"
+                      :aria-label="t('account.addFormerCallSign')"
+                    >
+                      <Plus class="size-4" />
+                      {{ t('account.addFormerCallSign') }}
+                    </Button>
+                  </template>
+                </SectionHeader>
+                <ul v-if="endedCallSigns.length" class="space-y-1 text-sm">
+                  <li v-for="(period, idx) in endedCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
+                </ul>
+                <EmptyState v-else compact :message="t('account.noFormerCallSigns')" />
+              </section>
             </div>
-          </div>
-
-          <!-- Emergency Contact Section -->
-          <div class="space-y-4 rounded-lg border p-5 md:col-span-2">
-            <SectionHeader :icon="HeartPulse" :title="t('account.emergencyContacts')" class="mb-0">
-              <template #actions>
+          </template>
+          <template #emergency>
+            <div class="space-y-4">
+              <AlertBanner
+                tone="neutral"
+                size="sm"
+                role="note"
+                :icon="null"
+                class="text-muted-foreground"
+                :message="t('account.sensitiveDataNotice')"
+              />
+              <div class="flex justify-end">
                 <Button variant="outline" size="sm" class="shrink-0"
                   @click="showEditEmergency = true"
                   :aria-label="t('account.emergencyContacts')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
                 </Button>
-              </template>
-            </SectionHeader>
-            <div v-if="profile.emergencyContacts?.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <div v-for="(contact, idx) in profile.emergencyContacts" :key="idx"
-                class="rounded-lg bg-muted/30 p-3 flex flex-col gap-1">
-                <div class="flex items-center justify-between font-medium">
-                  <span class="truncate">{{ contact.name }}</span>
-                  <span v-if="contact.callSign" class="font-mono font-medium">{{ contact.callSign }}</span>
+              </div>
+              <div class="space-y-4 rounded-lg border p-5">
+                <div v-if="profile.emergencyContacts?.length" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div v-for="(contact, idx) in profile.emergencyContacts" :key="idx"
+                    class="rounded-lg bg-muted/30 p-3 flex flex-col gap-1">
+                    <div class="flex items-center justify-between font-medium">
+                      <span class="truncate">{{ contact.name }}</span>
+                      <span v-if="contact.callSign" class="font-mono font-medium">{{ contact.callSign }}</span>
+                    </div>
+                    <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
+                  </div>
                 </div>
-                <div class="text-sm text-muted-foreground">{{ contact.phone }}</div>
+                <div v-else class="text-sm text-muted-foreground italic">
+                  {{ t('common.noData') }}
+                </div>
               </div>
             </div>
-            <div v-else class="text-sm text-muted-foreground italic">
-              {{ t('common.noData') }}
-            </div>
-          </div>
-
-          <!-- Expertise & Training Section -->
-          <div class="space-y-6 rounded-lg border p-5 md:col-span-2">
-            <SectionHeader :icon="GraduationCap" :title="t('account.expertise')" class="mb-0">
-              <template #actions>
+          </template>
+          <template #expertise>
+            <div class="space-y-4">
+              <div class="flex justify-end">
                 <Button variant="outline" size="sm" class="shrink-0"
                   @click="showEditExpertise = true"
                   :aria-label="t('account.editExpertise')">
                   <Edit class="size-4" />
                   {{ t('common.edit') }}
                 </Button>
-              </template>
-            </SectionHeader>
-
-            <div class="grid gap-8 lg:grid-cols-2">
-              <!-- Expertise Areas -->
-              <div class="space-y-3">
-                <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider">{{ t('account.expertiseAreas') }}</p>
-                <div v-if="profile.expertiseAreas?.length" class="flex flex-wrap gap-2">
-                  <StatusBadge v-for="area in profile.expertiseAreas" :key="area" class="text-foreground">
-                    {{ area }}
-                  </StatusBadge>
-                </div>
-                <div v-else class="text-sm text-muted-foreground italic">
-                  {{ t('account.expertiseEmpty') }}
-                </div>
               </div>
-
-              <!-- Trainings -->
-              <div class="space-y-3">
-                <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider">{{ t('account.trainings') }}</p>
-                <div v-if="profile.trainings?.length" class="space-y-3">
-                  <div v-for="(training, idx) in profile.trainings" :key="idx" class="flex gap-3">
-                    <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-                      <GraduationCap class="size-5" />
+              <div class="space-y-6 rounded-lg border p-5">
+                <div class="grid gap-8 lg:grid-cols-2">
+                  <!-- Expertise Areas -->
+                  <div class="space-y-3">
+                    <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider">{{ t('account.expertiseAreas') }}</p>
+                    <div v-if="profile.expertiseAreas?.length" class="flex flex-wrap gap-2">
+                      <StatusBadge v-for="area in profile.expertiseAreas" :key="area" class="text-foreground">
+                        {{ area }}
+                      </StatusBadge>
                     </div>
-                    <div>
-                      <h4 class="text-sm font-semibold leading-none">{{ training.title }}</h4>
-                      <p v-if="training.institution" class="mt-1 text-xs text-muted-foreground">{{ training.institution }}</p>
-                      <p v-if="training.year" class="mt-1 text-xs font-medium text-primary">{{ training.year }}</p>
+                    <div v-else class="text-sm text-muted-foreground italic">
+                      {{ t('account.expertiseEmpty') }}
+                    </div>
+                  </div>
+
+                  <!-- Trainings -->
+                  <div class="space-y-3">
+                    <p class="text-sm font-medium text-muted-foreground uppercase tracking-wider">{{ t('account.trainings') }}</p>
+                    <div v-if="profile.trainings?.length" class="space-y-3">
+                      <div v-for="(training, idx) in profile.trainings" :key="idx" class="flex gap-3">
+                        <div class="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                          <GraduationCap class="size-5" />
+                        </div>
+                        <div>
+                          <h4 class="text-sm font-semibold leading-none">{{ training.title }}</h4>
+                          <p v-if="training.institution" class="mt-1 text-xs text-muted-foreground">{{ training.institution }}</p>
+                          <p v-if="training.year" class="mt-1 text-xs font-medium text-primary">{{ training.year }}</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div v-else class="text-sm text-muted-foreground italic">
+                      {{ t('account.expertiseEmpty') }}
                     </div>
                   </div>
                 </div>
-                <div v-else class="text-sm text-muted-foreground italic">
-                  {{ t('account.expertiseEmpty') }}
-                </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <section v-if="profileUrl && !authStore.isGuest" class="mt-8 space-y-4">
-          <Separator class="mb-8" />
-          <RouterLink :to="profileUrl"
-            class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 p-4 sm:p-6 rounded-lg border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all duration-200 group min-w-0">
-            <div
-              class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary group-hover:bg-primary/15 transition-colors">
-              <UserCircle class="size-8" />
-            </div>
-            <div class="min-w-0 flex-1">
-              <SectionHeader :title="t('account.viewProfile')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
-              <p class="text-sm text-muted-foreground mt-0.5">
-                {{ t('account.viewProfileDesc') }}
-              </p>
-            </div>
-            <ChevronRight
-              class="size-5 shrink-0 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all" />
-          </RouterLink>
-        </section>
+          </template>
+        </PageTabs>
       </template>
     </div>
 
