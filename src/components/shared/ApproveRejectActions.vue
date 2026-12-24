@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Check, X } from 'lucide-vue-next'
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 
-/** The one approve/reject pair of the app: fixed order, variants, icons, size and wording. */
+/** The one approve/reject pair of the app, for a sheet footer: fixed order, variants and wording. */
 interface Props {
   /** The request in progress: spinner on that button, both disabled. */
   processing?: 'approve' | 'reject' | null
@@ -17,26 +16,20 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="flex items-center gap-2">
-    <Button
-      variant="outline"
-      size="sm"
-      :loading="processing === 'approve'"
-      :disabled="processing !== null || approveDisabled"
-      @click="emit('approve')"
-    >
-      <Check class="size-4" />
-      {{ t('admin.approve') }}
-    </Button>
-    <Button
-      variant="destructive"
-      size="sm"
-      :loading="processing === 'reject'"
-      :disabled="processing !== null"
-      @click="emit('reject')"
-    >
-      <X class="size-4" />
-      {{ t('admin.reject') }}
-    </Button>
-  </div>
+  <Button
+    variant="destructive"
+    :loading="processing === 'reject'"
+    :disabled="processing !== null"
+    @click="emit('reject')"
+  >
+    {{ t('admin.reject') }}
+  </Button>
+  <Button
+    variant="outline"
+    :loading="processing === 'approve'"
+    :disabled="processing !== null || approveDisabled"
+    @click="emit('approve')"
+  >
+    {{ t('admin.approve') }}
+  </Button>
 </template>

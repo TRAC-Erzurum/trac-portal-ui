@@ -72,7 +72,7 @@ const copyLink = async () => {
     <Button
       variant="outline"
       size="sm"
-      class="w-full gap-2"
+      class="w-full"
       @click="copyLink"
     >
       <Share2 class="size-4" />

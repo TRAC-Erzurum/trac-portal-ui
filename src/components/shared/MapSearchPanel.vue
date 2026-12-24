@@ -160,7 +160,7 @@ const elevationDiffDisplay = computed(() => {
             v-if="searchQuery"
             :label="t('common.clear')"
             size="icon-xs"
-            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+            class="absolute right-2 top-1/2 -translate-y-1/2"
             @click="clearSearch"
           >
             <X class="size-4" />
@@ -224,7 +224,7 @@ const elevationDiffDisplay = computed(() => {
                 v-if="!pointA"
                 variant="outline"
                 size="sm"
-                class="h-7 text-xs aria-pressed:border-primary aria-pressed:text-primary"
+                class="aria-pressed:border-primary aria-pressed:text-primary"
                 :aria-pressed="selectingPoint === 'A'"
                 @click="startSelectPoint('A')"
               >
@@ -234,7 +234,7 @@ const elevationDiffDisplay = computed(() => {
               <IconButton
                 v-if="pointA"
                 :label="t('common.clear')"
-                class="size-7 text-muted-foreground"
+                size="icon-xs"
                 @click="clearPoint('A')"
               >
                 <X class="size-3.5" aria-hidden="true" />
@@ -270,7 +270,7 @@ const elevationDiffDisplay = computed(() => {
                 v-if="!pointB"
                 variant="outline"
                 size="sm"
-                class="h-7 text-xs aria-pressed:border-primary aria-pressed:text-primary"
+                class="aria-pressed:border-primary aria-pressed:text-primary"
                 :aria-pressed="selectingPoint === 'B'"
                 @click="startSelectPoint('B')"
               >
@@ -280,7 +280,7 @@ const elevationDiffDisplay = computed(() => {
               <IconButton
                 v-if="pointB"
                 :label="t('common.clear')"
-                class="size-7 text-muted-foreground"
+                size="icon-xs"
                 @click="clearPoint('B')"
               >
                 <X class="size-3.5" aria-hidden="true" />

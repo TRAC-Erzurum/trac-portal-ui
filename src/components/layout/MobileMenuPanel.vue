@@ -17,6 +17,7 @@ import {
   Sun,
 } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
+import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { UserAvatar } from '@/components/ui/user-avatar'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import { MENU_STATE_KEY, menuEntryIsCurrent, useMenuPanel } from '@/composables/useMenuPanel'
@@ -295,11 +296,11 @@ onBeforeUnmount(() => {
           v-if="showPendingRequests"
           :href="hrefOf('/admin/requests')"
           :aria-current="isActive({ route: '/admin/requests' }) ? 'page' : undefined"
-          class="flex items-center gap-3 rounded-2xl bg-warning/15 px-4 py-2.5 text-warning-strong"
+          class="flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors hover:bg-foreground/7"
           @click.prevent="go('/admin/requests')"
         >
           <span class="min-w-0 flex-1 truncate">{{ t('admin.pendingRequests') }}</span>
-          <span class="font-medium tabular-nums">{{ pendingRequestsCount }}</span>
+          <StatusBadge tone="warning" size="sm" class="tabular-nums">{{ pendingRequestsCount }}</StatusBadge>
         </a>
 
         <!-- 4. Pinned -->
@@ -381,11 +382,11 @@ onBeforeUnmount(() => {
 
         <!-- 8. Feedback and sign out -->
         <div v-if="authStore.isAuthenticated" class="flex flex-wrap items-center justify-between gap-2">
-          <Button variant="ghost" size="sm" @click="openFeedback">
+          <Button variant="outline" size="sm" @click="openFeedback">
             <MessageSquareText class="size-4" aria-hidden="true" />
             {{ t('feedback.openSheet') }}
           </Button>
-          <Button variant="ghost" size="sm" class="text-destructive hover:text-destructive" @click="logout">
+          <Button variant="destructive" size="sm" @click="logout">
             <LogOut class="size-4" aria-hidden="true" />
             {{ t('auth.logout') }}
           </Button>

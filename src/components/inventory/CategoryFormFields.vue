@@ -144,7 +144,7 @@ function handlePhotoChange(event: Event) {
         <IconButton variant="destructive"
           :label="t('common.delete')"
           size="icon-xs"
-          class="absolute -top-2 -right-2 rounded-full"
+          class="absolute -top-2 -right-2"
           @click="emit('photo-removed')"
         >
           <X class="size-3.5" />

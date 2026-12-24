@@ -134,9 +134,8 @@ watch(
   <div v-if="total > 0" class="mt-6">
     <Button
       type="button"
-      variant="ghost"
+      variant="outline"
       size="sm"
-      class="-ml-2.5 text-muted-foreground hover:text-foreground"
       :aria-expanded="expanded"
       :aria-controls="PANEL_ID"
       @click="toggle"

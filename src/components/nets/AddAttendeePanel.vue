@@ -456,7 +456,7 @@ onUnmounted(() => {
               v-if="searchQuery"
               :label="t('common.clear')"
               size="icon-xs"
-              class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground z-10"
+              class="absolute right-2 top-1/2 -translate-y-1/2 z-10"
               @click="searchQuery = ''"
             >
               <X class="size-4" />

@@ -19,6 +19,9 @@ export const buttonVariants = cva(
         "destructive-solid":
           "bg-destructive-solid text-destructive-foreground hover:bg-destructive-solid/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
         "link": "text-primary underline-offset-4 hover:underline",
+        // Controls drawn over content: white on the image viewer, raised on a carousel.
+        "overlay": "text-white hover:bg-white/20 hover:text-white focus-visible:ring-white/60",
+        "floating": "rounded-full border bg-background/90 shadow-md hover:bg-accent hover:text-accent-foreground",
       },
       size: {
         "default": "h-9 px-4 py-2 has-[>svg]:px-3",

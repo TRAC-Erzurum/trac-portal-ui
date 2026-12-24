@@ -94,7 +94,7 @@ function clearAll() {
         <IconButton
           v-if="props.search"
           size="icon-xs"
-          class="shrink-0 text-muted-foreground"
+          class="shrink-0"
           :label="t('common.clearSearch')"
           @click="emit('update:search', '')"
         >
@@ -139,7 +139,7 @@ function clearAll() {
           <X />
         </IconButton>
       </span>
-      <Button v-if="tokens.length > 1" variant="ghost" size="sm" @click="clearAll">{{ t('list.clear') }}</Button>
+      <Button v-if="tokens.length > 1" variant="link" size="sm" @click="clearAll">{{ t('list.clear') }}</Button>
     </div>
 
     <DetailSheet
@@ -151,7 +151,7 @@ function clearAll() {
       body-class="flex flex-col gap-4"
     >
       <template v-if="hasActive" #header-actions>
-        <Button variant="ghost" size="sm" class="mr-8" @click="clearAll">{{ t('list.clear') }}</Button>
+        <Button variant="link" size="sm" class="mr-8" @click="clearAll">{{ t('list.clear') }}</Button>
       </template>
       <ToolbarFilter
         v-for="filter in props.filters"
@@ -161,7 +161,7 @@ function clearAll() {
         @change="emit('change', $event)"
       />
       <template #footer="{ close }">
-        <Button class="w-full" @click="close">
+        <Button @click="close">
           {{ t('list.showResults', { count: props.total, entity: props.entity }) }}
         </Button>
       </template>

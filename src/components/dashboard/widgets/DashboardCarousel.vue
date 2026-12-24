@@ -258,7 +258,7 @@ onUnmounted(() => {
             <IconButton
               :label="t('dashboard.carouselPrev')"
               size="icon"
-              class="rounded-full bg-background/90 shadow-md"
+              variant="floating"
               @click="scrollPrev"
             >
               <ChevronLeft class="size-4" />
@@ -268,7 +268,7 @@ onUnmounted(() => {
             <IconButton
               :label="t('dashboard.carouselNext')"
               size="icon"
-              class="rounded-full bg-background/90 shadow-md"
+              variant="floating"
               @click="scrollNext"
             >
               <ChevronRight class="size-4" />

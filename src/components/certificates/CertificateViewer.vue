@@ -58,11 +58,11 @@ const images = computed<ImageViewerImage[]>(() =>
       :placeholders="props.preview.placeholders"
       class="w-full"
     />
-    <template #actions="{ buttonClass }">
+    <template #actions>
       <IconButton
         :label="t('certificates.download')"
         size="icon"
-        :class="buttonClass"
+        variant="overlay"
         :disabled="!props.certificate"
         :loading="props.isDownloading"
         @click="emit('download')"
@@ -73,7 +73,7 @@ const images = computed<ImageViewerImage[]>(() =>
         v-if="props.netId"
         :label="t('list.p10.viewNet')"
         size="icon"
-        :class="buttonClass"
+        variant="overlay"
         @click="emit('view-net')"
       >
         <Radio class="size-5" />
@@ -82,7 +82,7 @@ const images = computed<ImageViewerImage[]>(() =>
         v-if="props.contestId"
         :label="t('list.p10.goToContest')"
         size="icon"
-        :class="buttonClass"
+        variant="overlay"
         @click="emit('view-contest')"
       >
         <Trophy class="size-5" />

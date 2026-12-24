@@ -225,7 +225,7 @@ const clearSimplexRow = (index: number) => {
         v-if="operatorSearch"
         :label="t('common.clear')"
         size="icon-xs"
-        class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
+        class="absolute right-2 top-1/2 -translate-y-1/2"
         @click="clearOperator"
       >
         <X class="size-4" />
@@ -319,7 +319,7 @@ const clearSimplexRow = (index: number) => {
               v-if="row.value"
               :label="t('common.clear')"
               size="icon-xs"
-              class="absolute right-1.5 top-1/2 -translate-y-1/2 text-muted-foreground"
+              class="absolute right-1.5 top-1/2 -translate-y-1/2"
               @click.stop="clearSimplexRow(i)"
             >
               <X class="size-3.5" />

@@ -172,7 +172,8 @@ function handlePhotoChange(event: Event) {
           </button>
           <IconButton variant="destructive"
             :label="t('common.delete')"
-            class="absolute -top-2 -right-2 size-5 rounded-full"
+            size="icon-xs"
+            class="absolute -top-2 -right-2"
             @click="emit('remove-stored-photo', photo.id)"
           >
             <X class="size-3.5" />
@@ -189,7 +190,8 @@ function handlePhotoChange(event: Event) {
           </button>
           <IconButton variant="destructive"
             :label="t('common.delete')"
-            class="absolute -top-2 -right-2 size-5 rounded-full"
+            size="icon-xs"
+            class="absolute -top-2 -right-2"
             @click="emit('remove-new-photo', idx)"
           >
             <X class="size-3.5" />
