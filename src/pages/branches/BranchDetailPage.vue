@@ -135,6 +135,8 @@ const deleteBranchNameConfirm = ref('')
 
 const communityStats = ref<any>(null)
 const isLoadingCommunity = ref(false)
+// Keeps the trend chart from refetching when the Genel tab is opened again
+const trendCache = new Map<string, unknown>()
 
 const channels = ref<CommunicationChannel[]>([])
 const channelsTotal = ref<number>()
@@ -1149,7 +1151,7 @@ onMounted(loadPage)
             />
 
             <div class="mt-6">
-              <NetsAttendeesTrendWidget :branch-id="route.params.id as string" />
+              <NetsAttendeesTrendWidget :branch-id="route.params.id as string" :cache="trendCache" />
             </div>
           </div>
         </template>
