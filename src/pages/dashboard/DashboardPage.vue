@@ -3,8 +3,13 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import DashboardActiveDisasters from '@/components/dashboard/DashboardActiveDisasters.vue'
+import DashboardBranchFrequencies from '@/components/dashboard/DashboardBranchFrequencies.vue'
+import DashboardGuestApply from '@/components/dashboard/DashboardGuestApply.vue'
+import DashboardLastNet from '@/components/dashboard/DashboardLastNet.vue'
 import DashboardNet from '@/components/dashboard/DashboardNet.vue'
+import DashboardProgress from '@/components/dashboard/DashboardProgress.vue'
 import DashboardQuickActions from '@/components/dashboard/DashboardQuickActions.vue'
+import DashboardTasks from '@/components/dashboard/DashboardTasks.vue'
 import CreateNetSheet from '@/components/nets/CreateNetSheet.vue'
 import { useDashboardOperations } from '@/composables/useDashboardOperations'
 import { useAuthStore } from '@/stores/auth'
@@ -47,19 +52,19 @@ onMounted(() => {
         @refresh="refresh"
         @create-net="openCreateNet"
       />
-      <!-- TODO(#191 D178): <DashboardGuestApply v-else-if="authStore.isGuest && authStore.hasOperator" /> -->
+      <DashboardGuestApply v-else-if="authStore.isGuest && authStore.hasOperator" />
 
       <DashboardQuickActions :has-featured-net="!!data?.featured" @create-net="openCreateNet('today')" />
 
       <!-- Narrow: one column ordered by `order-*`; wide: two columns. -->
       <div class="flex flex-col gap-4 lg:grid lg:grid-cols-5 lg:items-start lg:gap-6">
         <div class="contents lg:col-span-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <!-- TODO(#191 D174): <DashboardTasks class="order-1" /> -->
-          <!-- TODO(#191 D176): <DashboardLastNet class="order-3" /> -->
+          <DashboardTasks class="order-1" />
+          <DashboardLastNet class="order-3" />
         </div>
         <div class="contents lg:col-span-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <!-- TODO(#191 D175): <DashboardProgress class="order-2" /> -->
-          <!-- TODO(#191 D177): <DashboardBranchFrequencies class="order-4" /> -->
+          <DashboardProgress class="order-2" />
+          <DashboardBranchFrequencies class="order-4" />
         </div>
       </div>
     </div>

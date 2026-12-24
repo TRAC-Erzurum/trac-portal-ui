@@ -250,7 +250,7 @@ Tabs split one page into sections. They use the underline style with counts, bui
 
 **Tabs or `SegmentedControl`**
 - Sections of a page are `PageTabs`. Never `SegmentedControl`, a toolbar filter or a row of buttons.
-- `SegmentedControl` is for one mode or view of one panel, widget or field. Its remaining uses are: the dashboard widgets (`PersonalStatsModule`, `CommunityModule`, `GeographyWidget`, `ParticipationWidget`, `PersonalLastNetsWidget`), `FeedbackMarkdownField` (write/preview), `CommChannelFormFields` (repeater mode), `ContestSheet`, `UserMenu` and the net statistics geography switch. Do not add a new use for page sections.
+- `SegmentedControl` is for one mode or view of one panel, widget or field. Its remaining uses are: the statistics widgets (`PersonalStatsModule`, `CommunityModule`, `GeographyWidget`, `ParticipationWidget`, `PersonalLastNetsWidget`), `FeedbackMarkdownField` (write/preview), `CommChannelFormFields` (repeater mode), `ContestSheet`, `UserMenu` and the net statistics geography switch. Do not add a new use for page sections.
 - A panel that is not a page, such as the map sidebar's Ara/Ölçüm switch, may use `ui/tabs` directly. It has no URL key and no count.
 
 **`PageTabs`** (`@/components/shared/PageTabs.vue`; URL state from `usePageTab` in `@/composables/usePageTab.ts`)
