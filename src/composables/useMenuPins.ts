@@ -4,7 +4,15 @@ import type { NavItem } from './useNavItems'
 const STORAGE_KEY = 'trac-menu-pins'
 const MAX_PINS = 3
 /** Used until the user changes the pins; the first three visible ones apply. */
-const DEFAULT_PINS = ['nets', 'logbook', 'disasters', 'contests', 'communication-channels']
+const DEFAULT_PINS = [
+  'inventory',
+  'logbook',
+  'certificates',
+  'nets',
+  'disasters',
+  'contests',
+  'communication-channels',
+]
 
 function read(): string[] | null {
   try {

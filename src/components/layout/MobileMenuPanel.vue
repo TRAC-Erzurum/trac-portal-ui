@@ -62,18 +62,30 @@ const sections = computed(() =>
 )
 const adminItems = computed(() => navGroups.value.find((group) => group.key === 'admin')?.items ?? [])
 
-const tileGroups = computed<{ label: string; items: NavItem[]; pinnable: boolean }[]>(() => [
-  { label: t('nav.sections'), items: sections.value, pinnable: true },
-  ...(adminItems.value.length
-    ? [{ label: t('nav.administration'), items: adminItems.value, pinnable: false }]
-    : []),
-])
-
 // --- Pins ----------------------------------------------------------------
 
 const { pins, isPinned, canPin, togglePin } = useMenuPins(sections)
 const showPins = computed(() => sections.value.length >= 6)
 const editingPins = ref(false)
+
+/** The tile that was tapped moves to the other grid, so keep focus inside the card. */
+async function changePin(key: string) {
+  togglePin(key)
+  await nextTick()
+  if (document.activeElement === document.body) panelRef.value?.focus()
+}
+
+const tileGroups = computed<{ label: string; items: NavItem[]; pinnable: boolean }[]>(() => [
+  {
+    label: t('nav.sections'),
+    // Pinned sections are only in the card above, when there is one.
+    items: showPins.value ? sections.value.filter((item) => !isPinned(item.key)) : sections.value,
+    pinnable: true,
+  },
+  ...(adminItems.value.length
+    ? [{ label: t('nav.administration'), items: adminItems.value, pinnable: false }]
+    : []),
+])
 
 // --- Settings ------------------------------------------------------------
 
@@ -329,17 +341,27 @@ onBeforeUnmount(() => {
             </button>
           </div>
           <div v-if="pins.length" class="grid grid-cols-3 gap-2">
-            <a
-              v-for="item in pins"
-              :key="item.key"
-              :href="hrefOf(item.route)"
-              :aria-current="isActive(item) ? 'page' : undefined"
-              class="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-primary/12 px-1 py-3 text-center text-xs text-primary"
-              @click.prevent="go(item.route)"
-            >
-              <component :is="item.icon" class="size-6 shrink-0" aria-hidden="true" />
-              <span class="line-clamp-2">{{ item.label }}</span>
-            </a>
+            <div v-for="item in pins" :key="item.key" class="relative flex min-w-0">
+              <a
+                :href="hrefOf(item.route)"
+                :aria-current="isActive(item) ? 'page' : undefined"
+                class="flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-2xl bg-primary/12 px-1 py-3 text-center text-xs text-primary"
+                @click.prevent="go(item.route)"
+              >
+                <component :is="item.icon" class="size-6 shrink-0" aria-hidden="true" />
+                <span class="line-clamp-2">{{ item.label }}</span>
+              </a>
+              <button
+                v-if="editingPins"
+                type="button"
+                class="absolute -top-1.5 right-0 flex size-7 items-center justify-center rounded-full border border-border bg-primary text-primary-foreground shadow-sm"
+                aria-pressed="true"
+                :aria-label="t('nav.p4.pin', { name: item.label })"
+                @click="changePin(item.key)"
+              >
+                <PinOff class="size-3.5" aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </section>
 
@@ -365,17 +387,14 @@ onBeforeUnmount(() => {
                 <span class="line-clamp-2 break-words">{{ item.label }}</span>
               </a>
               <button
-                v-if="group.pinnable && showPins && editingPins && (isPinned(item.key) || canPin)"
+                v-if="group.pinnable && showPins && editingPins && canPin"
                 type="button"
-                :class="[
-                  'absolute -top-1.5 right-0 flex size-7 items-center justify-center rounded-full border border-border shadow-sm',
-                  isPinned(item.key) ? 'bg-primary text-primary-foreground' : 'bg-popover text-popover-foreground',
-                ]"
-                :aria-pressed="isPinned(item.key)"
+                class="absolute -top-1.5 right-0 flex size-7 items-center justify-center rounded-full border border-border bg-popover text-popover-foreground shadow-sm"
+                aria-pressed="false"
                 :aria-label="t('nav.p4.pin', { name: item.label })"
-                @click="togglePin(item.key)"
+                @click="changePin(item.key)"
               >
-                <component :is="isPinned(item.key) ? PinOff : Pin" class="size-3.5" aria-hidden="true" />
+                <Pin class="size-3.5" aria-hidden="true" />
               </button>
             </div>
           </div>
