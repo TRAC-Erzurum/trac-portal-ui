@@ -24,6 +24,7 @@ import {
   ImageViewer,
   LoadMoreButton,
   MobileFab,
+  PageTabs,
   SearchInput,
   SectionHeader,
   ApproveRejectActions,
@@ -49,9 +50,10 @@ import { PasswordInput } from '@/components/ui/password-input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Textarea } from '@/components/ui/textarea'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import { useConfirm, useTokenColor } from '@/composables'
+import { useConfirm, useTokenColor, type PageTab } from '@/composables'
 import type { ColorToken } from '@/lib/css-color'
 import type { ListFilter } from '@/lib/filters'
 import {
@@ -134,6 +136,16 @@ const password = ref('')
 const date = ref('')
 const city = ref('')
 const segment = ref('a')
+const geoView = ref('ulke')
+const countTab = ref('cevrimler')
+const sectionTab = ref('genel')
+const overflowTabs: PageTab[] = [
+  { value: 'genel', label: 'Genel' },
+  { value: 'plan', label: 'Plan', count: 3, countTone: 'warning' },
+  { value: 'sertifika', label: 'Sertifikalar', count: 7 },
+  { value: 'uyeler', label: 'Üyeler', count: 24 },
+  { value: 'envanter', label: 'Envanter' },
+]
 const showErrors = ref(true)
 const error = computed(() => (showErrors.value ? 'Bu alan zorunludur' : undefined))
 
@@ -789,6 +801,78 @@ const DEMO_WIDTHS = [
       <p class="mt-4 hidden text-sm text-muted-foreground lg:block">MobileFab yalnızca lg altında görünür.</p>
       <div id="mobile-dock" class="group/dock mt-4 flex justify-center lg:hidden" />
       <MobileFab label="Yeni kayıt" @click="openSheet('md')" />
+    </section>
+
+    <Separator class="my-8" />
+
+    <section class="space-y-6">
+      <SectionHeader as="h2" title="Tabs ve SegmentedControl" />
+      <div class="space-y-2">
+        <p class="text-xs text-muted-foreground">Sayı tonları: pasif nötr, seçili etkin, uyarı (countTone="warning")</p>
+        <Tabs v-model="countTab">
+          <TabsList>
+            <TabsTrigger value="cevrimler" :count="12">Çevrimler</TabsTrigger>
+            <TabsTrigger value="plan" :count="3" count-tone="warning">Plan</TabsTrigger>
+            <TabsTrigger value="uyeler" :count="24">Üyeler</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+      <div class="space-y-2">
+        <p class="text-xs text-muted-foreground">Dar alan (max-w-80): sığmayan sekmeler "Daha fazla" menüsüne geçer; seçili sekme çubukta kalır</p>
+        <div class="max-w-80">
+          <PageTabs :tabs="overflowTabs" default-value="plan">
+            <template #genel>
+              <p class="text-sm text-muted-foreground">Genel içerik</p>
+            </template>
+            <template #plan>
+              <p class="text-sm text-muted-foreground">Plan içeriği</p>
+            </template>
+            <template #sertifika>
+              <p class="text-sm text-muted-foreground">Sertifika içeriği</p>
+            </template>
+            <template #uyeler>
+              <p class="text-sm text-muted-foreground">Üye içeriği</p>
+            </template>
+            <template #envanter>
+              <p class="text-sm text-muted-foreground">Envanter içeriği</p>
+            </template>
+          </PageTabs>
+        </div>
+      </div>
+      <div class="grid gap-8 md:grid-cols-2">
+        <div class="space-y-2">
+          <p class="text-xs text-muted-foreground">Bir panelin görünümü: SegmentedControl</p>
+          <Card>
+            <CardContent class="space-y-4">
+              <SegmentedControl
+                v-model="geoView"
+                aria-label="Coğrafya görünümü"
+                :options="[{ value: 'ulke', label: 'Ülkeler' }, { value: 'sehir', label: 'Şehirler' }, { value: 'ilce', label: 'İlçeler' }]"
+              />
+              <p class="text-sm text-muted-foreground">Yalnızca bu panelin verisi değişir; sayfanın bölümleri aynı kalır.</p>
+            </CardContent>
+          </Card>
+        </div>
+        <div class="space-y-2">
+          <p class="text-xs text-muted-foreground">Sayfa bölümleri: Tabs</p>
+          <Tabs v-model="sectionTab">
+            <TabsList>
+              <TabsTrigger value="genel">Genel</TabsTrigger>
+              <TabsTrigger value="plan" :count="3">Plan</TabsTrigger>
+              <TabsTrigger value="uyeler" :count="24">Üyeler</TabsTrigger>
+            </TabsList>
+            <TabsContent value="genel" class="pt-4">
+              <p class="text-sm text-muted-foreground">Sayfanın genel bilgileri.</p>
+            </TabsContent>
+            <TabsContent value="plan" class="pt-4">
+              <p class="text-sm text-muted-foreground">Plan bölümü.</p>
+            </TabsContent>
+            <TabsContent value="uyeler" class="pt-4">
+              <p class="text-sm text-muted-foreground">Üye bölümü.</p>
+            </TabsContent>
+          </Tabs>
+        </div>
+      </div>
     </section>
 
     <Separator class="my-8" />
