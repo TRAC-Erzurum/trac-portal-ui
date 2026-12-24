@@ -379,7 +379,6 @@
       "yes": "Var",
       "no": "Yok"
     },
-    "meter": "S METRE",
     "nets": {
       "title": "Çevrim kayıtları",
       "text1": "Çevrimi o an başlatabilir ya da önceden planlayabilirsiniz. Katılanlar listeye eklenir, sinyal ve okunabilirlik bilgileri de kayda geçer.",
@@ -459,7 +458,6 @@
       "injuredNote": "Sağlık ekibi bekleniyor",
       "resourceNote": "Su ihtiyacı",
       "assemblyNote": "Açık",
-      "justAdded": "Az önce eklendi",
       "observations": "Gözlemler",
       "seenToo": "Ben de gördüm",
       "verified": "Doğrulandı",
@@ -504,9 +502,6 @@
       "operatorsText": "Giriş yapan üyeler operatör arayabilir, şube ve temsilcilik bilgilerine bakabilir, üyelik başvurusu yapabilir.",
       "inventoryTitle": "Envanter",
       "inventoryText": "Cihazlarınızı fotoğraf ve özellikleriyle kaydedebilirsiniz. Şube envanteri de burada tutulur.",
-      "working": "Çalışıyor",
-      "maintenance": "Bakımda",
-      "broken": "Arızalı",
       "ssoTitle": "TRAC ile giriş yap",
       "ssoText": "Bağlı uygulamalara portal hesabınızla giriş yapabilirsiniz. Hangi bilgilerin paylaşılacağı önce size sorulur.",
       "phoneTitle": "Telefondan kullanım",
