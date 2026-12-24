@@ -86,10 +86,13 @@ const annunciators = computed(() => {
         <small>{{ held ? 'RX' : 'TX' }}<br />MHz</small>
       </div>
       <div :aria-live="announce ? 'polite' : 'off'">
-        <div class="lp-name">{{ name }}</div>
+        <div class="lp-name">
+          <span :lang="channel?.typeLatin ? 'en' : undefined">{{ channel?.typeName ?? name }}</span>
+          <template v-if="channel?.place"> · {{ channel.place }}</template>
+        </div>
         <dl class="lp-chf">
           <div v-for="pair in channel?.pairs.slice(0, 4)" :key="pair.label">
-            <dt>{{ pair.label }}</dt>
+            <dt :lang="pair.latin ? 'en' : undefined">{{ pair.label }}</dt>
             <dd>
               <template v-for="(part, index) in pair.value.split(',')" :key="index">
                 <template v-if="index">,<wbr /></template>{{ part }}

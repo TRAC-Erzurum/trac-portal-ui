@@ -15,6 +15,8 @@ export type LandingChannelKind = 'repeater' | 'echolink' | 'aprs'
 export interface LandingPair {
   label: string
   value: string
+  /** Untranslated Latin label: uppercased with English rules, not Turkish (`SHIFT`, not `SHİFT`). */
+  latin: boolean
 }
 
 export interface LandingChannelView {
@@ -22,6 +24,10 @@ export interface LandingChannelView {
   kind: LandingChannelKind
   isDmr: boolean
   name: string
+  /** Type part of `name` (`EchoLink`, `APRS` or a translated repeater type). */
+  typeName: string
+  /** `typeName` is an untranslated Latin literal. */
+  typeLatin: boolean
   place: string | null
   tx: number | null
   rx: number | null
@@ -103,28 +109,29 @@ function lcdPairs(
   t: Translate,
 ): LandingPair[] {
   const pairs: LandingPair[] = []
-  const add = (label: string, value: string | null | undefined) => {
-    if (value) pairs.push({ label, value })
+  // `latin` marks the untranslated literal labels; translated labels are Turkish.
+  const add = (label: string, value: string | null | undefined, latin = false) => {
+    if (value) pairs.push({ label, value, latin })
   }
   const yesNo = (value: boolean) => t(value ? 'landing.radio.yes' : 'landing.radio.no')
 
   if (channel.type === 'echolink') {
     const node = channel.echolinkNode?.trim()
-    add('Node', node && /^\d+$/.test(node) ? node : null)
+    add('Node', node && /^\d+$/.test(node) ? node : null, true)
     add(t('landing.radio.tone'), tone)
     add(t('landing.radio.status'), t('landing.radio.active'))
   } else if (channel.type === 'aprs') {
     if (channel.aprsIsDigipeater) {
       const type = channel.aprsDigipeaterType
-      add('Digipeater', type === 'wide' ? 'Wide' : type === 'fill_in' ? 'Fill-in' : yesNo(true))
+      add('Digipeater', type === 'wide' ? 'Wide' : type === 'fill_in' ? 'Fill-in' : yesNo(true), true)
     }
     const path = channel.aprsPath
     add(t('landing.radio.path'), path && APRS_PATH.test(path) ? path.trim() : null)
-    if (channel.aprsIsIgate != null) add('IGate', yesNo(channel.aprsIsIgate))
+    if (channel.aprsIsIgate != null) add('IGate', yesNo(channel.aprsIsIgate), true)
     add(t('landing.radio.status'), t('landing.radio.active'))
   } else if (channel.repeaterMode === 'digital') {
-    add('Shift', shiftText)
-    add('Color code', channel.dmrColorCode != null ? String(channel.dmrColorCode) : null)
+    add('Shift', shiftText, true)
+    add('Color code', channel.dmrColorCode != null ? String(channel.dmrColorCode) : null, true)
     const network = channel.dmrNetwork
     add(
       t('landing.radio.network'),
@@ -135,9 +142,9 @@ function lcdPairs(
       .map((group) => Number(group.talkgroupId))
       .sort((a, b) => a - b)
       .slice(0, 3)
-    add('Talkgroup', talkgroups.join(', '))
+    add('Talkgroup', talkgroups.join(', '), true)
   } else {
-    add('Shift', shiftText)
+    add('Shift', shiftText, true)
     add(t('landing.radio.tone'), tone)
     add(t('landing.radio.mode'), 'FM')
     const altitude = parseFrequency(channel.altitude)
@@ -166,6 +173,8 @@ function toView(channel: CommunicationChannel, meterBase: number, t: Translate):
     kind,
     isDmr,
     name: place ? `${typeName} · ${place}` : typeName,
+    typeName,
+    typeLatin: !isRepeater,
     place,
     tx,
     rx,
