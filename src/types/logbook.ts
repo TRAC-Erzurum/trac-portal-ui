@@ -25,6 +25,7 @@ export interface LogbookItem {
 export interface LogbookListResponse {
   data: LogbookItem[]
   total: number
+  facets?: import('@/types/facets').Facets
 }
 
 /** Manual entry / edit payload (POST and PATCH /api/logbook). */

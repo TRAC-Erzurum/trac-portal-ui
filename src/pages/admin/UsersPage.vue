@@ -1,25 +1,17 @@
 <script setup lang="ts">
-import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Key, ShieldCheck } from 'lucide-vue-next'
+import { Key } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
-import { EmptyState, FilterBar, IconButton, LoadMoreButton, SearchInput, StatusBadge } from '@/components/shared'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
-import { useAsyncStaleGuard, useFormat } from '@/composables'
+import { EmptyState, LoadMoreButton } from '@/components/shared'
+import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
-import { roleShowsShield, roleTone } from '@/lib/status-tones'
-import { Card } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { ListCountLine, ListRow, ListRowSkeleton, ListToolbar } from '@/components/shared'
+import { useListQuery } from '@/composables'
+import type { Facets } from '@/types/facets'
 
 interface UserListItem {
   id: string
@@ -36,20 +28,21 @@ interface UsersListResponse {
   total: number
   limit: number
   offset: number
+  facets?: Facets
 }
 
-type OperatorFilter = 'all' | 'with' | 'without'
-
 const { t } = useI18n()
-const { dateTime } = useFormat()
 
 const users = ref<UserListItem[]>([])
 const total = ref(0)
 const isLoading = ref(true)
 const isLoadingMore = ref(false)
 const loadFailed = ref(false)
-const search = ref('')
-const operatorFilter = ref<OperatorFilter>('all')
+const query = useListQuery({ search: '', hasOperator: '', sort: 'newest' }, {
+  allowed: { hasOperator: ['', 'true', 'false'], sort: ['newest', 'name'] },
+})
+const { state } = query
+const facets = ref<Facets>({})
 const offset = ref(0)
 const pageSize = 24
 const hasMore = ref(false)
@@ -58,8 +51,6 @@ const resetPasswordUser = ref<UserListItem | null>(null)
 const showResetPasswordSheet = ref(false)
 
 const usersListGuard = useAsyncStaleGuard()
-
-let searchTimeout: ReturnType<typeof setTimeout> | null = null
 
 const resetPasswordLabel = computed(() => {
   const user = resetPasswordUser.value
@@ -80,9 +71,7 @@ async function fetchUsers(append = false) {
     const params = new URLSearchParams()
     params.set('limit', String(pageSize))
     params.set('offset', String(offset.value))
-    if (search.value.trim()) params.set('search', search.value.trim())
-    if (operatorFilter.value === 'with') params.set('hasOperator', 'true')
-    if (operatorFilter.value === 'without') params.set('hasOperator', 'false')
+    Object.entries(query.applied.value).forEach(([key, value]) => { if (value) params.set(key, value) })
 
     const response = await api.get<UsersListResponse>(`/user/admin/list?${params.toString()}`)
 
@@ -95,6 +84,7 @@ async function fetchUsers(append = false) {
     }
 
     total.value = response.total
+    if (!append) facets.value = response.facets ?? {}
     hasMore.value = users.value.length < response.total
   } catch (e) {
     if (!usersListGuard.isCurrent(token)) return
@@ -116,15 +106,7 @@ async function fetchUsers(append = false) {
   }
 }
 
-function handleSearch() {
-  if (searchTimeout) clearTimeout(searchTimeout)
-  searchTimeout = setTimeout(() => {
-    offset.value = 0
-    fetchUsers()
-  }, 300)
-}
-
-function handleFilterChange() {
+function handleQueryChange() {
   offset.value = 0
   fetchUsers()
 }
@@ -145,83 +127,44 @@ function roleLabel(role: string) {
   return translated === key ? role : translated
 }
 
-watch(search, handleSearch)
-watch(operatorFilter, handleFilterChange)
+watch(query.params, handleQueryChange)
 
 onMounted(() => {
   fetchUsers()
 })
 
-const activeFilters = computed(() => [
-  ...filterChip('operator', operatorFilter, 'all', (v) => t(v === 'with' ? 'userManagement.operatorWith' : 'userManagement.operatorWithout')),
+const operatorOptions = computed(() => [
+  { value: 'true', label: t('userManagement.operatorWith'), count: facets.value.hasOperator?.find((f) => f.value === 'true')?.count },
+  { value: 'false', label: t('userManagement.operatorWithout'), count: facets.value.hasOperator?.find((f) => f.value === 'false')?.count },
+])
+const sortOptions = computed(() => [
+  { value: 'newest', label: t('list.p7.sort.newest') },
+  { value: 'name', label: t('list.p7.sort.name') },
 ])
 </script>
 
 <template>
   <AppLayout :title="t('nav.userManagement')">
-    <FilterBar :filters="activeFilters" class="mb-6">
-      <template #search>
-        <SearchInput v-model="search" :placeholder="t('userManagement.searchPlaceholder')" />
-      </template>
-      <Select v-model="operatorFilter">
-        <SelectTrigger>
-          <SelectValue :placeholder="t('userManagement.operatorFilter')" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">{{ t('userManagement.operatorAll') }}</SelectItem>
-          <SelectItem value="with">{{ t('userManagement.operatorWith') }}</SelectItem>
-          <SelectItem value="without">{{ t('userManagement.operatorWithout') }}</SelectItem>
-        </SelectContent>
-      </Select>
-    </FilterBar>
+    <ListToolbar v-model:search="state.search" :search-placeholder="t('userManagement.searchPlaceholder')" :total="total" :entity="t('list.p7.users')" :filters="[{ key: 'hasOperator', label: t('userManagement.operatorFilter'), value: state.hasOperator, options: operatorOptions, defaultValue: '' }]" @change="(v) => { query.set(v); offset = 0 }" />
+    <ListCountLine :total="total" :shown="users.length" :entity="t('list.p7.users')" :sort="state.sort" :sort-options="sortOptions" @change="(v) => { query.set(v); offset = 0 }" />
 
     <div v-if="isLoading" class="space-y-3">
-      <Skeleton v-for="i in 6" :key="i" class="h-24 rounded-lg" />
+      <ListRowSkeleton :count="6" />
     </div>
 
     <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchUsers()" />
     <EmptyState v-else-if="users.length === 0" :message="t('userManagement.empty')" />
 
-    <div v-else class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">
-      <Card
+    <div v-else>
+      <ListRow
         v-for="user in users"
         :key="user.id"
+        :title="user.fullName || user.email"
+        :subtitle="user.email"
+        :fields="[{ label: t('list.p7.operator'), value: user.operator?.callSign || '—', priority: 1 }, { label: t('list.p7.role'), value: roleLabel(user.role), priority: 2 }]"
+        :menu="[{ key: 'reset-password', label: t('admin.resetPassword'), icon: Key, onSelect: () => openResetPassword(user) }]"
       >
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0 flex-1 space-y-1">
-            <p class="font-medium truncate">{{ user.fullName || user.email }}</p>
-            <p class="text-sm text-muted-foreground truncate">{{ user.email }}</p>
-          </div>
-          <IconButton
-            :label="t('admin.resetPassword')"
-            @click="openResetPassword(user)"
-          >
-            <Key class="size-4" />
-          </IconButton>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <StatusBadge :tone="roleTone(user.role)">
-            <template v-if="roleShowsShield(user.role)" #icon><ShieldCheck /></template>
-            {{ roleLabel(user.role) }}
-          </StatusBadge>
-          <StatusBadge
-            v-if="user.globalRole && user.globalRole !== user.role"
-            :tone="roleTone(user.globalRole)"
-          >
-            <template v-if="roleShowsShield(user.globalRole)" #icon><ShieldCheck /></template>
-            {{ roleLabel(user.globalRole) }}
-          </StatusBadge>
-          <span v-if="user.operator?.callSign" class="font-mono font-medium">
-            {{ user.operator.callSign }}
-          </span>
-          <StatusBadge v-else>{{ t('userManagement.noOperator') }}</StatusBadge>
-        </div>
-
-        <p class="text-xs text-muted-foreground">
-          {{ t('userManagement.registeredAt') }}: {{ dateTime(user.createdAt) }}
-        </p>
-      </Card>
+      </ListRow>
     </div>
 
     <div v-if="hasMore && !isLoading" class="pt-4 pb-16 lg:pb-0">

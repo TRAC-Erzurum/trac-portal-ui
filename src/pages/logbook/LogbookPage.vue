@@ -1,30 +1,24 @@
 <script setup lang="ts">
-import { filterChip } from '@/lib/filters'
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { BookOpen, FileUp, Lock, Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { BookOpen, FileUp, Plus } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, FilterBar, IconButton, LoadMoreButton, MobileFab, StatusBadge } from '@/components/shared'
+import { ConfirmDialog, EmptyState, ListCountLine, ListRowSkeleton, ListToolbar, LoadMoreButton, MobileFab } from '@/components/shared'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
-import { Skeleton } from '@/components/ui/skeleton'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
-import { DateTimePicker } from '@/components/ui/date-time-picker'
-import { useFormat } from '@/composables'
-import { parseUtcInput } from '@/lib/local-date-time'
-import { LOGBOOK_ENTRY_STATUS_TONE } from '@/lib/status-tones'
-import { useAuthStore } from '@/stores/auth'
+import { useFormat, useListQuery } from '@/composables'
+import { facetCount, facetOptions, withFacetCounts } from '@/lib/filters'
 import LogbookEntrySheet from '@/components/logbook/LogbookEntrySheet.vue'
 import ImportAdifSheet from '@/components/logbook/ImportAdifSheet.vue'
+import LogbookRow from '@/components/logbook/LogbookRow.vue'
+import LogbookDetailSheet from '@/components/logbook/LogbookDetailSheet.vue'
 import type { LogbookEntryStatus, LogbookItem, LogbookListResponse } from '@/types/logbook'
-import { Card } from '@/components/ui/card'
 
 const { t } = useI18n()
-const { date, dateTime } = useFormat()
-const authStore = useAuthStore()
+const { dateTime } = useFormat()
 
 const PAGE_SIZE = 20
 
@@ -34,9 +28,9 @@ const pageNumber = ref(1)
 const isLoading = ref(false)
 const isLoadingMore = ref(false)
 const loadFailed = ref(false)
-const fromDate = ref('')
-const toDate = ref('')
-const statusFilter = ref<'all' | 'UNCONFIRMED' | 'CONFIRMED' | 'NET'>('all')
+const query = useListQuery({ search: '', status: '', band: '', mode: '', from: '', to: '', sort: 'newest' }, { allowed: { status: ['', 'UNCONFIRMED', 'CONFIRMED', 'NET'], sort: ['newest', 'oldest', 'callSign'] } })
+const facets = ref<LogbookListResponse['facets']>()
+const detailItem = ref<LogbookItem | null>(null)
 
 const showEntrySheet = ref(false)
 const showImportSheet = ref(false)
@@ -45,7 +39,13 @@ const deletingEntry = ref<LogbookItem | null>(null)
 const isDeleting = ref(false)
 
 const hasMore = computed(() => items.value.length < total.value)
-const canOpenNet = computed(() => authStore.hasRole('volunteer'))
+const toolbarFilters = computed(() => [
+  { key: 'status', label: t('list.filter.status'), value: query.state.status, options: withFacetCounts([{ value: '', label: t('list.all') }, { value: 'UNCONFIRMED', label: t('logbook.filterUnconfirmed') }, { value: 'CONFIRMED', label: t('logbook.filterConfirmed') }, { value: 'NET', label: t('logbook.filterNet') }], facets.value, 'status') },
+  { key: 'band', label: t('list.filter.band'), value: query.state.band, collapses: false, options: [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'band')] },
+  { key: 'mode', label: t('list.filter.mode'), value: query.state.mode, collapses: true, options: [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'mode')] },
+  { type: 'date-range' as const, key: 'date', label: t('logbook.colTime'), from: query.state.from, to: query.state.to },
+])
+const sortOptions = [{ value: 'newest', label: t('list.sortBy.newest') }, { value: 'oldest', label: t('list.sortBy.oldest') }, { value: 'callSign', label: t('list.sortBy.callSign') }]
 
 async function fetchLogbook(reset = false) {
   if (reset) {
@@ -59,19 +59,15 @@ async function fetchLogbook(reset = false) {
   try {
     const params = new URLSearchParams()
     // UTC days, as the rows show them: from = start of the first day, to = end of the last day (inclusive).
-    const from = fromDate.value ? parseUtcInput(fromDate.value) : null
-    const toStart = toDate.value ? parseUtcInput(toDate.value) : null
-    if (from) params.set('from', from.toISOString())
-    if (toStart) {
-      toStart.setUTCDate(toStart.getUTCDate() + 1)
-      params.set('to', new Date(toStart.getTime() - 1).toISOString())
-    }
-    if (statusFilter.value !== 'all') params.set('status', statusFilter.value)
+    for (const [key, value] of Object.entries(query.params)) if (value) params.set(key, value)
+    if (query.applied.value.from) params.set('from', `${query.applied.value.from}T00:00:00.000Z`)
+    if (query.applied.value.to) params.set('to', `${query.applied.value.to}T23:59:59.999Z`)
     params.set('pageNumber', String(pageNumber.value))
     params.set('pageSize', String(PAGE_SIZE))
     const res = await api.get<LogbookListResponse>(`/logbook?${params.toString()}`)
     items.value = reset ? res.data : [...items.value, ...res.data]
     total.value = res.total
+    if (reset) facets.value = res.facets
   } catch (e) {
     if (reset) loadFailed.value = true
     else {
@@ -90,13 +86,10 @@ async function loadMore() {
   await fetchLogbook(false)
 }
 
-watch([fromDate, toDate, statusFilter], () => {
+watch(query.params, () => {
   fetchLogbook(true)
 })
-
-onMounted(() => {
-  fetchLogbook(true)
-})
+fetchLogbook(true)
 
 function statusLabelKey(status: LogbookEntryStatus): string {
   switch (status) {
@@ -105,17 +98,6 @@ function statusLabelKey(status: LogbookEntryStatus): string {
     case 'NET_VERIFIED': return 'logbook.statusNetVerified'
     default: return 'logbook.statusNetRecord'
   }
-}
-
-/** "59 / 57", "59 / —", or empty when neither report was logged. */
-function rstDisplay(item: LogbookItem): string {
-  if (!item.rstSent && !item.rstRcvd) return ''
-  return `${item.rstSent || '—'} / ${item.rstRcvd || '—'}`
-}
-
-function modeDisplay(item: LogbookItem): string {
-  if (!item.mode) return '—'
-  return item.submode ? `${item.mode} (${item.submode})` : item.mode
 }
 
 function openCreate() {
@@ -144,52 +126,13 @@ async function handleDelete() {
   }
 }
 
-const statusFilterLabels = {
-  UNCONFIRMED: 'logbook.filterUnconfirmed',
-  CONFIRMED: 'logbook.filterConfirmed',
-  NET: 'logbook.filterNet',
-  all: 'logbook.filterAll',
-} as const
-const dateChip = (prefix: string, value: string) => `${t(prefix)}: ${date(value)}`
-const activeFilters = computed(() => [
-  ...filterChip('from', fromDate, '', (v) => dateChip('logbook.from', v)),
-  ...filterChip('to', toDate, '', (v) => dateChip('logbook.to', v)),
-  ...filterChip('status', statusFilter, 'all', (v) => t(statusFilterLabels[v])),
-])
+const shortcut = computed(() => ({ key: 'status', value: 'UNCONFIRMED', current: query.state.status, count: facetCount(facets.value, 'status', 'UNCONFIRMED'), label: t('list.shortcut.unconfirmed', { count: facetCount(facets.value, 'status', 'UNCONFIRMED') }), tone: 'warning' as const }))
 </script>
 
 <template>
   <AppLayout :title="t('nav.logbook')">
     <div class="space-y-4">
-      <FilterBar :filters="activeFilters">
-        <DateTimePicker
-          id="logbook-from"
-          v-model="fromDate"
-          :prefix="t('logbook.from')"
-          class="w-52"
-        />
-        <DateTimePicker
-          id="logbook-to"
-          v-model="toDate"
-          :prefix="t('logbook.to')"
-          :min-date="fromDate || undefined"
-          class="w-52"
-        />
-        <Select v-model="statusFilter">
-          <SelectTrigger :aria-label="t('logbook.statusPrefix')">
-            <span class="flex min-w-0 items-center gap-1.5">
-              <span class="shrink-0 text-muted-foreground">{{ t('logbook.statusPrefix') }}:</span>
-              <SelectValue />
-            </span>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">{{ t('logbook.filterAll') }}</SelectItem>
-            <SelectItem value="UNCONFIRMED">{{ t('logbook.filterUnconfirmed') }}</SelectItem>
-            <SelectItem value="CONFIRMED">{{ t('logbook.filterConfirmed') }}</SelectItem>
-            <SelectItem value="NET">{{ t('logbook.filterNet') }}</SelectItem>
-          </SelectContent>
-        </Select>
-        <template #actions>
+      <div class="flex justify-end gap-2">
           <Button variant="outline" @click="showImportSheet = true">
             <FileUp class="size-4" />
             {{ t('logbook.importAdif') }}
@@ -198,17 +141,15 @@ const activeFilters = computed(() => [
             <Plus class="size-4" />
             {{ t('logbook.addEntry') }}
           </Button>
-        </template>
-      </FilterBar>
+      </div>
+      <ListToolbar v-model:search="query.state.search" :search-placeholder="t('list.search.callSign')" :filters="toolbarFilters" :total="total" :entity="t('logbook.nameEntity')" @change="query.set" />
 
-      <p v-if="!isLoading && (total > 0 || items.length > 0)" class="text-sm text-muted-foreground">
-        {{ items.length }}/{{ total }} {{ t('logbook.nameEntity') }}
-      </p>
+      <ListCountLine :shown="items.length" :total="total" :entity="t('logbook.nameEntity')" :loading="isLoading" :shortcut="shortcut" :sort="query.state.sort" :sort-options="sortOptions" @change="query.set" />
       <Separator />
 
       <!-- Loading -->
-      <div v-if="isLoading" class="space-y-3">
-        <Skeleton v-for="i in PAGE_SIZE" :key="i" class="h-10" />
+      <div v-if="isLoading" class="@container">
+        <ListRowSkeleton :count="6" />
       </div>
 
       <EmptyState v-else-if="loadFailed" variant="error" @retry="fetchLogbook(true)" />
@@ -227,87 +168,9 @@ const activeFilters = computed(() => [
         </template>
       </EmptyState>
 
-      <!-- Desktop table -->
       <template v-else>
-      <div class="hidden md:block border rounded-md overflow-hidden">
-        <table class="w-full text-sm text-left">
-          <thead class="bg-muted">
-            <tr>
-              <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{{ t('logbook.colTime') }}</th>
-              <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{{ t('logbook.colCounterpart') }}</th>
-              <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{{ t('logbook.colBand') }}</th>
-              <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{{ t('logbook.colMode') }}</th>
-              <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{{ t('logbook.colRst') }}</th>
-              <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{{ t('logbook.colStatus') }}</th>
-              <th scope="col" class="px-3 py-2 font-medium whitespace-nowrap">{{ t('logbook.colActions') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in items" :key="`${item.kind}-${item.id}`" class="border-t hover:bg-muted/50 transition-colors">
-              <td class="px-3 py-2 whitespace-nowrap">{{ dateTime(item.qsoAt, { utc: true }) }}</td>
-              <td class="px-3 py-2">
-                <div class="font-medium">{{ item.counterpartCallSign }}</div>
-                <template v-if="item.netName">
-                  <router-link v-if="canOpenNet && item.netId" :to="`/nets/${item.netId}`" class="text-xs text-muted-foreground hover:underline">
-                    {{ item.netName }}
-                  </router-link>
-                  <div v-else class="text-xs text-muted-foreground">{{ item.netName }}</div>
-                </template>
-              </td>
-              <td class="px-3 py-2">{{ item.band ?? '—' }}</td>
-              <td class="px-3 py-2">{{ modeDisplay(item) }}</td>
-              <td class="px-3 py-2 whitespace-nowrap">{{ rstDisplay(item) || '—' }}</td>
-              <td class="px-3 py-2">
-                <StatusBadge :tone="LOGBOOK_ENTRY_STATUS_TONE[item.status]">{{ t(statusLabelKey(item.status)) }}</StatusBadge>
-              </td>
-              <td class="px-3 py-2">
-                <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-                  <IconButton :label="t('common.edit')" size="icon" class="size-8" @click="openEdit(item)">
-                    <Pencil class="size-4" />
-                  </IconButton>
-                  <IconButton variant="destructive" :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
-                    <Trash2 class="size-4" />
-                  </IconButton>
-                </div>
-                <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="size-4 text-muted-foreground" aria-hidden="true" /></span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      <!-- Mobile cards -->
-      <div class="space-y-3 md:hidden">
-        <Card compact v-for="item in items" :key="`${item.kind}-${item.id}`">
-          <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-medium">{{ item.counterpartCallSign }}</div>
-              <div class="text-xs text-muted-foreground">{{ dateTime(item.qsoAt, { utc: true }) }}</div>
-            </div>
-            <StatusBadge class="shrink-0" :tone="LOGBOOK_ENTRY_STATUS_TONE[item.status]">{{ t(statusLabelKey(item.status)) }}</StatusBadge>
-          </div>
-          <template v-if="item.netName">
-            <router-link v-if="canOpenNet && item.netId" :to="`/nets/${item.netId}`" class="text-xs text-muted-foreground hover:underline block">
-              {{ item.netName }}
-            </router-link>
-            <div v-else class="text-xs text-muted-foreground">{{ item.netName }}</div>
-          </template>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-sm">
-              {{ [item.band, modeDisplay(item)].filter((v) => v && v !== '—').join(' · ') }}
-              <span v-if="rstDisplay(item)" class="text-xs text-muted-foreground"> · RST {{ rstDisplay(item) }}</span>
-            </span>
-            <div v-if="item.kind === 'entry' && item.status === 'UNCONFIRMED'" class="flex items-center gap-2">
-              <IconButton :label="t('common.edit')" size="icon" class="size-8" @click="openEdit(item)">
-                <Pencil class="size-4" />
-              </IconButton>
-              <IconButton variant="destructive" :label="t('common.delete')" size="icon" class="size-8" @click="deletingEntry = item">
-                <Trash2 class="size-4" />
-              </IconButton>
-            </div>
-            <span v-else-if="item.kind === 'entry'" :title="t('logbook.lockedTooltip')" :aria-label="t('logbook.lockedTooltip')" role="img"><Lock class="size-4 text-muted-foreground" aria-hidden="true" /></span>
-          </div>
-        </Card>
+      <div class="@container">
+        <LogbookRow v-for="item in items" :key="`${item.kind}-${item.id}`" :item="item" :date-time="dateTime(item.qsoAt, { utc: true })" @select="detailItem = $event" />
       </div>
       </template>
 
@@ -331,6 +194,7 @@ const activeFilters = computed(() => [
     />
 
     <LogbookEntrySheet v-model:open="showEntrySheet" :entry="editingEntry" @saved="fetchLogbook(true)" />
+    <LogbookDetailSheet :open="detailItem !== null" :item="detailItem" :date-time="(value) => dateTime(value, { utc: true })" :status-label="(status) => t(statusLabelKey(status))" @update:open="(open) => !open && (detailItem = null)" @edit="(item) => { detailItem = null; openEdit(item) }" @delete="(item) => { detailItem = null; deletingEntry = item }" />
     <ImportAdifSheet v-model:open="showImportSheet" @imported="fetchLogbook(true)" />
 
     <MobileFab :label="t('logbook.addEntry')" @click="openCreate" />

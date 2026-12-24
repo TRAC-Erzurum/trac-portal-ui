@@ -2232,6 +2232,21 @@
     },
     "p6": {
       "altitude": "Rakım"
+    },
+    "p7": {
+      "users": "kullanıcı",
+      "feedback": "geri bildirim",
+      "operator": "Operatör",
+      "role": "Rol",
+      "failedCount": "{count} başarısız",
+      "sort": {
+        "newest": "En yeni",
+        "oldest": "En eski",
+        "name": "Ada göre"
+      },
+      "place": "Yer",
+      "type": "Tür",
+      "certificates": "sertifika"
     }
   }
 }
