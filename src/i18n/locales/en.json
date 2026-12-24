@@ -2243,6 +2243,9 @@
       "changeRole": "Change role",
       "activeNets": "{count} active"
     },
+    "p10": {
+      "viewNet": "View net"
+    },
     "p7": {
       "users": "users",
       "feedback": "feedback",

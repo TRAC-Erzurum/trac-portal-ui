@@ -886,11 +886,13 @@ onMounted(loadPage)
       <CertificateViewer
         :open="!!certificatePreviewDialogCert"
         :certificate="certificatePreviewDialogCert"
+        :net-id="certificatePreviewDialogCert?.netId"
         :preview="certificatePreviewDialogCert ? certificatePreviews[certificatePreviewDialogCert.attendeeId] ?? null : null"
         :is-loading="isLoadingCertificatePreviews"
         :is-downloading="downloadingAttendeeId === certificatePreviewDialogCert?.attendeeId"
         @update:open="(v) => !v && (certificatePreviewDialogCert = null)"
         @download="certificatePreviewDialogCert && downloadProfileCertificate(certificatePreviewDialogCert)"
+        @view-net="certificatePreviewDialogCert && goToNet(certificatePreviewDialogCert.netId)"
       />
 
       <section v-if="operatorId" aria-labelledby="profile-awards-heading">
