@@ -14,10 +14,10 @@ import DashboardStatsWidget from '@/components/dashboard/widgets/DashboardStatsW
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
 import { getUploadedFileUrl, useFormat } from '@/composables'
-import { DetailSheet, EmptyState, ListRowSkeleton } from '@/components/shared'
+import { DetailSheet, EmptyState, ListRow, ListRowSkeleton, type ListRowStatus } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import NetRow from '@/components/nets/NetRow.vue'
+import { NET_STATUS_TONE } from '@/lib/status-tones'
 import BranchRow from '@/components/branches/BranchRow.vue'
 import ChannelRow from '@/components/infrastructure/ChannelRow.vue'
 import ChannelDetailSheet from '@/components/infrastructure/ChannelDetailSheet.vue'
@@ -91,6 +91,13 @@ const isLoadingCertificates = ref(true)
 const isCertificateEndpointUnavailable = ref(false)
 
 const homeNets = ref<HomeNet[]>([])
+
+// Home net rows show no operator field: /dashboard/nets/home does not return the operator (#182).
+const netStatusBadges = (status: HomeNet['status']): ListRowStatus[] =>
+  status === 'completed' ? [] : [{
+    label: t(`nets.status${status[0]!.toUpperCase()}${status.slice(1)}`),
+    tone: NET_STATUS_TONE[status],
+  }]
 
 const isLoadingActivity = ref(true)
 const isLoadingMoreActivity = ref(false)
@@ -351,15 +358,14 @@ onMounted(async () => {
           <EmptyState v-else-if="homeNets.length === 0" :icon="Radio" class="rounded-lg border"
             :message="t('dashboard.noNets')" />
           <div v-else>
-            <NetRow
+            <ListRow
               v-for="net in homeNets"
-              :id="net.id"
               :key="net.id"
-              :name="net.name"
-              :date-time="format.dateTime(net.startedAt ?? net.scheduledAt)"
-              :branch-label="resolveBranchLabel(net.branch, net.branchCallSign, net.callSign) ?? ''"
-              :attendee-count="net.attendeeCount"
-              :status="net.status"
+              :title="net.name"
+              :subtitle="`${format.dateTime(net.startedAt ?? net.scheduledAt)} · ${resolveBranchLabel(net.branch, net.branchCallSign, net.callSign) ?? ''}`"
+              :to="`/nets/${net.id}`"
+              :status="netStatusBadges(net.status)"
+              :fields="[{ label: t('list.field.attendees'), value: net.attendeeCount, numeric: true }]"
             />
           </div>
         </DashboardSection>
