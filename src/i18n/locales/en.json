@@ -383,9 +383,7 @@
     "nets": {
       "title": "Net records",
       "text1": "Start a net right away or plan it ahead. Participants are added to the list, with signal and readability reports.",
-      "text2": "When you join an active net, you can mark it in the portal.",
-      "checkIn": "Mark my check-in",
-      "checkedIn": "Check-in marked"
+      "text2": "When you join an active net, you can mark it in the portal."
     },
     "qsl": {
       "label": "QSL card, front and back",
@@ -417,7 +415,6 @@
     "logbook": {
       "text1": "Enter contacts one by one or import your ADIF file. Contacts that match the other station's log or a net record count as confirmed.",
       "text2": "You can also follow how many nets you joined and ran. Only signed-in members can see this.",
-      "import": "Import ADIF",
       "date": "Date",
       "band": "Band",
       "mode": "Mode",

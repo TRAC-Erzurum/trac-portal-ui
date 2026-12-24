@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useIntersectionObserver } from '@vueuse/core'
 
 const { t } = useI18n()
 
@@ -15,29 +16,37 @@ const INITIAL_ROWS = 2
 const ROW_MS = 350
 
 const filled = ref(INITIAL_ROWS)
-const importing = ref(false)
 let timer = 0
 
-/** The page always has five lines; the ones not imported yet are blank. */
+/** The page always has five lines; the ones not filled yet are blank. */
 const lines = computed(() => ROWS.map((row, i) => (i < filled.value ? row : null)))
 
 function stop() {
   window.clearInterval(timer)
-  importing.value = false
 }
 
-function importAdif() {
+function fill() {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     filled.value = ROWS.length
     return
   }
-  filled.value = INITIAL_ROWS
-  importing.value = true
   timer = window.setInterval(() => {
     filled.value += 1
     if (filled.value >= ROWS.length) stop()
   }, ROW_MS)
 }
+
+/* The page fills itself the first time it is seen. */
+const page = useTemplateRef<HTMLElement>('page')
+const observer = useIntersectionObserver(
+  page,
+  (entries) => {
+    if ((entries.at(-1)?.intersectionRatio ?? 0) < 0.4) return
+    observer.stop()
+    fill()
+  },
+  { threshold: 0.4 },
+)
 
 onBeforeUnmount(stop)
 </script>
@@ -45,7 +54,7 @@ onBeforeUnmount(stop)
 <template>
   <section id="logbook" class="lp-band-dark">
     <div class="lp-wrap lp-two">
-      <div class="lp-card lp-paper">
+      <div ref="page" class="lp-card lp-paper">
         <h3 style="border-bottom: 2px solid; padding-bottom: 6px">Logbook</h3>
         <table style="margin-top: 12px">
           <thead>
@@ -78,11 +87,6 @@ onBeforeUnmount(stop)
       <div>
         <h2>Logbook</h2>
         <p>{{ t('landing.logbook.text1') }}</p>
-        <div class="lp-cta">
-          <button type="button" class="lp-btn lp-light" :disabled="importing" @click="importAdif">
-            {{ t('landing.logbook.import') }}
-          </button>
-        </div>
         <p style="margin-top: 20px">{{ t('landing.logbook.text2') }}</p>
       </div>
     </div>

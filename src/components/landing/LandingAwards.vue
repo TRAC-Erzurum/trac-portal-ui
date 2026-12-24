@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useDocumentVisibility, useIntersectionObserver } from '@vueuse/core'
 import { useKnob } from '@/composables/useKnob'
 import AwardsCertificate from './AwardsCertificate.vue'
 
@@ -10,25 +11,73 @@ const PERIODS = ['once', 'weekly', 'monthly', 'yearly'] as const
 const STEP = 45
 /** Knob angle of the first period. */
 const FIRST_ANGLE = -60
+const AUTO_MS = 2500
+const HOLD_MS = 8000
 
 const period = ref(1)
 const periodText = computed(() => t(`landing.awards.${PERIODS[period.value]}Text`))
 
 const knob = useTemplateRef<HTMLElement>('knob')
-const { angle, setAngle } = useKnob(knob, {
+const { angle, dragging, setAngle, animateTo } = useKnob(knob, {
   step: STEP,
   initial: FIRST_ANGLE + STEP,
   onStep: (dir) => (period.value = (period.value + dir + PERIODS.length) % PERIODS.length),
+  onInteract: hold,
 })
 
 function select(index: number) {
+  hold()
   period.value = index
   setAngle(FIRST_ANGLE + index * STEP)
 }
+
+/* The period turns by itself while the section is on screen. */
+const section = useTemplateRef<HTMLElement>('section')
+const inView = ref(false)
+const visibility = useDocumentVisibility()
+let timer = 0
+let heldUntil = 0
+
+const running = () =>
+  inView.value &&
+  visibility.value === 'visible' &&
+  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+function schedule() {
+  window.clearTimeout(timer)
+  if (!running()) return
+  const held = heldUntil - Date.now()
+  timer = window.setTimeout(advance, held > 0 ? held : AUTO_MS)
+}
+
+function advance() {
+  if (!dragging.value) {
+    period.value = (period.value + 1) % PERIODS.length
+    animateTo(FIRST_ANGLE + period.value * STEP, 300)
+  }
+  schedule()
+}
+
+/** Any interaction pauses the automatic turn. */
+function hold() {
+  heldUntil = Date.now() + HOLD_MS
+  schedule()
+}
+
+useIntersectionObserver(
+  section,
+  (entries) => (inView.value = (entries.at(-1)?.intersectionRatio ?? 0) >= 0.25),
+  { threshold: 0.25 },
+)
+watch([inView, visibility], schedule)
+watch(dragging, (value) => {
+  if (!value) hold()
+})
+onBeforeUnmount(() => window.clearTimeout(timer))
 </script>
 
 <template>
-  <section id="odul" class="lp-alu">
+  <section id="odul" ref="section" class="lp-alu">
     <div class="lp-wrap lp-two">
       <AwardsCertificate :award="periodText" />
       <div>

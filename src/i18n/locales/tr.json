@@ -383,9 +383,7 @@
     "nets": {
       "title": "Çevrim kayıtları",
       "text1": "Çevrimi o an başlatabilir ya da önceden planlayabilirsiniz. Katılanlar listeye eklenir, sinyal ve okunabilirlik bilgileri de kayda geçer.",
-      "text2": "Aktif bir çevrime katıldığınızda bunu portaldan işaretleyebilirsiniz.",
-      "checkIn": "Katılımımı işaretle",
-      "checkedIn": "Katılım işaretlendi"
+      "text2": "Aktif bir çevrime katıldığınızda bunu portaldan işaretleyebilirsiniz."
     },
     "qsl": {
       "label": "QSL kartı, ön ve arka yüz",
@@ -417,7 +415,6 @@
     "logbook": {
       "text1": "Görüşmelerinizi tek tek girebilir ya da ADIF dosyanızı aktarabilirsiniz. Karşı tarafın kaydıyla veya çevrim kaydıyla eşleşen görüşmeler doğrulanmış sayılır.",
       "text2": "Katıldığınız ve yönettiğiniz çevrimlerin sayısını da buradan takip edebilirsiniz. Bu bilgiler yalnızca giriş yapan üyelere açıktır.",
-      "import": "ADIF aktar",
       "date": "Tarih",
       "band": "Bant",
       "mode": "Mod",
