@@ -27,7 +27,7 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
     <TooltipContent
       data-slot="tooltip-content"
       v-bind="{ ...$attrs, ...forwarded }"
-      :class="cn('z-[1200] max-w-xs rounded-md bg-foreground px-2.5 py-1 text-xs text-background shadow-md data-[state=delayed-open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0', props.class)"
+      :class="cn('z-[1200] max-w-xs rounded-lg border bg-popover px-2.5 py-1 text-xs text-popover-foreground shadow-card data-[state=delayed-open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0', props.class)"
     >
       <slot />
     </TooltipContent>

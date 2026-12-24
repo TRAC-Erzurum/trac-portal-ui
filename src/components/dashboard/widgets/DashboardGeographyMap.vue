@@ -5,8 +5,8 @@ import L from 'leaflet'
 import type { Map as LeafletMap } from 'leaflet'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
+import { useTokenColor } from '@/composables'
 import { useThemeStore } from '@/stores/theme'
-import { useTokenColor } from '@/composables/useTokenColor'
 import { withCartoApiKey } from '@/lib/carto'
 
 const TUR_ADM1_URL = '/geojson/gadm41_TUR_1.json'
@@ -116,56 +116,17 @@ function normalizedByLog(value: number, max: number): number {
   return Math.log1p(value) / Math.log1p(max)
 }
 
-type ColorStop = {
-  at: number
-  rgb: [number, number, number]
-}
+const mapColors = computed(() => ({
+  empty: tokenColor('muted-foreground'),
+  filled: tokenColor('primary'),
+  border: tokenColor('border'),
+}))
 
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t
-}
-
-function interpolateColor(stops: ColorStop[], ratio: number): [number, number, number] {
-  if (ratio <= stops[0].at) return stops[0].rgb
-  if (ratio >= stops[stops.length - 1].at) return stops[stops.length - 1].rgb
-
-  for (let i = 0; i < stops.length - 1; i++) {
-    const left = stops[i]
-    const right = stops[i + 1]
-    if (ratio >= left.at && ratio <= right.at) {
-      const span = right.at - left.at || 1
-      const t = (ratio - left.at) / span
-      return [
-        Math.round(lerp(left.rgb[0], right.rgb[0], t)),
-        Math.round(lerp(left.rgb[1], right.rgb[1], t)),
-        Math.round(lerp(left.rgb[2], right.rgb[2], t)),
-      ]
-    }
-  }
-
-  return stops[stops.length - 1].rgb
-}
-
-function shadeColor(value: number, max: number): string {
+/** Single-hue ramp: the more participants, the more opaque the `primary` fill. */
+function shadeStyle(value: number, max: number): L.PathOptions {
   const ratio = normalizedByLog(value, max)
-  const isDark = themeStore.effectiveTheme === 'dark'
-
-  if (ratio <= 0) return isDark ? 'rgba(82,82,91,0.16)' : 'rgba(212,212,216,0.28)'
-
-  // Monochrome ramp requested by user: very light blue -> deep navy.
-  const stops: ColorStop[] = isDark
-    ? [
-        { at: 0, rgb: [138, 170, 210] },
-        { at: 1, rgb: [42, 78, 128] },
-      ]
-    : [
-        { at: 0, rgb: [214, 228, 245] },
-        { at: 1, rgb: [43, 92, 161] },
-      ]
-
-  const [r, g, b] = interpolateColor(stops, ratio)
-  const alpha = isDark ? 0.64 : 0.56
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`
+  if (ratio <= 0) return { fillColor: mapColors.value.empty, fillOpacity: 0.12 }
+  return { fillColor: mapColors.value.filled, fillOpacity: 0.18 + 0.62 * ratio }
 }
 
 function cityOverrideColor(cityName: string): string | null {
@@ -177,10 +138,6 @@ function cityOverrideColor(cityName: string): string | null {
   return normalized ?? null
 }
 
-function baseBorder(): string {
-  return themeStore.effectiveTheme === 'dark' ? '#3f3f46' : '#d4d4d8'
-}
-
 function provinceFeatureStyle(feature: { properties?: Record<string, unknown> | null }): L.PathOptions {
   const p = (feature.properties ?? {}) as Record<string, unknown>
   const provinceName = String(p.NAME_1 ?? p.name_1 ?? '')
@@ -189,9 +146,8 @@ function provinceFeatureStyle(feature: { properties?: Record<string, unknown> | 
   const override = cityOverrideColor(provinceName)
   const isSelected = !!props.selected && canonicalProvinceKey(props.selected) === province
   return {
-    fillColor: override ?? shadeColor(count, maxProvince.value),
-    fillOpacity: 0.86,
-    color: isSelected ? tokenColor('foreground') : baseBorder(),
+    ...(override ? { fillColor: override, fillOpacity: 0.86 } : shadeStyle(count, maxProvince.value)),
+    color: isSelected ? tokenColor('foreground') : mapColors.value.border,
     weight: isSelected ? 2.5 : 0.8,
   }
 }
@@ -237,7 +193,7 @@ function selectProvince(rawName: string) {
   if (city) emit('select', city.city)
 }
 
-/** White dot with a dark ring: a map internal that must stay readable on every tile and fill. */
+/** Own-point dot: `background` fill with a `foreground` ring, so it contrasts on every fill. */
 function syncPointMarker() {
   const map = mapInstance.value
   pointMarker?.remove()
@@ -245,9 +201,9 @@ function syncPointMarker() {
   if (!map || !props.point) return
   pointMarker = L.circleMarker([props.point.lat, props.point.lng], {
     radius: 5,
-    color: '#18181b',
+    color: tokenColor('foreground'),
     weight: 2,
-    fillColor: '#ffffff',
+    fillColor: tokenColor('background'),
     fillOpacity: 1,
     interactive: false,
   })
@@ -337,13 +293,13 @@ function onMapReady(leafletMap: LeafletMap) {
 }
 
 watch(
-  [provinceCountByName, () => themeStore.effectiveTheme, () => props.mode, () => props.cityColors, () => props.selected],
+  [provinceCountByName, mapColors, () => props.mode, () => props.cityColors, () => props.selected],
   () => {
     restyleProvinceLayer()
   },
 )
 
-watch(() => [props.point?.lat, props.point?.lng], syncPointMarker)
+watch([() => props.point?.lat, () => props.point?.lng, mapColors], syncPointMarker)
 
 onUnmounted(() => {
   const map = mapInstance.value
@@ -402,7 +358,7 @@ onUnmounted(() => {
 
     <div v-if="!hideLegend" class="pointer-events-none absolute right-1.5 bottom-1.5 sm:right-2 sm:bottom-2 z-[1] rounded-md border bg-background/90 px-1.5 py-1 sm:px-2 sm:py-1.5 text-4xs sm:text-3xs text-foreground/85">
       <p class="font-medium mb-1">{{ t('dashboard.densityLegend') }}</p>
-      <div class="h-2 w-24 sm:h-2.5 sm:w-28 rounded-sm bg-[linear-gradient(90deg,#d6e4f5_0%,#2b5ca1_100%)]" />
+      <div class="h-2 w-24 sm:h-2.5 sm:w-28 rounded-sm bg-linear-to-r from-primary/20 to-primary/80" />
       <div class="mt-1 flex items-center justify-between text-3xs text-muted-foreground">
         <span>{{ t('dashboard.densityLow') }}</span>
         <span>{{ t('dashboard.densityHigh') }}</span>

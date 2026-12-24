@@ -4,23 +4,23 @@ import { cva } from "class-variance-authority"
 export { default as Button } from "./Button.vue"
 
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-heading text-sm font-semibold tracking-wide transition-all disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
         "default":
-          "bg-primary text-primary-foreground hover:bg-primary/90",
+          "border border-key-edge bg-primary text-primary-foreground shadow-key inset-shadow-2xs inset-shadow-white/14 disabled:inset-shadow-none hover:bg-primary/90 active:translate-y-0.5 active:shadow-none disabled:shadow-none",
         "outline":
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border border-outline-edge bg-card shadow-key-outline hover:bg-accent hover:text-accent-foreground active:translate-y-0.5 active:shadow-none disabled:shadow-none",
         "ghost":
           "hover:bg-accent hover:text-accent-foreground",
         "destructive":
-          "border border-destructive/50 bg-background text-destructive hover:bg-destructive/10 hover:border-destructive/70 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+          "border border-destructive/50 bg-card text-destructive-strong shadow-key-outline hover:bg-destructive/10 hover:border-destructive/70 active:translate-y-0.5 active:shadow-none disabled:shadow-none",
         "destructive-solid":
-          "bg-destructive-solid text-destructive-foreground hover:bg-destructive-solid/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40",
+          "border border-destructive-edge bg-destructive-solid text-destructive-foreground shadow-key-destructive inset-shadow-2xs inset-shadow-white/14 disabled:inset-shadow-none hover:bg-destructive-solid/90 active:translate-y-0.5 active:shadow-none disabled:shadow-none",
         "link": "text-primary underline-offset-4 hover:underline",
         // Controls drawn over content: white on the image viewer, raised on a carousel.
-        "overlay": "text-white hover:bg-white/20 hover:text-white focus-visible:ring-white/60",
+        "overlay": "text-white hover:bg-white/20 hover:text-white focus-visible:outline-white/60",
         "floating": "rounded-full border bg-background/90 shadow-md hover:bg-accent hover:text-accent-foreground",
       },
       size: {

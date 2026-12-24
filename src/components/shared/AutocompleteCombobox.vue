@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
         :aria-invalid="ariaInvalid"
         :aria-required="ariaRequired"
         :aria-controls="id ? `${id}-listbox` : undefined"
-        :class="cn('border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 dark:bg-input/30 h-9 w-full min-w-0 rounded-md border bg-transparent pl-3 pr-9 py-1 text-base transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm', props.class)"
+        :class="cn('border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/25 h-9 w-full min-w-0 rounded-md border bg-card pl-3 pr-9 py-1 text-base transition-[color,box-shadow] outline-none focus-visible:ring-3 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm', props.class)"
         @input="onInput"
         @focus="onFocus"
         @blur="onBlur"
@@ -196,7 +196,7 @@ onBeforeUnmount(() => {
       v-if="showDropdown"
       :id="id ? `${id}-listbox` : undefined"
       role="listbox"
-      class="border-input bg-popover text-popover-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto overflow-x-hidden rounded-md border py-1 shadow-md"
+      class="border-border bg-popover text-popover-foreground absolute z-50 mt-1 max-h-60 w-full overflow-y-auto overflow-x-hidden rounded-lg border py-1 shadow-card"
     >
       <li
         v-for="(opt, idx) in filteredOptions"

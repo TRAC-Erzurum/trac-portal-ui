@@ -908,7 +908,7 @@ const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
         const htmlEl = clonedNode as HTMLElement
         htmlEl.style.width = `${REPORT_EXPORT_WIDTH}px`
         htmlEl.style.minWidth = `${REPORT_EXPORT_WIDTH}px`
-        // html2canvas waits for this promise, so text is measured with Rajdhani loaded.
+        // html2canvas waits for this promise, so text is measured with the report fonts loaded.
         return loadReportFonts(clonedDoc)
       }
     })

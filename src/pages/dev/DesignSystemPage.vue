@@ -87,8 +87,26 @@ const TOKENS: ColorToken[] = [
   'destructive', 'destructive-strong', 'success', 'success-strong', 'warning', 'warning-strong',
   'info', 'info-strong', 'severity-high', 'severity-high-strong',
   'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
+  'destructive-solid', 'destructive-foreground',
+  'key-edge', 'outline-edge', 'outline-shadow', 'secondary-edge', 'destructive-edge',
 ]
 const swatches = computed(() => TOKENS.map((name) => ({ name, value: tokenColor(name) })))
+
+const FONT_ROLES = [
+  { name: 'font-sans', family: 'IBM Plex Sans', usage: 'gövde, girdi, tablo, rozet', class: 'font-sans' },
+  { name: 'font-heading', family: 'Barlow Semi Condensed', usage: 'başlık, buton, sekme, çip', class: 'font-heading font-semibold' },
+  { name: 'font-mono', family: 'IBM Plex Mono', usage: 'çağrı işareti, frekans, sayaç', class: 'font-mono font-medium' },
+]
+
+const SHADOWS = [
+  { name: 'shadow-card', class: 'border bg-card shadow-card' },
+  { name: 'shadow-key', class: 'border border-key-edge bg-primary text-primary-foreground shadow-key' },
+  { name: 'shadow-key-outline', class: 'border border-outline-edge bg-card shadow-key-outline' },
+  {
+    name: 'shadow-key-destructive',
+    class: 'border border-destructive-edge bg-destructive-solid text-destructive-foreground shadow-key-destructive',
+  },
+]
 
 const ICON_SIZES = [
   ['size-3.5', 'yoğun kart, rozet'],
@@ -123,9 +141,26 @@ const STATUS_MAPPINGS = [
   { name: 'ROLE_TONE', map: ROLE_TONE },
 ]
 
-const BUTTON_VARIANTS: NonNullable<ButtonVariants['variant']>[] = [
+type ButtonVariant = NonNullable<ButtonVariants['variant']>
+
+// Static copies of the `:active` and `:focus-visible` looks, so both states can be seen side by side.
+const PRESSED_CLASS = 'translate-y-0.5 shadow-none'
+const FOCUS_CLASS = 'outline-2 outline-offset-2 outline-ring'
+const BUTTON_STATES = [
+  { label: 'normal', class: '', disabled: false },
+  { label: 'basılı', class: PRESSED_CLASS, disabled: false },
+  { label: 'odak', class: FOCUS_CLASS, disabled: false },
+  { label: 'devre dışı', class: '', disabled: true },
+]
+// `ghost` and `link` are flat: pressing does not move them.
+const FLAT_VARIANTS: string[] = ['ghost', 'link', 'floating', 'overlay']
+const stateClass = (variant: string, stateClasses: string) =>
+  stateClasses === PRESSED_CLASS && FLAT_VARIANTS.includes(variant) ? '' : stateClasses
+
+const TEXT_BUTTON_VARIANTS: ButtonVariant[] = [
   'default', 'outline', 'destructive', 'destructive-solid', 'link',
 ]
+const ICON_BUTTON_VARIANTS = ['ghost', 'floating', 'overlay'] as const
 
 const cardOptions = ['Seçenek A', 'Seçenek B', 'Seçenek C'] as const
 const selectedCard = ref<string>('Seçenek A')
@@ -338,6 +373,28 @@ const DEMO_WIDTHS = [
 
     <Separator class="my-8" />
 
+    <section class="space-y-3">
+      <SectionHeader as="h2" title="Yazı tipleri" />
+      <Card v-for="role in FONT_ROLES" :key="role.name" compact>
+        <p class="text-xs text-muted-foreground">{{ role.name }} · {{ role.family }} · {{ role.usage }}</p>
+        <p class="mt-1 text-lg" :class="role.class">Çevrim · İstasyon · ğüşıöç</p>
+        <p class="text-sm" :class="role.class">TA9ABC 145.600 MHz</p>
+      </Card>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="Gölgeler" />
+      <ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+        <li v-for="shadow in SHADOWS" :key="shadow.name" class="rounded-md p-4 text-xs" :class="shadow.class">
+          {{ shadow.name }}
+        </li>
+      </ul>
+    </section>
+
+    <Separator class="my-8" />
+
     <section>
       <SectionHeader as="h2" title="Yazı ölçeği" />
       <div class="space-y-2">
@@ -354,13 +411,35 @@ const DEMO_WIDTHS = [
       <p class="text-sm text-muted-foreground">
         Bir görünümde tek bir default buton. ghost yalnızca ikon butonlarında, metinsiz.
       </p>
-      <div class="flex flex-wrap items-center gap-2">
-        <Button v-for="variant in BUTTON_VARIANTS" :key="variant" :variant="variant">{{ variant }}</Button>
-        <IconButton label="ghost"><Pencil /></IconButton>
+      <div v-for="variant in TEXT_BUTTON_VARIANTS" :key="variant" class="flex flex-wrap items-center gap-4">
+        <span class="w-32 text-xs text-muted-foreground">{{ variant }}</span>
+        <Button
+          v-for="state in BUTTON_STATES"
+          :key="state.label"
+          :variant="variant"
+          :class="stateClass(variant ?? '', state.class)"
+          :disabled="state.disabled"
+        >
+          {{ state.label }}
+        </Button>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <Button v-for="variant in BUTTON_VARIANTS" :key="variant" :variant="variant" disabled>{{ variant }}</Button>
-        <IconButton label="ghost" disabled><Pencil /></IconButton>
+      <div
+        v-for="variant in ICON_BUTTON_VARIANTS"
+        :key="variant"
+        class="flex flex-wrap items-center gap-4 rounded-lg"
+        :class="variant === 'overlay' && 'bg-black/80 py-2 text-white'"
+      >
+        <span class="w-32 text-xs" :class="variant !== 'overlay' && 'text-muted-foreground'">{{ variant }}</span>
+        <IconButton
+          v-for="state in BUTTON_STATES"
+          :key="state.label"
+          :label="`${variant} ${state.label}`"
+          :variant="variant"
+          :class="stateClass(variant ?? '', state.class)"
+          :disabled="state.disabled"
+        >
+          <Pencil />
+        </IconButton>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm"><Save />sm</Button>
@@ -910,7 +989,7 @@ const DEMO_WIDTHS = [
         </div>
       </div>
       <div class="space-y-2">
-        <SectionHeader size="sm" title="Gölge: yalnızca yüzen katmanlar, shadow-md" class="mb-0" />
+        <SectionHeader size="sm" title="Gölge: yüzen katmanlar shadow-md, kartlar shadow-card" class="mb-0" />
         <div class="flex flex-wrap gap-4">
           <div class="rounded-lg border bg-popover p-4 text-sm shadow-md">Yüzen katman (shadow-md)</div>
           <div class="rounded-lg border bg-background p-4 text-sm">Kutu (gölge yok)</div>
