@@ -2243,6 +2243,9 @@
       "changeRole": "Rolü değiştir",
       "activeNets": "{count} aktif"
     },
+    "p10": {
+      "viewNet": "Çevrimi gör"
+    },
     "p7": {
       "users": "kullanıcı",
       "feedback": "geri bildirim",
