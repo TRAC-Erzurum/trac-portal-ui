@@ -785,15 +785,21 @@
     "searchPlaceholder": "Sayfa veya eylem ara",
     "pinned": "Sabitlenenler",
     "sections": "Bölümler",
+    "p3": {
+      "theme": "Tema",
+      "language": "Dil",
+      "langTr": "TR",
+      "langEn": "EN"
+    },
     "p5": {
       "searchTitle": "Komut paleti",
       "close": "Kapat"
     },
     "p4": {
-      "pin": "{name}: sabitle"
-    },
-    "theme": "Tema",
-    "language": "Dil"
+      "pin": "{name}: sabitle",
+      "theme": "Tema",
+      "language": "Dil"
+    }
   },
   "logbook": {
     "importFile": "ADIF dosyası",

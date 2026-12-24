@@ -1,13 +1,17 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, onMounted, ref, watch } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { MessageSquareText, PanelLeft, PanelLeftClose } from 'lucide-vue-next'
-import IconButton from '@/components/shared/IconButton.vue'
+import { ChevronDown, MessageSquareText, Search } from 'lucide-vue-next'
+import UserMenu from './UserMenu.vue'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useCommandPalette } from '@/composables/useCommandPalette'
+import { useNavItems } from '@/composables/useNavItems'
 import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
-import { useNavItems, type NavChild } from '@/composables/useNavItems'
+
+const COLLAPSED_STORAGE_KEY = 'trac-sidebar-collapsed'
+const ADMIN_OPEN_STORAGE_KEY = 'trac-sidebar-admin-open'
 
 const props = defineProps<{
   collapsed: boolean
@@ -18,32 +22,38 @@ const emit = defineEmits<{
 }>()
 
 const sidebarHovered = ref(false)
+const userMenuOpen = ref(false)
+const adminOpen = ref(localStorage.getItem(ADMIN_OPEN_STORAGE_KEY) !== 'false')
+
 const { t } = useI18n()
-const route = useRoute()
-const router = useRouter()
 const authStore = useAuthStore()
 const feedbackStore = useFeedbackStore()
+const { open: openPalette } = useCommandPalette()
+const { navGroups, canOpen, isActive } = useNavItems()
 
-const effectiveExpanded = computed(() => !props.collapsed || sidebarHovered.value)
+const effectiveExpanded = computed(
+  () => !props.collapsed || sidebarHovered.value || userMenuOpen.value,
+)
 
-const { navItems: allNavItems, canOpen } = useNavItems()
+const isMac = typeof navigator !== 'undefined' && navigator.platform.startsWith('Mac')
+const shortcutHint = isMac ? '⌘K' : 'Ctrl K'
 
-/** Only the items the current user may open are listed (hidden, not greyed). */
-const navItems = computed(() => allNavItems.value.filter(canOpen))
+onMounted(() => {
+  if (localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true' && !props.collapsed) {
+    emit('update:collapsed', true)
+  }
+})
 
-function isActive(item: { route: string; children?: NavChild[] }) {
-  const path = item.route
-  if (item.children?.some((child) => isActive(child))) return false
-  return route.path === path || route.path.startsWith(path + '/')
-}
+watch(
+  () => props.collapsed,
+  (value) => {
+    localStorage.setItem(COLLAPSED_STORAGE_KEY, String(value))
+  },
+)
 
-function handleNavClick(path: string, event: Event) {
-  event.preventDefault()
-  router.push(path)
-}
-
-function toggleCollapse() {
-  emit('update:collapsed', !props.collapsed)
+function toggleAdminOpen() {
+  adminOpen.value = !adminOpen.value
+  localStorage.setItem(ADMIN_OPEN_STORAGE_KEY, String(adminOpen.value))
 }
 
 function openFeedbackSheet() {
@@ -52,76 +62,169 @@ function openFeedbackSheet() {
 </script>
 
 <template>
-  <aside :class="[
-    'hidden lg:flex flex-col h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300 fixed top-0 left-0 z-40',
-    effectiveExpanded ? 'w-64' : 'w-16'
-  ]" @mouseenter="sidebarHovered = true" @mouseleave="sidebarHovered = false">
-    <div class="h-16.25 flex items-center flex-shrink-0">
-      <div :class="['flex items-center gap-3 py-2 text-sm font-medium', effectiveExpanded ? 'px-3' : 'justify-center px-0 w-full']" @click="$router.push('/dashboard')" style="user-select: none; cursor: pointer;">
-        <img src="/logo-s.svg" alt="TRAC" class="size-7 flex-shrink-0" />
-        <span v-if="effectiveExpanded" class="text-xl font-extrabold tracking-wide truncate">TRAC</span>
-      </div>
+  <aside
+    :class="[
+      'fixed top-0 left-0 z-40 hidden h-screen flex-col bg-sidebar transition-[width] duration-300 motion-reduce:transition-none lg:flex',
+      effectiveExpanded ? 'w-64' : 'w-16',
+    ]"
+    @mouseenter="sidebarHovered = true"
+    @mouseleave="sidebarHovered = false"
+  >
+    <div class="flex h-14 shrink-0 items-center px-2">
+      <RouterLink
+        to="/dashboard"
+        :class="[
+          'flex w-full items-center gap-3 rounded-md py-1.5 select-none',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+          effectiveExpanded ? 'px-3' : 'justify-center',
+        ]"
+      >
+        <img src="/logo-s.svg" alt="TRAC" class="size-7 shrink-0" />
+        <span v-if="effectiveExpanded" class="truncate text-xl font-extrabold tracking-wide">
+          TRAC
+        </span>
+      </RouterLink>
     </div>
 
-    <nav class="flex-1 p-2 space-y-1 overflow-y-auto">
-      <template v-for="item in navItems" :key="item.route">
-        <a href="#" @click="handleNavClick(item.route, $event)" :class="[
-          'flex items-center gap-3 rounded-md transition-colors cursor-pointer',
-          effectiveExpanded ? 'px-3 py-2' : 'justify-center px-2 py-2',
-          isActive(item)
-            ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-            : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
-        ]" :title="!effectiveExpanded ? item.label : undefined">
-          <component :is="item.icon" class="size-5 flex-shrink-0" />
-          <span v-if="effectiveExpanded" class="truncate">{{ item.label }}</span>
-        </a>
-        <template v-if="effectiveExpanded">
-          <a
-            v-for="child in item.children ?? []"
-            :key="child.route"
-            href="#"
-            @click="handleNavClick(child.route, $event)"
-            :class="[
-              'flex items-center rounded-md transition-colors cursor-pointer py-1.5 pl-11 pr-3 text-sm',
-              isActive(child)
-                ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                : 'text-sidebar-foreground hover:bg-sidebar-accent/50'
-            ]"
-          >
-            <span class="truncate">{{ child.label }}</span>
-          </a>
-        </template>
-      </template>
-    </nav>
-
-    <div class="border-t border-sidebar-border flex-shrink-0 p-2 space-y-2">
-      <Tooltip v-if="authStore.isAuthenticated" :disabled="effectiveExpanded">
+    <div class="shrink-0 px-2 pb-2">
+      <Tooltip :disabled="effectiveExpanded">
         <TooltipTrigger as-child>
           <button
             type="button"
+            :aria-label="t('nav.search')"
             :class="[
-              'flex w-full items-center gap-3 rounded-md text-left text-sm font-normal transition-colors cursor-pointer',
-              effectiveExpanded ? 'px-3 py-2' : 'justify-center px-2 py-2',
-              'text-sidebar-foreground hover:bg-sidebar-accent/50',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring focus-visible:ring-offset-2 focus-visible:ring-offset-sidebar',
+              'flex w-full items-center gap-3 rounded-md py-1.5 text-sm transition-colors',
+              'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+              effectiveExpanded ? 'px-3' : 'justify-center px-3',
             ]"
+            @click="openPalette"
+          >
+            <Search class="size-5 shrink-0" aria-hidden="true" />
+            <template v-if="effectiveExpanded">
+              <span class="flex-1 truncate text-left">{{ t('nav.search') }}</span>
+              <kbd
+                class="rounded-sm border bg-background/60 px-1.5 py-0.5 font-sans text-2xs font-medium text-muted-foreground"
+                aria-hidden="true"
+              >
+                {{ shortcutHint }}
+              </kbd>
+            </template>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">{{ t('nav.search') }}</TooltipContent>
+      </Tooltip>
+    </div>
+
+    <nav :aria-label="t('nav.menu')" class="flex-1 overflow-y-auto px-2 py-1">
+      <template v-for="(group, groupIndex) in navGroups" :key="group.key">
+        <div :class="groupIndex > 0 && effectiveExpanded ? 'mt-4' : undefined">
+          <template v-if="effectiveExpanded">
+            <button
+              v-if="group.key === 'admin'"
+              type="button"
+              :aria-expanded="adminOpen"
+              class="flex w-full items-center justify-between rounded-md px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+              @click="toggleAdminOpen"
+            >
+              <span>{{ group.label }}</span>
+              <ChevronDown
+                :class="[
+                  'size-3.5 transition-transform duration-200 motion-reduce:transition-none',
+                  adminOpen ? '' : '-rotate-90',
+                ]"
+                aria-hidden="true"
+              />
+            </button>
+            <p
+              v-else
+              class="px-3 py-1 text-xs font-medium uppercase tracking-wide text-muted-foreground"
+            >
+              {{ group.label }}
+            </p>
+          </template>
+          <div
+            v-else-if="group.key !== 'admin' || adminOpen"
+            class="mx-2 my-2 border-t"
+            role="separator"
+          />
+
+          <div
+            v-if="group.key !== 'admin' || adminOpen"
+            class="mt-1 space-y-0.5"
+          >
+            <template v-for="item in group.items" :key="item.key">
+              <Tooltip :disabled="effectiveExpanded">
+                <TooltipTrigger as-child>
+                  <RouterLink
+                    :to="item.route"
+                    :aria-label="!effectiveExpanded ? item.label : undefined"
+                    :aria-current="isActive(item) ? 'page' : undefined"
+                    :class="[
+                      'flex items-center gap-3 rounded-md border px-3 py-1.5 text-sm transition-colors',
+                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                      !effectiveExpanded && 'justify-center',
+                      isActive(item)
+                        ? 'bg-background font-semibold text-foreground'
+                        : 'border-transparent text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                    ]"
+                  >
+                    <component
+                      :is="item.icon"
+                      :class="['size-5 shrink-0', isActive(item) && 'text-primary']"
+                      aria-hidden="true"
+                    />
+                    <span v-if="effectiveExpanded" class="truncate">{{ item.label }}</span>
+                  </RouterLink>
+                </TooltipTrigger>
+                <TooltipContent side="right">{{ item.label }}</TooltipContent>
+              </Tooltip>
+
+              <template v-if="effectiveExpanded && item.children?.length">
+                <RouterLink
+                  v-for="child in item.children.filter(canOpen)"
+                  :key="child.route"
+                  :to="child.route"
+                  :aria-current="isActive(child) ? 'page' : undefined"
+                  :class="[
+                    'flex items-center rounded-md border py-1.5 pr-3 pl-11 text-sm transition-colors',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+                    isActive(child)
+                      ? 'bg-background font-semibold text-foreground'
+                      : 'border-transparent text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground',
+                  ]"
+                >
+                  <span class="truncate">{{ child.label }}</span>
+                </RouterLink>
+              </template>
+            </template>
+          </div>
+        </div>
+      </template>
+    </nav>
+
+    <div v-if="authStore.isAuthenticated" class="shrink-0 space-y-2 border-t p-2">
+      <Tooltip :disabled="effectiveExpanded">
+        <TooltipTrigger as-child>
+          <button
+            type="button"
             :aria-label="t('feedback.openSheet')"
+            :class="[
+              'flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-left text-sm transition-colors',
+              'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+              !effectiveExpanded && 'justify-center',
+            ]"
             @click="openFeedbackSheet"
           >
-            <MessageSquareText class="size-5 flex-shrink-0" aria-hidden="true" />
+            <MessageSquareText class="size-5 shrink-0" aria-hidden="true" />
             <span v-if="effectiveExpanded" class="truncate">{{ t('feedback.openSheet') }}</span>
           </button>
         </TooltipTrigger>
         <TooltipContent side="right">{{ t('feedback.openSheet') }}</TooltipContent>
       </Tooltip>
-      <IconButton
-        :label="collapsed ? t('nav.expandSidebar') : t('nav.collapseSidebar')"
-        size="icon"
-        class="w-full h-9"
-        @click="toggleCollapse"
-      >
-        <component :is="collapsed ? PanelLeft : PanelLeftClose" class="size-4" />
-      </IconButton>
+
+      <UserMenu v-model:open="userMenuOpen" :collapsed="!effectiveExpanded" />
     </div>
   </aside>
 </template>
