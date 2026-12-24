@@ -24,6 +24,7 @@ export interface FeedbackListResponse {
   total: number
   limit: number
   offset: number
+  facets?: import('@/types/facets').Facets
 }
 
 /** Response of `POST /feedback`. `issueUrl` is present only when the issue was created on that request. */
