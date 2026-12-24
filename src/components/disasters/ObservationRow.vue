@@ -6,7 +6,7 @@ import { getUploadedFileUrl, useFormat } from '@/composables'
 import { OBSERVATION_CONFIDENCE_TONE, OBSERVATION_SEVERITY_TONE, OBSERVATION_STATUS_TONE } from '@/lib/status-tones'
 import type { RankedObservation } from '@/types/disaster'
 
-const props = defineProps<{ observation: RankedObservation; children: RankedObservation[] }>()
+const props = defineProps<{ observation: RankedObservation }>()
 const emit = defineEmits<{ select: [] }>()
 const { t } = useI18n()
 const { dateTime } = useFormat()

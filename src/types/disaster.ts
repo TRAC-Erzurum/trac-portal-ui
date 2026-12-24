@@ -187,12 +187,11 @@ export interface RankedObservation extends Observation {
 }
 
 export interface ObservationFilters {
-  severity: ObservationSeverity | 'all'
-  confidence: ObservationConfidenceLabel | 'all'
+  severity: ObservationSeverity | ''
+  confidence: ObservationConfidenceLabel | ''
   openState: 'open' | 'closed' | 'all'
-  resourceKind: ObservationResourceKind | 'all'
-  province: string | 'all'
-  district: string | 'all'
+  resourceKind: ObservationResourceKind | ''
+  province: string
 }
 
 export interface ObservationFeedback {

@@ -2250,7 +2250,12 @@
     },
     "p8": {
       "latestUpdate": "GÜNCELLEME",
-      "votes": "OY"
+      "votes": "OY",
+      "sortNewest": "En yeni",
+      "sortSupport": "En çok onaylanan",
+      "criticalShortcut": "{count} kritik",
+      "observationEntity": "gözlem",
+      "attendeeEntity": "katılımcı"
     }
   }
 }

@@ -2250,7 +2250,12 @@
     },
     "p8": {
       "latestUpdate": "UPDATE",
-      "votes": "VOTES"
+      "votes": "VOTES",
+      "sortNewest": "Newest",
+      "sortSupport": "Most confirmed",
+      "criticalShortcut": "{count} critical",
+      "observationEntity": "observations",
+      "attendeeEntity": "attendees"
     }
   }
 }
