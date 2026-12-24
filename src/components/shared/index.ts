@@ -27,3 +27,4 @@ export { default as ListCountLine, type ListShortcut } from './ListCountLine.vue
 export { default as ListToolbar } from './ListToolbar.vue'
 export { default as ToolbarFilter } from './ToolbarFilter.vue'
 export { default as StatusDot } from './StatusDot.vue'
+export { default as PageTabs } from './PageTabs.vue'

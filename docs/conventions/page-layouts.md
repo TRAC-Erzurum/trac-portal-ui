@@ -12,6 +12,10 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 4. Content: `ListRowSkeleton`, `EmptyState`, or the rows (`flex flex-col`, one column).
 5. Load-more container (only when more pages exist).
 
+**Tabbed list pages** (`NetsPage.vue`, `DisastersPage.vue`, `BranchInventoryPage.vue`, `AdminRequestsPage.vue`)
+- Order: page header (title and page actions), then the tab bar (`PageTabs`, see components.md Tabs), then the selected tab's content.
+- A list tab keeps this layout for its own content: toolbar, count line, rows, load more. Its filter keys use the tab's value as prefix. The toolbar never sits above the tab bar.
+
 **Header**
 - Use the `title` prop with a `nav.*` key, or omit it to use `t(route.meta.titleKey)`. The title is rendered as-is (never uppercased).
 - Page actions never go in the toolbar. Wide: beside the title. Narrow: in a wrapping row under the large title.
@@ -51,8 +55,9 @@ Structure, top to bottom, inside `<AppLayout :title="t('nav.<resource>')">`:
 - A custom title slot is acceptable when badges or status are needed (e.g. `BranchDetailPage`). A page-specific header component (e.g. `NetHeader`) is also acceptable.
 - Header actions: one `ActionMenu` (`:visible="2"`) in the `AppLayout` `#actions` slot (beside the title; right of the compact bar on narrow): at most two `outline` buttons on wide screens, the rest in "⋯", everything in "⋯" below `lg`. Do not keep a second copy of the buttons for mobile. Section-level actions go in the `SectionHeader` `#actions` slot as `variant="outline" size="sm"`.
 - Sections: `<section>` blocks separated by `<Separator class="my-8" />`. Section titles use `SectionHeader`.
+- Tabs: the header block (logo or avatar, name, contact, status) stays above the tab bar, and the tab bar goes directly under it, followed by the selected tab's content (`BranchDetailPage.vue`, `ProfilePage.vue`, `AccountPage.vue`, `NetDetailPage.vue`). When sections become tabs, their separators and `SectionHeader`s go (see components.md Tabs). Use `Separator` only between sections inside one tab.
 - Info grids: `grid grid-cols-1 sm:grid-cols-3 gap-y-4 gap-x-8`, each field a label (`text-xs text-muted-foreground`) over a value (`font-medium`).
-- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a `ListToolbar` (URL keys prefixed with the tab name).
+- Filtered list sections (e.g. members, memberships): section header with the action on the right, then a `ListToolbar` (URL keys prefixed with the tab's value).
 - Loading state: skeleton blocks that match the final layout (`bg-muted rounded-md animate-pulse`, `rounded-lg` for box-sized blocks).
 - No `Card` wrappers around sections.
 

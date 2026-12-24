@@ -18,9 +18,12 @@ interface Entry {
 const props = withDefaults(defineProps<{
   scope?: StatsScope;
   branchId?: string | null
+  /** Responses by query, owned by the parent so they outlive a remount. */
+  cache?: Map<string, unknown>
 }>(), {
   scope: defaultStatsScope,
   branchId: null,
+  cache: undefined,
 })
 
 const { t } = useI18n()
@@ -34,8 +37,14 @@ const fetchData = async () => {
     loading.value = true
     error.value = false
     const query = buildStatsQuery(props.scope, props.branchId, { limit: 30 })
+    const cached = props.cache?.get(query) as Entry[] | undefined
+    if (cached) {
+      data.value = cached
+      return
+    }
     const url = `/insights/stats/nets-attendees-trend?${query}`
     data.value = await api.get<Entry[]>(url)
+    props.cache?.set(query, data.value)
   } catch (e) {
     error.value = true
     if (import.meta.env.DEV) {
