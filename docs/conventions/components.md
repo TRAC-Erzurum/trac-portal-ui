@@ -212,7 +212,7 @@ watch(params, reload)
 
 - Keys are the API parameter names; `''` means "all". Defaults are not written to the URL, unknown values are dropped, changes use `router.replace`, pagination stays out of the URL.
 - `state` drives the controls; `applied` (all keys) and `params` (non-default keys) follow it, `search` after 300 ms. Fetch from these, without a second debounce.
-- `prefix: 'members'` for a detail-page tab (`members.search=`). Do not use `usePersistedFilters` on list pages.
+- `prefix: 'members'` for a detail-page tab (`members.search=`).
 - `facets` (`@/types/facets`) come with the first page only: keep them on "load more".
 
 ## Cards
@@ -238,7 +238,7 @@ Parts: `CardHeader` (title and badge left, "⋯" menu right), `CardTitle`, `Card
 Root element:
 - A card that navigates when clicked: `<Card as="RouterLink" :to="..." interactive>`. Never a `button` or `div` with `router.push`.
 - A card that selects something or opens a sheet: `<Card as="button" interactive>` (`type="button"` is set for you).
-- A card with its own buttons or links (edit, "⋯" menu, detail): a `div` root (`article` for `ObservationCard`), not `interactive`; its title is the link or button that opens it. Never nest an interactive element inside a `button` or `RouterLink`.
+- A card with its own buttons or links (edit, "⋯" menu, detail): a `div` root, not `interactive`; its title is the link or button that opens it. Never nest an interactive element inside a `button` or `RouterLink`.
 - A card without `interactive` has no hover effect and no `transition-*` class.
 
 ```vue

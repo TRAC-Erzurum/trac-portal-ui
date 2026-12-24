@@ -29,7 +29,7 @@ Run `yarn dev` and open `/design-system` to see every token, primitive and share
 - `-strong` text is at least 4.5:1 on its own tint up to `/20`, on `background` and `card`, in both themes. Do not put it on a stronger tint.
 - `destructive-solid` is the fill of the `destructive-solid` button only, with `destructive-foreground` (white) text. It equals `destructive` in light and keeps the light red in dark, so white text is 4.76:1 in both themes (the dark `destructive` would give 2.89:1). Do not use it elsewhere.
 - For grays use `muted`, `muted-foreground`, `accent` or `border`, not `zinc-*` or `slate-*`. For hues with no status meaning use `primary` or `chart-1` to `chart-5`.
-- Communication channel types reuse status tokens as category colors: repeater `info`, EchoLink `success`, APRS `severity-high` (`commChannelOptions.ts` and `CommunicationChannelCard`).
+- Communication channel types reuse status tokens as category colors: repeater `info`, EchoLink `success`, APRS `severity-high` (`commChannelOptions.ts`).
 
 ### Tones
 
@@ -61,7 +61,6 @@ Badge usage:
 
 Classes that disable the rule, each with an inline `eslint-disable` comment and its reason:
 - Medal colors (gold, silver, bronze) in `CommunityModule.vue`: no token keeps the three apart.
-- The purple "representative" badge in `BranchCard.vue`: a category hue next to `primary` and `info`.
 
 Literal colors that are allowed. They are CSS or hex values, so the rule does not report them:
 - Report and certificate output (`src/lib/reportExportStyles.ts`, `ExportReportTemplate.vue`, the export code in `NetDetailPage.vue` and `ShareReportPage.vue`, certificate templates, editor frames and previews): the exported file must look the same in every theme.
