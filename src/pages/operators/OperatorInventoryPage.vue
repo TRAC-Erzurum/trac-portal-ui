@@ -66,7 +66,7 @@ const pageNumber = ref(1)
 const pageSize = 48
 const hasMore = computed(() => equipment.value.length < equipmentTotal.value)
 
-const query = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'newest' }, { allowed: { sort: ['category', 'name', 'newest'] } })
+const query = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'category' }, { allowed: { sort: ['category', 'name', 'newest'] } })
 const facets = ref<Facets>()
 const toolbarFilters = computed(() => [
   { key: 'categoryId', label: t('list.filter.category'), value: query.state.categoryId, options: [{ value: '', label: t('list.all') }, ...facetOptions(facets.value, 'categoryId')] },

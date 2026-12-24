@@ -65,8 +65,8 @@ const branch = ref<Branch | null>(null)
 const branchState = ref<LoadState>('loading')
 const branchEquipmentFailed = ref(false)
 const memberEquipmentFailed = ref(false)
-const branchQuery = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'newest' }, { prefix: 'branch', allowed: { sort: ['category', 'name', 'newest'] } })
-const memberQuery = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'newest' }, { prefix: 'members', allowed: { sort: ['category', 'name', 'newest'] } })
+const branchQuery = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'category' }, { prefix: 'branch', allowed: { sort: ['category', 'name', 'newest'] } })
+const memberQuery = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'category' }, { prefix: 'members', allowed: { sort: ['category', 'name', 'newest'] } })
 const branchFacets = ref<Facets>()
 const memberFacets = ref<Facets>()
 const sortOptions = [
@@ -143,7 +143,7 @@ async function fetchBranchEquipment(append = false) {
     const params = new URLSearchParams()
     params.set('pageNumber', String(append ? branchPage.value : 1))
     params.set('pageSize', String(pageSize))
-    for (const [key, value] of Object.entries(branchQuery.params)) if (value) params.set(key, value)
+    for (const [key, value] of Object.entries(branchQuery.params.value)) if (value) params.set(key, value)
 
     const result = await api.get<FacetedList<Equipment>>(
       `/equipment/branch/${branchId.value}?${params.toString()}`,
@@ -191,7 +191,7 @@ async function fetchMemberEquipment(append = false) {
     const params = new URLSearchParams()
     params.set('pageNumber', String(append ? memberPage.value : 1))
     params.set('pageSize', String(pageSize))
-    for (const [key, value] of Object.entries(memberQuery.params)) if (value) params.set(key, value)
+    for (const [key, value] of Object.entries(memberQuery.params.value)) if (value) params.set(key, value)
 
     const result = await api.get<FacetedList<Equipment>>(
       `/equipment/branch/${branchId.value}/members?${params.toString()}`,
