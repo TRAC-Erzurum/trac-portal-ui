@@ -61,8 +61,11 @@ const hasMoreSchedulers = computed(() => schedulers.value.length < schedulersTot
 const selectedSchedulerId = ref<string | null>(null)
 const isEditSchedulerSheetOpen = ref(false)
 const schedulerRefreshKey = ref(0)
-const query = useListQuery({ search: '', status: '', dateFilter: '', branchFilter: 'my-branches', branchId: '', sort: 'newest' }, {
-  allowed: { status: ['', 'active', 'pending', 'completed', 'cancelled'], dateFilter: ['', 'week', 'month', '3months'], branchFilter: ['', 'all', 'my-branches', 'selected'], sort: ['newest', 'oldest', 'name', 'attendees'] },
+// "My branches" needs an approved membership; super admins and users without one start at "all".
+const hasMyBranches = !authStore.isSuperAdmin && !!authStore.user?.branchMemberships?.some((membership) => membership.status === 'approved')
+const defaultBranchFilter: string = hasMyBranches ? 'my-branches' : 'all'
+const query = useListQuery({ search: '', status: '', dateFilter: '', branchFilter: defaultBranchFilter, branchId: '', sort: 'newest' }, {
+  allowed: { status: ['', 'active', 'pending', 'completed', 'cancelled'], dateFilter: ['', 'week', 'month', '3months'], branchFilter: hasMyBranches ? ['all', 'my-branches', 'selected'] : ['all', 'selected'], sort: ['newest', 'oldest', 'name', 'attendees'] },
 })
 const hasMore = computed(() => nets.value.length < total.value)
 const sortOptions = [
@@ -70,7 +73,7 @@ const sortOptions = [
   { value: 'name', label: t('list.sortBy.name') }, { value: 'attendees', label: t('list.sortBy.attendees') },
 ]
 const branchFilterOptions = computed(() => [
-  { value: 'my-branches', label: t('nets.branchFilterMyBranches') }, { value: 'all', label: t('nets.branchFilterAll') },
+  ...(hasMyBranches ? [{ value: 'my-branches', label: t('nets.branchFilterMyBranches') }] : []), { value: 'all', label: t('nets.branchFilterAll') },
   ...availableBranches.value.map((branch) => ({ value: `branch:${branch.id}`, label: branch.name })),
 ])
 const toolbarFilters = computed(() => [
@@ -80,7 +83,7 @@ const toolbarFilters = computed(() => [
   { key: 'dateFilter', label: t('list.filter.date'), value: query.state.dateFilter, options: withFacetCounts([
     { value: '', label: t('nets.dateAll') }, { value: 'week', label: t('nets.dateWeek') }, { value: 'month', label: t('nets.dateMonth') }, { value: '3months', label: t('nets.date3Months') },
   ], facets.value, 'dateFilter') },
-  { key: 'branchFilter', label: t('list.filter.branch'), value: query.state.branchFilter === 'selected' ? `branch:${query.state.branchId}` : query.state.branchFilter, collapses: true, options: branchFilterOptions.value },
+  { key: 'branchFilter', label: t('list.filter.branch'), value: query.state.branchFilter === 'selected' ? `branch:${query.state.branchId}` : query.state.branchFilter, defaultValue: defaultBranchFilter, collapses: true, options: branchFilterOptions.value },
 ])
 const activeCount = computed(() => facetCount(facets.value, 'status', 'active'))
 const shortcut = computed(() => ({ key: 'status', value: 'active', current: query.state.status, count: activeCount.value, label: t('list.shortcut.active', { count: activeCount.value }), tone: NET_STATUS_TONE.active }))
@@ -88,7 +91,7 @@ const groups = computed(() => groupConsecutive(nets.value, (net) => (net.schedul
 const schedulerPastQuery = computed(() => {
   const applied = query.applied.value
   const params = new URLSearchParams()
-  params.set('branchFilter', applied.branchFilter === 'selected' ? 'branch' : applied.branchFilter || 'my-branches')
+  params.set('branchFilter', applied.branchFilter === 'selected' ? 'branch' : applied.branchFilter)
   if (applied.branchFilter === 'selected' && applied.branchId) params.set('branchId', applied.branchId)
   if (applied.search.trim()) params.set('search', applied.search.trim())
   return params.toString()
@@ -108,7 +111,7 @@ async function fetchNets(append = false) {
     const applied = query.applied.value
     const params = new URLSearchParams({ limit: String(pageSize), offset: String(append ? nets.value.length : 0) })
     for (const [key, value] of Object.entries(query.params.value)) if (value) params.set(key, value)
-    params.set('branchFilter', applied.branchFilter === 'selected' ? 'selected' : applied.branchFilter || 'my-branches')
+    params.set('branchFilter', applied.branchFilter)
     if (applied.branchFilter === 'selected' && applied.branchId) params.set('branchId', applied.branchId)
     else params.delete('branchId')
     const response = await api.get<FacetedList<Net> & { limit?: number; offset?: number }>(`/net?${params}`)
@@ -133,7 +136,7 @@ async function fetchSchedulers(append = false) {
   try {
     const params = new URLSearchParams({ status: 'active', limit: String(schedulerPageSize), offset: String(append ? schedulers.value.length : 0) })
     const applied = query.applied.value
-    if (applied.branchFilter !== 'selected') params.set('branchFilter', applied.branchFilter || 'my-branches')
+    if (applied.branchFilter !== 'selected') params.set('branchFilter', applied.branchFilter)
     else if (applied.branchId) { params.set('branchFilter', 'branch'); params.set('branchId', applied.branchId) }
     if (applied.search.trim()) params.set('search', applied.search.trim())
     const response = await api.get<SchedulerResponse | Scheduler[]>(`/net-schedulers?${params}`)
