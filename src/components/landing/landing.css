@@ -497,6 +497,15 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
   .lp-root .lp-field.lp-rev .lp-map { border: 0; border-bottom: 2px solid var(--lp-ink); }
 }
 
+.lp-root .lp-defs { position: absolute; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.lp-root .lp-legend { list-style: none; }
+.lp-root .lp-leg-message { cursor: default; }
+.lp-root .lp-topo { position: absolute; inset: 0; opacity: .14; background: repeating-radial-gradient(ellipse 70% 55% at 22% 30%, #0000 0 22px, var(--lp-contour) 22px 23px), repeating-radial-gradient(ellipse 60% 75% at 82% 78%, #0000 0 30px, var(--lp-contour) 30px 31px); }
+.lp-root .lp-borders { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: var(--lp-contour); stroke-width: 1; }
+.lp-root .lp-borders path { vector-effect: non-scaling-stroke; }
+.lp-root .lp-st-label { position: absolute; top: calc(100% + 4px); left: 50%; translate: -50% 0; padding: 0 5px; background: var(--lp-paper); font: 600 13px var(--lp-cond); white-space: nowrap; pointer-events: none; }
+
+
 /* == qth == */
 
 .lp-root .lp-qth { border: 2px solid var(--lp-ink); background: var(--lp-paper); margin-top: 24px; }
@@ -544,6 +553,10 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
   .lp-root .lp-manual li { grid-template-columns: 48px 1fr; gap: 4px 8px; }
   .lp-root .lp-manual li p { grid-column: 2; }
 }
+
+.lp-root .lp-final { padding-top: 64px; }
+.lp-root .lp-final .lp-cta { justify-content: center; margin: 24px 0 14px; }
+
 
 /* == footer == */
 
