@@ -2,7 +2,7 @@
 import { computed, inject, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Building2, CheckCircle2, Key, Radio } from 'lucide-vue-next'
+import { CheckCircle2 } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import {
   ApproveRejectActions,
@@ -11,13 +11,13 @@ import {
   FormField,
   FormSheet,
   ListRow,
-  SectionHeader,
+  PageTabs,
 } from '@/components/shared'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useConfirm, useFormat, useFormValidation } from '@/composables'
+import { useConfirm, useFormat, useFormValidation, type PageTab } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 
@@ -99,6 +99,8 @@ const rejectReasonText = ref('')
 const processingMembership = ref<Processing | null>(null)
 const processingPasswordReset = ref<Processing | null>(null)
 const approveRole = ref<Record<string, string>>({})
+/** Default tab, decided once on the first load so the open tab does not jump when a request is approved. */
+const defaultTab = ref<string | null>(null)
 
 const showApprovePwSheet = ref(false)
 const pendingApprovePwId = ref<string | null>(null)
@@ -116,6 +118,7 @@ async function fetchPending(options: { silent?: boolean } = {}) {
     passwordResetRequests.value = data.passwordResetRequests || []
     callSignRequests.value = data.callSignRequests || []
     callSignConflictIds.value = {}
+    if (defaultTab.value === null) defaultTab.value = firstTabWithRequests()
   } catch (e) {
     if (options.silent) toast.error(translateError((e as ApiError).message))
     else loadFailed.value = true
@@ -414,6 +417,36 @@ const membershipCount = computed(() =>
   branchesWithMembershipRequests.value.reduce((s, b) => s + b.pendingMemberships.length, 0)
 )
 
+/** The first tab (in tab order) that has requests, else Üyelik. */
+function firstTabWithRequests(): string {
+  if (membershipCount.value > 0) return 'membership'
+  if (callSignRequests.value.length > 0) return 'call-sign'
+  if (passwordResetRequests.value.length > 0) return 'password-reset'
+  return 'membership'
+}
+
+/** Counts stay undefined until the first response, so no `0` shows while loading. */
+const pageTabs = computed<PageTab[]>(() => [
+  {
+    value: 'membership',
+    label: t('tabs.membership'),
+    count: isLoading.value ? undefined : membershipCount.value,
+    countTone: membershipCount.value > 0 ? 'warning' : 'default',
+  },
+  {
+    value: 'call-sign',
+    label: t('tabs.callSign'),
+    count: isLoading.value ? undefined : callSignRequests.value.length,
+    countTone: callSignRequests.value.length > 0 ? 'warning' : 'default',
+  },
+  {
+    value: 'password-reset',
+    label: t('tabs.passwordReset'),
+    count: isLoading.value ? undefined : passwordResetRequests.value.length,
+    countTone: passwordResetRequests.value.length > 0 ? 'warning' : 'default',
+  },
+])
+
 onMounted(fetchPending)
 </script>
 
@@ -443,13 +476,14 @@ onMounted(fetchPending)
     <EmptyState v-else-if="!hasAnyRequests" :icon="CheckCircle2" :message="t('admin.allCaughtUp')" />
 
     <!-- Content -->
-    <div v-else class="grid grid-cols-1 gap-8 xl:grid-cols-2">
+    <PageTabs
+      v-else
+      :tabs="pageTabs"
+      :default-value="defaultTab ?? 'membership'"
+      :ready="defaultTab !== null"
+    >
       <!-- Membership -->
-      <section>
-        <SectionHeader as="h2" :icon="Building2" class="mb-2">
-          {{ t('admin.membershipRequests') }}
-          <span v-if="membershipCount > 0" class="font-normal">({{ membershipCount }})</span>
-        </SectionHeader>
+      <template #membership>
         <p class="text-xs text-muted-foreground mb-4">
           {{ t('admin.membershipRequestsDescription') }}
         </p>
@@ -472,14 +506,10 @@ onMounted(fetchPending)
           </div>
         </div>
         <EmptyState v-else compact :message="t('admin.noMembershipRequests')" />
-      </section>
+      </template>
 
       <!-- Call sign -->
-      <section>
-        <SectionHeader as="h2" :icon="Radio" class="mb-2">
-          {{ t('admin.callSignRequests') }}
-          <span v-if="callSignRequests.length > 0" class="font-normal">({{ callSignRequests.length }})</span>
-        </SectionHeader>
+      <template #call-sign>
         <p class="text-xs text-muted-foreground mb-4">
           {{ t('admin.callSignRequestsDescription') }}
         </p>
@@ -498,14 +528,10 @@ onMounted(fetchPending)
           />
         </div>
         <EmptyState v-else compact :message="t('admin.noCallSignRequests')" />
-      </section>
+      </template>
 
       <!-- Password reset -->
-      <section>
-        <SectionHeader as="h2" :icon="Key" class="mb-2">
-          {{ t('admin.passwordResetRequests') }}
-          <span v-if="passwordResetRequests.length > 0" class="font-normal">({{ passwordResetRequests.length }})</span>
-        </SectionHeader>
+      <template #password-reset>
         <p class="text-xs text-muted-foreground mb-4">
           {{ t('admin.passwordResetRequestsDescription') }}
         </p>
@@ -523,8 +549,8 @@ onMounted(fetchPending)
           />
         </div>
         <EmptyState v-else compact :message="t('admin.noPasswordResetRequests')" />
-      </section>
-    </div>
+      </template>
+    </PageTabs>
 
     <!-- Details and actions of one request -->
     <DetailSheet
