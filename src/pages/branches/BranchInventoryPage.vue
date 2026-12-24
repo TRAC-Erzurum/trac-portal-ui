@@ -3,16 +3,15 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Building2, Package, Plus, Users } from 'lucide-vue-next'
+import { Package, Plus } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, ListCountLine, ListGroupHeader, ListToolbar, LoadMoreButton, MobileFab, SectionHeader, ListRowSkeleton } from '@/components/shared'
+import { ConfirmDialog, EmptyState, ListCountLine, ListGroupHeader, ListToolbar, LoadMoreButton, MobileFab, PageTabs, ListRowSkeleton } from '@/components/shared'
 import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
-import { useAsyncStaleGuard, useListQuery } from '@/composables'
+import { useAsyncStaleGuard, useListQuery, type PageTab } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
@@ -89,19 +88,24 @@ const memberShortcut = computed(() => ({ key: 'statusId', value: 'non-default', 
 
 // Branch equipment state
 const branchEquipment = ref<Equipment[]>([])
-const branchTotal = ref(0)
+// null until the first response, so the tab count is not shown as 0 before it loads
+const branchTotal = ref<number | null>(null)
 const isLoadingBranch_ = ref(true)
 const isLoadingMoreBranch = ref(false)
 const branchPage = ref(1)
-const hasBranchMore = computed(() => branchEquipment.value.length < branchTotal.value)
+const hasBranchMore = computed(() => branchEquipment.value.length < (branchTotal.value ?? 0))
 
 // Member equipment state
 const memberEquipment = ref<Equipment[]>([])
-const memberTotal = ref(0)
+const memberTotal = ref<number | null>(null)
 const isLoadingMember = ref(true)
 const isLoadingMoreMember = ref(false)
 const memberPage = ref(1)
-const hasMemberMore = computed(() => memberEquipment.value.length < memberTotal.value)
+const hasMemberMore = computed(() => memberEquipment.value.length < (memberTotal.value ?? 0))
+const tabs = computed<PageTab[]>(() => [
+  { value: 'branch', label: t('inventory.branchInventory'), count: branchTotal.value },
+  { value: 'members', label: t('inventory.memberEquipment'), count: memberTotal.value },
+])
 const groupedBranchEquipment = computed(() => groupConsecutive(branchEquipment.value, (item) => rootCategory(item).id))
 const groupedMemberEquipment = computed(() => groupConsecutive(memberEquipment.value, (item) => rootCategory(item).id))
 
@@ -343,65 +347,59 @@ onMounted(loadPage)
     <EmptyState v-else-if="branchState === 'error'" variant="error" @retry="loadPage" />
 
     <div v-else class="space-y-4">
-      <!-- Branch Equipment Section -->
-      <section>
-        <SectionHeader :icon="Building2" :title="t('inventory.branchInventory')" />
+      <PageTabs :tabs="tabs" default-value="branch">
+        <template #branch>
+          <ListToolbar v-model:search="branchQuery.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="branchFilters" :total="branchTotal ?? 0" :entity="t('list.entity.equipment')" @change="branchQuery.set" />
+          <ListCountLine :shown="branchEquipment.length" :total="branchTotal ?? 0" :entity="t('list.entity.equipment')" :loading="isLoadingBranch_" :shortcut="branchShortcut" :sort="branchQuery.state.sort" :sort-options="sortOptions" @change="branchQuery.set" />
 
-        <ListToolbar v-model:search="branchQuery.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="branchFilters" :total="branchTotal" :entity="t('list.entity.equipment')" @change="branchQuery.set" />
-        <ListCountLine :shown="branchEquipment.length" :total="branchTotal" :entity="t('list.entity.equipment')" :loading="isLoadingBranch_" :shortcut="branchShortcut" :sort="branchQuery.state.sort" :sort-options="sortOptions" @change="branchQuery.set" />
+          <div v-if="isLoadingBranch_" class="@container">
+            <ListRowSkeleton :count="6" />
+          </div>
 
-        <div v-if="isLoadingBranch_" class="@container">
-          <ListRowSkeleton :count="6" />
-        </div>
+          <EmptyState v-else-if="branchEquipmentFailed" variant="error" @retry="fetchBranchEquipment()" />
+          <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="branchQueryActive ? t('common.noResults') : t('inventory.noEquipmentYet')" />
 
-        <EmptyState v-else-if="branchEquipmentFailed" variant="error" @retry="fetchBranchEquipment()" />
-        <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="branchQueryActive ? t('common.noResults') : t('inventory.noEquipmentYet')" />
-
-        <div v-else class="@container">
-          <template v-if="branchQuery.state.sort === 'category'">
-            <template v-for="group in groupedBranchEquipment" :key="group.key">
-              <ListGroupHeader :label="rootCategory(group.items[0]!).name" :count="facetCount(branchFacets, 'rootCategoryId', group.key)" />
-              <EquipmentRow v-for="item in group.items" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
+          <div v-else class="@container">
+            <template v-if="branchQuery.state.sort === 'category'">
+              <template v-for="group in groupedBranchEquipment" :key="group.key">
+                <ListGroupHeader :label="rootCategory(group.items[0]!).name" :count="facetCount(branchFacets, 'rootCategoryId', group.key)" />
+                <EquipmentRow v-for="item in group.items" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
+              </template>
             </template>
-          </template>
-          <EquipmentRow v-else v-for="item in branchEquipment" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
-        </div>
+            <EquipmentRow v-else v-for="item in branchEquipment" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
+          </div>
 
-        <div v-if="hasBranchMore && !isLoadingBranch_" class="pt-4">
-          <LoadMoreButton :loading="isLoadingMoreBranch" @load-more="loadMoreBranch" />
-        </div>
-      </section>
+          <div v-if="hasBranchMore && !isLoadingBranch_" class="pt-4">
+            <LoadMoreButton :loading="isLoadingMoreBranch" @load-more="loadMoreBranch" />
+          </div>
+        </template>
 
-      <Separator class="my-8" />
+        <template #members>
+          <ListToolbar v-model:search="memberQuery.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="memberFilters" :total="memberTotal ?? 0" :entity="t('list.entity.equipment')" @change="memberQuery.set" />
+          <ListCountLine :shown="memberEquipment.length" :total="memberTotal ?? 0" :entity="t('list.entity.equipment')" :loading="isLoadingMember" :shortcut="memberShortcut" :sort="memberQuery.state.sort" :sort-options="sortOptions" @change="memberQuery.set" />
 
-      <!-- Member Equipment Section -->
-      <section>
-        <SectionHeader :icon="Users" :title="t('inventory.memberEquipment')" />
+          <div v-if="isLoadingMember" class="@container">
+            <ListRowSkeleton :count="6" />
+          </div>
 
-        <ListToolbar v-model:search="memberQuery.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="memberFilters" :total="memberTotal" :entity="t('list.entity.equipment')" @change="memberQuery.set" />
-        <ListCountLine :shown="memberEquipment.length" :total="memberTotal" :entity="t('list.entity.equipment')" :loading="isLoadingMember" :shortcut="memberShortcut" :sort="memberQuery.state.sort" :sort-options="sortOptions" @change="memberQuery.set" />
+          <EmptyState v-else-if="memberEquipmentFailed" variant="error" @retry="fetchMemberEquipment()" />
+          <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="memberQueryActive ? t('common.noResults') : t('inventory.emptyState')" />
 
-        <div v-if="isLoadingMember" class="@container">
-          <ListRowSkeleton :count="6" />
-        </div>
-
-        <EmptyState v-else-if="memberEquipmentFailed" variant="error" @retry="fetchMemberEquipment()" />
-        <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="memberQueryActive ? t('common.noResults') : t('inventory.emptyState')" />
-
-        <div v-else class="@container">
-          <template v-if="memberQuery.state.sort === 'category'">
-            <template v-for="group in groupedMemberEquipment" :key="group.key">
-              <ListGroupHeader :label="rootCategory(group.items[0]!).name" :count="facetCount(memberFacets, 'rootCategoryId', group.key)" />
-              <EquipmentRow v-for="item in group.items" :key="item.id" :equipment="{ ...item, ownerName: item.operator?.callSign }" owner-shown @select="handleMemberCardClick" />
+          <div v-else class="@container">
+            <template v-if="memberQuery.state.sort === 'category'">
+              <template v-for="group in groupedMemberEquipment" :key="group.key">
+                <ListGroupHeader :label="rootCategory(group.items[0]!).name" :count="facetCount(memberFacets, 'rootCategoryId', group.key)" />
+                <EquipmentRow v-for="item in group.items" :key="item.id" :equipment="{ ...item, ownerName: item.operator?.callSign }" owner-shown @select="handleMemberCardClick" />
+              </template>
             </template>
-          </template>
-          <EquipmentRow v-else v-for="item in memberEquipment" :key="item.id" :equipment="{ ...item, ownerName: item.operator?.callSign }" owner-shown @select="handleMemberCardClick" />
-        </div>
+            <EquipmentRow v-else v-for="item in memberEquipment" :key="item.id" :equipment="{ ...item, ownerName: item.operator?.callSign }" owner-shown @select="handleMemberCardClick" />
+          </div>
 
-        <div v-if="hasMemberMore && !isLoadingMember" class="pt-4 pb-16 lg:pb-0">
-          <LoadMoreButton :loading="isLoadingMoreMember" @load-more="loadMoreMember" />
-        </div>
-      </section>
+          <div v-if="hasMemberMore && !isLoadingMember" class="pt-4 pb-16 lg:pb-0">
+            <LoadMoreButton :loading="isLoadingMoreMember" @load-more="loadMoreMember" />
+          </div>
+        </template>
+      </PageTabs>
 
       <EquipmentDetailSheet
         :open="showDetailSheet"
