@@ -773,7 +773,33 @@
     "userManagement": "User management",
     "oidcClients": "Connected applications",
     "feedback": "Feedback inbox",
-    "administration": "Administration"
+    "administration": "Administration",
+    "groups": {
+      "general": "General",
+      "operations": "Operations",
+      "community": "Community",
+      "personal": "Personal",
+      "admin": "Administration"
+    },
+    "search": "Search",
+    "searchPlaceholder": "Search pages or actions",
+    "pinned": "Pinned",
+    "sections": "Sections",
+    "p3": {
+      "theme": "Theme",
+      "language": "Language",
+      "langTr": "TR",
+      "langEn": "EN"
+    },
+    "p5": {
+      "searchTitle": "Command palette",
+      "close": "Close"
+    },
+    "p4": {
+      "pin": "Pin {name}",
+      "theme": "Theme",
+      "language": "Language"
+    }
   },
   "logbook": {
     "importFile": "ADIF file",
@@ -1522,7 +1548,8 @@
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "selectFileFirst": "Select a file first",
-    "noImportableRows": "No valid rows to import"
+    "noImportableRows": "No valid rows to import",
+    "done": "Done"
   },
   "inventory": {
     "photoDeleted": "Photo deleted",
@@ -2079,5 +2106,20 @@
       "description": "Share this disaster's observations with another system. Only this disaster's administrators can change it.",
       "saved": "Sharing settings saved."
     }
+  },
+  "appearance": {
+    "transparency": "Transparency",
+    "auto": "Auto",
+    "off": "Off"
+  },
+  "palette": {
+    "pages": "Pages",
+    "actions": "Actions",
+    "settings": "Settings",
+    "createNet": "Create net",
+    "addLogbookEntry": "Add logbook entry",
+    "hintMove": "move",
+    "hintOpen": "open",
+    "hintClose": "close"
   }
 }

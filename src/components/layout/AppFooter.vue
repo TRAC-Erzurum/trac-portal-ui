@@ -6,6 +6,11 @@ import ThemeToggle from '@/components/layout/ThemeToggle.vue'
 import { AppVersionBox, GithubMarkIcon, IconButton } from '@/components/shared'
 import { useAppVersion } from '@/composables'
 
+defineProps<{
+  /** Hides the theme and language toggles where the layout offers them elsewhere. */
+  hideToggles?: boolean
+}>()
+
 const { t } = useI18n()
 const { githubRepoUrl } = useAppVersion()
 
@@ -21,8 +26,8 @@ const githubHref = computed(() => (githubRepoUrl.value ?? '').trim() || '')
       <p class="shrink-0">© {{ new Date().getFullYear() }} YM9KE
       </p>
       <div class="flex shrink-0 items-center gap-2">
-        <ThemeToggle />
-        <LangToggle class="hidden" />
+        <ThemeToggle v-if="!hideToggles" />
+        <LangToggle v-if="!hideToggles" class="hidden" />
         <IconButton
           v-if="githubHref"
           as="a"

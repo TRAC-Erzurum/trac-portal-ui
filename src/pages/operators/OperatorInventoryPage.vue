@@ -290,6 +290,18 @@ const activeFilters = computed(() => [
     :title="t('inventory.operatorInventory')"
     :breadcrumb-label="t('inventory.title')"
   >
+    <template #actions>
+      <Button
+        v-if="isOwner"
+        variant="default"
+        class="hidden lg:inline-flex"
+        @click="showCreateSheet = true"
+      >
+        <Plus class="size-4" />
+        {{ t('inventory.addEquipment') }}
+      </Button>
+    </template>
+
     <EmptyState v-if="operatorState === 'notFound'" :message="t('error.notFound')">
       <template #action>
         <Button as-child variant="outline" size="sm">
@@ -331,17 +343,6 @@ const activeFilters = computed(() => [
             </SelectItem>
           </SelectContent>
         </Select>
-        <template #actions>
-          <Button
-            v-if="isOwner"
-            variant="default"
-            class="hidden lg:inline-flex"
-            @click="showCreateSheet = true"
-          >
-            <Plus class="size-4" />
-            {{ t('inventory.addEquipment') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <div v-if="isLoadingEquipment" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3">

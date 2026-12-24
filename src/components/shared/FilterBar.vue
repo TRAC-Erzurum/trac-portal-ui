@@ -13,7 +13,8 @@ import { cn } from '@/lib/utils'
 
 /**
  * Filter row of a list page (D39).
- * Wide (`lg` and up): one wrapping row: search, filters (select triggers are `w-45`), actions on the right.
+ * Wide (`lg` and up): one wrapping row: search, filters (select triggers are `w-45`).
+ * Page actions do not go here: use `AppLayout #actions`.
  * Narrow: search plus a "Filters" button that opens a sheet with the filters stacked full width;
  * active filters show as removable chips below.
  * Filters apply immediately. Put filter controls in the default slot without width classes.
@@ -37,7 +38,7 @@ const slots = defineSlots<{
   search?: () => unknown
   /** Filter controls (`Select`, `DateTimePicker`, `SegmentedControl`, toggles) */
   default?: () => unknown
-  /** Page actions on the right, e.g. the create button (`variant="default"`, `hidden lg:inline-flex`) */
+  /** Actions on the right that belong to the filtered list itself; page actions go in `AppLayout #actions` */
   actions?: () => unknown
 }>()
 

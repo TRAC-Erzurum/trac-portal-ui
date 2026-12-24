@@ -104,6 +104,13 @@ const activeFilters = computed(() => [
 
 <template>
   <AppLayout :title="t('nav.disasters')">
+    <template v-if="canCreate" #actions>
+      <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+        <Plus class="size-4" />
+        {{ t('disaster.create') }}
+      </Button>
+    </template>
+
     <div class="space-y-4">
       <FilterBar :filters="activeFilters">
         <SegmentedControl
@@ -114,12 +121,6 @@ const activeFilters = computed(() => [
           ]"
           :aria-label="t('disaster.statusTabsAria')"
         />
-        <template v-if="canCreate" #actions>
-          <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
-            <Plus class="size-4" />
-            {{ t('disaster.create') }}
-          </Button>
-        </template>
       </FilterBar>
 
       <Separator class="my-8" />
