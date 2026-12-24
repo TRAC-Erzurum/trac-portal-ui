@@ -379,7 +379,6 @@
       "yes": "Yes",
       "no": "No"
     },
-    "meter": "S METER",
     "nets": {
       "title": "Net records",
       "text1": "Start a net right away or plan it ahead. Participants are added to the list, with signal and readability reports.",
@@ -462,7 +461,6 @@
       "injuredNote": "Waiting for a medical team",
       "resourceNote": "Water needed",
       "assemblyNote": "Open",
-      "justAdded": "Just added",
       "observations": "Observations",
       "seenToo": "I saw it too",
       "verified": "Verified",
@@ -502,9 +500,6 @@
       "operatorsText": "Signed-in members can search operators, view branches and representative offices, and apply for membership.",
       "inventoryTitle": "Inventory",
       "inventoryText": "Record your equipment with photos and details. Branch inventory is kept here too.",
-      "working": "Working",
-      "maintenance": "In maintenance",
-      "broken": "Faulty",
       "ssoTitle": "Sign in with TRAC",
       "ssoText": "Sign in to connected apps with your portal account. You are asked first which data will be shared.",
       "phoneTitle": "On your phone",
