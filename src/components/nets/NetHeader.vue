@@ -98,12 +98,7 @@ const netStatus = computed<NetStatus>(() => {
 
 const statusDotClass = computed(() => TONE_DOT_CLASS[NET_STATUS_TONE[netStatus.value]])
 
-const statusLabel = computed(() => {
-  if (netStatus.value === 'pending') return t('netDetail.statusPending')
-  if (netStatus.value === 'active') return t('netDetail.statusActive')
-  if (netStatus.value === 'cancelled') return t('netDetail.statusCancelled')
-  return t('netDetail.statusCompleted')
-})
+const statusLabel = computed(() => t(`list.value.${netStatus.value}`))
 
 const headerActions = computed<ActionMenuItem[]>(() => {
   const actions: ActionMenuItem[] = []
