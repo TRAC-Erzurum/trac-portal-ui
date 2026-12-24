@@ -1,43 +1,28 @@
 <script setup lang="ts">
-import { filterChip } from '@/lib/filters'
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { Building2, Package, Plus, Users } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Separator } from '@/components/ui/separator'
 import AppLayout from '@/components/layout/AppLayout.vue'
-import { ConfirmDialog, EmptyState, FilterBar, LoadMoreButton, MobileFab, SearchInput, SectionHeader } from '@/components/shared'
+import { ConfirmDialog, EmptyState, ListCountLine, ListGroupHeader, ListToolbar, LoadMoreButton, MobileFab, SectionHeader, ListRowSkeleton } from '@/components/shared'
 import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
-import { ListRowSkeleton } from '@/components/shared'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
-import { useAsyncStaleGuard } from '@/composables'
+import { useAsyncStaleGuard, useListQuery } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
-import { flattenCategoriesWithLevel } from '@/lib/category-utils'
+import { facetCount, facetOptions, groupConsecutive } from '@/lib/filters'
+import type { FacetedList, Facets } from '@/types/facets'
 
 interface Branch {
   id: string
   name: string
   isHeadquarters?: boolean
-}
-
-interface EquipmentCategory {
-  id: string
-  name: string
-  parentId: string | null
-  children?: EquipmentCategory[]
-}
-
-interface EquipmentStatus {
-  id: string
-  name: string
-  color: string | null
 }
 
 interface Equipment {
@@ -58,6 +43,12 @@ interface Equipment {
   createdAt: string
 }
 
+function rootCategory(item: Equipment) {
+  let category = item.category
+  while (category.parent) category = category.parent
+  return category
+}
+
 const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -74,9 +65,25 @@ const branch = ref<Branch | null>(null)
 const branchState = ref<LoadState>('loading')
 const branchEquipmentFailed = ref(false)
 const memberEquipmentFailed = ref(false)
-const categories = ref<EquipmentCategory[]>([])
-const categoryOptions = computed(() => flattenCategoriesWithLevel(categories.value))
-const statuses = ref<EquipmentStatus[]>([])
+const branchQuery = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'newest' }, { prefix: 'branch', allowed: { sort: ['category', 'name', 'newest'] } })
+const memberQuery = useListQuery({ search: '', categoryId: '', statusId: '', sort: 'newest' }, { prefix: 'members', allowed: { sort: ['category', 'name', 'newest'] } })
+const branchFacets = ref<Facets>()
+const memberFacets = ref<Facets>()
+const sortOptions = [
+  { value: 'category', label: t('list.sortBy.category') },
+  { value: 'name', label: t('list.sortBy.name') },
+  { value: 'newest', label: t('list.sortBy.newest') },
+]
+const branchFilters = computed(() => [
+  { key: 'categoryId', label: t('list.filter.category'), value: branchQuery.state.categoryId, options: [{ value: '', label: t('list.all') }, ...facetOptions(branchFacets.value, 'categoryId')] },
+  { key: 'statusId', label: t('list.filter.status'), value: branchQuery.state.statusId, options: [{ value: '', label: t('list.all') }, { value: 'non-default', label: t('list.p5.problematic'), count: facetCount(branchFacets.value, 'statusId', 'non-default') }, ...facetOptions(branchFacets.value, 'statusId').filter((option) => option.value !== 'non-default')] },
+])
+const memberFilters = computed(() => [
+  { key: 'categoryId', label: t('list.filter.category'), value: memberQuery.state.categoryId, options: [{ value: '', label: t('list.all') }, ...facetOptions(memberFacets.value, 'categoryId')] },
+  { key: 'statusId', label: t('list.filter.status'), value: memberQuery.state.statusId, options: [{ value: '', label: t('list.all') }, { value: 'non-default', label: t('list.p5.problematic'), count: facetCount(memberFacets.value, 'statusId', 'non-default') }, ...facetOptions(memberFacets.value, 'statusId').filter((option) => option.value !== 'non-default')] },
+])
+const branchShortcut = computed(() => ({ key: 'statusId', value: 'non-default', current: branchQuery.state.statusId, count: facetCount(branchFacets.value, 'statusId', 'non-default'), label: t('list.shortcut.problem', { count: facetCount(branchFacets.value, 'statusId', 'non-default') }), tone: 'danger' as const }))
+const memberShortcut = computed(() => ({ key: 'statusId', value: 'non-default', current: memberQuery.state.statusId, count: facetCount(memberFacets.value, 'statusId', 'non-default'), label: t('list.shortcut.problem', { count: facetCount(memberFacets.value, 'statusId', 'non-default') }), tone: 'danger' as const }))
 
 // Branch equipment state
 const branchEquipment = ref<Equipment[]>([])
@@ -84,9 +91,6 @@ const branchTotal = ref(0)
 const isLoadingBranch_ = ref(true)
 const isLoadingMoreBranch = ref(false)
 const branchPage = ref(1)
-const branchSearch = ref('')
-const branchCategoryFilter = ref('all')
-const branchStatusFilter = ref('all')
 const hasBranchMore = computed(() => branchEquipment.value.length < branchTotal.value)
 
 // Member equipment state
@@ -95,10 +99,9 @@ const memberTotal = ref(0)
 const isLoadingMember = ref(true)
 const isLoadingMoreMember = ref(false)
 const memberPage = ref(1)
-const memberSearch = ref('')
-const memberCategoryFilter = ref('all')
-const memberStatusFilter = ref('all')
 const hasMemberMore = computed(() => memberEquipment.value.length < memberTotal.value)
+const groupedBranchEquipment = computed(() => groupConsecutive(branchEquipment.value, (item) => rootCategory(item).id))
+const groupedMemberEquipment = computed(() => groupConsecutive(memberEquipment.value, (item) => rootCategory(item).id))
 
 const pageSize = 48
 
@@ -140,11 +143,9 @@ async function fetchBranchEquipment(append = false) {
     const params = new URLSearchParams()
     params.set('pageNumber', String(append ? branchPage.value : 1))
     params.set('pageSize', String(pageSize))
-    if (branchSearch.value) params.set('search', branchSearch.value)
-    if (branchCategoryFilter.value !== 'all') params.set('categoryId', branchCategoryFilter.value)
-    if (branchStatusFilter.value !== 'all') params.set('statusId', branchStatusFilter.value)
+    for (const [key, value] of Object.entries(branchQuery.params)) if (value) params.set(key, value)
 
-    const result = await api.get<{ data: Equipment[]; total: number }>(
+    const result = await api.get<FacetedList<Equipment>>(
       `/equipment/branch/${branchId.value}?${params.toString()}`,
     )
 
@@ -158,6 +159,7 @@ async function fetchBranchEquipment(append = false) {
       branchEquipment.value = result.data
     }
     branchTotal.value = result.total
+    if (!append) branchFacets.value = result.facets
   } catch (e) {
     if (!branchEquipmentListGuard.isCurrent(token)) {
       return
@@ -189,11 +191,9 @@ async function fetchMemberEquipment(append = false) {
     const params = new URLSearchParams()
     params.set('pageNumber', String(append ? memberPage.value : 1))
     params.set('pageSize', String(pageSize))
-    if (memberSearch.value) params.set('search', memberSearch.value)
-    if (memberCategoryFilter.value !== 'all') params.set('categoryId', memberCategoryFilter.value)
-    if (memberStatusFilter.value !== 'all') params.set('statusId', memberStatusFilter.value)
+    for (const [key, value] of Object.entries(memberQuery.params)) if (value) params.set(key, value)
 
-    const result = await api.get<{ data: Equipment[]; total: number }>(
+    const result = await api.get<FacetedList<Equipment>>(
       `/equipment/branch/${branchId.value}/members?${params.toString()}`,
     )
 
@@ -207,6 +207,7 @@ async function fetchMemberEquipment(append = false) {
       memberEquipment.value = result.data
     }
     memberTotal.value = result.total
+    if (!append) memberFacets.value = result.facets
   } catch (e) {
     if (!memberEquipmentListGuard.isCurrent(token)) {
       return
@@ -221,22 +222,6 @@ async function fetchMemberEquipment(append = false) {
       isLoadingMember.value = false
       isLoadingMoreMember.value = false
     }
-  }
-}
-
-async function fetchCategories() {
-  try {
-    categories.value = await api.get<EquipmentCategory[]>('/equipment-categories')
-  } catch {
-    categories.value = []
-  }
-}
-
-async function fetchStatuses() {
-  try {
-    statuses.value = await api.get<EquipmentStatus[]>('/equipment-statuses')
-  } catch {
-    statuses.value = []
   }
 }
 
@@ -311,44 +296,19 @@ function handleDeleted() {
   fetchBranchEquipment()
 }
 
-let branchSearchTimeout: ReturnType<typeof setTimeout> | null = null
-watch(branchSearch, () => {
-  if (branchSearchTimeout) clearTimeout(branchSearchTimeout)
-  branchSearchTimeout = setTimeout(() => fetchBranchEquipment(), 300)
-})
-
-watch([branchCategoryFilter, branchStatusFilter], () => {
+watch(branchQuery.params, () => {
   fetchBranchEquipment()
 })
 
-let memberSearchTimeout: ReturnType<typeof setTimeout> | null = null
-watch(memberSearch, () => {
-  if (memberSearchTimeout) clearTimeout(memberSearchTimeout)
-  memberSearchTimeout = setTimeout(() => fetchMemberEquipment(), 300)
-})
-
-watch([memberCategoryFilter, memberStatusFilter], () => {
+watch(memberQuery.params, () => {
   fetchMemberEquipment()
 })
 
 function loadPage() {
   fetchBranch()
-  fetchCategories()
-  fetchStatuses()
   fetchBranchEquipment()
   fetchMemberEquipment()
 }
-
-const categoryName = (id: string) => categoryOptions.value.find((o) => o.category.id === id)?.category.name ?? ''
-const statusName = (id: string) => statuses.value.find((o) => o.id === id)?.name ?? ''
-const branchFilters = computed(() => [
-  ...filterChip('category', branchCategoryFilter, 'all', categoryName),
-  ...filterChip('status', branchStatusFilter, 'all', statusName),
-])
-const memberFilters = computed(() => [
-  ...filterChip('category', memberCategoryFilter, 'all', categoryName),
-  ...filterChip('status', memberStatusFilter, 'all', statusName),
-])
 
 onMounted(loadPage)
 </script>
@@ -373,51 +333,14 @@ onMounted(loadPage)
       <section>
         <SectionHeader :icon="Building2" :title="t('inventory.branchInventory')" />
 
-        <FilterBar :filters="branchFilters">
-          <template #search>
-            <SearchInput
-              v-model="branchSearch"
-              :placeholder="t('inventory.searchEquipment')"
-            />
-          </template>
-          <Select v-model="branchCategoryFilter">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('inventory.allCategories')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('inventory.allCategories') }}</SelectItem>
-              <SelectItem
-                v-for="item in categoryOptions"
-                :key="item.category.id"
-                :value="item.category.id"
-              >
-                <span :style="{ paddingLeft: `${item.level * 12}px` }">{{ item.category.name }}</span>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <Select v-model="branchStatusFilter">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('inventory.allStatuses')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('inventory.allStatuses') }}</SelectItem>
-              <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
-                {{ s.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <template #actions>
-            <Button
-              v-if="isBranchAdmin"
-              variant="default"
-              class="hidden lg:inline-flex"
-              @click="showCreateSheet = true"
-            >
-              <Plus class="size-4" />
-              {{ t('inventory.addEquipment') }}
-            </Button>
-          </template>
-        </FilterBar>
+        <div v-if="isBranchAdmin" class="flex justify-end gap-2">
+          <Button variant="default" class="hidden lg:inline-flex" @click="showCreateSheet = true">
+            <Plus class="size-4" />
+            {{ t('inventory.addEquipment') }}
+          </Button>
+        </div>
+        <ListToolbar v-model:search="branchQuery.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="branchFilters" :total="branchTotal" :entity="t('list.entity.equipment')" @change="branchQuery.set" />
+        <ListCountLine :shown="branchEquipment.length" :total="branchTotal" :entity="t('list.entity.equipment')" :loading="isLoadingBranch_" :shortcut="branchShortcut" :sort="branchQuery.state.sort" :sort-options="sortOptions" @change="branchQuery.set" />
 
         <div v-if="isLoadingBranch_" class="@container">
           <ListRowSkeleton :count="6" />
@@ -427,7 +350,13 @@ onMounted(loadPage)
         <EmptyState v-else-if="branchEquipment.length === 0" :icon="Package" :message="t('inventory.noEquipmentYet')" />
 
         <div v-else class="@container">
-          <EquipmentRow v-for="item in branchEquipment" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
+          <template v-if="branchQuery.state.sort === 'category'">
+            <template v-for="group in groupedBranchEquipment" :key="group.key">
+              <ListGroupHeader :label="rootCategory(group.items[0]!).name" :count="facetCount(branchFacets, 'rootCategoryId', group.key)" />
+              <EquipmentRow v-for="item in group.items" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
+            </template>
+          </template>
+          <EquipmentRow v-else v-for="item in branchEquipment" :key="item.id" :equipment="item" @select="handleBranchCardClick" />
         </div>
 
         <div v-if="hasBranchMore && !isLoadingBranch_" class="pt-4">
@@ -441,40 +370,8 @@ onMounted(loadPage)
       <section>
         <SectionHeader :icon="Users" :title="t('inventory.memberEquipment')" />
 
-        <FilterBar :filters="memberFilters">
-          <template #search>
-            <SearchInput
-              v-model="memberSearch"
-              :placeholder="t('inventory.searchEquipment')"
-            />
-          </template>
-          <Select v-model="memberCategoryFilter">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('inventory.allCategories')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('inventory.allCategories') }}</SelectItem>
-              <SelectItem
-                v-for="item in categoryOptions"
-                :key="item.category.id"
-                :value="item.category.id"
-              >
-                <span :style="{ paddingLeft: `${item.level * 12}px` }">{{ item.category.name }}</span>
-              </SelectItem>
-            </SelectContent>
-          </Select>
-          <Select v-model="memberStatusFilter">
-            <SelectTrigger>
-              <SelectValue :placeholder="t('inventory.allStatuses')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{{ t('inventory.allStatuses') }}</SelectItem>
-              <SelectItem v-for="s in statuses" :key="s.id" :value="s.id">
-                {{ s.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FilterBar>
+        <ListToolbar v-model:search="memberQuery.state.search" :search-placeholder="t('inventory.searchEquipment')" :filters="memberFilters" :total="memberTotal" :entity="t('list.entity.equipment')" @change="memberQuery.set" />
+        <ListCountLine :shown="memberEquipment.length" :total="memberTotal" :entity="t('list.entity.equipment')" :loading="isLoadingMember" :shortcut="memberShortcut" :sort="memberQuery.state.sort" :sort-options="sortOptions" @change="memberQuery.set" />
 
         <div v-if="isLoadingMember" class="@container">
           <ListRowSkeleton :count="6" />
@@ -484,13 +381,13 @@ onMounted(loadPage)
         <EmptyState v-else-if="memberEquipment.length === 0" :icon="Package" :message="t('inventory.emptyState')" />
 
         <div v-else class="@container">
-          <EquipmentRow
-            v-for="item in memberEquipment"
-            :key="item.id"
-            :equipment="{ ...item, ownerName: item.operator?.callSign }"
-            owner-shown
-            @select="handleMemberCardClick"
-          />
+          <template v-if="memberQuery.state.sort === 'category'">
+            <template v-for="group in groupedMemberEquipment" :key="group.key">
+              <ListGroupHeader :label="rootCategory(group.items[0]!).name" :count="facetCount(memberFacets, 'rootCategoryId', group.key)" />
+              <EquipmentRow v-for="item in group.items" :key="item.id" :equipment="{ ...item, ownerName: item.operator?.callSign }" owner-shown @select="handleMemberCardClick" />
+            </template>
+          </template>
+          <EquipmentRow v-else v-for="item in memberEquipment" :key="item.id" :equipment="{ ...item, ownerName: item.operator?.callSign }" owner-shown @select="handleMemberCardClick" />
         </div>
 
         <div v-if="hasMemberMore && !isLoadingMember" class="pt-4 pb-16 lg:pb-0">
