@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { DetailSheet, IconButton } from '@/components/shared'
-import { ref, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -24,6 +24,8 @@ import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster'
 import AppFooter from '@/components/layout/AppFooter.vue'
+import AppLayout from '@/components/layout/AppLayout.vue'
+import { useResizeObserver } from '@vueuse/core'
 import MapSearchPanel from '@/components/shared/MapSearchPanel.vue'
 import MapSelectionBanner from '@/components/shared/MapSelectionBanner.vue'
 import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasurement'
@@ -33,6 +35,7 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useCookieConsentStore } from '@/stores/cookieConsent'
 import { useThemeStore } from '@/stores/theme'
+import { useAuthStore } from '@/stores/auth'
 import { withCartoApiKey } from '@/lib/carto'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { api } from '@/lib/api'
@@ -117,6 +120,12 @@ const { resolvePlace } = usePlaceLookup()
 const route = useRoute()
 const router = useRouter()
 const themeStore = useThemeStore()
+const authStore = useAuthStore()
+/** Signed in, the map renders inside the app shell; signed out it keeps its own full-screen chrome. */
+const isSignedIn = computed(() => authStore.isAuthenticated)
+const shellProps = computed(() =>
+  isSignedIn.value ? { fullBleed: true } : { class: 'fixed inset-0 z-0 flex flex-col bg-background' },
+)
 const cookieStore = useCookieConsentStore()
 
 type MapBaseLayer = 'standard' | 'satellite' | 'terrain'
@@ -243,11 +252,9 @@ function openSearchPanel() {
   }
 }
 
-// When sidebar opens/closes, Leaflet must recalculate container size
-watch(desktopPanelOpen, () => {
-  // Wait for the CSS transition to finish (300ms open / 200ms close)
-  setTimeout(() => mapRef.value?.invalidateSize(), 350)
-})
+/** Leaflet must recalculate when its container resizes: search panel, app sidebar, window. */
+const mapAreaRef = useTemplateRef<HTMLElement>('mapAreaRef')
+useResizeObserver(mapAreaRef, () => mapRef.value?.invalidateSize())
 
 /** Custom circle-with-letter DivIcon for A/B measurement markers */
 function createPointIcon(letter: string, color: string): L.DivIcon {
@@ -828,8 +835,10 @@ watch(selectedLatLng, (latlng) => {
 </script>
 
 <template>
-  <div class="fixed inset-0 z-0 flex flex-col bg-background">
+  <component :is="isSignedIn ? AppLayout : 'div'" v-bind="shellProps">
+    <div :class="isSignedIn ? 'absolute inset-0 isolate flex flex-col' : 'contents'">
     <div
+      v-if="!isSignedIn"
       class="absolute top-0 left-0 right-0 z-[1000] flex items-center justify-between gap-2 p-3 safe-area-inset"
     >
       <Button
@@ -854,7 +863,7 @@ watch(selectedLatLng, (latlng) => {
       </div>
     </div>
 
-    <div class="flex-1 min-h-0 pt-14 relative flex">
+    <div :class="['flex-1 min-h-0 relative flex', !isSignedIn && 'pt-14']">
       <!-- Desktop sidebar (lg+) -->
       <Transition
         enter-active-class="transition-all duration-300 ease-out"
@@ -880,20 +889,40 @@ watch(selectedLatLng, (latlng) => {
         </aside>
       </Transition>
 
-      <div class="flex-1 min-h-0 relative">
+      <div
+        ref="mapAreaRef"
+        :class="[
+          'flex-1 min-h-0 relative',
+          isSignedIn && 'max-lg:[&_.leaflet-bottom]:bottom-[calc(6rem+env(safe-area-inset-bottom,0px))]',
+        ]"
+      >
       <!-- Open button (only when sidebar/sheet is closed) -->
       <IconButton
         v-if="!desktopPanelOpen && !mobileSheetOpen"
         :label="t('mapSearch.openSearch')"
-        class="absolute top-3 left-3 z-[500] bg-background/90 border shadow-md"
+        :class="[
+          'absolute top-3 left-3 z-[500]',
+          isSignedIn ? 'trac-glass max-lg:hidden' : 'bg-background/90 border shadow-md',
+        ]"
         @click="openSearchPanel"
       >
         <Search class="size-4" />
       </IconButton>
+      <IconButton
+        v-if="isSignedIn"
+        :label="mapBaseLayerLabel"
+        class="trac-glass absolute top-3 right-3 z-[500] max-lg:hidden"
+        @click="cycleMapBaseLayer"
+      >
+        <Layers class="size-4" aria-hidden="true" />
+      </IconButton>
       <!-- A/B nokta seçim banner'ı (haritanın üstünde, header'ın altında) -->
       <div
         v-if="selectingPoint"
-        class="absolute left-1/2 -translate-x-1/2 top-2 z-[900] px-2 pointer-events-none"
+        :class="[
+          'absolute left-1/2 -translate-x-1/2 z-[900] px-2 pointer-events-none',
+          isSignedIn ? 'top-2 max-lg:top-[calc(4.25rem+env(safe-area-inset-top,0px))]' : 'top-2',
+        ]"
       >
         <MapSelectionBanner
           :point="selectingPoint"
@@ -901,13 +930,21 @@ watch(selectedLatLng, (latlng) => {
           @cancel="cancelSelecting"
         />
       </div>
-      <!-- Alt orta: QTH bilgisi (fare üzerindeyken) + search box, ikisi de transparan -->
+      <!-- Alt orta: QTH bilgisi (fare üzerindeyken) + search box. Signed in on narrow: search and layer button at the top. -->
       <div
-        class="absolute left-1/2 -translate-x-1/2 bottom-4 z-[500] flex items-center gap-2 px-2"
+        :class="[
+          'absolute z-[500] flex items-center gap-2',
+          isSignedIn
+            ? 'max-lg:inset-x-3 max-lg:top-[calc(0.75rem+env(safe-area-inset-top,0px))] lg:left-1/2 lg:-translate-x-1/2 lg:bottom-4 lg:px-2'
+            : 'left-1/2 -translate-x-1/2 bottom-4 px-2',
+        ]"
       >
         <div
           v-if="mousePositionDisplay"
-          class="hidden md:block shrink-0 px-3 py-1.5 rounded-md bg-background/90 border shadow-md pointer-events-none"
+          :class="[
+            'hidden shrink-0 px-3 py-1.5 rounded-md pointer-events-none',
+            isSignedIn ? 'lg:block trac-glass' : 'md:block bg-background/90 border shadow-md',
+          ]"
           aria-live="polite"
         >
           <span class="text-xs text-muted-foreground font-mono tabular-nums whitespace-nowrap">
@@ -916,9 +953,26 @@ watch(selectedLatLng, (latlng) => {
             {{ mousePositionDisplay.qth }}
           </span>
         </div>
-        <div class="relative w-full max-w-xs">
+        <div
+          :class="[
+            'relative w-full',
+            isSignedIn ? 'trac-glass max-lg:h-12 max-lg:flex max-lg:items-center rounded-full lg:max-w-xs' : 'max-w-xs',
+          ]"
+        >
+          <!-- Signed in on narrow, the leading icon opens the search and measure sheet -->
+          <IconButton
+            v-if="isSignedIn"
+            :label="t('mapSearch.openSearch')"
+            class="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full lg:hidden"
+            @click="openSearchPanel"
+          >
+            <Search class="size-4" aria-hidden="true" />
+          </IconButton>
           <Search
-            class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            :class="[
+              'pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground',
+              isSignedIn && 'max-lg:hidden',
+            ]"
             aria-hidden="true"
           />
           <Input
@@ -928,7 +982,10 @@ watch(selectedLatLng, (latlng) => {
             :placeholder="t('map.searchPlaceholder')"
             :maxlength="LOCATOR_SEARCH_MAX_LEN"
             :class="[
-              'pl-9 w-full bg-background/90 border shadow-md font-mono text-sm placeholder:text-muted-foreground/50',
+              'w-full font-mono text-sm placeholder:text-muted-foreground/50',
+              isSignedIn
+                ? 'rounded-full border-0 bg-transparent dark:bg-transparent shadow-none pl-9 max-lg:h-full max-lg:pl-12'
+                : 'pl-9 bg-background/90 border shadow-md',
               locatorSearchQuery ? 'pr-9' : ''
             ]"
             :aria-label="t('map.searchPlaceholder')"
@@ -943,6 +1000,14 @@ watch(selectedLatLng, (latlng) => {
             <X class="size-4" aria-hidden="true" />
           </IconButton>
         </div>
+        <IconButton
+          v-if="isSignedIn"
+          :label="mapBaseLayerLabel"
+          class="trac-glass size-12 shrink-0 rounded-full lg:hidden"
+          @click="cycleMapBaseLayer"
+        >
+          <Layers class="size-4" aria-hidden="true" />
+        </IconButton>
       </div>
 
       <LMap
@@ -1117,8 +1182,9 @@ watch(selectedLatLng, (latlng) => {
       </DetailSheet>
     </div>
 
-    <AppFooter class="bg-background/95 safe-area-inset px-4 py-3" />
-  </div>
+    <AppFooter v-if="!isSignedIn" class="bg-background/95 safe-area-inset px-4 py-3" />
+    </div>
+  </component>
 </template>
 
 <style>

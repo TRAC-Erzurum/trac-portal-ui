@@ -791,6 +791,10 @@
       "langTr": "TR",
       "langEn": "EN"
     },
+    "p5": {
+      "searchTitle": "Command palette",
+      "close": "Close"
+    },
     "p4": {
       "pin": "Pin {name}",
       "theme": "Theme",

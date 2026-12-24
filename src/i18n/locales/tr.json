@@ -791,6 +791,10 @@
       "langTr": "TR",
       "langEn": "EN"
     },
+    "p5": {
+      "searchTitle": "Komut paleti",
+      "close": "Kapat"
+    },
     "p4": {
       "pin": "{name}: sabitle",
       "theme": "Tema",
