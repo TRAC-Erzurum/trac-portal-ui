@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, shallowRef, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { maidenheadToWGS84, WGS84ToMaidenhead } from '@/lib/maidenhead'
+import { WGS84ToMaidenhead } from '@/lib/maidenhead'
 import {
   ERZURUM,
   haversineKm,
@@ -15,8 +15,6 @@ import {
 import MapSourceInfo from './MapSourceInfo.vue'
 
 const { t } = useI18n()
-
-const LOCATOR_PATTERN = /^[A-R]{2}\d{2}([A-X]{2})?$/
 
 /** 4-character or 6-character locator, the third pair in lower case. */
 function locatorOf(lat: number, lon: number, length: 4 | 6 = 6): string {
@@ -40,9 +38,6 @@ const erzurum = project(ERZURUM.lon, ERZURUM.lat)
 const provinces = shallowRef<Province[]>([])
 /** The chosen point; until there is one, the readout shows Erzurum. */
 const chosen = ref<{ lat: number; lon: number; province: string } | null>(null)
-const query = ref('')
-const error = ref<'formatError' | 'outsideError' | null>(null)
-
 const readout = computed(() => {
   const point = chosen.value ?? { ...ERZURUM, province: 'Erzurum' }
   return {
@@ -63,30 +58,13 @@ function pick(event: MouseEvent) {
   const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
   const province = (event.target as Element).getAttribute('data-name') ?? ''
   chosen.value = { ...unproject(x, y), province }
-  error.value = null
-}
-
-function find() {
-  const value = query.value.trim().toUpperCase()
-  if (!LOCATOR_PATTERN.test(value)) {
-    error.value = 'formatError'
-    return
-  }
-  const { lat, lng } = maidenheadToWGS84(value)
-  const { x, y } = project(lng, lat)
-  if (x < 0 || x > MAP_WIDTH || y < 0 || y > MAP_HEIGHT) {
-    error.value = 'outsideError'
-    return
-  }
-  error.value = null
-  chosen.value = { lat, lon: lng, province: '' }
 }
 
 onMounted(async () => {
   try {
     provinces.value = await loadProvinces()
   } catch {
-    // The map keeps its grid and the Erzurum dot; the form works without provinces.
+    // The map keeps its grid and the Erzurum dot; clicks still work without provinces.
   }
 })
 </script>
@@ -99,14 +77,11 @@ onMounted(async () => {
       <p>{{ t('landing.qth.text') }}</p>
 
       <div class="lp-qth">
-        <form @submit.prevent="find">
-          <label class="lp-engr" for="lp-locator">{{ t('landing.qth.search') }}</label>
-          <input id="lp-locator" v-model="query" maxlength="6" placeholder="KN41" autocomplete="off" />
-          <button type="submit" class="lp-btn">
-            {{ t('landing.qth.show') }}
-          </button>
-          <span class="lp-mono" aria-live="polite">{{ error ? t(`landing.qth.${error}`) : '' }}</span>
-        </form>
+        <div class="lp-qth-bar">
+          <router-link class="lp-btn" :to="{ path: '/map', query: { locator: readout.locator } }">
+            {{ t('landing.qth.fullMap') }}
+          </router-link>
+        </div>
 
         <div class="lp-trbox">
           <svg
@@ -210,9 +185,6 @@ onMounted(async () => {
           </div>
         </div>
       </div>
-      <router-link class="lp-open" :to="{ path: '/map', query: { locator: readout.locator } }">
-        {{ t('landing.qth.openMap') }}
-      </router-link>
     </div>
   </section>
 </template>

@@ -482,15 +482,11 @@
     "qth": {
       "title": "QTH haritası",
       "text": "Maidenhead locator, bir konumu kısa bir kodla anlatmaya yarar. Portaldaki haritada locator arayabilir, koordinata çevirebilir ve mesafe ölçebilirsiniz.",
-      "search": "Locator ara",
-      "show": "Haritada göster",
       "mapName": "Türkiye il haritası; tıklanan noktanın locator kodu gösterilir",
       "coordinate": "Koordinat",
       "distance": "Erzurum’a mesafe",
       "province": "İl",
-      "formatError": "Locator KN41 ya da KN41aa gibi yazılır.",
-      "outsideError": "Bu locator haritanın dışında kalıyor.",
-      "openMap": "Büyük haritada aç"
+      "fullMap": "Tam ekran harita"
     },
     "mapSource": {
       "label": "Harita kaynağı",
