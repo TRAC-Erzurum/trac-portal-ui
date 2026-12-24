@@ -79,8 +79,8 @@ function clearAll() {
 
 <template>
   <div ref="root" data-slot="list-toolbar" :class="cn('flex flex-col gap-2', props.class)">
-    <div class="flex h-10 items-stretch rounded-[10px] border border-border bg-background">
-      <div v-if="props.search !== undefined" class="flex min-w-32 flex-1 items-center gap-2 rounded-l-[9px] px-3 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-inset">
+    <div class="flex h-10 items-stretch rounded-md border border-input bg-card">
+      <div v-if="props.search !== undefined" class="flex min-w-32 flex-1 items-center gap-2 rounded-l-md px-3 has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-ring has-[input:focus-visible]:ring-inset">
         <Search class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
         <input
           :value="props.search"
@@ -115,7 +115,7 @@ function clearAll() {
         type="button"
         :aria-label="t('list.openFilters')"
         aria-haspopup="dialog"
-        class="relative flex w-10 shrink-0 items-center justify-center rounded-r-[9px] border-l border-border outline-hidden hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+        class="relative flex w-10 shrink-0 items-center justify-center rounded-r-md border-l border-border outline-hidden hover:bg-accent/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
         @click="sheetOpen = true"
       >
         <SlidersHorizontal class="size-4" aria-hidden="true" />
@@ -127,7 +127,7 @@ function clearAll() {
     </div>
 
     <div v-if="tokens.length" class="flex flex-wrap items-center gap-2">
-      <span v-for="filter in tokens" :key="filter.key" class="inline-flex h-7 max-w-full items-center gap-1 rounded-md bg-muted px-2 text-xs">
+      <span v-for="filter in tokens" :key="filter.key" class="inline-flex h-7 max-w-full items-center gap-1 rounded-sm border border-outline-edge bg-card px-2 font-heading text-xs">
         <span class="whitespace-nowrap">{{ filter.label }}</span>
         <b class="truncate">{{ valueLabel(filter) }}</b>
         <IconButton
