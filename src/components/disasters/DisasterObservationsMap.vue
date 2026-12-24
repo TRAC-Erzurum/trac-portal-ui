@@ -34,10 +34,16 @@ const props = withDefaults(
     observations: RankedObservation[]
     highlightedId?: string | null
     allowCreate?: boolean
+    /** The viewer's own position, drawn as a primary dot and kept in view. */
+    ownPoint?: { lat: number; lng: number } | null
+    /** A marker click emits `select` at once instead of opening the popup. */
+    selectOnClick?: boolean
   }>(),
   {
     highlightedId: null,
     allowCreate: false,
+    ownPoint: null,
+    selectOnClick: false,
   },
 )
 
@@ -53,6 +59,7 @@ const themeStore = useThemeStore()
 const mapRef = ref<{ leafletObject: L.Map } | null>(null)
 let clusterGroup: L.LayerGroup | null = null
 const markersById = new Map<string, L.Marker>()
+let ownMarker: L.Marker | null = null
 
 function iconSvgHtml(type: ObservationType, color = '#ffffff'): string {
   const comp = getObservationTypeIcon(type)
@@ -63,16 +70,17 @@ function iconSvgHtml(type: ObservationType, color = '#ffffff'): string {
   return html
 }
 
-function buildIcon(type: ObservationType, dimmed: boolean): L.DivIcon {
+function buildIcon(type: ObservationType, dimmed: boolean, critical = false): L.DivIcon {
+  const size = critical ? 40 : 30
   const color = TYPE_COLOR[type] ?? DEFAULT_COLOR
   // Closed and refuted groups stay visible but recede.
   const opacity = dimmed ? 0.45 : 1
   return L.divIcon({
     className: '',
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);opacity:${opacity};">${iconSvgHtml(type)}</div>`,
-    iconSize: [30, 30],
-    iconAnchor: [15, 15],
-    popupAnchor: [0, -17],
+    html: `<div style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);opacity:${opacity};">${iconSvgHtml(type)}</div>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -(size / 2 + 2)],
   })
 }
 
@@ -221,6 +229,8 @@ const mapCenter = computed((): [number, number] => {
 
 function clearMarkers() {
   markersById.clear()
+  ownMarker?.remove()
+  ownMarker = null
   if (clusterGroup && mapRef.value?.leafletObject) {
     mapRef.value.leafletObject.removeLayer(clusterGroup)
     clusterGroup = null
@@ -234,6 +244,19 @@ function renderMarkers() {
   clearMarkers()
   const plotted = plottedObservations.value
   if (plotted.length === 0) return
+
+  const own = props.ownPoint
+  if (own) {
+    ownMarker = L.marker([own.lat, own.lng], {
+      icon: L.divIcon({
+        className: '',
+        html: '<div class="size-full rounded-full border-2 border-card bg-primary shadow-md"></div>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+      }),
+      interactive: false,
+    }).addTo(map as unknown as L.Map)
+  }
 
   const markerClusterGroupFn = (
     L as typeof L & {
@@ -253,17 +276,22 @@ function renderMarkers() {
       }),
   })
   for (const obs of plotted) {
-    const marker = L.marker([obs.lat, obs.lng], { icon: buildIcon(obs.type, isDimmed(obs)) })
-    marker.bindPopup(buildPopup(obs), { closeButton: true, minWidth: 160, className: 'trac-map-popup' })
+    const marker = L.marker([obs.lat, obs.lng], {
+      icon: buildIcon(obs.type, isDimmed(obs), obs.severity === 'CRITICAL'),
+    })
+    if (props.selectOnClick) marker.on('click', () => emit('select', obs.id))
+    else marker.bindPopup(buildPopup(obs), { closeButton: true, minWidth: 160, className: 'trac-map-popup' })
     markersById.set(obs.id, marker)
     clusterGroup.addLayer(marker)
   }
   map.addLayer(clusterGroup)
 
-  if (plotted.length === 1) {
-    map.setView([plotted[0]!.lat, plotted[0]!.lng], 14)
+  const points = plotted.map(o => [o.lat, o.lng] as [number, number])
+  if (own) points.push([own.lat, own.lng])
+  if (points.length === 1) {
+    map.setView(points[0]!, 14)
   } else {
-    const bounds = L.latLngBounds(plotted.map(o => [o.lat, o.lng] as [number, number]))
+    const bounds = L.latLngBounds(points)
     map.fitBounds(bounds, { padding: [24, 24], maxZoom: 14 })
   }
 }

@@ -25,6 +25,8 @@ import { useFormValidation } from '@/composables'
 const props = defineProps<{
   open: boolean
   defaultBranchId?: string
+  /** Mode selected when the sheet opens */
+  initialMode?: 'today' | 'scheduled'
 }>()
 
 const emit = defineEmits<{
@@ -262,13 +264,14 @@ watch(createMode, (mode) => {
 watch(() => props.open, async (isOpen) => {
   if (isOpen) {
     resetValidation()
+    if (props.initialMode) createMode.value = props.initialMode
     nameTemplate.value = nameTemplateDefault.value
     namePlain.value = ''
     scheduledTime.value = '20:00'
     estimatedDurationMinutes.value = 30
     recurrence.value = 'one_time'
     endDate.value = ''
-    startDate.value = istanbulDay()
+    startDate.value = createMode.value === 'scheduled' ? tomorrowISO.value : istanbulDay()
     selectedOperator.value = null
     operatorSearch.value = ''
     operatorSuggestions.value = []
