@@ -30,12 +30,9 @@ const detailLink = computed(() => `/disasters/${props.disaster.id}`)
 
 const stats = computed(() => props.disaster.stats)
 
-const lastUpdateLabel = computed(() => {
-  if (stats.value.lastObservationAt) {
-    return dateTime(stats.value.lastObservationAt)
-  }
-  return t('disaster.observationsEmpty')
-})
+const subtitle = computed(() =>
+  [typeLabel.value, props.disaster.metadata?.magnitude].filter(Boolean).join(' · ')
+)
 
 function handleTypeSelect(type: ObservationType) {
   emit('add-observation', props.disaster.id, type)
@@ -55,14 +52,14 @@ function handleTypeSelect(type: ObservationType) {
           >
             {{ disaster.name }}
           </RouterLink>
-          <p class="mt-0.5 text-sm text-muted-foreground truncate">{{ typeLabel }}</p>
+          <p class="mt-0.5 text-sm text-muted-foreground truncate">{{ subtitle }}</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
+      <div v-if="stats.lastObservationAt" class="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
         <Clock class="size-3.5 shrink-0" aria-hidden="true" />
         <span>{{ t('disaster.lastUpdate') }}:</span>
-        <span class="text-foreground">{{ lastUpdateLabel }}</span>
+        <span class="text-foreground">{{ dateTime(stats.lastObservationAt) }}</span>
       </div>
     </div>
 

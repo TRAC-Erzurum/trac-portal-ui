@@ -1,0 +1,87 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import L from 'leaflet'
+import { LMap, LMarker, LPolyline, LTileLayer, LTooltip } from '@vue-leaflet/vue-leaflet'
+import 'leaflet/dist/leaflet.css'
+import { useTokenColor } from '@/composables'
+import { useThemeStore } from '@/stores/theme'
+import { withCartoApiKey } from '@/lib/carto'
+
+export interface DashboardMapMarker {
+  key: string
+  kind: 'repeater' | 'place' | 'own'
+  lat: number
+  lng: number
+  /** Number inside a `place` marker */
+  count?: number
+  tooltip?: string
+}
+
+const props = defineProps<{
+  markers: DashboardMapMarker[]
+  /** Dashed line between two points */
+  line?: [number, number][] | null
+  caption?: string
+}>()
+
+const themeStore = useThemeStore()
+const tokenColor = useTokenColor()
+
+const isDark = computed(() => themeStore.effectiveTheme === 'dark')
+const tileUrl = computed(() =>
+  isDark.value
+    ? withCartoApiKey('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png')
+    : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+)
+const attribution = computed(() => (isDark.value ? '© OpenStreetMap © CARTO' : '© OpenStreetMap'))
+
+const BASE = 'grid size-full place-items-center rounded-full border-2 shadow-md text-xs font-bold tabular-nums'
+function icon(marker: DashboardMapMarker): L.DivIcon {
+  const size = marker.kind === 'own' ? 16 : 24
+  const html = {
+    own: `<div class="${BASE} border-card bg-primary"></div>`,
+    repeater: `<div class="${BASE} border-card bg-foreground text-background">R</div>`,
+    place: `<div class="${BASE} border-foreground bg-card text-foreground">${Number(marker.count ?? 0)}</div>`,
+  }[marker.kind]
+  return L.divIcon({ className: '', html, iconSize: [size, size], iconAnchor: [size / 2, size / 2] })
+}
+
+const bounds = computed(() =>
+  L.latLngBounds(props.markers.map((m) => [m.lat, m.lng] as [number, number])),
+)
+// The map is rebuilt only when the points move, so a silent refresh keeps the user's view.
+const boundsKey = computed(() => bounds.value.toBBoxString())
+</script>
+
+<template>
+  <div class="flex flex-col">
+    <div class="relative isolate min-h-52 flex-1">
+      <LMap
+        :key="boundsKey"
+        :use-global-leaflet="true"
+        :bounds="bounds"
+        :options="{ scrollWheelZoom: false, maxZoom: 13, boundsOptions: { padding: [28, 28] } }"
+        class="absolute! inset-0"
+      >
+        <LTileLayer :url="tileUrl" :attribution="attribution" />
+        <LPolyline
+          v-if="line"
+          :lat-lngs="line"
+          :color="tokenColor('foreground')"
+          :weight="2"
+          dash-array="4 6"
+        />
+        <LMarker
+          v-for="marker in markers"
+          :key="marker.key"
+          :lat-lng="[marker.lat, marker.lng]"
+          :icon="(icon(marker) as any)"
+          :z-index-offset="marker.kind === 'own' ? 100 : 0"
+        >
+          <LTooltip v-if="marker.tooltip">{{ marker.tooltip }}</LTooltip>
+        </LMarker>
+      </LMap>
+    </div>
+    <p v-if="caption" class="border-t px-3 py-1.5 text-xs text-muted-foreground">{{ caption }}</p>
+  </div>
+</template>

@@ -105,6 +105,19 @@ watch(
   { immediate: true }
 )
 
+// `?import=1` (dashboard quick actions) opens the ADIF import sheet.
+watch(
+  () => route.query.import,
+  (value) => {
+    if (value !== '1' || route.path !== pagePath) return
+    if (authStore.hasOperator) showImportSheet.value = true
+    const query = { ...route.query }
+    delete query.import
+    router.replace({ path: route.path, query })
+  },
+  { immediate: true }
+)
+
 watch(query.params, () => {
   fetchLogbook(true)
 })

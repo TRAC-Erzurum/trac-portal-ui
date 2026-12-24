@@ -39,12 +39,12 @@ defineSlots<{
     <div class="px-3 py-2 border-b flex items-center justify-between gap-2 shrink-0">
       <SectionHeader size="sm" :icon="icon" :title="title" class="mb-0 min-w-0" />
       <div v-if="action" class="shrink-0">
-        <RouterLink v-if="action.to" :to="action.to">
-          <Button variant="outline" size="sm">
+        <Button v-if="action.to" as-child variant="outline" size="sm">
+          <RouterLink :to="action.to">
             {{ action.text }}
             <ChevronRight class="size-4" aria-hidden="true" />
-          </Button>
-        </RouterLink>
+          </RouterLink>
+        </Button>
         <Button v-else-if="action.click" variant="outline" size="sm" @click="action.click">
           {{ action.text }}
           <ChevronRight class="size-4" aria-hidden="true" />
