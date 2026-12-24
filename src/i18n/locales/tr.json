@@ -626,7 +626,6 @@
   },
   "account": {
     "viewProfile": "Profilinizi görüntüleyin",
-    "viewProfileDesc": "Çevrim istatistiklerinizi, son çevrimlerinizi ve daha fazını profil sayfanızda görün.",
     "contactInfo": "İletişim bilgileri",
     "personalInfo": "Kişisel bilgiler",
     "emergencyInfo": "Acil durum bilgileri",
@@ -723,13 +722,11 @@
     "deleteAvatar": "Fotoğrafı sil",
     "invalidFileType": "Geçersiz dosya türü. JPG, PNG veya WebP yükleyin.",
     "fileTooLarge": "Dosya çok büyük. Maksimum boyut 5 MB.",
-    "certificatesTitle": "Sertifikalar",
     "certificatesEmpty": "Henüz sertifika yok",
     "viewNet": "Çevrime git"
   },
   "memberships": {
     "myBranches": "Şubeler",
-    "operatorBranches": "Şube üyelikleri",
     "noMemberships": "Henüz bir şubeye üye değilsiniz",
     "role": "Rol",
     "pending": "Onay bekliyor",
@@ -1036,7 +1033,6 @@
     "qth": "QTH",
     "readability": "Okunabilirlik",
     "signal": "Sinyal",
-    "recentNets": "Katıldığı çevrimler",
     "noNets": "Henüz çevrim kaydı yok",
     "editOperator": "Operatör bilgilerini düzenle",
     "membershipAll": "Tümü",
@@ -1121,7 +1117,6 @@
     "branchFilterSelected": "Seçili şube",
     "branchFilterMyBranches": "Dahil olduğum şubeler",
     "branchFilterAll": "Tüm şubeler",
-    "nets": "Çevrimler",
     "sessionsSectionSubtitle": "Aktif, planlanmış ve geçmiş çevrim oturumları",
     "noNetsInBranch": "Bu şubede henüz çevrim yok",
     "scheduledTime": "Planlanan saat",
@@ -1154,7 +1149,6 @@
     "downloadAllSuccess": "Sertifikalar indirildi",
     "groupAchievement": "Başarı",
     "groupParticipation": "Katılım",
-    "title": "Sertifika şablonları",
     "create": "Sertifika şablonu oluştur",
     "edit": "Sertifika şablonunu düzenle",
     "createDescription": "Bu şube için sertifika şablonu oluşturun",
@@ -1234,7 +1228,6 @@
     "plannedNetsMoreHint": "İlk 5 gösterildi · liste devam ediyor",
     "lastNetOn": "Son çevrim: {date}",
     "endsOnNoMoreNets": "Bu plan {date} tarihinde bitiyor; başka çevrim oluşturulmayacak.",
-    "pastPlansSection": "Geçmiş ve duraklatılan planlar ({total})",
     "statusPaused": "Duraklatıldı",
     "statusEnded": "Bitti",
     "filterCurrent": "Aktif ve duraklatılan",
@@ -1306,7 +1299,6 @@
     "createSuccess": "Şube başarıyla oluşturuldu",
     "updateSuccess": "Şube başarıyla güncellendi",
     "deleted": "Silinmiş",
-    "members": "Üyeler",
     "noMembers": "Üye yok",
     "removeMember": "Çıkar",
     "addMember": "Üye ekle",
@@ -1406,7 +1398,6 @@
     "editNet": "Çevrimi düzenle",
     "editNetDescription": "Çevrim bilgilerini güncelleyin",
     "downloadMyCertificate": "Sertifikamı indir",
-    "statsTitle": "Çevrim istatistikleri",
     "duration": "Süre",
     "durationHours": "saat",
     "durationMinutesShort": "dk",
@@ -2348,8 +2339,6 @@
     "map": "Harita",
     "stats": "İstatistik",
     "membership": "Üyelik",
-    "passwordReset": "Parola sıfırlama",
-    "branchInventory": "Şube envanteri",
-    "memberInventory": "Üye envanteri"
+    "passwordReset": "Parola sıfırlama"
   }
 }

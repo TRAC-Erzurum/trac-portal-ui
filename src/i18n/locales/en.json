@@ -626,7 +626,6 @@
   },
   "account": {
     "viewProfile": "View your profile",
-    "viewProfileDesc": "View your net statistics, recent nets and more on your profile page.",
     "contactInfo": "Contact information",
     "personalInfo": "Personal information",
     "emergencyInfo": "Emergency information",
@@ -723,13 +722,11 @@
     "deleteAvatar": "Delete photo",
     "invalidFileType": "Invalid file type. Please upload JPG, PNG or WebP.",
     "fileTooLarge": "File too large. Maximum size is 5 MB.",
-    "certificatesTitle": "Certificates",
     "certificatesEmpty": "No certificates yet",
     "viewNet": "View net"
   },
   "memberships": {
     "myBranches": "Branches",
-    "operatorBranches": "Branch memberships",
     "noMemberships": "Not a member of any branches yet",
     "role": "Role",
     "pending": "Pending approval",
@@ -1036,7 +1033,6 @@
     "qth": "QTH",
     "readability": "Readability",
     "signal": "Signal",
-    "recentNets": "Nets I participated in",
     "noNets": "No net records yet",
     "editOperator": "Edit operator info",
     "membershipAll": "All",
@@ -1121,7 +1117,6 @@
     "branchFilterSelected": "Selected branch",
     "branchFilterMyBranches": "Branches I'm in",
     "branchFilterAll": "All branches",
-    "nets": "Nets",
     "sessionsSectionSubtitle": "Active, scheduled and past net sessions",
     "noNetsInBranch": "No nets in this branch yet",
     "scheduledTime": "Scheduled time",
@@ -1154,7 +1149,6 @@
     "downloadAllSuccess": "Certificates downloaded",
     "groupAchievement": "Achievement",
     "groupParticipation": "Participation",
-    "title": "Certificate templates",
     "create": "Create certificate template",
     "edit": "Edit certificate template",
     "createDescription": "Create a certificate template for this branch",
@@ -1234,7 +1228,6 @@
     "plannedNetsMoreHint": "First 5 shown · list continues",
     "lastNetOn": "Last net: {date}",
     "endsOnNoMoreNets": "This plan ends on {date}; no more nets will be created.",
-    "pastPlansSection": "Past and paused plans ({total})",
     "statusPaused": "Paused",
     "statusEnded": "Ended",
     "filterCurrent": "Active and paused",
@@ -1306,7 +1299,6 @@
     "createSuccess": "Branch created successfully",
     "updateSuccess": "Branch updated successfully",
     "deleted": "Deleted",
-    "members": "Members",
     "noMembers": "No members",
     "removeMember": "Remove",
     "addMember": "Add member",
@@ -1406,7 +1398,6 @@
     "editNet": "Edit net",
     "editNetDescription": "Update net details",
     "downloadMyCertificate": "Download my certificate",
-    "statsTitle": "Net statistics",
     "duration": "Duration",
     "durationHours": "h",
     "durationMinutesShort": "m",
@@ -2348,8 +2339,6 @@
     "map": "Map",
     "stats": "Statistics",
     "membership": "Membership",
-    "passwordReset": "Password reset",
-    "branchInventory": "Branch inventory",
-    "memberInventory": "Member inventory"
+    "passwordReset": "Password reset"
   }
 }
