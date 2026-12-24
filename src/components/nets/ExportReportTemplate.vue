@@ -150,7 +150,7 @@ const cityListClass = computed(() => ({
         <div class="report-logo-wrap" aria-hidden="true">
           <img src="/logo-s.svg" alt="" class="report-logo" />
         </div>
-        <h1 class="branch-title">{{ formatBranchTitle() || netName }}</h1>
+        <div class="branch-title">{{ formatBranchTitle() || netName }}</div>
       </div>
       <h2 class="net-title">{{ netName }}</h2>
       <div class="header-meta">
