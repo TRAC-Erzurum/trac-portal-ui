@@ -56,7 +56,7 @@ yarn verify
 ```
 src/
   App.vue, main.ts         app shell and bootstrap
-  assets/fonts/            bundled Rajdhani and Orbitron fonts; landing-only Barlow Semi Condensed and IBM Plex fonts
+  assets/fonts/            bundled Barlow Semi Condensed and IBM Plex fonts, shared by the app and the landing, and Noto Sans (certificates)
   components/
     ui/                    shadcn-vue based primitives with project styling; owns the design system
     shared/                design system components (StatusBadge, FormSheet, ...) and cross-feature cards

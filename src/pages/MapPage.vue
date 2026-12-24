@@ -40,7 +40,7 @@ import { withCartoApiKey } from '@/lib/carto'
 import { buildTutorialContent } from '@/lib/tutorial-content'
 import { api } from '@/lib/api'
 import { usePlaceLookup } from '@/composables/usePlaceLookup'
-import { useFormat } from '@/composables'
+import { useFormat, useTokenColor } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import {
   getZoomForLocatorLength,
@@ -71,24 +71,27 @@ const REPEATER_ICON_SVG =
 const APRS_ICON_SVG =
   '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>'
 
-const CHANNEL_ICON_STYLES = {
-  repeater: { bg: '#eff6ff', border: '#93c5fd', icon: '#2563eb' },
-  aprs: { bg: '#fff7ed', border: '#fdba74', icon: '#ea580c' },
+const tokenColor = useTokenColor()
+
+const CHANNEL_ICON_TOKENS = {
+  repeater: 'info',
+  aprs: 'severity-high',
 } as const
 
 function createChannelIcon(type: 'repeater' | 'aprs'): L.DivIcon {
   const svg = type === 'aprs' ? APRS_ICON_SVG : REPEATER_ICON_SVG
-  const { bg, border, icon } = CHANNEL_ICON_STYLES[type]
+  const color = tokenColor(CHANNEL_ICON_TOKENS[type])
+  const bg = tokenColor('card')
   return L.divIcon({
     className: 'channel-marker-icon',
-    html: `<div class="channel-marker-dot" style="background:${bg};border-color:${border};color:${icon}">${svg}</div>`,
+    html: `<div class="channel-marker-dot" style="background:${bg};border-color:${color};color:${color}">${svg}</div>`,
     iconSize: [28, 28],
     iconAnchor: [14, 14],
   })
 }
 
-const repeaterIcon = createChannelIcon('repeater')
-const aprsIcon = createChannelIcon('aprs')
+const repeaterIcon = computed(() => createChannelIcon('repeater'))
+const aprsIcon = computed(() => createChannelIcon('aprs'))
 
 /** Tıklanan noktada sadece popup gösterilir; pin yok. Ok tam tıklanan noktayı gösterir. */
 const selectionMarkerIcon = L.divIcon({
@@ -260,13 +263,13 @@ useResizeObserver(mapAreaRef, () => mapRef.value?.invalidateSize())
 function createPointIcon(letter: string, color: string): L.DivIcon {
   return L.divIcon({
     className: 'measurement-marker-icon',
-    html: `<div class="flex items-center justify-center size-7 rounded-full border-2 shadow-md text-xs font-bold" style="background-color:${color};border-color:white;color:white">${letter}</div>`,
+    html: `<div class="flex items-center justify-center size-7 rounded-full border-2 shadow-md text-xs font-bold" style="background-color:${color};border-color:${tokenColor('card')};color:${tokenColor('primary-foreground')}">${letter}</div>`,
     iconSize: [28, 28],
     iconAnchor: [14, 14],
   })
 }
-const pointAIcon = createPointIcon('A', '#2563eb')
-const pointBIcon = createPointIcon('B', '#dc2626')
+const pointAIcon = computed(() => createPointIcon('A', tokenColor('info')))
+const pointBIcon = computed(() => createPointIcon('B', tokenColor('destructive')))
 
 /** Measurement marker positions, read directly from the shared measurement state */
 const measurePointA = computed(() => {
@@ -292,7 +295,7 @@ const measureMidpoint = computed(() => {
 function createDistanceLabelIcon(text: string): L.DivIcon {
   return L.divIcon({
     className: 'measurement-distance-label',
-    html: `<span style="display:inline-block;white-space:nowrap;transform:translate(-50%,-50%);padding:2px 6px;border-radius:6px;border:1px solid #2563eb;background:rgba(255,255,255,0.95);color:#0f172a;font-size:12px;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,0.3)">${text}</span>`,
+    html: `<span class="shadow-sm" style="display:inline-block;white-space:nowrap;transform:translate(-50%,-50%);padding:2px 6px;border-radius:6px;border:1px solid ${tokenColor('info')};background:${tokenColor('card')};color:${tokenColor('card-foreground')};font-size:12px;font-weight:600">${text}</span>`,
     iconSize: [0, 0],
     iconAnchor: [0, 0],
   })
@@ -300,10 +303,11 @@ function createDistanceLabelIcon(text: string): L.DivIcon {
 const measureDistanceLabelIcon = computed(() =>
   distanceM.value == null ? null : createDistanceLabelIcon(formatDistance(distanceM.value)),
 )
+const measureLineOptions = computed(() => ({ color: tokenColor('info'), weight: 2, dashArray: '8, 6', opacity: 0.8 }))
 /* Remount the label marker whenever its text or position changes (icon/latLng updates are not relied on) */
 const measureDistanceLabelKey = computed(() =>
   measureMidpoint.value && distanceM.value != null
-    ? `${formatDistance(distanceM.value)}|${measureMidpoint.value.join(',')}`
+    ? `${formatDistance(distanceM.value)}|${measureMidpoint.value.join(',')}|${themeStore.effectiveTheme}`
     : '',
 )
 
@@ -372,7 +376,7 @@ async function fetchChannelsWithLocation() {
 }
 
 function channelMarkerIcon(channel: CommunicationChannel): L.DivIcon {
-  return channel.type === 'aprs' ? aprsIcon : repeaterIcon
+  return channel.type === 'aprs' ? aprsIcon.value : repeaterIcon.value
 }
 
 const escapeHtml = (s: string) => String(s)
@@ -398,6 +402,13 @@ function buildChannelPopupHtml(ch: CommunicationChannel): string {
   </div>`
 }
 
+const channelMarkers = new Map<L.Marker, CommunicationChannel>()
+
+// Theme change: recolor the existing markers without rebuilding the cluster.
+watch([repeaterIcon, aprsIcon], () => {
+  for (const [marker, ch] of channelMarkers) marker.setIcon(channelMarkerIcon(ch))
+})
+
 function updateChannelCluster() {
   const map = mapRef.value
   if (!map) return
@@ -405,6 +416,7 @@ function updateChannelCluster() {
     map.removeLayer(channelClusterGroup)
     channelClusterGroup = null
   }
+  channelMarkers.clear()
   if (!channelsWithLocation.value.length) return
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- leaflet.markercluster extends L at runtime
   const markerClusterGroupFn = (L as any).markerClusterGroup
@@ -424,6 +436,7 @@ function updateChannelCluster() {
     const marker = L.marker([lat, lng], { icon: channelMarkerIcon(ch) })
     marker.bindPopup(buildChannelPopupHtml(ch), { closeButton: true })
     group.addLayer(marker)
+    channelMarkers.set(marker, ch)
   }
   group.addTo(map)
   channelClusterGroup = group
@@ -1152,7 +1165,7 @@ watch(selectedLatLng, (latlng) => {
         <LPolyline
           v-if="measureLine"
           :lat-lngs="measureLine"
-          :options="{ color: '#2563eb', weight: 2, dashArray: '8, 6', opacity: 0.8 }"
+          :options="measureLineOptions"
         />
         <LMarker
           v-if="measureMidpoint && measureDistanceLabelIcon"

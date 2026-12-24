@@ -92,16 +92,24 @@ Variants (`@/components/ui/button`):
 
 | Variant | Look | Use |
 |---|---|---|
-| `default` | solid primary | the one primary action of a screen (list below) |
-| `outline` | bordered | every other action with text: secondary, edit, header and card actions, `EmptyState` actions |
-| `ghost` | no border | icon-only buttons, through `IconButton` |
+| `default` | solid primary, raised edge | the one primary action of a screen (list below) |
+| `outline` | card fill, dark border, raised edge | every other action with text: secondary, edit, header and card actions, `EmptyState` actions |
+| `ghost` | flat, no border | icon-only buttons, through `IconButton` |
 | `destructive` | red outline | delete and other destructive actions on pages, cards and menus |
-| `destructive-solid` | solid red | the confirm button of a destructive `ConfirmDialog` |
+| `destructive-solid` | solid red, raised edge | the confirm button of a destructive `ConfirmDialog` |
 | `link` | text link | inline text actions, such as "Temizle" in `ListToolbar`/`ToolbarFilter`; no height or padding |
 | `overlay` | white on dark | icon buttons drawn on the `ImageViewer` layer |
 | `floating` | round, raised | carousel previous/next `IconButton`s |
 
-There is no `secondary` variant. Sizes: `sm`, `default`, `lg`, and `icon-xs` (`size-6`), `icon-sm`, `icon`, `icon-lg` for icon-only buttons.
+Sizes: `sm`, `default`, `lg`, and `icon-xs` (`size-6`), `icon-sm`, `icon`, `icon-lg` for icon-only buttons.
+
+Look ("measured tactile"):
+- `default`: `bg-primary text-primary-foreground`, 1px `key-edge` border, `shadow-key` and a 1px white highlight inside the top edge (`inset 0 1px 0`, white at 14%).
+- `outline`: `bg-card`, 1px `outline-edge` border, `shadow-key-outline`.
+- `destructive-solid`: `bg-destructive-solid text-destructive-foreground`, 1px `destructive-edge` border, `shadow-key-destructive`, same top highlight as `default`.
+- `ghost` and `link` are flat: no border, no shadow. A text-only destructive action ("Reddet") is a ghost button with `text-destructive-strong`.
+- Pressed (`:active`): moves down 2px and loses the edge shadow. Disabled: no shadow, reduced opacity. Focus: 2px `ring` outline with 2px offset.
+- Text: `font-heading`, weight 600, normal case (no uppercase, so Turkish İ/ı stay correct), at most `tracking-wide`.
 
 `default` (solid) is used only for:
 - the `FormSheet` submit (and the primary submit of a sheet with a custom footer);
@@ -111,7 +119,7 @@ There is no `secondary` variant. Sizes: `sm`, `default`, `lg`, and `icon-xs` (`s
 - the guest "Giriş yap" button in a header or menu (other sign-in links in page content stay `outline`);
 - the submit of a filter control ("Uygula", "N sonucu göster").
 
-Every other text button is `outline`, including the button of an informational dialog, the "Düzenle" of a detail sheet and a `DetailSheet` footer action. `ghost` is never used on a button with text.
+Every other text button is `outline`, including the button of an informational dialog, the "Düzenle" of a detail sheet and a `DetailSheet` footer action. Apart from the text-only destructive action above, `ghost` is not used on a button with text.
 
 The only places that may style buttons differently are unauthenticated pages (sign-in, landing, register, password reset, shared report) and map overlay controls. Everywhere else follows this section.
 

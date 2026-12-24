@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onBeforeUnmount, ref, render, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useFormat } from '@/composables'
+import { useFormat, useTokenColor } from '@/composables'
 import L from 'leaflet'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -9,6 +9,7 @@ import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster'
 import { EmptyState } from '@/components/shared'
 import { useThemeStore } from '@/stores/theme'
+import type { ColorToken } from '@/lib/css-color'
 import { withCartoApiKey } from '@/lib/carto'
 import { getObservationTypeIcon } from '@/lib/observation-icons'
 import { ROOT_OBSERVATION_TYPES } from '@/lib/observation-hierarchy'
@@ -17,17 +18,17 @@ import type { ObservationType, RankedObservation } from '@/types/disaster'
 const TURKEY_CENTER: [number, number] = [39.93, 32.85]
 const MAP_ZOOM = 6
 
-/** Category colors of the marker layer, with white icons on top: literal, the same in both themes. */
-const TYPE_COLOR: Partial<Record<ObservationType, string>> = {
-  COLLAPSED_BUILDING: '#dc2626',
-  DAMAGED_BUILDING: '#ea580c',
-  ROAD_BLOCKED: '#d97706',
-  INFRASTRUCTURE_FAILURE: '#7c3aed',
-  ASSEMBLY_AREA: '#16a34a',
-  MEDICAL_POINT: '#2563eb',
-  OTHER: '#6b7280',
+/** Category tokens of the marker layer, with `primary-foreground` icons on top. */
+const TYPE_TOKEN: Partial<Record<ObservationType, ColorToken>> = {
+  COLLAPSED_BUILDING: 'destructive',
+  DAMAGED_BUILDING: 'severity-high',
+  ROAD_BLOCKED: 'warning',
+  INFRASTRUCTURE_FAILURE: 'chart-2',
+  ASSEMBLY_AREA: 'success',
+  MEDICAL_POINT: 'info',
+  OTHER: 'muted-foreground',
 }
-const DEFAULT_COLOR = '#6b7280'
+const DEFAULT_TOKEN: ColorToken = 'muted-foreground'
 
 const props = withDefaults(
   defineProps<{
@@ -55,13 +56,23 @@ const emit = defineEmits<{
 const { t } = useI18n()
 const { time } = useFormat()
 const themeStore = useThemeStore()
+const tokenColor = useTokenColor()
+
+const markerColors = computed(() => ({
+  icon: tokenColor('primary-foreground'),
+  border: tokenColor('card'),
+  types: Object.fromEntries(
+    Object.entries(TYPE_TOKEN).map(([type, token]) => [type, tokenColor(token)]),
+  ) as Partial<Record<ObservationType, string>>,
+  fallback: tokenColor(DEFAULT_TOKEN),
+}))
 
 const mapRef = ref<{ leafletObject: L.Map } | null>(null)
 let clusterGroup: L.LayerGroup | null = null
 const markersById = new Map<string, L.Marker>()
 let ownMarker: L.Marker | null = null
 
-function iconSvgHtml(type: ObservationType, color = '#ffffff'): string {
+function iconSvgHtml(type: ObservationType, color: string): string {
   const comp = getObservationTypeIcon(type)
   const container = document.createElement('div')
   render(h(comp, { size: 16, color, 'stroke-width': 2.5 }), container)
@@ -72,12 +83,13 @@ function iconSvgHtml(type: ObservationType, color = '#ffffff'): string {
 
 function buildIcon(type: ObservationType, dimmed: boolean, critical = false): L.DivIcon {
   const size = critical ? 40 : 30
-  const color = TYPE_COLOR[type] ?? DEFAULT_COLOR
+  const { icon, border, types, fallback } = markerColors.value
+  const color = types[type] ?? fallback
   // Closed and refuted groups stay visible but recede.
   const opacity = dimmed ? 0.45 : 1
   return L.divIcon({
     className: '',
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);opacity:${opacity};">${iconSvgHtml(type)}</div>`,
+    html: `<div class="shadow-md" style="display:flex;align-items:center;justify-content:center;width:${size}px;height:${size}px;border-radius:9999px;background:${color};border:2px solid ${border};opacity:${opacity};">${iconSvgHtml(type, icon)}</div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
     popupAnchor: [0, -(size / 2 + 2)],
@@ -270,7 +282,7 @@ function renderMarkers() {
     iconCreateFunction: (cluster: { getChildCount: () => number }) =>
       L.divIcon({
         className: '',
-        html: `<div class="trac-cluster">${cluster.getChildCount()}</div>`,
+        html: `<div class="trac-cluster shadow-md">${cluster.getChildCount()}</div>`,
         iconSize: [38, 38],
         iconAnchor: [19, 19],
       }),
@@ -323,6 +335,13 @@ watch(() => props.observations, () => {
   nextTick(() => renderMarkers())
 }, { deep: true })
 
+// Theme change: recolor the existing markers without moving the view.
+watch(markerColors, () => {
+  for (const obs of plottedObservations.value) {
+    markersById.get(obs.id)?.setIcon(buildIcon(obs.type, isDimmed(obs), obs.severity === 'CRITICAL'))
+  }
+})
+
 watch(() => props.highlightedId, (id) => {
   if (!id) return
   nextTick(() => focusObservation(id))
@@ -372,8 +391,7 @@ const mapOptions = {
   border-radius: 9999px;
   background: var(--primary);
   color: var(--primary-foreground);
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  border: 2px solid var(--card);
   font-weight: 700;
   font-size: 14px;
   line-height: 1;

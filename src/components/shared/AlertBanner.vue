@@ -60,7 +60,7 @@ const resolvedRole = computed(() => props.role ?? (props.tone === 'danger' ? 'al
     :role="resolvedRole"
     :class="cn(
       'flex flex-col border sm:flex-row sm:items-center',
-      props.size === 'sm' ? 'gap-2 rounded-md px-3 py-2 text-xs' : 'gap-3 rounded-lg px-4 py-3 text-sm',
+      props.size === 'sm' ? 'gap-2 rounded-md px-3 py-2 text-xs' : 'gap-3 rounded-md px-4 py-3 text-sm',
       TONE_ALERT_CLASS[props.tone],
       props.class,
     )"
