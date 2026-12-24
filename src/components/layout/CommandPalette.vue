@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import {
-  BookOpen, ClipboardList, CornerDownLeft, Languages, LogOut, Moon, Palette,
+  BookOpen, ClipboardList, CornerDownLeft, IdCard, Languages, LogOut, Moon, Palette,
   Radio, Search, Sun, SunMoon, Waves,
 } from 'lucide-vue-next'
 import {
@@ -54,6 +54,10 @@ const entries = computed<PaletteEntry[]>(() => {
     })),
   )
 
+  const operatorId = authStore.user?.operator?.id
+  if (operatorId) {
+    pages.push({ id: 'page:my-profile', label: t('nav.myProfile'), section: t('palette.pages'), context: t('nav.groups.personal'), icon: IdCard, run: () => router.push(`/operators/${operatorId}`) })
+  }
   if (canOpen({ route: '/account' })) {
     pages.push({ id: 'page:account', label: t('nav.account'), section: t('palette.pages'), context: t('nav.groups.personal'), icon: Palette, run: () => router.push('/account') })
   }
