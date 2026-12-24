@@ -30,7 +30,7 @@ defineProps({
     <SectionHeader :icon="icon" :title="title" class="mb-3">
       <template #actions>
         <RouterLink :to="to">
-          <Button variant="outline" size="sm" class="gap-1.5">
+          <Button variant="outline" size="sm">
             {{ buttonText }}
             <ChevronRight class="size-4" aria-hidden="true" />
           </Button>

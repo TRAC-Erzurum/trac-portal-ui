@@ -98,7 +98,6 @@ watch(query.params, () => { void fetchOperators() }, { immediate: true })
       <Button
         v-if="authStore.canManageRequestQueues"
         variant="outline"
-        size="sm"
         @click="isImportSheetOpen = true"
       >
         <Upload class="size-4" />

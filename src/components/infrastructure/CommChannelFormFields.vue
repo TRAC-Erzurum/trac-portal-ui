@@ -197,7 +197,7 @@ const {
             <SectionHeader size="sm" as="h3" class="mb-3" :title="t('communicationChannels.talkgroups')">
               <template #actions>
                 <Button type="button" variant="outline" size="sm" @click="addTalkgroup">
-                  <Plus class="size-3.5" />
+                  <Plus class="size-4" />
                   {{ t('common.add') }}
                 </Button>
               </template>

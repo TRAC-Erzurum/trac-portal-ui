@@ -104,10 +104,10 @@ function handleTypeSelect(type: ObservationType) {
     </div>
 
     <div class="flex items-center justify-end gap-2 pt-2 border-t">
-      <Button as-child variant="outline" size="sm" class="h-7 px-2 text-3xs">
+      <Button as-child variant="outline" size="sm">
         <RouterLink :to="detailLink">
-          <ChevronRight class="size-3.5" />
           {{ t('common.detail') }}
+          <ChevronRight class="size-4" aria-hidden="true" />
         </RouterLink>
       </Button>
     </div>

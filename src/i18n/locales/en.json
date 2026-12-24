@@ -450,8 +450,7 @@
   },
   "notFound": {
     "title": "Page not found",
-    "description": "The page you are looking for does not exist.",
-    "backHome": "Back to home"
+    "description": "The page you are looking for does not exist."
   },
   "dashboard": {
     "nets": "Nets",
@@ -792,8 +791,7 @@
       "langEn": "EN"
     },
     "p5": {
-      "searchTitle": "Command palette",
-      "close": "Close"
+      "searchTitle": "Command palette"
     },
     "p4": {
       "pin": "Pin {name}",
@@ -994,7 +992,6 @@
     "certificateRequired": "Turn on at least one certificate option.",
     "rankCountRange": "Must be between 1 and 10.",
     "thresholdMin": "Must be at least 1.",
-    "createButton": "Create",
     "durationDaysHours": "{days}d {hours}h",
     "durationHoursMinutes": "{hours}h {minutes}m",
     "durationMinutes": "{minutes}m",
@@ -1089,7 +1086,6 @@
     "nameTemplate": "Net name template",
     "namePreview": "Preview",
     "createSuccess": "Net created successfully",
-    "create": "Create",
     "netName": "Net name",
     "netNamePlaceholder": "Enter net name",
     "operator": "Operator",
@@ -2049,7 +2045,6 @@
       "active": "Active",
       "inactive": "Deactivated",
       "createdAt": "Created",
-      "create": "Create",
       "creating": "Creating...",
       "created": "Application created",
       "rotateSecret": "Rotate secret",

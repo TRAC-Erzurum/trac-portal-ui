@@ -26,7 +26,7 @@ const { t } = useI18n()
           <Button variant="outline" size="sm" @click="$router.push('/register')">
             {{ t('auth.register') }}
           </Button>
-          <Button variant="outline" size="sm" @click="$router.push('/login')">
+          <Button variant="default" size="sm" @click="$router.push('/login')">
             {{ t('auth.login') }}
           </Button>
         </nav>
@@ -157,8 +157,8 @@ const { t } = useI18n()
                 {{ t('landing.whatsHere.netsDesc') }}
               </p>
               <Button variant="outline" size="sm" class="w-fit" @click="$router.push('/login')">
-                <ArrowRight class="size-3.5" aria-hidden="true" />
                 {{ t('auth.login') }}
+                <ArrowRight class="size-3.5" aria-hidden="true" />
               </Button>
             </div>
           </li>
@@ -177,11 +177,11 @@ const { t } = useI18n()
               <Button
                 variant="outline"
                 size="sm"
-                class="w-fit border-primary text-primary hover:text-primary"
+                class="w-fit"
                 @click="$router.push('/map')"
               >
-                <ArrowRight class="size-3.5" aria-hidden="true" />
                 {{ t('landing.qth.cta') }}
+                <ArrowRight class="size-3.5" aria-hidden="true" />
               </Button>
             </div>
           </li>
@@ -201,11 +201,11 @@ const { t } = useI18n()
               <Button
                 variant="outline"
                 size="sm"
-                class="w-fit border-primary text-primary hover:text-primary"
+                class="w-fit"
                 @click="$router.push('/communication-channels')"
               >
-                <ArrowRight class="size-3.5" aria-hidden="true" />
                 {{ t('landing.heroChannelsLink') }}
+                <ArrowRight class="size-3.5" aria-hidden="true" />
               </Button>
             </div>
           </li>
@@ -222,8 +222,8 @@ const { t } = useI18n()
                 {{ t('landing.whatsHere.communityDesc') }}
               </p>
               <Button variant="outline" size="sm" class="w-fit" @click="$router.push('/login')">
-                <ArrowRight class="size-3.5" aria-hidden="true" />
                 {{ t('auth.login') }}
+                <ArrowRight class="size-3.5" aria-hidden="true" />
               </Button>
             </div>
           </li>

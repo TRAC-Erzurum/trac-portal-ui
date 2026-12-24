@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Plus, Save, X } from 'lucide-vue-next'
+import { Plus, X } from 'lucide-vue-next'
 import { FormField, IconButton, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
@@ -226,18 +226,15 @@ function handleSave() {
     </template>
 
     <div class="flex items-center justify-end gap-2 pt-2">
-      <Button type="button" variant="outline" size="sm" class="h-7" @click="emit('cancel')">
-        <X class="size-3.5" />
+      <Button type="button" variant="outline" size="sm" @click="emit('cancel')">
         {{ t('common.cancel') }}
       </Button>
       <Button
         type="button"
         variant="outline"
         size="sm"
-        class="h-7"
         @click="handleSave"
       >
-        <Save class="size-3.5" />
         {{ t('common.save') }}
       </Button>
     </div>

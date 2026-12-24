@@ -66,7 +66,7 @@ onMounted(() => {
         class="mb-0 min-w-0"
       />
       <RouterLink to="/disasters" class="shrink-0">
-        <Button variant="outline" size="sm" class="gap-1.5">
+        <Button variant="outline" size="sm">
           {{ t('inventory.viewAll') }}
           <ChevronRight class="size-4" aria-hidden="true" />
         </Button>

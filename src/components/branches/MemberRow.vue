@@ -120,7 +120,6 @@ function openProfile() {
       <p v-else class="text-sm">{{ t(`roles.${shownRole}`) }}</p>
       <template #footer>
         <Button v-if="canRemove" variant="destructive" @click="remove">
-          <Trash2 class="size-4" />
           {{ t('branches.removeMember') }}
         </Button>
         <Button v-if="link" as-child variant="outline">

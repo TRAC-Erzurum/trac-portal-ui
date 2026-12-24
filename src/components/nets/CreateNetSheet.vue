@@ -351,7 +351,6 @@ onMounted(() => {
     size="sm"
     :title="t('nets.createNet')"
     :description="t('nets.createDescription')"
-    :submit-label="t('nets.create')"
     :submitting="isLoading"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"

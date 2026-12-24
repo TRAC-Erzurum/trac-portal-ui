@@ -21,9 +21,8 @@ const { t } = useI18n()
         </router-link>
         <nav class="flex items-center gap-2" :aria-label="t('nav.account')">
           <Button
-            variant="outline"
+            variant="default"
             size="sm"
-            class="border-primary text-primary hover:text-primary"
             @click="$router.push('/login')"
           >
             {{ t('auth.login') }}

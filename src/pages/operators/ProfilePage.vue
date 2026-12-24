@@ -500,7 +500,7 @@ onMounted(loadPage)
 <template>
   <AppLayout :title="formattedCallSign || t('operators.profile')" :breadcrumb-label="formattedCallSign || '...'">
     <template #actions>
-      <ActionMenu v-if="operator && headerActions.length" :actions="headerActions" :visible="2" />
+      <ActionMenu v-if="operator && headerActions.length" :actions="headerActions" :visible="2" size="default" />
     </template>
 
     <div class="space-y-6">
@@ -773,7 +773,7 @@ onMounted(loadPage)
                 <IconButton :label="t('certificates.previewFull')" @click="certificatePreviewDialogCert = cert">
                   <Maximize2 class="size-4" />
                 </IconButton>
-                <IconButton :label="t('contests.download')" :disabled="downloadingAttendeeId === cert.attendeeId" @click="downloadProfileCertificate(cert)">
+                <IconButton :label="t('contests.download')" :loading="downloadingAttendeeId === cert.attendeeId" @click="downloadProfileCertificate(cert)">
                   <Download class="size-4" />
                 </IconButton>
               </template>

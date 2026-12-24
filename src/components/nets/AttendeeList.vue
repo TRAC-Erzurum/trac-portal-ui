@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { destructiveFirst } from '@/lib/actions'
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -181,7 +182,7 @@ function runFromSheet(action: ActionMenuItem) {
     <template #footer="{ close }">
       <template v-if="selected">
         <Button
-          v-for="action in actionsFor(selected)"
+          v-for="action in destructiveFirst(actionsFor(selected))"
           :key="action.key"
           :variant="action.destructive ? 'destructive' : 'outline'"
           @click="runFromSheet(action)"
