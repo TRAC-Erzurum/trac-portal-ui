@@ -37,6 +37,7 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Next page of a list | `LoadMoreButton` | a hand-built button |
 | Create action on mobile | `MobileFab` | a fixed `Button` |
 | Icon-only button | `IconButton` (`label` gives the `aria-label` and the tooltip) | `Button size="icon"` with `title` |
+| Approve/reject a request | `ApproveRejectActions` | two hand-built `Button`s |
 | Actions of a card or detail header | `ActionMenu` (visible buttons on wide screens, the rest in "⋯") | rows of buttons plus a separate mobile copy |
 | Search and filters above a list | `ListToolbar` | Hand-built filter rows, repeated flex wrappers |
 | Count, shortcut and sort of a list | `ListCountLine` | |
@@ -113,6 +114,13 @@ Rules:
 - Toggles use `SegmentedControl` (or `aria-pressed`/`aria-checked` styling with `aria-*:` variants), never a selected state through a conditional class.
 - A raw `<button>` is allowed only for: clickable card or list-row roots, selection tiles (`role="radio"` inside a `role="radiogroup"`), image thumbnails, carousel dots and file drop zones. Everything else uses `Button` or `IconButton`.
 - No `w-full sm:w-auto` on buttons. Do not override a button's colors, borders or radius from feature code; pick a variant.
+
+Approve and reject a request with `ApproveRejectActions` (`@/components/shared`), never with two hand-built buttons:
+
+- Fixed look: "Onayla" (`outline`, check icon), then "Reddet" (`destructive`, x icon), both `sm`.
+- `processing` (`'approve'`, `'reject'` or `null`) shows the spinner on that button and disables both. `approveDisabled` blocks only approve (no role selected, a conflict).
+- It only emits `approve` and `reject`. The role select, confirm dialog, reason sheet and permission checks stay at the call site.
+- The OIDC consent screen is not a request: it keeps its "İzin ver" / "Reddet" footer.
 
 Placement and order:
 - List page create: `variant="default" class="hidden lg:inline-flex"` in the `AppLayout` `#actions` slot, plus `MobileFab` below `lg`.

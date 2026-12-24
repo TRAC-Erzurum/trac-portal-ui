@@ -2,9 +2,10 @@
 import { computed, inject, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
-import { Building2, Check, CheckCircle2, Key, Radio, X } from 'lucide-vue-next'
+import { Building2, CheckCircle2, Key, Radio } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import {
+  ApproveRejectActions,
   DetailSheet,
   EmptyState,
   FormField,
@@ -12,7 +13,6 @@ import {
   ListRow,
   SectionHeader,
 } from '@/components/shared'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -81,7 +81,12 @@ const membershipRequests = ref<BranchRequests[]>([])
 const passwordResetRequests = ref<PasswordResetRequest[]>([])
 const callSignRequests = ref<AdminCallSignRequest[]>([])
 const callSignConflictIds = ref<Record<string, boolean>>({})
-const processingCallSignId = ref<string | null>(null)
+/** The request being sent, and which of its two buttons started it. */
+type Processing = { id: string; action: 'approve' | 'reject' }
+function processingOf(current: Processing | null, id: string) {
+  return current?.id === id ? current.action : null
+}
+const processingCallSign = ref<Processing | null>(null)
 /** The request shown in the details sheet. */
 const selected = ref<{ kind: 'membership' | 'callSign' | 'password'; id: string } | null>(null)
 const showDetailSheet = ref(false)
@@ -91,8 +96,8 @@ type RejectTarget =
 const showRejectSheet = ref(false)
 const rejectTarget = ref<RejectTarget | null>(null)
 const rejectReasonText = ref('')
-const processingMembershipId = ref<string | null>(null)
-const processingPasswordResetId = ref<string | null>(null)
+const processingMembership = ref<Processing | null>(null)
+const processingPasswordReset = ref<Processing | null>(null)
 const approveRole = ref<Record<string, string>>({})
 
 const showApprovePwSheet = ref(false)
@@ -128,7 +133,7 @@ async function approveMembership(branchId: string, membershipId: string) {
     confirmLabel: t('admin.approve'),
   })
   if (!confirmed) return
-  processingMembershipId.value = membershipId
+  processingMembership.value = { id: membershipId, action: 'approve' }
   try {
     await api.patch(`/branches/${branchId}/members/${membershipId}/approve`, { role })
     toast.success(t('admin.roleUpdated'))
@@ -139,7 +144,7 @@ async function approveMembership(branchId: string, membershipId: string) {
     const err = e as ApiError
     toast.error(translateError(err.message))
   } finally {
-    processingMembershipId.value = null
+    processingMembership.value = null
   }
 }
 
@@ -169,7 +174,7 @@ function confirmReject() {
 
 async function rejectMembership(branchId: string, membershipId: string) {
   const reason = rejectReasonText.value || undefined
-  processingMembershipId.value = membershipId
+  processingMembership.value = { id: membershipId, action: 'reject' }
   try {
     await api.patch(`/branches/${branchId}/members/${membershipId}/reject`, { rejectionReason: reason })
     toast.success(t('admin.membershipRejected'))
@@ -180,7 +185,7 @@ async function rejectMembership(branchId: string, membershipId: string) {
     const err = e as ApiError
     toast.error(translateError(err.message))
   } finally {
-    processingMembershipId.value = null
+    processingMembership.value = null
   }
 }
 
@@ -208,7 +213,7 @@ async function confirmApprovePasswordReset() {
   if (!requestId || !approvePwValidation.submitForm()) return
   showApprovePwSheet.value = false
   pendingApprovePwId.value = null
-  processingPasswordResetId.value = requestId
+  processingPasswordReset.value = { id: requestId, action: 'approve' }
   try {
     await api.post(`/auth/password-reset-requests/${requestId}/approve`, {
       newPassword: approvePwNewPassword.value,
@@ -221,7 +226,7 @@ async function confirmApprovePasswordReset() {
     const err = e as ApiError
     toast.error(translateError(err.message))
   } finally {
-    processingPasswordResetId.value = null
+    processingPasswordReset.value = null
   }
   approvePwNewPassword.value = ''
   approvePwConfirmPassword.value = ''
@@ -234,7 +239,7 @@ async function rejectPasswordReset(requestId: string) {
     confirmLabel: t('admin.reject'),
   })
   if (!confirmed) return
-  processingPasswordResetId.value = requestId
+  processingPasswordReset.value = { id: requestId, action: 'reject' }
   try {
     await api.post(`/auth/password-reset-requests/${requestId}/reject`)
     toast.success(t('admin.passwordResetRejected'))
@@ -245,7 +250,7 @@ async function rejectPasswordReset(requestId: string) {
     const err = e as ApiError
     toast.error(translateError(err.message))
   } finally {
-    processingPasswordResetId.value = null
+    processingPasswordReset.value = null
   }
 }
 
@@ -272,7 +277,7 @@ function isCallSignConflict(r: AdminCallSignRequest): boolean {
 }
 
 async function approveCallSignRequest(r: AdminCallSignRequest) {
-  processingCallSignId.value = r.id
+  processingCallSign.value = { id: r.id, action: 'approve' }
   try {
     await api.post(`/call-sign-requests/${r.id}/approve`)
     toast.success(t('admin.callSignApproved'))
@@ -289,13 +294,13 @@ async function approveCallSignRequest(r: AdminCallSignRequest) {
     }
     toast.error(translateError(err.message))
   } finally {
-    processingCallSignId.value = null
+    processingCallSign.value = null
   }
 }
 
 async function rejectCallSignRequest(requestId: string) {
   const reason = rejectReasonText.value.trim() || undefined
-  processingCallSignId.value = requestId
+  processingCallSign.value = { id: requestId, action: 'reject' }
   try {
     await api.post(`/call-sign-requests/${requestId}/reject`, { reason })
     toast.success(t('admin.callSignRejected'))
@@ -308,7 +313,7 @@ async function rejectCallSignRequest(requestId: string) {
     await fetchPending({ silent: true })
     toast.error(translateError(err.message))
   } finally {
-    processingCallSignId.value = null
+    processingCallSign.value = null
   }
 }
 
@@ -558,57 +563,26 @@ onMounted(fetchPending)
         </Select>
       </FormField>
       <template #footer>
-        <template v-if="selectedMembership">
-          <Button
-            :disabled="processingMembershipId === selectedMembership.id || !approveRole[selectedMembership.id]"
-            @click="approveMembership(selectedMembership.branchId, selectedMembership.id)"
-          >
-            {{ t('admin.approve') }}
-          </Button>
-          <Button
-            variant="destructive"
-            :disabled="processingMembershipId === selectedMembership.id"
-            @click="openRejectSheet({ kind: 'membership', branchId: selectedMembership.branchId, membershipId: selectedMembership.id })"
-          >
-            {{ t('admin.reject') }}
-          </Button>
-        </template>
-        <template v-else-if="selectedCallSign">
-          <Button
-            variant="outline"
-            :disabled="processingCallSignId === selectedCallSign.id || isCallSignConflict(selectedCallSign)"
-            @click="approveCallSignRequest(selectedCallSign)"
-          >
-            <Check class="size-4" />
-            {{ t('admin.approve') }}
-          </Button>
-          <Button
-            variant="destructive"
-            :disabled="processingCallSignId === selectedCallSign.id"
-            @click="openRejectSheet({ kind: 'callSign', requestId: selectedCallSign.id })"
-          >
-            <X class="size-4" />
-            {{ t('admin.reject') }}
-          </Button>
-        </template>
-        <template v-else-if="selectedPassword">
-          <Button
-            variant="outline"
-            :disabled="processingPasswordResetId === selectedPassword.id"
-            @click="openApprovePwSheet(selectedPassword.id)"
-          >
-            <Check class="size-4" />
-            {{ t('admin.approve') }}
-          </Button>
-          <Button
-            variant="destructive"
-            :disabled="processingPasswordResetId === selectedPassword.id"
-            @click="rejectPasswordReset(selectedPassword.id)"
-          >
-            <X class="size-4" />
-            {{ t('admin.reject') }}
-          </Button>
-        </template>
+        <ApproveRejectActions
+          v-if="selectedMembership"
+          :processing="processingOf(processingMembership, selectedMembership.id)"
+          :approve-disabled="!approveRole[selectedMembership.id]"
+          @approve="approveMembership(selectedMembership.branchId, selectedMembership.id)"
+          @reject="openRejectSheet({ kind: 'membership', branchId: selectedMembership.branchId, membershipId: selectedMembership.id })"
+        />
+        <ApproveRejectActions
+          v-else-if="selectedCallSign"
+          :processing="processingOf(processingCallSign, selectedCallSign.id)"
+          :approve-disabled="isCallSignConflict(selectedCallSign)"
+          @approve="approveCallSignRequest(selectedCallSign)"
+          @reject="openRejectSheet({ kind: 'callSign', requestId: selectedCallSign.id })"
+        />
+        <ApproveRejectActions
+          v-else-if="selectedPassword"
+          :processing="processingOf(processingPasswordReset, selectedPassword.id)"
+          @approve="openApprovePwSheet(selectedPassword.id)"
+          @reject="rejectPasswordReset(selectedPassword.id)"
+        />
       </template>
     </DetailSheet>
 
@@ -638,7 +612,7 @@ onMounted(fetchPending)
       :title="t('admin.approvePasswordResetConfirmTitle')"
       :description="t('admin.approvePasswordResetSheetDescription', { callSign: passwordResetRequests.find(r => r.id === pendingApprovePwId)?.callSign || '' })"
       :submit-label="t('admin.approve')"
-      :submitting="processingPasswordResetId !== null"
+      :submitting="processingPasswordReset !== null"
       @submit="confirmApprovePasswordReset"
     >
       <!-- Enter does not submit: setting someone else's password takes an explicit button press. -->

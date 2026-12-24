@@ -25,6 +25,7 @@ import {
   MobileFab,
   SearchInput,
   SectionHeader,
+  ApproveRejectActions,
   StatusBadge,
 } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
@@ -364,6 +365,14 @@ const DEMO_WIDTHS = [
     </section>
 
     <Separator class="my-8" />
+
+    <section class="space-y-3">
+      <SectionHeader as="h2" title="ApproveRejectActions" />
+      <ApproveRejectActions @approve="toast.success('Onaylandı')" @reject="toast.success('Reddedildi')" />
+      <ApproveRejectActions approve-disabled />
+      <ApproveRejectActions processing="approve" />
+      <ApproveRejectActions processing="reject" />
+    </section>
 
     <section>
       <SectionHeader as="h2" title="Girdi bileşenleri">

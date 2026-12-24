@@ -1,4 +1,5 @@
 export { default as ActionMenu, type ActionMenuItem } from './ActionMenu.vue'
+export { default as ApproveRejectActions } from './ApproveRejectActions.vue'
 export { default as AppVersionBox } from './AppVersionBox.vue'
 export { default as LocatorMapPreview } from './LocatorMapPreview.vue'
 export { default as LocationField } from './LocationField.vue'
