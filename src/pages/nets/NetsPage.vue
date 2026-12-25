@@ -22,6 +22,7 @@ import type { FacetedList } from '@/types/facets'
 
 interface Net {
   id: string; name: string; startedAt: string | null; endedAt: string | null; scheduledAt?: string | null; createdAt?: string
+  certificateTemplateId?: string | null
   attendeeCount: number; operatorCallSign?: string | null; operator?: { callSign?: string } | null
   callSign?: string | null; branch?: { id: string; name: string; isHeadquarters?: boolean }; branchCallSign?: { callSign: string; isDefault: boolean }
 }
@@ -154,7 +155,7 @@ watch(
             <div v-else class="@container">
               <template v-for="group in groups" :key="group.key">
                 <ListGroupHeader v-if="query.state.sort === 'newest' || query.state.sort === 'oldest'" :label="monthLabel(group.key)" :count="facetCount(facets, 'month', group.key)" />
-                <NetRow v-for="net in group.items" :key="net.id" :id="net.id" :name="net.name" :date-time="format.dateTime(net.startedAt ?? net.scheduledAt ?? net.createdAt)" :branch-label="branchLabel(net)" :attendee-count="net.attendeeCount" :operator-call-sign="net.operatorCallSign ?? net.operator?.callSign ?? undefined" :status="netStatus(net)" />
+                <NetRow v-for="net in group.items" :key="net.id" :id="net.id" :name="net.name" :date-time="format.dateTime(net.startedAt ?? net.scheduledAt ?? net.createdAt)" :branch-label="branchLabel(net)" :attendee-count="net.attendeeCount" :operator-call-sign="net.operatorCallSign ?? net.operator?.callSign ?? undefined" :status="netStatus(net)" :certified="!!net.certificateTemplateId" />
               </template>
             </div>
             <div v-if="hasMore && !isLoading" class="flex justify-center pt-4 pb-16 lg:pb-0"><LoadMoreButton :loading="isLoadingMore" @load-more="loadMore" /></div>

@@ -1143,6 +1143,7 @@
     }
   },
   "nets": {
+    "certified": "Certified net",
     "name": "net",
     "searchPlaceholder": "Search net...",
     "noResults": "No results found",

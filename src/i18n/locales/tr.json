@@ -1143,6 +1143,7 @@
     }
   },
   "nets": {
+    "certified": "Sertifikalı çevrim",
     "name": "çevrim",
     "searchPlaceholder": "Çevrim ara...",
     "noResults": "Sonuç bulunamadı",
