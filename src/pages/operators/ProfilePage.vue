@@ -609,7 +609,7 @@ onMounted(loadPage)
               <div class="text-center sm:text-left">
                 <p class="text-2xl font-bold">
                   {{ formattedCallSign }}
-                  <Tooltip v-if="operator.callSignVerified">
+                  <Tooltip v-if="operator.user && operator.callSignVerified">
                     <TooltipTrigger as-child>
                       <button
                         type="button"
