@@ -2487,7 +2487,6 @@
       "qso": "QSO kaydı",
       "qsoValue": "{entries} kayıt · {stations} farklı istasyon",
       "farthest": "En uzak QSO",
-      "calendar": "Takvim",
       "lastNet": "Son çevrim",
       "logbook": "Logbook",
       "openEntry": "Kaydı aç",

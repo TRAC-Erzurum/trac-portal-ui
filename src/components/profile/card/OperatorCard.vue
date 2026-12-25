@@ -1,6 +1,6 @@
 <!-- The "Operatör kartı" tab (root issue #190, D140–D145). A card with no data is not rendered (D163). -->
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Card } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -38,9 +38,6 @@ const guestWithoutData = computed(() =>
   && !props.hasMembership
   && props.stats.records.totalParticipations === 0,
 )
-
-const calendarRef = useTemplateRef<HTMLElement>('calendar')
-const showCalendar = () => calendarRef.value?.scrollIntoView({ block: 'nearest' })
 </script>
 
 <template>
@@ -55,7 +52,7 @@ const showCalendar = () => calendarRef.value?.scrollIntoView({ block: 'nearest' 
       <SectionHeader :title="t('stats.calendar.titleGuest')" class="mb-0" />
       <p class="text-sm text-muted-foreground">{{ t('stats.calendar.guest') }}</p>
     </Card>
-    <div v-else-if="props.stats.calendar" ref="calendar" class="scroll-mt-28">
+    <div v-else-if="props.stats.calendar">
       <CalendarCard :calendar="props.stats.calendar" :is-own="props.stats.isOwn" :can-open-nets="canOpenNets" />
     </div>
 
@@ -82,8 +79,6 @@ const showCalendar = () => calendarRef.value?.scrollIntoView({ block: 'nearest' 
           :records="props.stats.records"
           :is-own="props.stats.isOwn"
           :can-open-nets="canOpenNets"
-          :has-calendar="!!props.stats.calendar"
-          @show-calendar="showCalendar"
         />
       </div>
     </div>

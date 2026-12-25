@@ -2487,7 +2487,6 @@
       "qso": "QSO log",
       "qsoValue": "{entries} entries · {stations} different stations",
       "farthest": "Farthest QSO",
-      "calendar": "Calendar",
       "lastNet": "Latest çevrim",
       "logbook": "Logbook",
       "openEntry": "Open entry",

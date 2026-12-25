@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue'
+import { computed } from 'vue'
 import { RouterLink, type RouteLocationRaw } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { Calendar, ChevronRight } from 'lucide-vue-next'
+import { ChevronRight } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import SectionHeader from '@/components/shared/SectionHeader.vue'
@@ -15,10 +15,7 @@ const props = defineProps<{
   records: ProfileRecords
   isOwn: boolean
   canOpenNets: boolean
-  hasCalendar: boolean
 }>()
-
-const emit = defineEmits<{ showCalendar: [] }>()
 
 const { t, locale } = useI18n()
 const { date } = useFormat()
@@ -27,7 +24,7 @@ interface Row {
   key: string
   label: string
   value: string
-  button?: { label: string; to?: RouteLocationRaw; icon?: Component }
+  button?: { label: string; to: RouteLocationRaw }
 }
 
 const rows = computed<Row[]>(() => {
@@ -48,7 +45,6 @@ const rows = computed<Row[]>(() => {
       key: 'streak',
       label: t('stats.records.streak'),
       value: t('stats.records.streakValue', { name: streakName(running), n: running.current! }),
-      button: own && props.hasCalendar ? { label: t('stats.records.calendar'), icon: Calendar } : undefined,
     })
   }
   for (const streak of r.streaks) {
@@ -115,15 +111,11 @@ const rows = computed<Row[]>(() => {
     <ul>
       <CardRow v-for="row in rows" :key="row.key" :label="row.label" :value="row.value">
         <template v-if="row.button" #default>
-          <Button v-if="row.button.to" as-child variant="outline" size="sm">
+          <Button as-child variant="outline" size="sm">
             <RouterLink :to="row.button.to">
               {{ row.button.label }}
               <ChevronRight class="size-4" aria-hidden="true" />
             </RouterLink>
-          </Button>
-          <Button v-else variant="outline" size="sm" @click="emit('showCalendar')">
-            <component :is="row.button.icon" class="size-4" aria-hidden="true" />
-            {{ row.button.label }}
           </Button>
         </template>
       </CardRow>
