@@ -46,7 +46,7 @@
     "certificateTemplateUsedByContest": "This template cannot be deleted because issued awards or a running contest use it.",
     "operatorHasAwards": "This operator cannot be deleted because they have contest awards.",
     "branchHasContests": "This branch cannot be deleted because it organizes contests.",
-    "logbookStationMismatch": "The station call sign must match your account's call sign.",
+    "logbookStationMismatch": "The station call sign in the ADIF file must match the call sign you used on the QSO date.",
     "logbookSelfQso": "You cannot log a QSO with your own call sign.",
     "logbookFutureQso": "The QSO time cannot be in the future.",
     "logbookBandRequired": "Enter a valid band or frequency.",

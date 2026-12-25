@@ -11,6 +11,7 @@ import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { isValidCallSignFormat } from '@/lib/callsign'
+import { istanbulDay } from '@/lib/istanbul-day'
 import { parseUtcInput, toUtcDateInput, toUtcDateTimeInput, utcInputToIso } from '@/lib/local-date-time'
 import { useAuthStore } from '@/stores/auth'
 import { useFormValidation } from '@/composables'
@@ -58,9 +59,10 @@ const comment = ref('')
 const isSubmitting = ref(false)
 const isSubmitted = ref(false)
 
-/** Own call sign on the (UTC) day of the QSO; the current one when no period covers it. */
+/** Own call sign on the Istanbul day of the QSO, as the API resolves it; the current one when no period covers it. */
 const ownCallSign = computed(() => {
-  const date = qsoAt.value.slice(0, 10)
+  const at = parseUtcInput(qsoAt.value)
+  const date = at ? istanbulDay(at) : ''
   const period = date
     ? callSignPeriods.value.find(
       (p) => (p.validFrom === null || p.validFrom <= date) && (p.validTo === null || date <= p.validTo),

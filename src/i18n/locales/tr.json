@@ -46,7 +46,7 @@
     "certificateTemplateUsedByContest": "Bu şablon verilmiş ödüllerde veya devam eden bir yarışmada kullanıldığı için silinemez.",
     "operatorHasAwards": "Bu operatörün yarışma ödülleri olduğu için silinemez.",
     "branchHasContests": "Bu şube yarışma düzenlediği için silinemez.",
-    "logbookStationMismatch": "İstasyon çağrı işareti hesabınızdaki çağrı işaretiyle aynı olmalı.",
+    "logbookStationMismatch": "ADIF dosyasındaki istasyon çağrı işareti, QSO tarihinde kullandığınız çağrı işaretiyle aynı olmalı.",
     "logbookSelfQso": "Kendi çağrı işaretinizle QSO kaydedemezsiniz.",
     "logbookFutureQso": "QSO zamanı gelecekte olamaz.",
     "logbookBandRequired": "Geçerli bir bant veya frekans girin.",
