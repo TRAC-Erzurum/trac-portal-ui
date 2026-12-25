@@ -604,18 +604,6 @@ onMounted(loadPage)
       <template v-else>
         <Card as="section" class="gap-4">
           <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <div v-if="canEdit || isOwn" class="flex flex-wrap justify-end gap-2 sm:order-last">
-              <Button v-if="canEdit" variant="outline" size="sm" @click="showEditSheet = true">
-                <Edit class="size-4" />
-                {{ t('common.edit') }}
-              </Button>
-              <Button v-if="isOwn" as-child variant="outline" size="sm">
-                <RouterLink to="/account">
-                  {{ t('common.edit') }}
-                  <ChevronRight class="size-4" aria-hidden="true" />
-                </RouterLink>
-              </Button>
-            </div>
             <UserAvatar :picture="operator.user?.picture" class="size-20 shrink-0 self-center sm:self-start" />
             <div class="min-w-0 flex-1 space-y-3">
               <div class="text-center sm:text-left">
