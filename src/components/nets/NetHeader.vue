@@ -164,9 +164,9 @@ defineExpose({ headerActions })
 
 <template>
   <div class="flex flex-col sm:flex-row gap-4 sm:gap-6">
-    <div class="flex justify-center sm:justify-start shrink-0">
-      <div class="size-24 rounded-lg border bg-muted/30 flex items-center justify-center overflow-hidden">
-        <Radio class="size-12 text-muted-foreground" />
+    <div v-if="$slots.certificate" class="flex justify-center sm:block shrink-0">
+      <div class="w-32">
+        <slot name="certificate" />
       </div>
     </div>
     <div class="flex-1 min-w-0 space-y-3">
@@ -222,9 +222,6 @@ defineExpose({ headerActions })
           <span class="font-medium text-foreground">{{ net.certificateTemplate.name }}</span>
         </span>
       </div>
-    </div>
-    <div v-if="$slots.certificate" class="hidden lg:block shrink-0 w-52 xl:w-60">
-      <slot name="certificate" />
     </div>
   </div>
 </template>

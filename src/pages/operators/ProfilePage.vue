@@ -42,6 +42,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { ContestAward } from '@/types/contest'
 import type { ProfileStats } from '@/types/profile-stats'
 import { UserAvatar } from '@/components/ui/user-avatar'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
 import CertificateViewer from '@/components/certificates/CertificateViewer.vue'
 import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
@@ -332,7 +333,14 @@ const identityFields = computed(() => {
     { label: t('stats.identity.locator'), value: gridSquareForMap.value },
     { label: t('stats.identity.location'), value: [op.district, op.city].filter(Boolean).join(', ') },
     { label: t('stats.identity.since'), value: op.user?.createdAt ? monthYear(op.user.createdAt) : null },
-  ].filter((field): field is { label: string; value: string } => !!field.value)
+    { label: t('form.email'), value: op.user?.email, class: 'col-span-2 break-all' },
+    { label: t('profile.dmrId'), value: op.dmrId ? String(op.dmrId) : null, class: 'font-mono' },
+  ].filter((field): field is { label: string; value: string; class?: string } => !!field.value)
+})
+
+const hasProfileDetails = computed(() => {
+  const user = operator.value?.user
+  return !!(user?.expertiseAreas?.length || user?.trainings?.length || formerCallSigns.value.length)
 })
 
 const netsBranchId = computed(() => netsQuery.applied.value.branchId || preferredBranchId.value)
@@ -543,7 +551,6 @@ const tabs = computed<PageTab[]>(() => [
       : approvedMemberships.value.length,
     visible: !isGuest.value,
   },
-  { value: 'info', label: t('stats.tab.info') },
 ])
 
 async function loadPage() {
@@ -595,65 +602,39 @@ onMounted(loadPage)
       <EmptyState v-else-if="loadState === 'error' || !operator" variant="error" @retry="loadPage" />
 
       <template v-else>
-        <Card as="section" class="flex-col gap-4 sm:flex-row sm:items-start">
-          <UserAvatar :picture="operator.user?.picture" class="size-20 shrink-0 self-center sm:self-start" />
-          <div class="min-w-0 flex-1 space-y-3">
-            <div class="text-center sm:text-left">
-              <p class="text-2xl font-bold">{{ formattedCallSign }}</p>
-              <p v-if="displayName" class="text-lg text-muted-foreground">{{ displayName }}</p>
-              <p
-                v-if="operator.callSignVerified"
-                class="mt-1 flex items-center justify-center gap-1.5 text-xs text-muted-foreground sm:justify-start"
-              >
-                <BadgeCheck class="size-4 shrink-0 text-primary" aria-hidden="true" />
-                {{ t('stats.identity.verified') }}
-              </p>
-            </div>
-            <dl v-if="identityFields.length" class="grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">
-              <div v-for="field in identityFields" :key="field.label" class="min-w-0">
-                <dt class="text-xs text-muted-foreground">{{ field.label }}</dt>
-                <dd class="font-medium break-words">{{ field.value }}</dd>
+        <Card as="section" class="gap-4">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <UserAvatar :picture="operator.user?.picture" class="size-20 shrink-0 self-center sm:self-start" />
+            <div class="min-w-0 flex-1 space-y-3">
+              <div class="text-center sm:text-left">
+                <p class="text-2xl font-bold">
+                  {{ formattedCallSign }}
+                  <Tooltip v-if="operator.callSignVerified">
+                    <TooltipTrigger as-child>
+                      <button
+                        type="button"
+                        class="-ml-1 inline-flex rounded-full align-top text-success outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        :aria-label="t('stats.identity.verified')"
+                      >
+                        <BadgeCheck class="size-4" aria-hidden="true" />
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent>{{ t('stats.identity.verified') }}</TooltipContent>
+                  </Tooltip>
+                </p>
+                <p v-if="displayName" class="text-lg text-muted-foreground">{{ displayName }}</p>
               </div>
-            </dl>
-          </div>
-        </Card>
-
-        <PageTabs :tabs="tabs" default-value="card">
-          <template #card>
-            <OperatorCard
-              :stats="profileStats"
-              :failed="profileStatsFailed"
-              :has-membership="approvedMemberships.length > 0"
-              @retry="fetchProfileStats"
-            />
-          </template>
-
-          <template #info>
-            <div class="space-y-6">
-              <div v-if="canEdit || isOwn" class="flex flex-wrap justify-end gap-2">
-                <Button v-if="canEdit" variant="outline" size="sm" @click="showEditSheet = true">
-                  <Edit class="size-4" />
-                  {{ t('common.edit') }}
-                </Button>
-                <Button v-if="isOwn" as-child variant="outline" size="sm">
-                  <RouterLink to="/account">
-                    {{ t('common.edit') }}
-                    <ChevronRight class="size-4" aria-hidden="true" />
-                  </RouterLink>
-                </Button>
-              </div>
-
-              <dl class="grid gap-3 text-sm sm:grid-cols-2">
-                <div v-if="operator.user?.email" class="min-w-0">
-                  <dt class="text-xs text-muted-foreground">{{ t('form.email') }}</dt>
-                  <dd class="font-medium break-all">{{ operator.user.email }}</dd>
-                </div>
-                <div v-if="operator.dmrId">
-                  <dt class="text-xs text-muted-foreground">{{ t('profile.dmrId') }}</dt>
-                  <dd class="font-mono font-medium">{{ operator.dmrId }}</dd>
+              <dl v-if="identityFields.length" class="grid grid-cols-2 gap-3 text-sm lg:grid-cols-4">
+                <div v-for="field in identityFields" :key="field.label" :class="['min-w-0', field.class]">
+                  <dt class="text-xs text-muted-foreground">{{ field.label }}</dt>
+                  <dd class="font-medium break-words">{{ field.value }}</dd>
                 </div>
               </dl>
+            </div>
+          </div>
 
+          <div v-if="hasProfileDetails || gridSquareForMap" class="flex flex-col gap-4 border-t pt-4 md:flex-row md:items-start">
+            <div v-if="hasProfileDetails" class="min-w-0 flex-1 space-y-3">
               <section v-if="operator.user?.expertiseAreas?.length">
                 <SectionHeader size="sm" :title="t('account.expertiseAreas')" class="mb-2" />
                 <div class="flex flex-wrap gap-1.5">
@@ -665,54 +646,58 @@ onMounted(loadPage)
 
               <section v-if="operator.user?.trainings?.length">
                 <SectionHeader size="sm" :title="t('account.trainings')" class="mb-2" />
-                <div class="flex flex-wrap gap-3">
+                <div class="flex flex-wrap gap-1.5">
                   <div
                     v-for="(training, idx) in operator.user.trainings"
                     :key="idx"
-                    class="flex items-center gap-1.5 rounded-md border bg-muted/30 px-2 py-1 text-xs text-muted-foreground"
+                    class="flex min-w-0 items-center gap-1.5 rounded-md border bg-muted/30 px-2 py-1 text-xs text-muted-foreground"
                   >
-                    <Award class="size-3.5 text-primary/70" />
-                    <span class="font-medium text-foreground/80">{{ training.title }}</span>
+                    <Award class="size-3.5 shrink-0 text-primary/70" />
+                    <span class="min-w-0 break-words font-medium text-foreground/80">{{ training.title }}</span>
                     <span v-if="training.year" class="opacity-60">• {{ training.year }}</span>
                   </div>
                 </div>
               </section>
 
-              <section v-if="gridSquareForMap">
-                <SectionHeader size="sm" :title="t('profile.qth')" class="mb-2" />
-                <LocatorMapPreview :grid-square="gridSquareForMap" @click="onLocatorMapClick" />
-              </section>
-
               <section v-if="formerCallSigns.length">
-                <SectionHeader :icon="History" :title="t('account.formerCallSignsPublic')" />
-                <ul class="space-y-1 text-sm">
+                <SectionHeader size="sm" :icon="History" :title="t('account.formerCallSignsPublic')" class="mb-1" />
+                <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                   <li v-for="(period, idx) in formerCallSigns" :key="idx">{{ formatCallSignPeriod(period, date) }}</li>
                 </ul>
               </section>
-
-              <section v-if="canViewSensitive">
-                <button
-                  type="button"
-                  class="group flex w-full items-center gap-5 rounded-lg border bg-muted/20 p-6 transition-all duration-200 hover:border-primary/30 hover:bg-muted/40"
-                  @click="showDetailedInfoSheet = true"
-                >
-                  <div
-                    class="flex size-14 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors group-hover:bg-primary/15"
-                  >
-                    <UserCircle class="size-8" />
-                  </div>
-                  <div class="min-w-0 flex-1 text-left">
-                    <SectionHeader :title="t('account.detailedInfo')" class="mb-0 group-hover:*:text-primary *:transition-colors" />
-                    <p class="mt-0.5 text-sm text-muted-foreground">
-                      {{ t('account.detailedInfoProfileDesc') }}
-                    </p>
-                  </div>
-                  <ChevronRight
-                    class="size-5 shrink-0 text-muted-foreground transition-all group-hover:translate-x-0.5 group-hover:text-primary"
-                  />
-                </button>
-              </section>
             </div>
+
+            <section v-if="gridSquareForMap" class="min-w-0 md:w-80 md:shrink-0">
+              <SectionHeader size="sm" :title="t('profile.qth')" class="mb-2" />
+              <LocatorMapPreview compact :grid-square="gridSquareForMap" @click="onLocatorMapClick" />
+            </section>
+          </div>
+
+          <Card
+            v-if="canViewSensitive"
+            as="button"
+            compact
+            interactive
+            class="flex-row items-center"
+            @click="showDetailedInfoSheet = true"
+          >
+            <UserCircle class="size-5 shrink-0 text-primary" aria-hidden="true" />
+            <span class="min-w-0 flex-1">
+              <span class="block text-sm font-medium">{{ t('account.detailedInfo') }}</span>
+              <span class="block text-xs text-muted-foreground">{{ t('account.detailedInfoProfileDesc') }}</span>
+            </span>
+            <ChevronRight class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </Card>
+        </Card>
+
+        <PageTabs :tabs="tabs" default-value="card">
+          <template #card>
+            <OperatorCard
+              :stats="profileStats"
+              :failed="profileStatsFailed"
+              :has-membership="approvedMemberships.length > 0"
+              @retry="fetchProfileStats"
+            />
           </template>
 
           <template #nets>

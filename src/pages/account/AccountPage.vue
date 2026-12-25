@@ -15,10 +15,8 @@ import EditPersonalBasicsSheet from '@/components/profile/EditPersonalBasicsShee
 import EditEmergencyContactsSheet from '@/components/profile/EditEmergencyContactsSheet.vue'
 import EditExpertiseSheet from '@/components/profile/EditExpertiseSheet.vue'
 import { Button } from '@/components/ui/button'
-import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import ContestAwardList from '@/components/contests/ContestAwardList.vue'
 import { useFormat, type PageTab } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
@@ -728,11 +726,5 @@ watch(
     />
     <EditOperatorSheet v-if="hasOperator" v-model:open="showEditOperator" :initial-profile="profile" @updated="handleProfileUpdated" />
     <ChangePasswordSheet v-model:open="showChangePassword" />
-
-    <section v-if="profile?.operator?.id" aria-labelledby="account-awards-heading">
-      <Separator class="my-8" />
-      <SectionHeader heading-id="account-awards-heading" :title="t('contests.awardsHeading')" />
-      <ContestAwardList :operator-id="profile.operator.id" />
-    </section>
   </AppLayout>
 </template>

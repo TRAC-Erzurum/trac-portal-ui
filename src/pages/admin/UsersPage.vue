@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Key } from 'lucide-vue-next'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
-import { EmptyState, LoadMoreButton } from '@/components/shared'
+import { EmptyState, IconButton, LoadMoreButton } from '@/components/shared'
 import { useAsyncStaleGuard } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
@@ -162,8 +162,12 @@ const sortOptions = computed(() => [
         :title="user.fullName || user.email"
         :subtitle="user.email"
         :fields="[{ label: t('list.p7.operator'), value: user.operator?.callSign || '—', priority: 1 }, { label: t('list.p7.role'), value: roleLabel(user.role), priority: 2 }]"
-        :menu="[{ key: 'reset-password', label: t('admin.resetPassword'), icon: Key, onSelect: () => openResetPassword(user) }]"
       >
+        <template #actions>
+          <IconButton variant="outline" :label="t('admin.resetPassword')" @click="openResetPassword(user)">
+            <Key class="size-4" />
+          </IconButton>
+        </template>
       </ListRow>
     </div>
 

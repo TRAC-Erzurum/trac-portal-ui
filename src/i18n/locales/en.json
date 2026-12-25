@@ -46,7 +46,7 @@
     "certificateTemplateUsedByContest": "This template cannot be deleted because issued awards or a running contest use it.",
     "operatorHasAwards": "This operator cannot be deleted because they have contest awards.",
     "branchHasContests": "This branch cannot be deleted because it organizes contests.",
-    "logbookStationMismatch": "The station call sign must match your account's call sign.",
+    "logbookStationMismatch": "The station call sign in the ADIF file must match the call sign you used on the QSO date.",
     "logbookSelfQso": "You cannot log a QSO with your own call sign.",
     "logbookFutureQso": "The QSO time cannot be in the future.",
     "logbookBandRequired": "Enter a valid band or frequency.",
@@ -207,7 +207,6 @@
     "passwordChanged": "Your password has been changed successfully",
     "branchSelection": "Branches you want to join",
     "whatIsBranch": "A branch is TRAC's regional representation. You can participate in activities through the branches you join.",
-    "operatorOptionalHelper": "Call sign, location and branch selection are optional. You can add your operator information later from your account page.",
     "pendingApprovalBanner": "Your membership request is pending approval. Your account will be activated after administrators review your request."
   },
   "cookies": {
@@ -320,7 +319,6 @@
     "districtPlaceholder": "Select district",
     "country": "Turkey",
     "callSignPlaceholder": "Enter call sign",
-    "optionalLabel": "optional",
     "validation": {
       "invalidUrl": "Enter a valid address",
       "required": "This field is required",
@@ -906,7 +904,7 @@
     "addEntryTitle": "Add QSO",
     "editEntryTitle": "Edit QSO",
     "entryDescription": "Enter the contact details.",
-    "stationCallSign": "Station call sign",
+    "stationCallSign": "My call sign",
     "counterpartCallSign": "Counterpart call sign",
     "frequencyMhz": "Frequency (MHz)",
     "band": "Band",
@@ -993,7 +991,6 @@
     "awardTypeThreshold": "Achievement",
     "serial": "Serial",
     "download": "Download",
-    "awardsHeading": "Contest awards",
     "noBreakdown": "No records for this operator.",
     "netItem": "Net",
     "qsoItem": "QSO",
@@ -1016,7 +1013,6 @@
     "sectionTime": "Timing",
     "sectionCertificate": "Certificate",
     "name": "Contest name",
-    "namePlaceholder": "December QSO",
     "scoring": {
       "NET_PARTICIPATION": {
         "title": "Net participation",
@@ -1146,6 +1142,7 @@
     }
   },
   "nets": {
+    "certified": "Certified net",
     "name": "net",
     "searchPlaceholder": "Search net...",
     "noResults": "No results found",
@@ -2414,7 +2411,6 @@
   "stats": {
     "tab": {
       "card": "Overview",
-      "info": "Details",
       "community": "Community",
       "standings": "Standings",
       "mine": "Your score",
@@ -2490,7 +2486,6 @@
       "qso": "QSO log",
       "qsoValue": "{entries} entries · {stations} different stations",
       "farthest": "Farthest QSO",
-      "calendar": "Calendar",
       "lastNet": "Latest çevrim",
       "logbook": "Logbook",
       "openEntry": "Open entry",

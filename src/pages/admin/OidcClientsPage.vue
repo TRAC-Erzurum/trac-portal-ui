@@ -12,7 +12,6 @@ import {
   ListRow,
   ListRowSkeleton,
   MobileFab,
-  type ActionMenuItem,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -105,27 +104,6 @@ async function createClient() {
   } finally {
     isCreating.value = false
   }
-}
-
-function clientActions(client: OidcClientItem): ActionMenuItem[] {
-  const busy = busyId.value === client.id
-  return [
-    {
-      key: 'rotate',
-      label: t('oidc.clients.rotateSecret'),
-      icon: KeyRound,
-      disabled: busy,
-      onSelect: () => rotateSecret(client),
-    },
-    {
-      key: 'deactivate',
-      label: t('oidc.clients.deactivate'),
-      icon: Power,
-      destructive: true,
-      disabled: busy,
-      onSelect: () => deactivate(client),
-    },
-  ]
 }
 
 async function rotateSecret(client: OidcClientItem) {
@@ -238,8 +216,19 @@ onMounted(fetchClients)
         :dimmed="!client.active"
         :fields="[{ label: t('oidc.clients.redirectUris'), value: client.redirectUris.join(', '), priority: 2, width: 'lg' }, { label: t('oidc.clients.createdAt'), value: dateTime(client.createdAt), priority: 2 }]"
         :status="[{ label: client.active ? t('oidc.clients.active') : t('oidc.clients.inactive'), tone: client.active ? 'success' : 'neutral' }]"
-        :menu="client.active ? clientActions(client) : []"
       >
+        <template #actions>
+          <template v-if="client.active">
+            <IconButton variant="outline" :label="t('oidc.clients.rotateSecret')" :disabled="busyId === client.id" @click="rotateSecret(client)">
+              <KeyRound class="size-4" />
+            </IconButton>
+            <IconButton variant="destructive" :label="t('oidc.clients.deactivate')" :disabled="busyId === client.id" @click="deactivate(client)">
+              <Power class="size-4" />
+            </IconButton>
+          </template>
+          <!-- Keeps the columns aligned with the rows that have buttons. -->
+          <div v-else class="w-17" />
+        </template>
       </ListRow>
     </div>
 

@@ -458,7 +458,6 @@ const submit = async () => {
           v-bind="field"
           v-model="name"
           maxlength="150"
-          :placeholder="t('contests.namePlaceholder')"
         />
       </FormField>
 
@@ -484,14 +483,8 @@ const submit = async () => {
         </Select>
       </FormField>
 
-      <FormField id="contest-desc">
-        <template #label>
-          {{ t('contests.description') }}
-          <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
-        </template>
-        <template #default="{ field }">
-          <Textarea v-bind="field" v-model="description" rows="2" class="min-h-16" />
-        </template>
+      <FormField id="contest-desc" v-slot="{ field }" :label="t('contests.description')">
+        <Textarea v-bind="field" v-model="description" rows="2" class="min-h-16" />
       </FormField>
       </section>
 

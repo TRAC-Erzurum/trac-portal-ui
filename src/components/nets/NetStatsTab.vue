@@ -1,34 +1,21 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { SectionHeader } from '@/components/shared'
+import { EmptyState, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { Card } from '@/components/ui/card'
 import NetSessionsChart from './NetSessionsChart.vue'
-import { formatNetDuration } from '@/lib/net-duration'
 import type { NetSummary } from '@/types/stats-pages'
 
 type Segment = 'country' | 'city' | 'district'
 type Count = { label: string; count: number }
 
 const props = defineProps<{
-  /** `null` until the attendees have loaded. */
-  attendeeCount: number | null
-  durationMinutes: number | null
   distribution: { byCountry: Count[]; byCity: Count[]; byDistrict: Count[] }
   summary: NetSummary | null
 }>()
 
 const { t } = useI18n()
-
-const tiles = computed(() => {
-  const out: { label: string; value: string | number }[] = []
-  if (props.attendeeCount != null) out.push({ label: t('stats.net.tileAttendees'), value: props.attendeeCount })
-  if (props.durationMinutes != null) out.push({ label: t('stats.net.duration'), value: formatNetDuration(props.durationMinutes, t) })
-  if (props.distribution.byCity.length) out.push({ label: t('stats.net.tileCities'), value: props.distribution.byCity.length })
-  if (props.distribution.byCountry.length) out.push({ label: t('stats.net.tileCountries'), value: props.distribution.byCountry.length })
-  return out
-})
 
 const sessions = computed(() => props.summary?.previous ?? [])
 
@@ -65,13 +52,6 @@ const maxCount = computed(() => Math.max(1, ...(segment.value?.items.map((x) => 
 
 <template>
   <div class="space-y-4">
-    <dl v-if="tiles.length" class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <Card v-for="tile in tiles" :key="tile.label" compact class="gap-1 text-center">
-        <dt class="order-last text-xs text-muted-foreground">{{ tile.label }}</dt>
-        <dd class="text-2xl font-bold tabular-nums">{{ tile.value }}</dd>
-      </Card>
-    </dl>
-
     <Card v-if="sessions.length >= 2" as="section">
       <SectionHeader as="h2" :title="t('stats.net.compareTitle')" class="mb-0" />
       <p class="text-sm">{{ compareSentence }}</p>
@@ -121,5 +101,7 @@ const maxCount = computed(() => Math.max(1, ...(segment.value?.items.map((x) => 
         </li>
       </ol>
     </Card>
+
+    <EmptyState v-if="sessions.length < 2 && !segment" compact :message="t('common.noData')" />
   </div>
 </template>

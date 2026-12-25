@@ -46,7 +46,7 @@
     "certificateTemplateUsedByContest": "Bu şablon verilmiş ödüllerde veya devam eden bir yarışmada kullanıldığı için silinemez.",
     "operatorHasAwards": "Bu operatörün yarışma ödülleri olduğu için silinemez.",
     "branchHasContests": "Bu şube yarışma düzenlediği için silinemez.",
-    "logbookStationMismatch": "İstasyon çağrı işareti hesabınızdaki çağrı işaretiyle aynı olmalı.",
+    "logbookStationMismatch": "ADIF dosyasındaki istasyon çağrı işareti, QSO tarihinde kullandığınız çağrı işaretiyle aynı olmalı.",
     "logbookSelfQso": "Kendi çağrı işaretinizle QSO kaydedemezsiniz.",
     "logbookFutureQso": "QSO zamanı gelecekte olamaz.",
     "logbookBandRequired": "Geçerli bir bant veya frekans girin.",
@@ -207,7 +207,6 @@
     "passwordChanged": "Parolanız başarıyla değiştirildi",
     "branchSelection": "Üye olmak istediğiniz şubeler",
     "whatIsBranch": "Şube, TRAC'ın il veya bölge temsilciliğidir. Üye olduğunuz şubeler üzerinden etkinliklere katılabilirsiniz.",
-    "operatorOptionalHelper": "Çağrı işareti, konum ve şube seçimi isteğe bağlıdır. Operatör bilgilerinizi daha sonra hesap sayfanızdan ekleyebilirsiniz.",
     "pendingApprovalBanner": "Üyelik talebiniz onay bekliyor. Yöneticiler talebinizi inceledikten sonra hesabınız etkinleştirilecektir."
   },
   "cookies": {
@@ -320,7 +319,6 @@
     "districtPlaceholder": "İlçe seçin",
     "country": "Türkiye",
     "callSignPlaceholder": "Çağrı işareti girin",
-    "optionalLabel": "isteğe bağlı",
     "validation": {
       "invalidUrl": "Geçerli bir adres girin",
       "required": "Bu alan zorunludur",
@@ -906,7 +904,7 @@
     "addEntryTitle": "QSO ekle",
     "editEntryTitle": "QSO düzenle",
     "entryDescription": "Görüşme bilgilerini girin.",
-    "stationCallSign": "İstasyon çağrı işareti",
+    "stationCallSign": "Çağrı işaretim",
     "counterpartCallSign": "Karşı istasyon çağrı işareti",
     "frequencyMhz": "Frekans (MHz)",
     "band": "Bant",
@@ -993,7 +991,6 @@
     "awardTypeThreshold": "Başarı",
     "serial": "Seri",
     "download": "İndir",
-    "awardsHeading": "Yarışma ödülleri",
     "noBreakdown": "Bu operatör için kayıt yok.",
     "netItem": "Çevrim",
     "qsoItem": "QSO",
@@ -1016,7 +1013,6 @@
     "sectionTime": "Zaman",
     "sectionCertificate": "Sertifika",
     "name": "Yarışma adı",
-    "namePlaceholder": "Aralık QSO",
     "scoring": {
       "NET_PARTICIPATION": {
         "title": "Çevrim katılımı",
@@ -1146,6 +1142,7 @@
     }
   },
   "nets": {
+    "certified": "Sertifikalı çevrim",
     "name": "çevrim",
     "searchPlaceholder": "Çevrim ara...",
     "noResults": "Sonuç bulunamadı",
@@ -2414,7 +2411,6 @@
   "stats": {
     "tab": {
       "card": "Özet",
-      "info": "Bilgiler",
       "community": "Topluluk",
       "standings": "Sıralama",
       "mine": "Puanın",
@@ -2490,7 +2486,6 @@
       "qso": "QSO kaydı",
       "qsoValue": "{entries} kayıt · {stations} farklı istasyon",
       "farthest": "En uzak QSO",
-      "calendar": "Takvim",
       "lastNet": "Son çevrim",
       "logbook": "Logbook",
       "openEntry": "Kaydı aç",

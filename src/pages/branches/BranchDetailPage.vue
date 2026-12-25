@@ -98,6 +98,7 @@ interface BranchMember {
 
 interface BranchNet {
   id: string
+  certificateTemplateId?: string | null
   name: string
   startedAt: string | null
   endedAt: string | null
@@ -1213,6 +1214,7 @@ onMounted(loadPage)
                   :attendee-count="net.attendeeCount"
                   :operator-call-sign="net.operatorCallSign ?? net.operator?.callSign ?? undefined"
                   :status="getNetStatus(net)"
+                  :certified="!!net.certificateTemplateId"
                 />
               </template>
             </div>

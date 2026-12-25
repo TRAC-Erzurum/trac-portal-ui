@@ -11,6 +11,7 @@ import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { api, type ApiError } from '@/lib/api'
 import { translateError } from '@/i18n'
 import { isValidCallSignFormat } from '@/lib/callsign'
+import { istanbulDay } from '@/lib/istanbul-day'
 import { parseUtcInput, toUtcDateInput, toUtcDateTimeInput, utcInputToIso } from '@/lib/local-date-time'
 import { useAuthStore } from '@/stores/auth'
 import { useFormValidation } from '@/composables'
@@ -22,6 +23,7 @@ import {
   bandFromFrequency,
   type LogbookModeOption,
 } from '@/constants/adif'
+import type { CallSignPeriod, CallSignsOverview } from '@/types/call-sign'
 import type { LogbookEntryPayload, LogbookEntryResult, LogbookItem } from '@/types/logbook'
 
 const props = defineProps<{
@@ -39,8 +41,9 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 
 const isEdit = computed(() => !!props.entry)
-const today = computed(() => toUtcDateInput(new Date()))
-const ownCallSign = computed(() => authStore.user?.operator?.callSign ?? '')
+/** Latest selectable day; refreshed on open so the "now" default stays valid across UTC midnight. */
+const today = ref('')
+const callSignPeriods = ref<CallSignPeriod[]>([])
 
 const counterpartCallSign = ref('')
 /** UTC wall-clock time "YYYY-MM-DDTHH:mm"; sent to the API as an ISO instant. */
@@ -55,6 +58,33 @@ const rstRcvd = ref('')
 const comment = ref('')
 const isSubmitting = ref(false)
 const isSubmitted = ref(false)
+
+/** Own call sign on the Istanbul day of the QSO, as the API resolves it; the current one when no period covers it. */
+const ownCallSign = computed(() => {
+  const at = parseUtcInput(qsoAt.value)
+  const date = at ? istanbulDay(at) : ''
+  const period = date
+    ? callSignPeriods.value.find(
+      (p) => (p.validFrom === null || p.validFrom <= date) && (p.validTo === null || date <= p.validTo),
+    )
+    : undefined
+  return period?.callSign ?? authStore.user?.operator?.callSign ?? ''
+})
+
+async function fetchCallSignPeriods() {
+  try {
+    callSignPeriods.value = (await api.get<CallSignsOverview>('/user/me/call-signs')).periods
+  } catch {
+    // The field falls back to the current call sign; the API resolves the stored value anyway.
+    callSignPeriods.value = []
+  }
+}
+
+/** Keep the sheet from focusing its first field (the read-only call sign); focus the panel instead. */
+function focusSheet(event: Event) {
+  event.preventDefault()
+  ;(event.target as HTMLElement | null)?.focus()
+}
 
 const showSubmode = computed(() => mode.value === 'DIGITALVOICE')
 const showOtherMode = computed(() => mode.value === LOGBOOK_MODE_OTHER)
@@ -107,6 +137,8 @@ watch(
   (isOpen) => {
     if (!isOpen) return
     reset()
+    today.value = toUtcDateInput(new Date())
+    void fetchCallSignPeriods()
     if (props.entry) {
       prefillFromEntry(props.entry)
     } else {
@@ -230,15 +262,17 @@ async function handleSubmit() {
     :submitting="isSubmitting"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
+    @open-auto-focus="focusSheet"
   >
     <FormField id="logbook-station" v-slot="{ field }" :label="t('logbook.stationCallSign')">
-      <Input v-bind="field" :model-value="props.entry?.stationCallSign || ownCallSign" readonly />
+      <Input v-bind="field" :model-value="ownCallSign" readonly />
     </FormField>
 
     <FormField
       id="logbook-counterpart"
       v-slot="{ field }"
       :label="t('logbook.counterpartCallSign')"
+      required
       :error="fieldError('counterpartCallSign')"
     >
       <CallSignInput
@@ -248,7 +282,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <FormField id="logbook-qso-at" v-slot="{ id, invalid }" :label="t('logbook.dateTime')" hint="UTC" :error="fieldError('qsoAt')">
+    <FormField id="logbook-qso-at" v-slot="{ id, invalid }" :label="t('logbook.dateTime')" hint="UTC" required :error="fieldError('qsoAt')">
       <DateTimePicker
         :id="id"
         v-model="qsoAt"
@@ -284,7 +318,7 @@ async function handleSubmit() {
       </FormField>
     </div>
 
-    <FormField id="logbook-mode" v-slot="{ field }" :label="t('logbook.mode')" :error="fieldError('mode')">
+    <FormField id="logbook-mode" v-slot="{ field }" :label="t('logbook.mode')" required :error="fieldError('mode')">
       <Select v-model="mode">
         <SelectTrigger v-bind="field" class="w-full">
           <SelectValue :placeholder="t('common.select')" />
@@ -302,6 +336,7 @@ async function handleSubmit() {
       id="logbook-submode"
       v-slot="{ field }"
       :label="t('logbook.submode')"
+      required
       :error="fieldError('submode')"
     >
       <Select v-model="submode">
@@ -321,6 +356,7 @@ async function handleSubmit() {
       id="logbook-other-mode"
       v-slot="{ field }"
       :label="t('logbook.modeOther')"
+      required
       :error="fieldError('otherMode')"
     >
       <Input
@@ -338,14 +374,8 @@ async function handleSubmit() {
       </FormField>
     </div>
 
-    <FormField id="logbook-comment">
-      <template #label>
-        {{ t('logbook.comment') }}
-        <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
-      </template>
-      <template #default="{ field }">
-        <Textarea v-bind="field" v-model="comment" rows="2" class="min-h-16" />
-      </template>
+    <FormField id="logbook-comment" v-slot="{ field }" :label="t('logbook.comment')">
+      <Textarea v-bind="field" v-model="comment" rows="2" class="min-h-16" />
     </FormField>
   </FormSheet>
 </template>
