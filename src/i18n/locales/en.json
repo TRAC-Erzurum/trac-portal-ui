@@ -904,7 +904,7 @@
     "addEntryTitle": "Add QSO",
     "editEntryTitle": "Edit QSO",
     "entryDescription": "Enter the contact details.",
-    "stationCallSign": "Station call sign",
+    "stationCallSign": "My call sign",
     "counterpartCallSign": "Counterpart call sign",
     "frequencyMhz": "Frequency (MHz)",
     "band": "Band",

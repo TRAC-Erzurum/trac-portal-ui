@@ -22,6 +22,7 @@ import {
   bandFromFrequency,
   type LogbookModeOption,
 } from '@/constants/adif'
+import type { CallSignPeriod, CallSignsOverview } from '@/types/call-sign'
 import type { LogbookEntryPayload, LogbookEntryResult, LogbookItem } from '@/types/logbook'
 
 const props = defineProps<{
@@ -39,8 +40,9 @@ const { t } = useI18n()
 const authStore = useAuthStore()
 
 const isEdit = computed(() => !!props.entry)
-const today = computed(() => toUtcDateInput(new Date()))
-const ownCallSign = computed(() => authStore.user?.operator?.callSign ?? '')
+/** Latest selectable day; refreshed on open so the "now" default stays valid across UTC midnight. */
+const today = ref('')
+const callSignPeriods = ref<CallSignPeriod[]>([])
 
 const counterpartCallSign = ref('')
 /** UTC wall-clock time "YYYY-MM-DDTHH:mm"; sent to the API as an ISO instant. */
@@ -55,6 +57,32 @@ const rstRcvd = ref('')
 const comment = ref('')
 const isSubmitting = ref(false)
 const isSubmitted = ref(false)
+
+/** Own call sign on the (UTC) day of the QSO; the current one when no period covers it. */
+const ownCallSign = computed(() => {
+  const date = qsoAt.value.slice(0, 10)
+  const period = date
+    ? callSignPeriods.value.find(
+      (p) => (p.validFrom === null || p.validFrom <= date) && (p.validTo === null || date <= p.validTo),
+    )
+    : undefined
+  return period?.callSign ?? authStore.user?.operator?.callSign ?? ''
+})
+
+async function fetchCallSignPeriods() {
+  try {
+    callSignPeriods.value = (await api.get<CallSignsOverview>('/user/me/call-signs')).periods
+  } catch {
+    // The field falls back to the current call sign; the API resolves the stored value anyway.
+    callSignPeriods.value = []
+  }
+}
+
+/** Keep the sheet from focusing its first field (the read-only call sign); focus the panel instead. */
+function focusSheet(event: Event) {
+  event.preventDefault()
+  ;(event.target as HTMLElement | null)?.focus()
+}
 
 const showSubmode = computed(() => mode.value === 'DIGITALVOICE')
 const showOtherMode = computed(() => mode.value === LOGBOOK_MODE_OTHER)
@@ -107,6 +135,8 @@ watch(
   (isOpen) => {
     if (!isOpen) return
     reset()
+    today.value = toUtcDateInput(new Date())
+    void fetchCallSignPeriods()
     if (props.entry) {
       prefillFromEntry(props.entry)
     } else {
@@ -230,9 +260,10 @@ async function handleSubmit() {
     :submitting="isSubmitting"
     @update:open="emit('update:open', $event)"
     @submit="handleSubmit"
+    @open-auto-focus="focusSheet"
   >
     <FormField id="logbook-station" v-slot="{ field }" :label="t('logbook.stationCallSign')">
-      <Input v-bind="field" :model-value="props.entry?.stationCallSign || ownCallSign" readonly />
+      <Input v-bind="field" :model-value="ownCallSign" readonly />
     </FormField>
 
     <FormField

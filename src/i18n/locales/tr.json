@@ -904,7 +904,7 @@
     "addEntryTitle": "QSO ekle",
     "editEntryTitle": "QSO düzenle",
     "entryDescription": "Görüşme bilgilerini girin.",
-    "stationCallSign": "İstasyon çağrı işareti",
+    "stationCallSign": "Çağrı işaretim",
     "counterpartCallSign": "Karşı istasyon çağrı işareti",
     "frequencyMhz": "Frekans (MHz)",
     "band": "Bant",
