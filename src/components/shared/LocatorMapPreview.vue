@@ -26,6 +26,8 @@ const props = withDefaults(
      * dashboard: QTH on map overlay only; no bottom summary strip or marker popup.
      */
     variant?: 'default' | 'dashboard'
+    /** Short map, e.g. inside the profile card. */
+    compact?: boolean
   }>(),
   { standalone: true, interactive: true, variant: 'default' }
 )
@@ -212,7 +214,7 @@ const selectionSummary = computed(() => {
     @keydown.enter="interactive ? onMapClick() : undefined"
     @keydown.space.prevent="interactive ? onMapClick() : undefined"
   >
-    <div class="h-75 relative">
+    <div class="relative" :class="compact ? 'h-40' : 'h-75'">
       <div
         class="absolute inset-0 z-0"
         :class="interactive ? 'cursor-pointer' : 'pointer-events-none'"
