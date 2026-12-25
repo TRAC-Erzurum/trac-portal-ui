@@ -1013,7 +1013,6 @@
     "sectionTime": "Timing",
     "sectionCertificate": "Certificate",
     "name": "Contest name",
-    "namePlaceholder": "December QSO",
     "scoring": {
       "NET_PARTICIPATION": {
         "title": "Net participation",

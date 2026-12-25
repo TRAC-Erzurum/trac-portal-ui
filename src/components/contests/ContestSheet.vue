@@ -458,7 +458,6 @@ const submit = async () => {
           v-bind="field"
           v-model="name"
           maxlength="150"
-          :placeholder="t('contests.namePlaceholder')"
         />
       </FormField>
 
