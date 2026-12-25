@@ -1007,6 +1007,9 @@ const confirmDeleteNet = async () => {
         <NetSummaryCard
           :summary="summary"
           :failed="summaryFailed"
+          :attendee-count="attendeesLoaded ? attendees.length : null"
+          :duration-minutes="durationMinutes"
+          :distribution="geographicDistribution"
           :show-certificate="showDownloadMyCertificate"
           :can-share="canManageNet"
           :is-sharing="isSharing || isExporting"
@@ -1037,8 +1040,6 @@ const confirmDeleteNet = async () => {
           </template>
           <template #stats>
             <NetStatsTab
-              :attendee-count="attendeesLoaded ? attendees.length : null"
-              :duration-minutes="durationMinutes"
               :distribution="geographicDistribution"
               :summary="summary"
             />
