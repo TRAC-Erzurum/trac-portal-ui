@@ -239,6 +239,7 @@ async function handleSubmit() {
       id="logbook-counterpart"
       v-slot="{ field }"
       :label="t('logbook.counterpartCallSign')"
+      required
       :error="fieldError('counterpartCallSign')"
     >
       <CallSignInput
@@ -248,7 +249,7 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <FormField id="logbook-qso-at" v-slot="{ id, invalid }" :label="t('logbook.dateTime')" hint="UTC" :error="fieldError('qsoAt')">
+    <FormField id="logbook-qso-at" v-slot="{ id, invalid }" :label="t('logbook.dateTime')" hint="UTC" required :error="fieldError('qsoAt')">
       <DateTimePicker
         :id="id"
         v-model="qsoAt"
@@ -284,7 +285,7 @@ async function handleSubmit() {
       </FormField>
     </div>
 
-    <FormField id="logbook-mode" v-slot="{ field }" :label="t('logbook.mode')" :error="fieldError('mode')">
+    <FormField id="logbook-mode" v-slot="{ field }" :label="t('logbook.mode')" required :error="fieldError('mode')">
       <Select v-model="mode">
         <SelectTrigger v-bind="field" class="w-full">
           <SelectValue :placeholder="t('common.select')" />
@@ -302,6 +303,7 @@ async function handleSubmit() {
       id="logbook-submode"
       v-slot="{ field }"
       :label="t('logbook.submode')"
+      required
       :error="fieldError('submode')"
     >
       <Select v-model="submode">
@@ -321,6 +323,7 @@ async function handleSubmit() {
       id="logbook-other-mode"
       v-slot="{ field }"
       :label="t('logbook.modeOther')"
+      required
       :error="fieldError('otherMode')"
     >
       <Input
@@ -338,14 +341,8 @@ async function handleSubmit() {
       </FormField>
     </div>
 
-    <FormField id="logbook-comment">
-      <template #label>
-        {{ t('logbook.comment') }}
-        <span class="font-normal text-muted-foreground">({{ t('form.optionalLabel') }})</span>
-      </template>
-      <template #default="{ field }">
-        <Textarea v-bind="field" v-model="comment" rows="2" class="min-h-16" />
-      </template>
+    <FormField id="logbook-comment" v-slot="{ field }" :label="t('logbook.comment')">
+      <Textarea v-bind="field" v-model="comment" rows="2" class="min-h-16" />
     </FormField>
   </FormSheet>
 </template>

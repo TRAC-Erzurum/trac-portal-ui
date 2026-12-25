@@ -207,7 +207,6 @@
     "passwordChanged": "Your password has been changed successfully",
     "branchSelection": "Branches you want to join",
     "whatIsBranch": "A branch is TRAC's regional representation. You can participate in activities through the branches you join.",
-    "operatorOptionalHelper": "Call sign, location and branch selection are optional. You can add your operator information later from your account page.",
     "pendingApprovalBanner": "Your membership request is pending approval. Your account will be activated after administrators review your request."
   },
   "cookies": {
@@ -320,7 +319,6 @@
     "districtPlaceholder": "Select district",
     "country": "Turkey",
     "callSignPlaceholder": "Enter call sign",
-    "optionalLabel": "optional",
     "validation": {
       "invalidUrl": "Enter a valid address",
       "required": "This field is required",

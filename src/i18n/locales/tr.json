@@ -207,7 +207,6 @@
     "passwordChanged": "Parolanız başarıyla değiştirildi",
     "branchSelection": "Üye olmak istediğiniz şubeler",
     "whatIsBranch": "Şube, TRAC'ın il veya bölge temsilciliğidir. Üye olduğunuz şubeler üzerinden etkinliklere katılabilirsiniz.",
-    "operatorOptionalHelper": "Çağrı işareti, konum ve şube seçimi isteğe bağlıdır. Operatör bilgilerinizi daha sonra hesap sayfanızdan ekleyebilirsiniz.",
     "pendingApprovalBanner": "Üyelik talebiniz onay bekliyor. Yöneticiler talebinizi inceledikten sonra hesabınız etkinleştirilecektir."
   },
   "cookies": {
@@ -320,7 +319,6 @@
     "districtPlaceholder": "İlçe seçin",
     "country": "Türkiye",
     "callSignPlaceholder": "Çağrı işareti girin",
-    "optionalLabel": "isteğe bağlı",
     "validation": {
       "invalidUrl": "Geçerli bir adres girin",
       "required": "Bu alan zorunludur",

@@ -230,8 +230,6 @@ function handleGoogleLogin() {
           <Input class="h-11" v-bind="field" v-model="fullName" type="text" placeholder="" />
         </FormField>
 
-        <p class="text-xs text-muted-foreground">{{ t('auth.operatorOptionalHelper') }}</p>
-
         <FormField group label-class="text-xs text-muted-foreground">
           <template #label>
             {{ t('auth.branchSelection') }}
