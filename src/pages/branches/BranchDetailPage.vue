@@ -11,9 +11,9 @@ import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
 import CertificateTemplateDetailSheet from '@/components/certificates/CertificateTemplateDetailSheet.vue'
 import CertificateTemplateRow from '@/components/certificates/CertificateTemplateRow.vue'
-import CreateCertificateTemplateSheet from '@/components/certificates/CreateCertificateTemplateSheet.vue'
-import EditCertificateTemplateSheet from '@/components/certificates/EditCertificateTemplateSheet.vue'
-import type { CertificateTemplate } from '@/components/certificates/EditCertificateTemplateSheet.vue'
+import CertificateEditor from '@/components/certificates/editor/CertificateEditor.vue'
+import { copyCertificateTemplate } from '@/components/certificates/certificate-template-api'
+import type { CertificateTemplate } from '@/types/certificate'
 import ChannelRow from '@/components/infrastructure/ChannelRow.vue'
 import ChannelDetailSheet from '@/components/infrastructure/ChannelDetailSheet.vue'
 import CreateCommChannelSheet from '@/components/infrastructure/CreateCommChannelSheet.vue'
@@ -210,8 +210,10 @@ const isCreateNetSheetOpen = ref(false)
 const certificateTemplates = ref<CertificateTemplate[]>([])
 const isLoadingCertificateTemplates = ref(false)
 const certificateTemplatesTotal = ref<number>()
-const isCreateCertificateTemplateSheetOpen = ref(false)
-const isEditCertificateTemplateSheetOpen = ref(false)
+const isCertificateEditorOpen = ref(false)
+/** `null` creates a new template. */
+const editorTemplate = ref<CertificateTemplate | null>(null)
+const isDuplicatingCertificateTemplate = ref(false)
 const selectedCertificateTemplate = ref<CertificateTemplate | null>(null)
 const showDeleteCertificateTemplateDialog = ref(false)
 const isDeletingCertificateTemplate = ref(false)
@@ -736,17 +738,26 @@ const fetchCertificateTemplates = async () => {
   }
 }
 
-const handleCertificateTemplateCreated = async () => {
-  await fetchCertificateTemplates()
+const openCertificateEditor = (template: CertificateTemplate | null) => {
+  editorTemplate.value = template
+  isCertificateEditorOpen.value = true
 }
 
-const handleCertificateTemplateUpdated = async () => {
-  await fetchCertificateTemplates()
-}
-
-const openEditCertificateTemplate = (template: CertificateTemplate) => {
-  selectedCertificateTemplate.value = template
-  isEditCertificateTemplateSheetOpen.value = true
+const duplicateCertificateTemplate = async (template: CertificateTemplate) => {
+  if (isDuplicatingCertificateTemplate.value || !route.params.id) return
+  isDuplicatingCertificateTemplate.value = true
+  try {
+    await copyCertificateTemplate(String(route.params.id), template.id, {
+      name: t('certificates.copyName', { name: template.name }),
+    })
+    toast.success(t('certificates.duplicateSuccess'))
+    actionsTemplate.value = null
+    await fetchCertificateTemplates()
+  } catch (e) {
+    toast.error(translateError((e as ApiError).message))
+  } finally {
+    isDuplicatingCertificateTemplate.value = false
+  }
 }
 
 /** The row opens the template's detail sheet, with the actions (D55). */
@@ -758,7 +769,7 @@ const openCertificateTemplateActions = (template: CertificateTemplate) => {
 const editFromActions = () => {
   const template = actionsTemplate.value
   actionsTemplate.value = null
-  if (template) openEditCertificateTemplate(template)
+  if (template) openCertificateEditor(template)
 }
 
 const deleteFromActions = () => {
@@ -1309,7 +1320,7 @@ onMounted(loadPage)
         <template #certificates>
           <div>
             <div v-if="canManage && branch.isActive" class="flex justify-end mb-4">
-              <Button variant="outline" size="sm" @click="isCreateCertificateTemplateSheetOpen = true">
+              <Button variant="outline" size="sm" @click="openCertificateEditor(null)">
                 <Plus class="size-4" />
                 {{ t('certificates.create') }}
               </Button>
@@ -1324,7 +1335,8 @@ onMounted(loadPage)
                 :template="tpl"
                 :can-manage="canManage"
                 @select="openCertificateTemplateActions"
-                @edit="openEditCertificateTemplate"
+                @edit="openCertificateEditor"
+                @duplicate="duplicateCertificateTemplate"
                 @delete="openDeleteCertificateTemplateDialog"
               />
             </div>
@@ -1351,7 +1363,9 @@ onMounted(loadPage)
       :branch-name="branch?.name ?? ''"
       :branch-call-sign="branch?.callSigns.find((c) => c.isDefault)?.callSign ?? branch?.callSigns[0]?.callSign ?? ''"
       @close="actionsTemplate = null"
+      :duplicating="isDuplicatingCertificateTemplate"
       @edit="editFromActions"
+      @duplicate="actionsTemplate && duplicateCertificateTemplate(actionsTemplate)"
       @delete="deleteFromActions"
     />
 
@@ -1412,21 +1426,14 @@ onMounted(loadPage)
       @created="handleChannelCreated"
     />
 
-    <CreateCertificateTemplateSheet
-      v-if="branch"
-      :open="isCreateCertificateTemplateSheetOpen"
+    <CertificateEditor
+      v-if="branch && canManage"
+      v-model:open="isCertificateEditorOpen"
       :branch-id="branch.id"
-      @update:open="isCreateCertificateTemplateSheetOpen = $event"
-      @created="handleCertificateTemplateCreated"
-    />
-
-    <EditCertificateTemplateSheet
-      v-if="branch && selectedCertificateTemplate"
-      :open="isEditCertificateTemplateSheetOpen"
-      :branch-id="branch.id"
-      :template="selectedCertificateTemplate"
-      @update:open="(v) => { isEditCertificateTemplateSheetOpen = v; if (!v) selectedCertificateTemplate = null }"
-      @updated="handleCertificateTemplateUpdated"
+      :template="editorTemplate"
+      :branch-name="branch.name"
+      :branch-call-sign="branch.callSigns.find((c) => c.isDefault)?.callSign ?? branch.callSigns[0]?.callSign"
+      @saved="fetchCertificateTemplates"
     />
 
     <CreateNetSheet
