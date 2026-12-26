@@ -1554,11 +1554,8 @@
   },
   "netReport": {
     "noAttendees": "Bu çevrimde hiç katılımcı yok!",
-    "totalAttendees": "Toplam katılımcı",
     "joinTime": "Katılım zamanı",
     "exportSuccess": "Dışa aktarma başarılı",
-    "cityStatsTitle": "İl istatistikleri",
-    "citiesRepresented": "Katılan il sayısı: {count}",
     "cityNotSpecified": "Belirtilmemiş",
     "sectionAttendees": "Katılımcılar",
     "colCallSign": "Çağrı işareti",

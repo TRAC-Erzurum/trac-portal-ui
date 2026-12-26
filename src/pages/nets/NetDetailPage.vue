@@ -35,8 +35,8 @@ import { computeNetReportModel } from '@/lib/netReport/model'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
 import EditNetSheet from '@/components/nets/EditNetSheet.vue'
 import ShareReportSheet from '@/components/nets/ShareReportSheet.vue'
-import ExportReportTemplate from '@/components/nets/ExportReportTemplate.vue'
 import NetReportPdf from '@/components/nets/report/NetReportPdf.vue'
+import NetReportPng from '@/components/nets/report/NetReportPng.vue'
 import NetHeader from '@/components/nets/NetHeader.vue'
 import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
@@ -136,7 +136,7 @@ interface CertificatePreview {
 const [DefineAttendees, ReuseAttendees] = createReusableTemplate()
 
 const { locale, t } = useI18n()
-const { date, dateTime, longDate, time } = useFormat()
+const { dateTime, longDate, time } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -155,9 +155,9 @@ const editingAttendee = ref<Attendee | null>(null)
 const isEditSheetOpen = ref(false)
 const isEditNetSheetOpen = ref(false)
 
-const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(null)
 const pdfReportRef = ref<InstanceType<typeof NetReportPdf> | null>(null)
 const isPdfLayoutReady = ref(false)
+const pngReportRef = ref<InstanceType<typeof NetReportPng> | null>(null)
 const exportAttendees = ref<Attendee[]>([])
 const isExporting = ref(false)
 const pdfReportModel = computed(() => {
@@ -753,17 +753,6 @@ const fetchCertificatePreview = async () => {
   }
 }
 
-const getNetDateInfo = () => {
-  if (!net.value) return ''
-  const { startedAt, endedAt } = net.value
-  if (!startedAt) return '-'
-  if (!endedAt) return dateTime(startedAt)
-  const startDate = date(startedAt)
-  const endDate = date(endedAt)
-  if (startDate === endDate) return `${dateTime(startedAt)} - ${time(endedAt)}`
-  return `${dateTime(startedAt)} - ${dateTime(endedAt)}`
-}
-
 const formatReadabilitySignal = (a: Attendee) => {
   const r = a.readability
   const s = a.signalStrength
@@ -859,9 +848,11 @@ const prepareReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
 }
 
 const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
-  const templateEl = exportTemplateRef.value?.templateRef ?? null
+  const templateEl = pngReportRef.value?.templateRef ?? null
   if (!net.value) return null
-  return captureNetReportCanvas(templateEl as HTMLElement | null)
+  return captureNetReportCanvas(templateEl as HTMLElement | null, {
+    mapReady: pngReportRef.value?.mapReady,
+  })
 }
 
 const exportToPng = async () => {
@@ -1125,14 +1116,9 @@ const confirmDeleteNet = async () => {
     <EditNetSheet v-if="net" :open="isEditNetSheetOpen" :net="net as any" @update:open="isEditNetSheetOpen = $event"
       @updated="handleNetUpdated" />
 
-    <ExportReportTemplate v-if="net" ref="exportTemplateRef" :net-name="net.name"
-      :operator-call-sign="net.operatorCallSign ?? net.operator.callSign" :operator-name="net.operator.fullName"
-      :attendees="exportAttendees" :date-info="getNetDateInfo()" :branch-name="net.branch?.name"
-      :branch-call-sign="net.branchCallSign?.callSign" :call-sign="net.callSign"
-      :communication-channels="net.communicationChannels" />
-
     <NetReportPdf v-if="net && pdfReportModel && isPdfLayoutReady" ref="pdfReportRef" :model="pdfReportModel" :locale="locale"
       style="position: fixed; left: -10000px; top: 0; z-index: -1; width: 186mm" />
+    <NetReportPng v-if="net" ref="pngReportRef" :net="net" :attendees="exportAttendees" />
 
     <ConfirmDialog
       v-model:open="showDeleteNetDialog"
