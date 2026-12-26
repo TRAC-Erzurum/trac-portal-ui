@@ -33,6 +33,7 @@ function parse(value: FormatInput): { date: Date; dateOnly: boolean } | null {
 const DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' }
 const TIME: Intl.DateTimeFormatOptions = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }
 const LONG_DAY: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', weekday: 'long' }
+const LONG_DATE: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' }
 const MONTH_YEAR: Intl.DateTimeFormatOptions = { month: 'long', year: 'numeric' }
 
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
@@ -90,6 +91,11 @@ export function useFormat() {
     return fmt(value, LONG_DAY, !!options.utc) ?? EMPTY_VALUE
   }
 
+  /** Day, long month, year and weekday: "19 Aralık 2026 Cumartesi". */
+  function longDate(value: FormatInput, options: FormatOptions = {}): string {
+    return fmt(value, LONG_DATE, !!options.utc) ?? EMPTY_VALUE
+  }
+
   /** Locale number format. */
   function number(value: number | string | null | undefined, options?: Intl.NumberFormatOptions): string {
     if (value == null || value === '') return EMPTY_VALUE
@@ -111,5 +117,5 @@ export function useFormat() {
     return rtf.format(0, 'second')
   }
 
-  return { date, dateTime, time, monthYear, longDay, number, relative }
+  return { date, dateTime, time, monthYear, longDay, longDate, number, relative }
 }

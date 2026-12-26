@@ -1559,7 +1559,18 @@
     "exportSuccess": "Export successful",
     "cityStatsTitle": "City statistics",
     "citiesRepresented": "Cities represented: {count}",
-    "cityNotSpecified": "Not specified"
+    "cityNotSpecified": "Not specified",
+    "attendeesTitle": "Attendees",
+    "participantCount": "{count} participant | {count} participants",
+    "provinceCount": "{count} province | {count} provinces",
+    "districtCount": "{count} district | {count} districts",
+    "other": "Other",
+    "districtsOther": "Other districts",
+    "noDistrict": "No district",
+    "districtsOfProvince": "{province} districts",
+    "joinFlow": "Join flow",
+    "operatorPrefix": "Operated by",
+    "footerThanks": "Thanks for joining · 73"
   },
   "admin": {
     "resetPassword": "Reset password",
