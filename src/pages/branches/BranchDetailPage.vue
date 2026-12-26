@@ -275,6 +275,8 @@ const canManageMembers = computed(() =>
   authStore.canLeadBranch(branchIdForAuth.value),
 )
 
+const canSeeMembers = computed(() => isBranchMember.value || canManageMembers.value)
+
 const canCreateNet = computed(() =>
   authStore.canManageBranchPlans(branchIdForAuth.value, branch.value?.isActive),
 )
@@ -286,7 +288,7 @@ const planList = useSchedulerPlanList({
 
 const tabs = computed<PageTab[]>(() => [
   { value: 'community', label: t('stats.tab.community') },
-  { value: 'members', label: t('tabs.members'), count: membersTotal.value, visible: isBranchMember.value },
+  { value: 'members', label: t('tabs.members'), count: membersTotal.value, visible: canSeeMembers.value },
   { value: 'nets', label: t('tabs.nets'), count: netsTotal.value },
   { value: 'plan', label: t('tabs.plan'), count: planList.total, visible: canCreateNet.value },
   { value: 'channels', label: t('tabs.channels'), count: channelsTotal.value },
@@ -347,7 +349,7 @@ const fetchBranch = async () => {
 
 const fetchMembers = async (append = false) => {
   if (!route.params.id) return
-  if (!userMembership.value || userMembership.value.status !== 'approved') return
+  if (!canSeeMembers.value) return
   const token = append ? membersListGuard.beginAppend() : membersListGuard.beginReplace()
   loadMoreMembersFailed.value = false
   if (append) {
@@ -920,9 +922,9 @@ const fetchBranchEquipment = async () => {
 
 
 watch(
-  userMembership,
-  (m) => {
-    if (m?.status === 'approved') {
+  canSeeMembers,
+  (visible) => {
+    if (visible) {
       fetchMembers()
     } else {
       isLoadingMembers.value = false
