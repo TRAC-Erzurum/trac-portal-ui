@@ -8,7 +8,7 @@ import DetailSheet from './DetailSheet.vue'
 import IconButton from './IconButton.vue'
 import ToolbarFilter from './ToolbarFilter.vue'
 import { useFormat } from '@/composables/useFormat'
-import { filterReset, isFilterActive, matchingDatePreset, type ListFilter } from '@/lib/filters'
+import { filterReset, isFilterActive, matchingDatePreset, multiValues, type ListFilter } from '@/lib/filters'
 import { cn } from '@/lib/utils'
 
 /**
@@ -27,6 +27,8 @@ interface Props {
   total?: number
   /** Plural noun after the total, e.g. `t('logbook.nameEntity')` */
   entity?: string
+  /** Replaces "Show N entries" for lists without a total */
+  sheetCloseLabel?: string
   class?: HTMLAttributes['class']
 }
 
@@ -36,6 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
   filters: () => [],
   total: 0,
   entity: '',
+  sheetCloseLabel: undefined,
   class: undefined,
 })
 
@@ -64,6 +67,10 @@ const tokens = computed(() => hidden.value.filter(isFilterActive))
 const hasActive = computed(() => props.filters.some(isFilterActive))
 
 function valueLabel(filter: ListFilter): string {
+  if (filter.type === 'multi') {
+    const values = multiValues(filter.value)
+    if (values.length > 1) return t('list.selectedCount', { count: values.length })
+  }
   if (filter.type !== 'date-range') {
     return filter.options.find((o) => o.value === filter.value)?.label ?? filter.value
   }
@@ -162,7 +169,7 @@ function clearAll() {
       />
       <template #footer="{ close }">
         <Button @click="close">
-          {{ t('list.showResults', { count: props.total, entity: props.entity }) }}
+          {{ props.sheetCloseLabel ?? t('list.showResults', { count: props.total, entity: props.entity }) }}
         </Button>
       </template>
     </DetailSheet>

@@ -20,11 +20,14 @@ interface ListFilterBase {
 }
 
 export interface OptionsListFilter extends ListFilterBase {
-  type?: 'options'
+  /** `multi`: several values can be picked, `value` holds them comma separated */
+  type?: 'options' | 'multi'
   value: string
   /** Default `''` ("all"). A non-empty default is shown in the bar as "Durum: Aktif". */
   defaultValue?: string
   options: FilterOption[]
+  /** Options come from the server: the search box always shows and reports what is typed */
+  onSearch?: (query: string) => void
 }
 
 /** Presets plus a custom range. `from`/`to` are calendar days (`YYYY-MM-DD`) or `''`. */
@@ -38,6 +41,11 @@ export interface DateRangeListFilter extends ListFilterBase {
 }
 
 export type ListFilter = OptionsListFilter | DateRangeListFilter
+
+/** Values picked in a `multi` filter. */
+export function multiValues(value: string): string[] {
+  return value ? value.split(',') : []
+}
 
 export function filterDefault(filter: OptionsListFilter): string {
   return filter.defaultValue ?? ''

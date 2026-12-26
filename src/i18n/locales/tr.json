@@ -533,7 +533,7 @@
         "profileExtended": "Genişletilmiş profil (isteğe bağlı): Adresler ve QTH, telefon numaraları, acil iletişim (ad, çağrı işareti, telefon), uzmanlık alanları, eğitimler (başlık, kurum, yıl), meslek, doğum tarihi, kimlik numarası. Şube ve acil durum koordinasyonu için kullanılır.",
         "membership": "Üyelik verileri: Şube üyelik durumu (beklemede/onaylı/reddedildi), şube bazında rol, talebi işleyen ve tarih, varsa red gerekçesi.",
         "netsAttendees": "Çevrim ve katılımcı kayıtları: Check-in verileri (çağrı işareti, ad, konum, okunabilirlik, sinyal gücü) ve her çevrimi yöneten. Sertifika ve istatistik için kullanılır.",
-        "activity": "Denetim günlüğü: Kimin hangi işlemi yaptığı (örn. üyelik onayı, çevrim oluşturma), işlemi yapan ve hedef tanımlayıcıları ile zaman damgaları. Güvenlik ve hesap verebilirlik için kullanılır.",
+        "activity": "Denetim kaydı: Portalda yaptığınız işlemler (örneğin kayıt, giriş, üyelik onayı, çevrim oluşturma), işlemin yapıldığı kayıt, sonucu, zamanı, IP adresiniz ve tarayıcı bilgisi. Yalnızca sistem yöneticileri görebilir; güvenlik ve hesap verebilirlik için kullanılır.",
         "passwordReset": "Parola sıfırlama talepleri: Çağrı işareti, durum, işleyen ve tarih, notlar. Hesap kurtarma süreci için kullanılır.",
         "equipment": "Ekipman envanteri: Operatör veya şubeye bağlı kayıtlar (etiket, not, fotoğraflar, özel alanlar) ve oluşturan/güncelleyen. Görünürlük rol ve ayarlarla sınırlıdır.",
         "reportShare": "Rapor paylaşım token’ları: Çevrim raporlarına süre sınırlı bağlantılar. Token kişisel veri içermez; erişim yalnızca rapor içeriğiyle sınırlıdır.",
@@ -543,7 +543,7 @@
       "retention": {
         "title": "Saklama ve güvenlik günlüğü",
         "security": "Güvenlik: Uygulandığı yerlerde, kötüye kullanımı önlemek ve platform bütünlüğünü sağlamak amacıyla IP adresleri ve zaman damgaları kaydedilebilir.",
-        "period": "Saklama: Teknik günlükler en fazla 2 yıl saklanır, ardından yasal zorunluluk veya aktif soruşturma yoksa silinir. Diğer veriler hesabınız veya ilgili kayıt mevcut olduğu sürece tutulur; hesap silindiğinde kişisel tanımlayıcılar kaldırılır ve çevrim katılımları haklar bölümünde belirtildiği şekilde anonimleştirilir."
+        "period": "Saklama: Teknik günlükler en fazla 2 yıl saklanır, ardından yasal zorunluluk veya aktif soruşturma yoksa silinir. Denetim kayıtları sistem yöneticisinin belirlediği süre kadar (varsayılan 180 gün, en fazla 2 yıl) saklanır ve sonra otomatik olarak silinir; hesabınız silinse de bu süre dolana kadar kaydı yapan olarak çağrı işaretiniz, adınız ve IP adresiniz bu kayıtlarda kalır. Diğer veriler hesabınız veya ilgili kayıt mevcut olduğu sürece tutulur; hesap silindiğinde kişisel tanımlayıcılar kaldırılır ve çevrim katılımları haklar bölümünde belirtildiği şekilde anonimleştirilir."
       },
       "purpose": {
         "title": "İşleme amaçları",
@@ -822,6 +822,59 @@
     "tr": "Türkçe",
     "en": "English"
   },
+  "auditLog": {
+    "filter": {
+      "user": "Kullanıcı",
+      "action": "İşlem",
+      "date": "Tarih aralığı",
+      "result": "Sonuç"
+    },
+    "success": "Başarılı",
+    "failure": "Başarısız",
+    "deletedUser": "Silinmiş kullanıcı",
+    "empty": "Bu filtrelere uyan kayıt yok.",
+    "close": "Kapat",
+    "field": {
+      "time": "Zaman",
+      "actor": "Kullanıcı",
+      "role": "Rol",
+      "action": "İşlem",
+      "target": "Hedef",
+      "result": "Sonuç",
+      "ip": "IP",
+      "request": "İstek",
+      "userAgent": "Tarayıcı bilgisi"
+    },
+    "detailTitle": "Kayıt ayrıntısı",
+    "retention": {
+      "label": "Saklama süresi",
+      "unit": "gün",
+      "help": "Süreyi kısaltırsanız bu süreden eski kayıtlar bir sonraki temizlikte kalıcı olarak silinir.",
+      "range": "30 ile 730 arasında bir tam sayı girin.",
+      "confirmTitle": "Saklama süresi kısaltılsın mı?",
+      "saved": "Saklama süresi kaydedildi"
+    },
+    "actions": {
+      "auth": {
+        "login": "Giriş",
+        "register": "Kayıt",
+        "googleLogin": "Google ile giriş",
+        "ssoRegister": "SSO ile kayıt",
+        "googleLinkWithPassword": "Google hesabı bağlama (mevcut parola)",
+        "googleLinkWithNewPassword": "Google hesabı bağlama (yeni parola)",
+        "logout": "Çıkış",
+        "passwordResetRequest": "Parola sıfırlama isteği"
+      },
+      "oidc": {
+        "consentApprove": "Uygulama izni onayı",
+        "consentDeny": "Uygulama izni reddi",
+        "silentSignIn": "Uygulamaya otomatik giriş"
+      },
+      "auditLog": {
+        "updateSettings": "Saklama süresi değişikliği"
+      }
+    }
+  },
   "nav": {
     "dashboard": "Ana sayfa",
     "home": "Ana sayfa",
@@ -843,6 +896,7 @@
     "inventory": "Envanterim",
     "userManagement": "Kullanıcı yönetimi",
     "oidcClients": "Bağlı uygulamalar",
+    "auditLog": "Denetim kaydı",
     "feedback": "Geri bildirimler",
     "administration": "Yönetim",
     "groups": {
@@ -2197,6 +2251,7 @@
     "openFilters": "Filtreleri aç",
     "clear": "Temizle",
     "clearFilter": "{label} filtresini temizle",
+    "selectedCount": "{count} seçili",
     "showResults": "{count} {entity} göster",
     "showAll": "Tümünü göster ({count})",
     "all": "Tümü",
