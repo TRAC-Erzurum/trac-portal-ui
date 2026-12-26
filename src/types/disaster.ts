@@ -164,6 +164,8 @@ export interface Observation {
   createdBy?: string
   reporterCallSign?: string | null
   reporterEmail?: string | null
+  /** The viewer's own feedback on this observation. Absent on older API responses. */
+  myFeedback?: ObservationFeedbackType | null
   createdAt: string
   updatedAt: string
   children?: Observation[]

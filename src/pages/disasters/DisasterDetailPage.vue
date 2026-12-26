@@ -227,6 +227,15 @@ async function fetchMembers() {
   }
 }
 
+// Seeds the viewer's own votes from the server. Observations without the field (older API) keep the local value.
+function syncUserFeedback(observations: RankedObservation[]) {
+  const next = { ...userFeedbackMap.value }
+  for (const o of observations) {
+    if (o.myFeedback !== undefined) next[o.id] = o.myFeedback
+  }
+  userFeedbackMap.value = next
+}
+
 async function fetchObservations() {
   isLoadingObservations.value = true
   observationsFailed.value = false
@@ -234,6 +243,7 @@ async function fetchObservations() {
     allObservations.value = await api.get<RankedObservation[]>(
       `/disaster/${disasterId.value}/observations?rootOnly=false`,
     )
+    syncUserFeedback(allObservations.value)
   } catch {
     allObservations.value = []
     observationsFailed.value = true
