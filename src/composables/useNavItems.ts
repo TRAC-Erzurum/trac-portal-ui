@@ -14,6 +14,7 @@ import {
   Siren,
   TowerControl,
   Trophy,
+  ScrollText,
   UserCog,
   Users,
 } from 'lucide-vue-next'
@@ -83,6 +84,7 @@ export function useNavItems() {
         { key: 'admin-users', group: 'admin', icon: UserCog, label: t('nav.userManagement'), route: '/admin/users', restricted: false },
         { key: 'admin-oidc-clients', group: 'admin', icon: KeyRound, label: t('nav.oidcClients'), route: '/admin/oidc-clients', restricted: false },
         { key: 'admin-feedback', group: 'admin', icon: Inbox, label: t('nav.feedback'), route: '/admin/feedback', restricted: false },
+        { key: 'admin-audit-log', group: 'admin', icon: ScrollText, label: t('nav.auditLog'), route: '/admin/audit-log', restricted: false },
       )
     }
 

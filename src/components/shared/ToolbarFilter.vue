@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createReusableTemplate } from '@vueuse/core'
-import { ArrowUpDown, ChevronDown, X } from 'lucide-vue-next'
+import { ArrowUpDown, Check, ChevronDown, X } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -15,6 +15,7 @@ import {
   filterReset,
   isFilterActive,
   matchingDatePreset,
+  multiValues,
   type DatePreset,
   type FilterOption,
   type ListFilter,
@@ -60,6 +61,15 @@ const panel = ref<HTMLElement>()
 
 const isActive = computed(() => isFilterActive(props.filter))
 
+const isMulti = computed(() => props.filter.type === 'multi')
+const remoteSearch = computed(() => (props.filter.type === 'date-range' ? undefined : props.filter.onSearch))
+
+function isSelected(value: string): boolean {
+  const filter = props.filter
+  if (filter.type !== 'multi') return value === selected.value
+  return value === '' ? !filter.value : multiValues(filter.value).includes(value)
+}
+
 const selected = computed(() => {
   const filter = props.filter
   if (filter.type !== 'date-range') return filter.value
@@ -78,23 +88,26 @@ const allOptions = computed<FilterOption[]>(() => {
 })
 
 const isLong = computed(
-  () => props.filter.type !== 'date-range' && allOptions.value.filter((o) => o.value !== '').length > LONG_LIST,
+  () =>
+    !!remoteSearch.value ||
+    (props.filter.type !== 'date-range' && allOptions.value.filter((o) => o.value !== '').length > LONG_LIST),
 )
 
 const matching = computed(() =>
-  search.value ? allOptions.value.filter((o) => matchesTurkishSearch(o.label, search.value)) : allOptions.value,
+  search.value && !remoteSearch.value
+    ? allOptions.value.filter((o) => matchesTurkishSearch(o.label, search.value))
+    : allOptions.value,
 )
 
 const truncated = computed(
-  () => props.variant === 'section' && isLong.value && !showAll.value && !search.value,
+  () => props.variant === 'section' && isLong.value && !remoteSearch.value && !showAll.value && !search.value,
 )
 
 const visible = computed(() => {
   if (!truncated.value) return matching.value
   // The "all" row does not count, and the selected value is never hidden.
   const head = matching.value.slice(0, SHEET_VISIBLE + (matching.value[0]?.value === '' ? 1 : 0))
-  const current = matching.value.find((o) => o.value === selected.value)
-  return current && !head.includes(current) ? [...head, current] : head
+  return [...head, ...matching.value.filter((o) => !head.includes(o) && isSelected(o.value))]
 })
 
 /** The radio that Tab reaches: the selected one, else the first. */
@@ -108,6 +121,10 @@ function day(value: string) {
 
 const valueLabel = computed(() => {
   const filter = props.filter
+  if (filter.type === 'multi') {
+    const values = multiValues(filter.value)
+    if (values.length > 1) return t('list.selectedCount', { count: values.length })
+  }
   if (filter.type !== 'date-range') {
     return filter.options.find((o) => o.value === filter.value)?.label ?? filter.value
   }
@@ -141,6 +158,12 @@ function select(value: string) {
       const range = datePresetRange(value as DatePreset)
       emitRange(range.from, range.to)
     }
+  } else if (filter.type === 'multi') {
+    // Stays open so several values can be picked; "all" clears.
+    const values = multiValues(filter.value)
+    const next = values.includes(value) ? values.filter((v) => v !== value) : [...values, value]
+    emit('change', { [filter.key]: value === '' ? '' : next.join(',') })
+    return
   } else {
     emit('change', { [filter.key]: value })
   }
@@ -165,6 +188,8 @@ function clearFromBar() {
   root.value?.querySelector<HTMLElement>('[data-filter-trigger]')?.focus()
 }
 
+watch(search, (value) => remoteSearch.value?.(value))
+
 function onOpenChange(value: boolean) {
   open.value = value
   search.value = ''
@@ -172,7 +197,7 @@ function onOpenChange(value: boolean) {
 }
 
 function onOpenAutoFocus(event: Event) {
-  const target = panel.value?.querySelector<HTMLElement>('input') ?? panel.value?.querySelector<HTMLElement>('[role="radio"][tabindex="0"]')
+  const target = panel.value?.querySelector<HTMLElement>('input') ?? panel.value?.querySelector<HTMLElement>('[role="radio"][tabindex="0"], [role="checkbox"]')
   if (!target) return
   event.preventDefault()
   target.focus()
@@ -202,14 +227,14 @@ function onKeydown(event: KeyboardEvent) {
       :placeholder="t('list.searchIn', { label: filter.label })"
       class="mb-1"
     />
-    <div role="radiogroup" :aria-label="filter.label" class="flex flex-col" @keydown="onKeydown">
+    <div :role="isMulti ? 'group' : 'radiogroup'" :aria-label="filter.label" class="flex flex-col" @keydown="onKeydown">
       <button
         v-for="option in visible"
         :key="option.value"
         type="button"
-        role="radio"
-        :aria-checked="option.value === selected"
-        :tabindex="option.value === tabStop ? 0 : -1"
+        :role="isMulti ? 'checkbox' : 'radio'"
+        :aria-checked="isSelected(option.value)"
+        :tabindex="isMulti || option.value === tabStop ? 0 : -1"
         :class="cn(
           'flex w-full items-center gap-2 rounded-md px-2 text-left text-sm outline-hidden hover:bg-accent focus-visible:bg-accent',
           variant === 'section' ? 'h-11' : 'min-h-8 py-1.5',
@@ -218,10 +243,18 @@ function onKeydown(event: KeyboardEvent) {
         @click="select(option.value)"
       >
         <span
-          :class="cn('flex size-4 shrink-0 items-center justify-center rounded-full border', option.value === selected ? 'border-primary' : 'border-input')"
+          v-if="isMulti"
+          :class="cn('flex size-4 shrink-0 items-center justify-center rounded-sm border', isSelected(option.value) ? 'border-primary bg-primary text-primary-foreground' : 'border-input')"
           aria-hidden="true"
         >
-          <span v-if="option.value === selected" class="size-2 rounded-full bg-primary" />
+          <Check v-if="isSelected(option.value)" class="size-3" />
+        </span>
+        <span
+          v-else
+          :class="cn('flex size-4 shrink-0 items-center justify-center rounded-full border', isSelected(option.value) ? 'border-primary' : 'border-input')"
+          aria-hidden="true"
+        >
+          <span v-if="isSelected(option.value)" class="size-2 rounded-full bg-primary" />
         </span>
         <span class="min-w-0 flex-1 truncate">{{ option.label }}</span>
         <span v-if="option.count !== undefined" class="font-mono text-muted-foreground tabular-nums">{{ option.count }}</span>

@@ -230,6 +230,12 @@ const router = createRouter({
       meta: { requiresAuth: true, minRole: 'super_admin' as UserRole, titleKey: 'feedback.admin.detailTitle', parent: 'admin-feedback' }
     },
     {
+      path: '/admin/audit-log',
+      name: 'admin-audit-log',
+      component: () => import('@/pages/admin/AuditLogPage.vue'),
+      meta: { requiresAuth: true, minRole: 'super_admin' as UserRole, titleKey: 'nav.auditLog' }
+    },
+    {
       path: '/oidc/consent',
       name: 'oidc-consent',
       component: () => import('@/pages/oidc/OidcConsentPage.vue'),

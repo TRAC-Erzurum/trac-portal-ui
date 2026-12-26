@@ -533,7 +533,7 @@
         "profileExtended": "Extended profile (optional): Addresses with QTH, phone numbers, emergency contacts (name, callsign, phone), expertise areas, trainings (title, institution, year), profession, birth date, identity number. Used for branch and emergency coordination.",
         "membership": "Membership data: Branch membership status (pending/approved/rejected), role per branch, who processed the request and when, and rejection reason if any.",
         "netsAttendees": "Net and attendee records: Check-in data (callsign, name, location, readability, signal strength) and who conducted each net. Used for certificates and statistics.",
-        "activity": "Audit log: Records of who performed which action (e.g. membership approval, net creation), with actor and target identifiers and timestamps. Used for security and accountability.",
+        "activity": "Audit log: The actions you take in the portal (for example registration, sign-in, membership approval, net creation), the record the action was made on, its result, the time, your IP address and browser information. Only system administrators can see it; it is used for security and accountability.",
         "passwordReset": "Password reset requests: Callsign, status, who processed and when, and notes. Used for the account recovery workflow.",
         "equipment": "Equipment inventory: Items linked to an operator or branch (label, note, photos, custom properties), and who created or updated them. Visibility is limited by role and settings.",
         "reportShare": "Report share tokens: Time-limited links to net reports. The token does not contain personal data; access is limited to the report content.",
@@ -543,7 +543,7 @@
       "retention": {
         "title": "Retention & security logging",
         "security": "Security: Where implemented, IP addresses and timestamps may be logged for preventing abuse and ensuring platform integrity.",
-        "period": "Retention: Technical logs are retained for up to 2 years and then purged, unless a longer period is required by law or an active investigation. Other data is kept while your account or the relevant record exists; on account deletion, personal identifiers are removed and net participation is anonymised as described in your rights."
+        "period": "Retention: Technical logs are retained for up to 2 years and then deleted, unless the law or an active investigation requires otherwise. Audit records are kept for the period set by the system administrator (180 days by default, at most 2 years) and then deleted automatically; even if your account is deleted, your call sign, name and IP address stay in these records as the person who made them until that period ends. Other data is kept while your account or the relevant record exists; on account deletion, personal identifiers are removed and net participation is anonymised as described in your rights."
       },
       "purpose": {
         "title": "Purposes of processing",
@@ -822,6 +822,59 @@
     "tr": "Türkçe",
     "en": "English"
   },
+  "auditLog": {
+    "filter": {
+      "user": "User",
+      "action": "Action",
+      "date": "Date range",
+      "result": "Result"
+    },
+    "success": "Successful",
+    "failure": "Failed",
+    "deletedUser": "Deleted user",
+    "empty": "No records match these filters.",
+    "close": "Close",
+    "field": {
+      "time": "Time",
+      "actor": "User",
+      "role": "Role",
+      "action": "Action",
+      "target": "Target",
+      "result": "Result",
+      "ip": "IP",
+      "request": "Request",
+      "userAgent": "Browser information"
+    },
+    "detailTitle": "Record details",
+    "retention": {
+      "label": "Retention period",
+      "unit": "days",
+      "help": "If you shorten the period, records older than it are permanently deleted at the next cleanup.",
+      "range": "Enter a whole number from 30 to 730.",
+      "confirmTitle": "Shorten the retention period?",
+      "saved": "Retention period saved"
+    },
+    "actions": {
+      "auth": {
+        "login": "Sign-in",
+        "register": "Registration",
+        "googleLogin": "Sign-in with Google",
+        "ssoRegister": "Registration with SSO",
+        "googleLinkWithPassword": "Google account link (existing password)",
+        "googleLinkWithNewPassword": "Google account link (new password)",
+        "logout": "Sign-out",
+        "passwordResetRequest": "Password reset request"
+      },
+      "oidc": {
+        "consentApprove": "App access approved",
+        "consentDeny": "App access denied",
+        "silentSignIn": "Automatic sign-in to an app"
+      },
+      "auditLog": {
+        "updateSettings": "Retention period change"
+      }
+    }
+  },
   "nav": {
     "dashboard": "Dashboard",
     "home": "Home",
@@ -843,6 +896,7 @@
     "inventory": "My inventory",
     "userManagement": "User management",
     "oidcClients": "Connected applications",
+    "auditLog": "Audit log",
     "feedback": "Feedback inbox",
     "administration": "Administration",
     "groups": {
@@ -2197,6 +2251,7 @@
     "openFilters": "Open filters",
     "clear": "Clear",
     "clearFilter": "Clear {label} filter",
+    "selectedCount": "{count} selected",
     "showResults": "Show {count} {entity}",
     "showAll": "Show all ({count})",
     "all": "All",
