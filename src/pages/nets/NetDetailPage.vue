@@ -466,9 +466,11 @@ const attendeeActions = computed<ActionMenuItem[]>(() => {
       { key: 'excel', label: t('netDetail.exportExcelTooltip'), icon: FileSpreadsheet, disabled: isExporting.value, onSelect: exportToExcel },
       { key: 'pdf', label: t('netDetail.exportPdfTooltip'), icon: Printer, disabled: isExporting.value, onSelect: exportToPdf },
       { key: 'png', label: t('netDetail.exportPngTooltip'), icon: Image, disabled: isExporting.value, onSelect: exportToPng },
-      { key: 'share', label: t('netDetail.shareReportAsPng'), icon: Share2, disabled: isSharing.value || isExporting.value, onSelect: openShareFlow },
     )
-    if (net.value?.certificateTemplate && status === 'completed') {
+    if (isMember.value) {
+      actions.push({ key: 'share', label: t('netDetail.shareReportAsPng'), icon: Share2, disabled: isSharing.value || isExporting.value, onSelect: openShareFlow })
+    }
+    if (canManageNet.value && net.value?.certificateTemplate && status === 'completed') {
       actions.push({ key: 'certificates', label: t('certificates.downloadAll'), icon: Award, disabled: isExporting.value, onSelect: exportCertificates })
     }
   }
@@ -531,6 +533,9 @@ const canManageNet = computed(() => {
   if (net.value.operator.user?.id === auth.user?.id) return true
   return false
 })
+
+/** Düzenleme ve paylaşım bağlantısı API'de üye ve üstüne açıktır. */
+const isMember = computed(() => auth.hasRole('member'))
 
 /** Çevrim silme: süper admin veya ilgili şubede şube yöneticisi/başkan (çevrim operatörü tek başına yetmez). */
 const canDeleteNet = computed(() => {
@@ -1026,7 +1031,7 @@ const confirmDeleteNet = async () => {
     <EmptyState v-else-if="loadState === 'error' || !net" variant="error" @retry="loadPage" />
 
     <div v-else class="space-y-6">
-      <NetHeader ref="netHeader" :net="net" :can-manage="canManageNet" :can-delete="canDeleteNet"
+      <NetHeader ref="netHeader" :net="net" :can-manage="canManageNet" :can-edit="canManageNet && isMember" :can-delete="canDeleteNet"
         :is-admin="canManageNet" :attendees-count="attendees.length" :is-exporting="isExporting"
         @start="startNet" @end="endNet" @edit="openEditNet" @delete="showDeleteNetDialog = true"
         @export-excel="exportToExcel" @export-pdf="exportToPdf"
@@ -1067,7 +1072,7 @@ const confirmDeleteNet = async () => {
           :duration-minutes="durationMinutes"
           :distribution="geographicDistribution"
           :show-certificate="showDownloadMyCertificate"
-          :can-share="canManageNet"
+          :can-share="canManageNet && isMember"
           :is-sharing="isSharing || isExporting"
           @certificate="myAttendee && downloadCertificate(myAttendee)"
           @share="openShareFlow"

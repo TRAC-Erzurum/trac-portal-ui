@@ -77,7 +77,8 @@ async function apply(branchId: string) {
   try {
     await api.post(`/branches/${branchId}/members`)
     toast.success(t('memberships.requestSent'))
-    await load()
+    // The pending-approval banner reads the session user's memberships.
+    await Promise.all([load(), authStore.checkAuth()])
   } catch (e) {
     toast.error(translateError((e as { message?: string }).message ?? 'error.serverError'))
   } finally {

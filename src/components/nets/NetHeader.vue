@@ -63,6 +63,8 @@ interface Net {
 interface Props {
   net: Net
   canManage: boolean
+  /** Çevrim düzenleme: yönetebilen ve üye veya üstü (API kuralı). */
+  canEdit: boolean
   /** Çevrim silme: yalnız şube yöneticisi / başkan / süper admin (çevrim operatörü değil). */
   canDelete?: boolean
   isAdmin: boolean
@@ -115,7 +117,7 @@ const headerActions = computed<ActionMenuItem[]>(() => {
       ? { key: 'cancel', label: t('netDetail.cancel'), icon: XCircle, onSelect: () => emit('end') }
       : { key: 'end', label: t('netDetail.end'), icon: Square, onSelect: () => emit('end') })
   }
-  if (props.canManage && status !== 'cancelled') {
+  if (props.canEdit && status !== 'cancelled') {
     actions.push({ key: 'edit', label: t('common.edit'), icon: Settings, onSelect: () => emit('edit') })
   }
   if (props.canDelete) {

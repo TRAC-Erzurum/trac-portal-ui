@@ -163,7 +163,7 @@ watch(
         </div>
       </template>
       <template #plan>
-        <SchedulerPlanList :list="planList" :editable="canCreate" @edit="openEditScheduler" />
+        <SchedulerPlanList :list="planList" @edit="openEditScheduler" />
       </template>
     </PageTabs>
     <CreateNetSheet :open="showCreateSheet" :default-branch-id="query.state.branchFilter === 'selected' ? query.state.branchId : undefined" @update:open="(open) => { showCreateSheet = open; if (!open) createdNet() }" @created="createdNet" />

@@ -108,6 +108,14 @@ export const useAuthStore = defineStore('auth', () => {
     return isHeadquartersLeader.value
   }
 
+  /** Çevrim planı oluşturma/yönetme (API ile aynı mantık): üye ve üstü; süper admin, aktif şubede GM lideri veya o şubede onaylı üyelik. */
+  function canManageBranchPlans(branchId: string, branchIsActive = true): boolean {
+    if (!hasRole('member')) return false
+    if (isSuperAdmin.value) return true
+    if (branchIsActive && isHeadquartersLeader.value) return true
+    return !!user.value?.branchMemberships?.some(x => x.branchId === branchId && x.status === 'approved')
+  }
+
   /** Sistem yöneticisi; veya kullanıcı kaydında `role === 'admin'` (şube üyeliğindeki yönetici değil); veya onaylı şube yöneticisi/başkan — talep kuyruğu, operatör import vb. */
   const canManageRequestQueues = computed(() => {
     if (isSuperAdmin.value || isAdmin.value) return true
@@ -201,6 +209,7 @@ export const useAuthStore = defineStore('auth', () => {
     canLeadBranch,
     canManageRequestQueues,
     canCreateDisaster,
+    canManageBranchPlans,
     isInitialized,
     isTemporaryPassword,
     hasRole,

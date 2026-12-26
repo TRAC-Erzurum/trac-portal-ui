@@ -260,14 +260,9 @@ const canManageMembers = computed(() =>
   authStore.canLeadBranch(branchIdForAuth.value),
 )
 
-const canCreateNet = computed(() => {
-  if (authStore.canLeadBranch(branchIdForAuth.value)) return true
-  if (!userMembership.value || userMembership.value.status !== 'approved') return false
-  return userMembership.value?.role === 'member' || 
-         userMembership.value?.role === 'admin' || 
-         userMembership.value?.role === 'president' ||
-         userMembership.value?.role === 'volunteer'
-})
+const canCreateNet = computed(() =>
+  authStore.canManageBranchPlans(branchIdForAuth.value, branch.value?.isActive),
+)
 
 const planList = useSchedulerPlanList({
   branchId: () => route.params.id as string,
@@ -420,7 +415,8 @@ const joinBranch = async () => {
   try {
     await api.post(`/branches/${route.params.id}/members`)
     toast.success(t('memberships.requestSent'))
-    await checkMembership()
+    // The pending-approval banner reads the session user's memberships.
+    await Promise.all([checkMembership(), authStore.checkAuth()])
   } catch (e) {
     const err = e as ApiError
     toast.error(translateError(err.message))
@@ -1224,7 +1220,7 @@ onMounted(loadPage)
           </div>
         </template>
         <template #plan>
-          <SchedulerPlanList :list="planList" :editable="canCreateNet" @edit="openEditScheduler" />
+          <SchedulerPlanList :list="planList" @edit="openEditScheduler" />
         </template>
         <template #channels>
           <div class="space-y-4">
