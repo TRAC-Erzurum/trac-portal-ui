@@ -13,7 +13,8 @@ export interface NetSchedulerListItem {
   recurrence: string
   scheduledTime?: string
   status?: NetSchedulerStatus
-  branch?: { name?: string; isHeadquarters?: boolean } | null
+  branchId: string
+  branch?: { name?: string; isHeadquarters?: boolean; isActive?: boolean } | null
   branchCallSign?: { callSign?: string } | null
   callSign?: string | null
   operator?: { callSign?: string; fullName?: string } | null

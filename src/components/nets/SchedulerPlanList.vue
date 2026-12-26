@@ -5,12 +5,14 @@ import { EmptyState, ListCountLine, ListGroupHeader, ListRowSkeleton, ListToolba
 import SchedulerRow from '@/components/nets/SchedulerRow.vue'
 import type { SchedulerPlanListState } from '@/composables'
 import { facetCount, groupConsecutive } from '@/lib/filters'
+import { useAuthStore } from '@/stores/auth'
 import type { NetSchedulerStatus } from '@/types/net-scheduler'
 
 /** The plan list of a Plan tab (#187, D93). `list` comes from `useSchedulerPlanList` in the page. */
-const props = withDefaults(defineProps<{ list: SchedulerPlanListState; editable?: boolean }>(), { editable: false })
+const props = defineProps<{ list: SchedulerPlanListState }>()
 const emit = defineEmits<{ edit: [id: string] }>()
 const { t } = useI18n()
+const authStore = useAuthStore()
 
 const GROUP_LABEL_KEY: Record<NetSchedulerStatus, string> = {
   active: 'scheduler.groupActive',
@@ -33,7 +35,7 @@ const groups = computed(() => groupConsecutive(props.list.items, (item) => item.
     <div v-else class="@container">
       <template v-for="group in groups" :key="group.key">
         <ListGroupHeader :label="t(GROUP_LABEL_KEY[group.key as NetSchedulerStatus])" :count="facetCount(list.facets, 'status', group.key)" />
-        <SchedulerRow v-for="item in group.items" :key="item.id" :scheduler="item" :editable="editable" @edit="emit('edit', item.id)" @updated="list.refresh()" />
+        <SchedulerRow v-for="item in group.items" :key="item.id" :scheduler="item" :editable="authStore.canManageBranchPlans(item.branchId, item.branch?.isActive)" @edit="emit('edit', item.id)" @updated="list.refresh()" />
       </template>
     </div>
     <div v-if="list.hasMore && !list.isLoading" class="flex justify-center pt-4">
