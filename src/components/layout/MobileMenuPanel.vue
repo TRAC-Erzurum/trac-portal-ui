@@ -9,6 +9,7 @@ import {
   Globe,
   LogOut,
   MessageSquareText,
+  CircleHelp,
   Monitor,
   Moon,
   Pin,
@@ -27,6 +28,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useFeedbackStore } from '@/stores/feedback'
 import { useLocaleStore } from '@/stores/locale'
 import { useThemeStore } from '@/stores/theme'
+import { HELP_URL } from '@/constants/links'
 
 /**
  * Narrow-screen Menü card (below `lg`), over a scrim. Opened from `BottomNav` through `useMenuPanel`.
@@ -418,11 +420,19 @@ onBeforeUnmount(() => {
 
         <!-- 8. Feedback and sign out -->
         <div v-if="authStore.isAuthenticated" class="flex flex-wrap items-center justify-between gap-2">
-          <Button variant="outline" size="sm" @click="openFeedback">
-            <MessageSquareText class="size-4" aria-hidden="true" />
-            {{ t('feedback.openSheet') }}
-          </Button>
-          <Button variant="destructive" size="sm" @click="logout">
+          <div class="flex flex-wrap items-center gap-2">
+            <Button variant="outline" size="sm" @click="openFeedback">
+              <MessageSquareText class="size-4" aria-hidden="true" />
+              {{ t('feedback.openSheet') }}
+            </Button>
+            <Button as-child variant="outline" size="sm">
+              <a :href="HELP_URL" target="_blank" rel="noopener noreferrer" @click="close()">
+                <CircleHelp class="size-4" aria-hidden="true" />
+                {{ t('nav.help') }}
+              </a>
+            </Button>
+          </div>
+          <Button variant="destructive" size="sm" class="ml-auto" @click="logout">
             <LogOut class="size-4" aria-hidden="true" />
             {{ t('auth.logout') }}
           </Button>

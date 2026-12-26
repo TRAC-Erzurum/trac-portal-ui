@@ -876,6 +876,7 @@
     }
   },
   "nav": {
+    "help": "Help",
     "dashboard": "Dashboard",
     "home": "Home",
     "menu": "Menu",
