@@ -6,6 +6,10 @@ import plexLatin600 from '@/assets/fonts/ibm-plex-sans-latin-600-normal.woff2?ur
 import plexLatinExt600 from '@/assets/fonts/ibm-plex-sans-latin-ext-600-normal.woff2?url'
 import plexLatin700 from '@/assets/fonts/ibm-plex-sans-latin-700-normal.woff2?url'
 import plexLatinExt700 from '@/assets/fonts/ibm-plex-sans-latin-ext-700-normal.woff2?url'
+import monoLatin500 from '@/assets/fonts/ibm-plex-mono-latin-500-normal.woff2?url'
+import monoLatinExt500 from '@/assets/fonts/ibm-plex-mono-latin-ext-500-normal.woff2?url'
+import monoLatin600 from '@/assets/fonts/ibm-plex-mono-latin-600-normal.woff2?url'
+import monoLatinExt600 from '@/assets/fonts/ibm-plex-mono-latin-ext-600-normal.woff2?url'
 import barlowLatin500 from '@/assets/fonts/barlow-semi-condensed-latin-500-normal.woff2?url'
 import barlowLatinExt500 from '@/assets/fonts/barlow-semi-condensed-latin-ext-500-normal.woff2?url'
 import barlowLatin600 from '@/assets/fonts/barlow-semi-condensed-latin-600-normal.woff2?url'
@@ -13,7 +17,16 @@ import barlowLatinExt600 from '@/assets/fonts/barlow-semi-condensed-latin-ext-60
 import barlowLatin700 from '@/assets/fonts/barlow-semi-condensed-latin-700-normal.woff2?url'
 import barlowLatinExt700 from '@/assets/fonts/barlow-semi-condensed-latin-ext-700-normal.woff2?url'
 
-export const REPORT_EXPORT_WIDTH = 960
+export const REPORT_EXPORT_WIDTH = 1080
+
+export const REPORT_EXPORT_PALETTE = Object.freeze({
+  paper: '#f4eedf',
+  card: '#fbf8f0',
+  sand: '#e2d9bd',
+  ink: '#1d201c',
+  muted: '#6b6a60',
+  forest: '#34472e',
+})
 
 const BODY_FONT = 'IBM Plex Sans'
 const HEADING_FONT = 'Barlow Semi Condensed'
@@ -30,6 +43,10 @@ const REPORT_FACES: ReadonlyArray<[family: string, weight: number, url: string, 
   ['IBM Plex Sans', 600, plexLatinExt600, LATIN_EXT],
   ['IBM Plex Sans', 700, plexLatin700, LATIN],
   ['IBM Plex Sans', 700, plexLatinExt700, LATIN_EXT],
+  ['IBM Plex Mono', 500, monoLatin500, LATIN],
+  ['IBM Plex Mono', 500, monoLatinExt500, LATIN_EXT],
+  ['IBM Plex Mono', 600, monoLatin600, LATIN],
+  ['IBM Plex Mono', 600, monoLatinExt600, LATIN_EXT],
   ['Barlow Semi Condensed', 500, barlowLatin500, LATIN],
   ['Barlow Semi Condensed', 500, barlowLatinExt500, LATIN_EXT],
   ['Barlow Semi Condensed', 600, barlowLatin600, LATIN],
@@ -42,7 +59,10 @@ const REPORT_FACES: ReadonlyArray<[family: string, weight: number, url: string, 
 const REPORT_FONTS = [
   `400 16px "${BODY_FONT}"`,
   `600 16px "${BODY_FONT}"`,
+  `600 16px "${HEADING_FONT}"`,
   `700 16px "${HEADING_FONT}"`,
+  '500 16px "IBM Plex Mono"',
+  '600 16px "IBM Plex Mono"',
 ]
 
 /** Both subsets must load: the default `load()` text only matches the latin range. */
@@ -70,8 +90,7 @@ export async function loadReportFonts(doc: Document): Promise<void> {
 
 export function getReportExportStyles(width: number = REPORT_EXPORT_WIDTH): string {
   return `
-.report-container, .report-container * { box-sizing: border-box; font-family: '${BODY_FONT}', system-ui, -apple-system, sans-serif !important; }
-.report-container { background: #f4eedf !important; color: #1d201c !important; min-height: 100vh; padding: 2rem; display: flex; flex-direction: column; width: ${width}px !important; min-width: ${width}px !important; }
+.report-container { box-sizing: border-box; font-family: '${BODY_FONT}', system-ui, -apple-system, sans-serif; background: #f4eedf !important; color: #1d201c !important; min-height: 100vh; padding: 2rem; display: flex; flex-direction: column; width: ${width}px !important; min-width: ${width}px !important; }
 .report-header { display: flex; flex-direction: column; align-items: stretch; gap: 0.75rem; margin-bottom: 1.5rem; background: transparent !important; }
 .report-top { display: flex; align-items: center; justify-content: center; gap: 0.75rem; background: transparent !important; }
 .report-logo-wrap { flex-shrink: 0; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; background: transparent !important; }

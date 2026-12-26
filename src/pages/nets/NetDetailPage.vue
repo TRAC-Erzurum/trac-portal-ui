@@ -30,6 +30,7 @@ import { createReusableTemplate } from '@vueuse/core'
 import { istanbulDay } from '@/lib/istanbul-day'
 import { translateError } from '@/i18n'
 import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
+import { captureNetReportCanvas } from '@/lib/netReport/capture'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
 import EditNetSheet from '@/components/nets/EditNetSheet.vue'
 import ShareReportSheet from '@/components/nets/ShareReportSheet.vue'
@@ -43,7 +44,6 @@ import NetSummaryCard from '@/components/nets/NetSummaryCard.vue'
 import NetStatsTab from '@/components/nets/NetStatsTab.vue'
 import type { NetSummary } from '@/types/stats-pages'
 import { Separator } from '@/components/ui/separator'
-import html2canvas from 'html2canvas'
 import { useReportShare } from '@/composables/useReportShare'
 import type { Map as LeafletMap } from 'leaflet'
 import { Card } from '@/components/ui/card'
@@ -133,7 +133,7 @@ interface CertificatePreview {
 // Shared by the active view and the completed "Katılımcılar" tab.
 const [DefineAttendees, ReuseAttendees] = createReusableTemplate()
 
-const { t } = useI18n()
+const { locale, t } = useI18n()
 const { date, dateTime, time } = useFormat()
 const route = useRoute()
 const router = useRouter()
@@ -825,41 +825,8 @@ const prepareReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
 
 const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
   const templateEl = exportTemplateRef.value?.templateRef ?? null
-  if (!templateEl || !net.value) return null
-  const templateHtmlEl = templateEl as HTMLElement
-  const origLeft = templateHtmlEl.style.left
-  const origTop = templateHtmlEl.style.top
-  const origZIndex = templateHtmlEl.style.zIndex
-  templateHtmlEl.style.left = '0'
-  templateHtmlEl.style.top = '0'
-  templateHtmlEl.style.zIndex = '-1'
-  try {
-    await nextTick()
-    await new Promise(r => requestAnimationFrame(r))
-    await document.fonts.ready
-    const canvas = await html2canvas(templateHtmlEl, {
-      backgroundColor: '#ffffff',
-      onclone: (clonedDoc: Document, clonedNode: Element) => {
-        const head = clonedDoc.querySelector('head')
-        if (head) {
-          head.querySelectorAll('link[rel="stylesheet"], style').forEach(el => el.remove())
-          const style = clonedDoc.createElement('style')
-          style.textContent = getReportFontFaceStyles() + getReportExportStyles(REPORT_EXPORT_WIDTH)
-          head.appendChild(style)
-        }
-        const htmlEl = clonedNode as HTMLElement
-        htmlEl.style.width = `${REPORT_EXPORT_WIDTH}px`
-        htmlEl.style.minWidth = `${REPORT_EXPORT_WIDTH}px`
-        // html2canvas waits for this promise, so text is measured with the report fonts loaded.
-        return loadReportFonts(clonedDoc)
-      }
-    })
-    return canvas
-  } finally {
-    templateHtmlEl.style.left = origLeft
-    templateHtmlEl.style.top = origTop
-    templateHtmlEl.style.zIndex = origZIndex
-  }
+  if (!net.value) return null
+  return captureNetReportCanvas(templateEl as HTMLElement | null)
 }
 
 const exportToPng = async () => {
@@ -915,7 +882,7 @@ const exportToPdf = async () => {
     const reportClone = templateEl.cloneNode(true) as HTMLElement
     reportClone.className = 'report-container'
     const title = escapeHtml(netName)
-    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportFontFaceStyles()}${getReportExportStyles(REPORT_EXPORT_WIDTH)}${REPORT_PRINT_STYLES}</style></head><body>${reportClone.outerHTML}</body></html>`)
+    win.document.write(`<!DOCTYPE html><html lang="${escapeHtml(locale.value)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportFontFaceStyles()}${getReportExportStyles(REPORT_EXPORT_WIDTH)}${REPORT_PRINT_STYLES}</style></head><body>${reportClone.outerHTML}</body></html>`)
     win.addEventListener('load', async () => {
       await loadReportFonts(win.document)
       win.focus()
