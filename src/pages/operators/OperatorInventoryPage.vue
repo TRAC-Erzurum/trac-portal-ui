@@ -163,12 +163,10 @@ function handleCardClick(id: string) {
   showDetailSheet.value = true
 }
 
-function handleDetailEdit() {
+function handleDetailEdit(id: string) {
   showDetailSheet.value = false
-  if (detailEquipmentId.value) {
-    editingEquipmentId.value = detailEquipmentId.value
-    showEditSheet.value = true
-  }
+  editingEquipmentId.value = id
+  showEditSheet.value = true
 }
 
 function handleDetailDeleted() {
@@ -293,7 +291,6 @@ onMounted(() => {
       <EquipmentDetailSheet
         :open="showDetailSheet"
         :equipment-id="detailEquipmentId"
-        :can-edit="isOwner"
         @update:open="showDetailSheet = $event"
         @edit="handleDetailEdit"
         @deleted="handleDetailDeleted"

@@ -453,12 +453,10 @@ function handleEquipmentClick(id: string) {
   showDetailSheet.value = true
 }
 
-function handleEquipmentDetailEdit() {
+function handleEquipmentDetailEdit(id: string) {
   showDetailSheet.value = false
-  if (detailEquipmentId.value) {
-    editingEquipmentId.value = detailEquipmentId.value
-    showEditEquipmentSheet.value = true
-  }
+  editingEquipmentId.value = id
+  showEditEquipmentSheet.value = true
 }
 
 function handleEquipmentDetailDeleted() {
@@ -885,7 +883,6 @@ onMounted(loadPage)
       <EquipmentDetailSheet
         :open="showDetailSheet"
         :equipment-id="detailEquipmentId"
-        :can-edit="isOwn"
         @update:open="showDetailSheet = $event"
         @edit="handleEquipmentDetailEdit"
         @deleted="handleEquipmentDetailDeleted"
