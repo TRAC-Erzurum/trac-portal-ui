@@ -924,7 +924,7 @@ html, body { margin: 0; padding: 0; background: #fbf8f0; }
 .pdf-attendees-table th { padding: 5px 6px; border-bottom: 1.5px solid #1d201c; text-align: left; font: 700 10px/1.2 'Barlow Semi Condensed', sans-serif; }
 .pdf-attendees-table td { padding: 7px 6px; border-bottom: 1px solid #e2d9bd; vertical-align: middle; overflow-wrap: anywhere; }
 .pdf-row-number,.pdf-join-time { color: #6b6a60; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; }.pdf-call-sign { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
-.pdf-qth-province { color: #6b6a60; font-size: 9px; }.pdf-join-time { text-align: right; white-space: nowrap; }.pdf-attendees-table tfoot td { padding: 8px 6px 0; border: 0; text-align: right; font-size: 10px; }
+.pdf-qth-province { color: #6b6a60; font-size: 9px; }.pdf-join-time { text-align: right; white-space: nowrap; }.pdf-table-total { margin: 8px 6px 0; text-align: right; font-size: 10px; }
 .pdf-attendees-table tr { break-inside: avoid; page-break-inside: avoid; }
 `
 }
@@ -946,11 +946,20 @@ const exportToPdf = async () => {
     isPdfLayoutReady.value = true
     await nextTick()
     await new Promise(r => requestAnimationFrame(r))
-    await pdfReportRef.value?.loadedPromise
+    const report = pdfReportRef.value
+    const mapReady = report?.loadedPromise
+    if (!mapReady) throw new Error('report map did not initialize')
+    await mapReady
     await nextTick()
-    const templateEl = pdfReportRef.value?.$el as HTMLElement | undefined
+    const templateEl = report.$el as HTMLElement | undefined
     if (!templateEl) throw new Error('report template is not rendered')
     const reportClone = templateEl.cloneNode(true) as HTMLElement
+    const liveMap = templateEl.querySelector('svg.report-map')
+    const clonedMap = reportClone.querySelector('svg.report-map')
+    if (report.available && liveMap && !clonedMap) {
+      const mapWrap = reportClone.querySelector('.pdf-map-wrap')
+      if (mapWrap) mapWrap.appendChild(liveMap.cloneNode(true))
+    }
     reportClone.style.position = 'static'
     reportClone.style.left = 'auto'
     reportClone.style.top = 'auto'

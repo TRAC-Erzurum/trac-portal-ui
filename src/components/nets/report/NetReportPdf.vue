@@ -38,7 +38,7 @@ defineExpose({
     <div class="pdf-rule" />
 
     <section class="pdf-summary" :class="{ 'pdf-summary-no-map': !hasMap }">
-      <div v-if="hasMap" class="pdf-map-wrap">
+      <div v-show="hasMap" class="pdf-map-wrap">
         <ReportMap ref="mapRef" :counts="model.provinceCounts" :width="500" labels />
       </div>
       <div class="pdf-stats">
@@ -89,8 +89,8 @@ defineExpose({
           <td class="pdf-join-time">{{ attendee.joinTime }}</td>
         </tr>
       </tbody>
-      <tfoot><tr><td colspan="6">{{ t('netReport.total', { count: model.attendees.length, provinces: model.provinceCount }, model.attendees.length) }}</td></tr></tfoot>
     </table>
+    <p v-if="model.attendees.length" class="pdf-table-total">{{ t('netReport.total', { count: model.attendees.length, provinces: model.provinceCount }, model.attendees.length) }}</p>
   </main>
 </template>
 
@@ -137,5 +137,5 @@ defineExpose({
 .pdf-call-sign { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
 .pdf-qth-province { color: #6b6a60; font-size: 9px; }
 .pdf-join-time { text-align: right; white-space: nowrap; }
-.pdf-attendees-table tfoot td { padding: 8px 6px 0; border: 0; text-align: right; font-size: 10px; }
+.pdf-table-total { margin: 8px 6px 0; text-align: right; font-size: 10px; }
 </style>

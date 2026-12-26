@@ -92,10 +92,10 @@ defineExpose({
       <div class="nrp-aside">
         <ReportMap ref="mapRef" :counts="model.provinceCounts" :width="360" :labels="false" class="nrp-map" />
         <div class="nrp-chips">
-          <span class="nrp-chip">
+          <span class="nrp-chip" style="border: 2px solid #1d201c; border-radius: 5px; padding: 6px 13px; color: #1d201c; background-color: #fbf8f0; box-shadow: 0 3px 0 #1d201c;">
             <b>{{ model.attendees.length }}</b>{{ t('netReport.statAttendees', model.attendees.length) }}
           </span>
-          <span class="nrp-chip">
+          <span class="nrp-chip" style="border: 2px solid #1d201c; border-radius: 5px; padding: 6px 13px; color: #1d201c; background-color: #fbf8f0; box-shadow: 0 3px 0 #1d201c;">
             <b>{{ model.provinceCount }}</b>{{ t('netReport.statProvinces', model.provinceCount) }}
           </span>
         </div>

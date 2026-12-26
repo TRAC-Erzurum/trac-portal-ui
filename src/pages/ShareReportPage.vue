@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick } from "vue";
+import { ref, onMounted, onUnmounted, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,15 @@ const reportData = ref<{
   }>;
 } | null>(null);
 const pngReportRef = ref<InstanceType<typeof NetReportPng> | null>(null);
+
+function revokeImageUrl() {
+  if (imageUrl.value) {
+    URL.revokeObjectURL(imageUrl.value);
+    imageUrl.value = null;
+  }
+}
+
+onUnmounted(revokeImageUrl);
 
 function downloadBlob() {
   if (!blob.value) return;
@@ -107,6 +116,7 @@ onMounted(async () => {
       return;
     }
     blob.value = pngBlob;
+    revokeImageUrl();
     imageUrl.value = URL.createObjectURL(pngBlob);
     status.value = "ready";
   } catch {
