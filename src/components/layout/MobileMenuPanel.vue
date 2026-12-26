@@ -432,7 +432,7 @@ onBeforeUnmount(() => {
               </a>
             </Button>
           </div>
-          <Button variant="destructive" size="sm" @click="logout">
+          <Button variant="destructive" size="sm" class="ml-auto" @click="logout">
             <LogOut class="size-4" aria-hidden="true" />
             {{ t('auth.logout') }}
           </Button>
