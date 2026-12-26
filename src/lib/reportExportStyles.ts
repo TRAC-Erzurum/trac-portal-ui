@@ -106,7 +106,8 @@ function getNetReportPngStyles(width: number): string {
 .nrp-mono { font-family: '${MONO_FONT}', ui-monospace, monospace; font-weight: 600; font-size: 21px; }
 .nrp-map { display: block; }
 .nrp-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; justify-content: flex-end; }
-.nrp-chip { border: 2px solid ${ink}; border-radius: 5px; padding: 6px 13px; font-family: '${HEADING_FONT}', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.25; color: ${ink}; background: ${card}; box-shadow: 0 3px 0 ${ink}; white-space: nowrap; }
+/* No box-shadow: html2canvas 1.4.1 paints it as a black fill over rounded boxes. */
+.nrp-chip { border: solid ${ink}; border-width: 2px 2px 5px; border-radius: 5px; padding: 6px 13px; font-family: '${HEADING_FONT}', system-ui, sans-serif; font-weight: 600; font-size: 21px; line-height: 1.25; color: ${ink}; background: ${card}; white-space: nowrap; }
 .nrp-chip b { font-weight: 700; font-size: 27px; margin-right: 5px; }
 .nrp-empty { margin-top: 30px; border-top: 3px solid ${forest}; padding: 64px 0; text-align: center; font-size: 22px; color: ${muted}; }
 .nrp-list { display: grid; gap: 0 34px; margin-top: 30px; border-top: 3px solid ${forest}; padding-top: 6px; }

@@ -897,7 +897,7 @@ const reportPrintStyles = (netName: string, dateLine: string, branchLine: string
 html, body { margin: 0; padding: 0; background: #fbf8f0; }
 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .net-report-pdf { width: 100% !important; }
-.net-report-pdf { box-sizing: border-box; color: #1d201c; font-family: 'IBM Plex Sans', sans-serif; }
+.net-report-pdf { box-sizing: border-box; color: #1d201c; font-family: 'IBM Plex Sans', sans-serif; padding: 0 2px; }
 .pdf-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
 .pdf-heading { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
 .pdf-logo { width: 74px; height: 74px; object-fit: contain; flex: none; }
@@ -922,6 +922,7 @@ html, body { margin: 0; padding: 0; background: #fbf8f0; }
 .pdf-col-index { width: 6%; }.pdf-col-call { width: 19%; }.pdf-col-name { width: 23%; }.pdf-col-qth { width: 25%; }.pdf-col-signal { width: 12%; }.pdf-col-time { width: 15%; }
 .pdf-attendees-table thead { display: table-header-group; }
 .pdf-attendees-table th { padding: 5px 6px; border-bottom: 1.5px solid #1d201c; text-align: left; font: 700 10px/1.2 'Barlow Semi Condensed', sans-serif; }
+.pdf-attendees-table th:last-child { text-align: right; }
 .pdf-attendees-table td { padding: 7px 6px; border-bottom: 1px solid #e2d9bd; vertical-align: middle; overflow-wrap: anywhere; }
 .pdf-row-number,.pdf-join-time { color: #6b6a60; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; }.pdf-call-sign { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
 .pdf-qth-province { color: #6b6a60; font-size: 9px; }.pdf-join-time { text-align: right; white-space: nowrap; }.pdf-table-total { margin: 8px 6px 0; text-align: right; font-size: 10px; }

@@ -19,6 +19,11 @@ export async function captureNetReportCanvas(
   element.style.left = '0'
   element.style.top = '0'
   element.style.zIndex = '-1'
+  // html2canvas measures font baselines with an <img> it appends to this document. The global
+  // `img { display: block }` reset breaks that and draws all text too low.
+  const metricsFix = document.createElement('style')
+  metricsFix.textContent = 'body > div:last-child > img { display: inline-block; }'
+  document.head.appendChild(metricsFix)
   try {
     await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
     return await html2canvas(element, {
@@ -41,6 +46,7 @@ export async function captureNetReportCanvas(
       },
     })
   } finally {
+    metricsFix.remove()
     element.style.left = previous.left
     element.style.top = previous.top
     element.style.zIndex = previous.zIndex

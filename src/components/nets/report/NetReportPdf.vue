@@ -66,7 +66,7 @@ defineExpose({
           </template>
           <template v-else>
             <template v-for="bin in model.joinFlow.bins" :key="bin.index">
-              <i v-for="dot in bin.count" :key="dot" class="pdf-flow-dot" :style="{ left: `${(bin.index / Math.max(model.joinFlow.bins.length - 1, 1)) * 100}%`, bottom: `${3 + (dot - 1) * 9}px` }" />
+              <i v-for="dot in bin.count" :key="dot" class="pdf-flow-dot" :style="{ left: `calc(3px + (100% - 6px) * ${bin.index / Math.max(model.joinFlow.bins.length - 1, 1)})`, bottom: `${3 + (dot - 1) * 9}px` }" />
             </template>
           </template>
         </div>
@@ -131,6 +131,7 @@ defineExpose({
 .pdf-col-index { width: 6%; }.pdf-col-call { width: 19%; }.pdf-col-name { width: 23%; }.pdf-col-qth { width: 25%; }.pdf-col-signal { width: 12%; }.pdf-col-time { width: 15%; }
 .pdf-attendees-table thead { display: table-header-group; }
 .pdf-attendees-table th { padding: 5px 6px; border-bottom: 1.5px solid #1d201c; text-align: left; font: 700 10px/1.2 'Barlow Semi Condensed', sans-serif; }
+.pdf-attendees-table th:last-child { text-align: right; }
 .pdf-attendees-table td { padding: 7px 6px; border-bottom: 1px solid #e2d9bd; vertical-align: middle; overflow-wrap: anywhere; }
 .pdf-attendees-table tbody tr { break-inside: avoid; page-break-inside: avoid; }
 .pdf-row-number,.pdf-join-time { color: #6b6a60; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; }
