@@ -1,3 +1,14 @@
+import { CERTIFICATE_FONTS } from './certificate-fonts'
+
+export type CertificateFontKey =
+  | 'noto-sans'
+  | 'noto-serif'
+  | 'montserrat'
+  | 'merriweather'
+  | 'playfair-display'
+  | 'great-vibes'
+  | 'dancing-script'
+
 export interface CertificateTemplateElement {
   type: 'static' | 'placeholder'
   content?: string
@@ -14,10 +25,13 @@ export interface CertificateTemplateElement {
   textAlign: 'left' | 'center' | 'right'
   fontSize: number
   color: string
+  fontFamily: CertificateFontKey
+  /** Ignored by fonts without a bold face. */
+  bold: boolean
 }
 
-/** Browser preview only; PDF uses embedded Noto Sans on the server. */
-export const CERTIFICATE_PREVIEW_FONT_FAMILY = '"Noto Sans", sans-serif'
+/** The default font, for previews that do not draw per element. */
+export const CERTIFICATE_PREVIEW_FONT_FAMILY = '"Cert Noto Sans", sans-serif'
 
 /** Referans yükseklik: fontSize bu yükseğe göre (px); PDF/kart ölçeklenir */
 export const REFERENCE_HEIGHT = 300
@@ -30,6 +44,8 @@ export const DEFAULT_ELEMENT_VALUES = {
   textAlign: 'center' as const,
   fontSize: 16,
   color: '#000000',
+  fontFamily: 'noto-sans' as const,
+  bold: false,
 }
 
 export const DEFAULT_SERIAL_ELEMENT: CertificateTemplateElement = {
@@ -42,6 +58,8 @@ export const DEFAULT_SERIAL_ELEMENT: CertificateTemplateElement = {
   textAlign: 'right',
   fontSize: 8,
   color: '#666666',
+  fontFamily: 'noto-sans',
+  bold: false,
 }
 
 export function createDefaultCertificateElement(
@@ -76,6 +94,8 @@ export function normalizeCertificateTemplateElement(raw: unknown): CertificateTe
     textAlign: e.textAlign === 'left' || e.textAlign === 'right' ? e.textAlign : 'center',
     fontSize: Number(e.fontSize) || DEFAULT_ELEMENT_VALUES.fontSize,
     color: (e.color as string) ?? DEFAULT_ELEMENT_VALUES.color,
+    fontFamily: CERTIFICATE_FONTS.find((font) => font.key === e.fontFamily)?.key ?? DEFAULT_ELEMENT_VALUES.fontFamily,
+    bold: e.bold === true,
   }
 }
 
@@ -90,9 +110,10 @@ export type CertificateTemplateElementPayload = {
   textAlign: 'left' | 'center' | 'right'
   fontSize: number
   color: string
+  fontFamily: CertificateFontKey
+  bold: boolean
 }
 
-/** API body: no fontFamily — server renders with one embedded font. */
 export function toCertificateTemplateElementsPayload(
   list: CertificateTemplateElement[],
 ): CertificateTemplateElementPayload[] {
@@ -107,5 +128,7 @@ export function toCertificateTemplateElementsPayload(
     textAlign: el.textAlign,
     fontSize: el.fontSize,
     color: el.color,
+    fontFamily: el.fontFamily,
+    bold: el.bold,
   }))
 }

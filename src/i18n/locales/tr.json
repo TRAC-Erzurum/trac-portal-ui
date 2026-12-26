@@ -13,6 +13,7 @@
     "guestRestrictionNoOperator": "Bu özelliğe erişebilmek için çağrı işareti tanımlamanız gerekiyor.",
     "schedulerStartDateImmutable": "Başlangıç tarihi değiştirilemez. Değiştirmek için planlayıcıyı silip yeniden oluşturun.",
     "invalidFileType": "Geçersiz dosya türü. JPG, PNG veya WebP yükleyin.",
+    "invalidCertificateImageType": "Geçersiz dosya türü. PNG veya JPG yükleyin.",
     "categoryParentSelf": "Bir kategori kendisinin üst kategorisi olamaz.",
     "categoryParentDescendant": "Bir kategori alt kategorilerinden birinin altına taşınamaz.",
     "invalidMultiSelectValue": "Çoklu seçim özelliği için geçersiz değer. İzin verilen seçeneklerden seçin.",
@@ -797,6 +798,7 @@
     "changeAvatar": "Fotoğrafı değiştir",
     "deleteAvatar": "Fotoğrafı sil",
     "invalidFileType": "Geçersiz dosya türü. JPG, PNG veya WebP yükleyin.",
+    "invalidCertificateImageType": "Geçersiz dosya türü. PNG veya JPG yükleyin.",
     "fileTooLarge": "Dosya çok büyük. Maksimum boyut 5 MB.",
     "certificatesEmpty": "Henüz sertifika yok",
     "viewNet": "Çevrime git"
@@ -1255,6 +1257,12 @@
     "selectBranchFirst": "Önce şube seçin"
   },
   "certificates": {
+    "copyName": "{name} - kopya",
+    "sampleLong": {
+      "netName": "Doğu Anadolu Bölgesi Geleneksel Haftalık Deneme Çevrimi",
+      "contestName": "Cumhuriyet Bayramı Geleneksel Amatör Telsizcilik Yarışması",
+      "awardType": "Üstün Başarı ve Katılım Belgesi"
+    },
     "pageTitle": "Sertifikalar",
     "searchPlaceholder": "Çağrı işareti veya operatör adı ara...",
     "searchHint": "En az 2 karakter ile arama yapın.",
@@ -1311,6 +1319,8 @@
     "serialNoFixed": "Sabit",
     "serialNoCannotDelete": "Sertifika seri numarası varsayılan eklenir ve silinemez.",
     "placeholders": {
+      "event_name": "Etkinlik adı",
+      "event_date": "Etkinlik tarihi",
       "operator_callsign": "Çağrı işareti",
       "operator_name": "Operatör adı",
       "operator_country": "Ülke",

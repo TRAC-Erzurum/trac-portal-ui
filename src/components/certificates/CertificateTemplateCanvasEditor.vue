@@ -140,6 +140,8 @@ const updateElement = (index: number, patch: Partial<CertificateTemplateElement>
     textAlign: patch.textAlign ?? current.textAlign,
     fontSize: patch.fontSize ?? current.fontSize,
     color: patch.color ?? current.color,
+    fontFamily: patch.fontFamily ?? current.fontFamily,
+    bold: patch.bold ?? current.bold,
   }
   elements.value = list
 }
