@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick, computed } from "vue";
+import { ref, onMounted, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { useFormat } from "@/composables";
 import { Button } from "@/components/ui/button";
 import { Share2, Download } from "lucide-vue-next";
-import ExportReportTemplate from "@/components/nets/ExportReportTemplate.vue";
+import NetReportPng from "@/components/nets/report/NetReportPng.vue";
 import { captureNetReportCanvas } from "@/lib/netReport/capture";
 import { API_BASE } from "@/lib/api";
 
 const route = useRoute();
 const { t } = useI18n();
-const { date, dateTime, time } = useFormat();
 
 const status = ref<"loading" | "building" | "ready" | "error">("loading");
 const imageUrl = ref<string | null>(null);
@@ -44,6 +42,7 @@ const reportData = ref<{
     id: string;
     callSign: string;
     name?: string | null;
+    country?: string | null;
     city?: string | null;
     district?: string | null;
     readability?: number | null;
@@ -51,24 +50,7 @@ const reportData = ref<{
     createdAt: string;
   }>;
 } | null>(null);
-const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(
-  null,
-);
-
-function getNetDateInfo(net: { startedAt?: string; endedAt?: string }): string {
-  const { startedAt, endedAt } = net;
-  if (!startedAt) return "-";
-  if (!endedAt) return dateTime(startedAt);
-  const startDate = date(startedAt);
-  const endDate = date(endedAt);
-  if (startDate === endDate)
-    return `${dateTime(startedAt)} - ${time(endedAt)}`;
-  return `${dateTime(startedAt)} - ${dateTime(endedAt)}`;
-}
-
-const dateInfo = computed(() =>
-  reportData.value ? getNetDateInfo(reportData.value.net) : "",
-);
+const pngReportRef = ref<InstanceType<typeof NetReportPng> | null>(null);
 
 function downloadBlob() {
   if (!blob.value) return;
@@ -95,9 +77,11 @@ async function shareBlob() {
 }
 
 async function buildPngBlob(): Promise<Blob | null> {
-  const templateEl = exportTemplateRef.value?.templateRef ?? null;
+  const templateEl = pngReportRef.value?.templateRef ?? null;
   if (!templateEl || !reportData.value) return null;
-  const canvas = await captureNetReportCanvas(templateEl as HTMLElement);
+  const canvas = await captureNetReportCanvas(templateEl as HTMLElement, {
+    mapReady: pngReportRef.value?.mapReady,
+  });
   return canvas ? new Promise<Blob | null>((resolve) => canvas.toBlob((blob) => resolve(blob ?? null), "image/png", 1)) : null;
 }
 
@@ -185,18 +169,11 @@ onMounted(async () => {
       </div>
     </div>
 
-    <ExportReportTemplate
+    <NetReportPng
       v-if="reportData"
-      ref="exportTemplateRef"
-      :net-name="reportData.net.name"
-      :operator-call-sign="reportData.net.operator.callSign"
-      :operator-name="reportData.net.operator.fullName"
+      ref="pngReportRef"
+      :net="reportData.net"
       :attendees="reportData.attendees"
-      :date-info="dateInfo"
-      :branch-name="reportData.net.branch?.name"
-      :branch-call-sign="reportData.net.branchCallSign?.callSign"
-      :call-sign="reportData.net.callSign"
-      :communication-channels="reportData.net.communicationChannels"
     />
   </div>
 </template>

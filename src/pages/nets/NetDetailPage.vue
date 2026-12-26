@@ -35,6 +35,7 @@ import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
 import EditNetSheet from '@/components/nets/EditNetSheet.vue'
 import ShareReportSheet from '@/components/nets/ShareReportSheet.vue'
 import ExportReportTemplate from '@/components/nets/ExportReportTemplate.vue'
+import NetReportPng from '@/components/nets/report/NetReportPng.vue'
 import NetHeader from '@/components/nets/NetHeader.vue'
 import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
@@ -154,6 +155,7 @@ const isEditSheetOpen = ref(false)
 const isEditNetSheetOpen = ref(false)
 
 const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(null)
+const pngReportRef = ref<InstanceType<typeof NetReportPng> | null>(null)
 const exportAttendees = ref<Attendee[]>([])
 const isExporting = ref(false)
 const netHeader = ref<InstanceType<typeof NetHeader> | null>(null)
@@ -824,9 +826,11 @@ const prepareReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
 }
 
 const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
-  const templateEl = exportTemplateRef.value?.templateRef ?? null
+  const templateEl = pngReportRef.value?.templateRef ?? null
   if (!net.value) return null
-  return captureNetReportCanvas(templateEl as HTMLElement | null)
+  return captureNetReportCanvas(templateEl as HTMLElement | null, {
+    mapReady: pngReportRef.value?.mapReady,
+  })
 }
 
 const exportToPng = async () => {
@@ -1042,6 +1046,8 @@ const confirmDeleteNet = async () => {
       :attendees="exportAttendees" :date-info="getNetDateInfo()" :branch-name="net.branch?.name"
       :branch-call-sign="net.branchCallSign?.callSign" :call-sign="net.callSign"
       :communication-channels="net.communicationChannels" />
+
+    <NetReportPng v-if="net" ref="pngReportRef" :net="net" :attendees="exportAttendees" />
 
     <ConfirmDialog
       v-model:open="showDeleteNetDialog"
