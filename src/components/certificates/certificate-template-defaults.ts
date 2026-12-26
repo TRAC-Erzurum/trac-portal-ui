@@ -30,9 +30,6 @@ export interface CertificateTemplateElement {
   bold: boolean
 }
 
-/** The default font, for previews that do not draw per element. */
-export const CERTIFICATE_PREVIEW_FONT_FAMILY = '"Cert Noto Sans", sans-serif'
-
 /** Referans yükseklik: fontSize bu yükseğe göre (px); PDF/kart ölçeklenir */
 export const REFERENCE_HEIGHT = 300
 
@@ -74,6 +71,10 @@ export function createDefaultCertificateElement(
   }
 }
 
+// What the API's PDF renderer assumes when a saved element lacks these.
+const MISSING_BOX_HEIGHT = 8
+const MISSING_TEXT_ALIGN = 'left'
+
 const normalizePercent = (value: unknown, legacyBase: number, fallback: number) => {
   const num = Number(value)
   if (!Number.isFinite(num)) return fallback
@@ -90,8 +91,8 @@ export function normalizeCertificateTemplateElement(raw: unknown): CertificateTe
     x: normalizePercent(e.x, 400, DEFAULT_ELEMENT_VALUES.x),
     y: normalizePercent(e.y, 300, DEFAULT_ELEMENT_VALUES.y),
     boxWidth: normalizePercent(e.boxWidth, 400, DEFAULT_ELEMENT_VALUES.boxWidth),
-    boxHeight: normalizePercent(e.boxHeight, 300, DEFAULT_ELEMENT_VALUES.boxHeight),
-    textAlign: e.textAlign === 'left' || e.textAlign === 'right' ? e.textAlign : 'center',
+    boxHeight: normalizePercent(e.boxHeight, 300, MISSING_BOX_HEIGHT),
+    textAlign: e.textAlign === 'center' || e.textAlign === 'right' ? e.textAlign : MISSING_TEXT_ALIGN,
     fontSize: Number(e.fontSize) || DEFAULT_ELEMENT_VALUES.fontSize,
     color: (e.color as string) ?? DEFAULT_ELEMENT_VALUES.color,
     fontFamily: CERTIFICATE_FONTS.find((font) => font.key === e.fontFamily)?.key ?? DEFAULT_ELEMENT_VALUES.fontFamily,
