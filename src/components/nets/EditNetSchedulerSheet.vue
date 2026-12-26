@@ -2,6 +2,8 @@
 import { ref, watch, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
+import CertificateTemplatePicker from '@/components/certificates/CertificateTemplatePicker.vue'
+import type { CertificateValues } from '@/components/certificates/certificate-fields'
 import { FormField, FormSheet } from '@/components/shared'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -12,6 +14,7 @@ import { api, type ApiError } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
 import { useFormValidation } from '@/composables'
 import { nameTemplateDateParts } from '@/lib/scheduler-name'
+import type { CertificateTemplate } from '@/types/certificate'
 
 const SCHEDULER_PLACEHOLDER_KEYS = [
   'branch_name',
@@ -24,13 +27,6 @@ const SCHEDULER_PLACEHOLDER_KEYS = [
   'operator_callsign',
   'operator_name',
 ] as const
-
-interface CertificateTemplate {
-  id: string
-  name: string
-  imagePath: string
-  elements: unknown[]
-}
 
 interface BranchCallSign {
   id: string
@@ -196,6 +192,27 @@ const loadCertificateTemplates = async (branchId: string) => {
   }
 }
 
+/** The picker uses `''` for no template, the form keeps `NO_TEMPLATE_VALUE`. */
+const pickerTemplateId = computed({
+  get: () =>
+    selectedCertificateTemplateId.value === NO_TEMPLATE_VALUE ? '' : selectedCertificateTemplateId.value,
+  set: (value) => { selectedCertificateTemplateId.value = value || NO_TEMPLATE_VALUE },
+})
+
+const templateBranchId = computed(() => scheduler.value?.branchId ?? scheduler.value?.branch?.id ?? '')
+
+/** The name is a template and the dates are not fixed, so only the branch is known. */
+const certificateValues = computed<CertificateValues>(() =>
+  Object.fromEntries(
+    Object.entries({
+      branch_name: branchDisplayName.value,
+      branch_callsign: branchCallSignDisplay.value,
+    }).filter(([, value]) => value),
+  ),
+)
+
+const reloadTemplates = () => loadCertificateTemplates(templateBranchId.value)
+
 const loadScheduler = async () => {
   if (!props.schedulerId) return
   isLoadingDetail.value = true
@@ -338,22 +355,23 @@ async function handleSubmit() {
       </FormField>
 
       <FormField
-        v-if="certificateTemplates.length > 0"
         id="certificateTemplate"
         v-slot="{ field }"
         :label="t('certificates.template')"
       >
-        <Select v-model="selectedCertificateTemplateId" :disabled="isLoadingCertificateTemplates">
-          <SelectTrigger v-bind="field" class="w-full">
-            <SelectValue :placeholder="t('certificates.noTemplate')" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem :value="NO_TEMPLATE_VALUE">{{ t('certificates.noTemplate') }}</SelectItem>
-            <SelectItem v-for="tpl in certificateTemplates" :key="tpl.id" :value="tpl.id">
-              {{ tpl.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
+        <CertificateTemplatePicker
+          v-bind="field"
+          v-model="pickerTemplateId"
+          :templates="certificateTemplates"
+          :branch-id="templateBranchId"
+          context="net"
+          :reload="reloadTemplates"
+          allow-none
+          :known-values="certificateValues"
+          :branch-name="branchDisplayName"
+          :branch-call-sign="branchCallSignDisplay"
+          :loading="isLoadingCertificateTemplates"
+        />
       </FormField>
 
       <FormField
