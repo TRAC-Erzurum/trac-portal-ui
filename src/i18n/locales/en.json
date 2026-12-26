@@ -2738,6 +2738,8 @@
       "intro": "Nets and certificates unlock once your membership is approved.",
       "apply": "Apply",
       "pending": "Request pending",
+      "rejected": "Application rejected",
+      "rejectionReason": "Reason: {reason}",
       "mapYou": "Green: your location"
     },
     "todo": {

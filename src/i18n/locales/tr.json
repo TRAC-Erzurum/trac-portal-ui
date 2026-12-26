@@ -2738,6 +2738,8 @@
       "intro": "Üyeliğin onaylanınca çevrimler ve sertifikalar açılır.",
       "apply": "Başvur",
       "pending": "Başvuru bekliyor",
+      "rejected": "Başvurun reddedildi",
+      "rejectionReason": "Gerekçe: {reason}",
       "mapYou": "Yeşil: senin konumun"
     },
     "todo": {

@@ -127,7 +127,7 @@ const { isSharing, shareDialogOpen, shareUrl, shareQrDataUrl, openShareFlow } = 
           <p class="text-xs text-muted-foreground">{{ t('home.last.chart', { n: bars.length }) }}</p>
         </div>
 
-        <Button v-if="net.canManage" variant="outline" size="sm" :disabled="isSharing" @click="openShareFlow">
+        <Button v-if="net.canManage && authStore.hasRole('member')" variant="outline" size="sm" :disabled="isSharing" @click="openShareFlow">
           <Share2 class="size-4" />
           {{ t('home.last.share') }}
         </Button>

@@ -55,19 +55,27 @@ async function fetchPoints(branches: ApplyBranch[]) {
 const { data, loading, failed, load } = useBlockData(async () => {
   const [list, memberships] = await Promise.all([
     api.get<FacetedList<ApplyBranch>>('/branches?pageNumber=1&pageSize=100'),
-    api.get<{ branchId: string; status: string }[]>('/users/me/memberships'),
+    api.get<{ branchId: string; status: string; rejectionReason: string | null }[]>('/users/me/memberships'),
   ])
   const pending = new Set(memberships.filter((m) => m.status === 'pending').map((m) => m.branchId))
+  const rejected = new Map(
+    memberships.filter((m) => m.status === 'rejected').map((m) => [m.branchId, m.rejectionReason]),
+  )
   const city = authStore.user?.operator?.city
   const score = (b: ApplyBranch) =>
-    (pending.has(b.id) ? 4 : 0) + (sameCity(b.city, city) ? 2 : 0) + (b.isHeadquarters ? 1 : 0)
+    (pending.has(b.id) || rejected.has(b.id) ? 4 : 0) + (sameCity(b.city, city) ? 2 : 0) + (b.isHeadquarters ? 1 : 0)
   const branches = (list.data ?? [])
     .filter((b) => b.isActive !== false)
     .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, 'tr'))
     .slice(0, MAX_BRANCHES)
   // The map is an addition; the rows do not wait for it.
   void fetchPoints(branches)
-  return branches.map((b) => ({ ...b, pending: pending.has(b.id) }))
+  return branches.map((b) => ({
+    ...b,
+    pending: pending.has(b.id),
+    rejected: rejected.has(b.id),
+    rejectionReason: rejected.get(b.id),
+  }))
 })
 if (enabled.value) void load()
 
@@ -102,14 +110,20 @@ const markers = computed<DashboardMapMarker[]>(() =>
     <div v-else class="space-y-3 p-3">
       <p class="text-sm">{{ t('home.guest.intro') }}</p>
       <div>
-        <ListRow v-for="branch in data" :key="branch.id" :title="branch.name" :subtitle="branch.city ?? undefined">
-          <template #actions>
-            <StatusDot v-if="branch.pending" tone="warning">{{ t('home.guest.pending') }}</StatusDot>
-            <Button v-else variant="outline" size="sm" :disabled="!!applying" @click="apply(branch.id)">
-              {{ t('home.guest.apply') }}
-            </Button>
-          </template>
-        </ListRow>
+        <div v-for="branch in data" :key="branch.id">
+          <ListRow :title="branch.name" :subtitle="branch.city ?? undefined">
+            <template #actions>
+              <StatusDot v-if="branch.pending" tone="warning">{{ t('home.guest.pending') }}</StatusDot>
+              <StatusDot v-else-if="branch.rejected" tone="danger">{{ t('home.guest.rejected') }}</StatusDot>
+              <Button v-else variant="outline" size="sm" :disabled="!!applying" @click="apply(branch.id)">
+                {{ t('home.guest.apply') }}
+              </Button>
+            </template>
+          </ListRow>
+          <p v-if="branch.rejectionReason" class="px-2 pb-2 text-xs wrap-anywhere text-muted-foreground">
+            {{ t('home.guest.rejectionReason', { reason: branch.rejectionReason }) }}
+          </p>
+        </div>
       </div>
       <DashboardMap
         v-if="branchPoints.length"
