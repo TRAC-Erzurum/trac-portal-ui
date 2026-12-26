@@ -18,6 +18,13 @@ const props = withDefaults(
   { maxHeight: undefined }
 )
 
+const emit = defineEmits<{ 'image-load': [size: { width: number; height: number }] }>()
+
+function onImageLoad(event: Event) {
+  const image = event.target as HTMLImageElement
+  emit('image-load', { width: image.naturalWidth, height: image.naturalHeight })
+}
+
 const imageUrl = computed(() => {
   const path = props.imagePath
   if (!path) return ''
@@ -79,6 +86,7 @@ const CERTIFICATE_BOX_CLASS = 'absolute'
       :src="imageUrl"
       alt=""
       class="block w-full h-auto min-w-0"
+      @load="onImageLoad"
     />
     <div
       v-if="imageUrl"
@@ -108,6 +116,9 @@ const CERTIFICATE_BOX_CLASS = 'absolute'
           {{ getText(el) }}
         </div>
       </div>
+    </div>
+    <div v-if="imageUrl" class="absolute inset-0">
+      <slot />
     </div>
   </div>
 </template>

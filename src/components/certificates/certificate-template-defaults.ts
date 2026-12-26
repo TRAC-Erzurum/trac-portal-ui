@@ -1,4 +1,8 @@
+import type { CertificateFontKey } from '@/components/certificates/certificate-fonts'
+
 export interface CertificateTemplateElement {
+  fontFamily: CertificateFontKey
+  bold: boolean
   type: 'static' | 'placeholder'
   content?: string
   placeholderKey?: string
@@ -30,6 +34,8 @@ export const DEFAULT_ELEMENT_VALUES = {
   textAlign: 'center' as const,
   fontSize: 16,
   color: '#000000',
+  fontFamily: 'noto-sans' as CertificateFontKey,
+  bold: false,
 }
 
 export const DEFAULT_SERIAL_ELEMENT: CertificateTemplateElement = {
@@ -42,6 +48,8 @@ export const DEFAULT_SERIAL_ELEMENT: CertificateTemplateElement = {
   textAlign: 'right',
   fontSize: 8,
   color: '#666666',
+  fontFamily: 'noto-sans',
+  bold: false,
 }
 
 export function createDefaultCertificateElement(
@@ -76,10 +84,14 @@ export function normalizeCertificateTemplateElement(raw: unknown): CertificateTe
     textAlign: e.textAlign === 'left' || e.textAlign === 'right' ? e.textAlign : 'center',
     fontSize: Number(e.fontSize) || DEFAULT_ELEMENT_VALUES.fontSize,
     color: (e.color as string) ?? DEFAULT_ELEMENT_VALUES.color,
+    fontFamily: (e.fontFamily as CertificateFontKey) ?? DEFAULT_ELEMENT_VALUES.fontFamily,
+    bold: e.bold === true,
   }
 }
 
 export type CertificateTemplateElementPayload = {
+  fontFamily: CertificateFontKey
+  bold: boolean
   type: 'static' | 'placeholder'
   content?: string
   placeholderKey?: string
@@ -107,5 +119,7 @@ export function toCertificateTemplateElementsPayload(
     textAlign: el.textAlign,
     fontSize: el.fontSize,
     color: el.color,
+    fontFamily: el.fontFamily,
+    bold: el.bold,
   }))
 }
