@@ -2,8 +2,9 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
-import { ChevronDown, MessageSquareText, Search } from 'lucide-vue-next'
+import { ChevronDown, CircleHelp, MessageSquareText, Search } from 'lucide-vue-next'
 import UserMenu from './UserMenu.vue'
+import { HELP_URL } from '@/constants/links'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useCommandPalette } from '@/composables/useCommandPalette'
 import { useNavItems } from '@/composables/useNavItems'
@@ -204,6 +205,27 @@ function openFeedbackSheet() {
     </nav>
 
     <div v-if="authStore.isAuthenticated" class="shrink-0 space-y-2 border-t p-2">
+      <Tooltip :disabled="effectiveExpanded">
+        <TooltipTrigger as-child>
+          <a
+            :href="HELP_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="t('nav.help')"
+            :class="[
+              'flex w-full items-center gap-3 rounded-md px-3 py-1.5 text-left text-sm transition-colors',
+              'text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground',
+              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
+              !effectiveExpanded && 'justify-center',
+            ]"
+          >
+            <CircleHelp class="size-5 shrink-0" aria-hidden="true" />
+            <span v-if="effectiveExpanded" class="truncate">{{ t('nav.help') }}</span>
+          </a>
+        </TooltipTrigger>
+        <TooltipContent side="right">{{ t('nav.help') }}</TooltipContent>
+      </Tooltip>
+
       <Tooltip :disabled="effectiveExpanded">
         <TooltipTrigger as-child>
           <button

@@ -3,7 +3,8 @@ import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import {
-  BookOpen, ClipboardList, CornerDownLeft, IdCard, Languages, LogOut, Moon, Palette,
+  BookOpen,
+  CircleHelp, ClipboardList, CornerDownLeft, IdCard, Languages, LogOut, Moon, Palette,
   Radio, Search, Sun, SunMoon, Waves,
 } from 'lucide-vue-next'
 import {
@@ -12,6 +13,7 @@ import {
 } from 'reka-ui'
 import { Button } from '@/components/ui/button'
 import { useCommandPalette } from '@/composables/useCommandPalette'
+import { HELP_URL } from '@/constants/links'
 import { useNavItems, type NavItem } from '@/composables/useNavItems'
 import { rankPaletteMatches } from '@/lib/palette-match'
 import { useAuthStore } from '@/stores/auth'
@@ -73,6 +75,7 @@ const entries = computed<PaletteEntry[]>(() => {
     actions.push({ id: 'action:add-logbook', label: t('palette.addLogbookEntry'), section: t('palette.actions'), icon: BookOpen, run: () => router.push('/logbook?create=1') })
   }
   actions.push({ id: 'action:feedback', label: t('feedback.openSheet'), section: t('palette.actions'), icon: Search, run: () => feedbackStore.openSheet() })
+  actions.push({ id: 'action:help', label: t('nav.help'), section: t('palette.actions'), icon: CircleHelp, run: () => window.open(HELP_URL, '_blank', 'noopener,noreferrer') })
 
   const settings: PaletteEntry[] = [
     { id: 'setting:theme', label: t('nav.p4.theme'), section: t('palette.settings'), icon: themeStore.mode === 'light' ? Sun : themeStore.mode === 'dark' ? Moon : SunMoon, run: () => themeStore.cycleMode() },
