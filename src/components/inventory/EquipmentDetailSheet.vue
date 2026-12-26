@@ -1,12 +1,25 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { toast } from 'vue-sonner'
+import { Pencil, Trash2 } from 'lucide-vue-next'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
-import { DetailSheet, EmptyState, ImageViewer, type ImageViewerImage } from '@/components/shared'
+import {
+  ActionMenu,
+  type ActionMenuItem,
+  ConfirmDialog,
+  DetailSheet,
+  EmptyState,
+  ImageViewer,
+  type ImageViewerImage,
+} from '@/components/shared'
+import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EMPTY_VALUE, getUploadedFileUrl, useFormat } from '@/composables'
-import { api } from '@/lib/api'
+import { translateError } from '@/i18n'
+import { api, type ApiError } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 
 interface EquipmentPhoto {
   id: string
@@ -57,26 +70,62 @@ interface Equipment {
 interface Props {
   open: boolean
   equipmentId: string | null
-  canEdit?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {
-  canEdit: false,
-})
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  edit: []
+  edit: [equipmentId: string]
   deleted: []
 }>()
 
 const { t } = useI18n()
 const { date } = useFormat()
+const authStore = useAuthStore()
 
 const equipment = ref<Equipment | null>(null)
 const isLoading = ref(false)
 const currentEquipmentId = ref<string | null>(null)
 const photoViewerIndex = ref<number | null>(null)
+
+/** Same rule as the API's update and delete endpoints (`canManageEquipment`). */
+const canManage = computed(() => {
+  const item = equipment.value
+  if (!item) return false
+  if (authStore.isSuperAdmin) return true
+  if (item.ownerType === 'branch') return authStore.canLeadBranch(item.branchId ?? '')
+  return !!item.operatorId && item.operatorId === authStore.user?.operator?.id
+})
+
+const showDeleteDialog = ref(false)
+const isDeleting = ref(false)
+
+const headerActions = computed<ActionMenuItem[]>(() => [
+  {
+    key: 'delete',
+    label: t('inventory.deleteEquipment'),
+    icon: Trash2,
+    destructive: true,
+    onSelect: () => (showDeleteDialog.value = true),
+  },
+])
+
+async function confirmDelete() {
+  if (!equipment.value || isDeleting.value) return
+  isDeleting.value = true
+  try {
+    await api.delete(`/equipment/${equipment.value.id}`)
+    toast.success(t('inventory.equipmentDeleted'))
+    showDeleteDialog.value = false
+    emit('update:open', false)
+    emit('deleted')
+  } catch (e) {
+    toast.error(translateError((e as ApiError).message))
+  } finally {
+    isDeleting.value = false
+  }
+}
 
 const categoryPath = computed(() => {
   if (!equipment.value?.category) return ''
@@ -208,6 +257,10 @@ watch(
     body-class="space-y-0"
     @update:open="handleClose"
   >
+    <template v-if="canManage" #header-actions>
+      <ActionMenu :actions="headerActions" :visible="0" />
+    </template>
+
     <div v-if="isLoading" class="space-y-4">
       <Skeleton class="h-6 w-1/2" />
       <Skeleton class="h-40 rounded-lg" />
@@ -325,7 +378,23 @@ watch(
         />
       </template>
     </template>
+
+    <template v-if="canManage && equipment" #footer>
+      <Button @click="emit('edit', equipment.id)">
+        <Pencil class="size-4" />
+        {{ t('inventory.editEquipment') }}
+      </Button>
+    </template>
   </DetailSheet>
+  <ConfirmDialog
+    v-model:open="showDeleteDialog"
+    :title="t('inventory.deleteEquipment')"
+    :description="sheetTitle"
+    :confirm-label="t('common.delete')"
+    destructive
+    :loading="isDeleting"
+    @confirm="confirmDelete"
+  />
   <ImageViewer
     :open="photoViewerIndex !== null"
     :images="photoImages"

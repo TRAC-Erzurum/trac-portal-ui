@@ -8,6 +8,7 @@ import EditBranchSheet from '@/components/branches/EditBranchSheet.vue'
 import AddMemberSheet from '@/components/branches/AddMemberSheet.vue'
 import MemberRow from '@/components/branches/MemberRow.vue'
 import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
+import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
 import CertificateTemplateDetailSheet from '@/components/certificates/CertificateTemplateDetailSheet.vue'
 import CertificateTemplateRow from '@/components/certificates/CertificateTemplateRow.vue'
@@ -229,6 +230,20 @@ const showDetailSheet = ref(false)
 function handleEquipmentClick(id: string) {
   detailEquipmentId.value = id
   showDetailSheet.value = true
+}
+
+const editingEquipmentId = ref<string | null>(null)
+const showEditEquipmentSheet = ref(false)
+
+function handleEquipmentEdit(id: string) {
+  showDetailSheet.value = false
+  editingEquipmentId.value = id
+  showEditEquipmentSheet.value = true
+}
+
+function handleEquipmentUpdated() {
+  showEditEquipmentSheet.value = false
+  fetchBranchEquipment()
 }
 
 const branchIdForAuth = computed(
@@ -1359,6 +1374,15 @@ onMounted(loadPage)
       :open="showDetailSheet"
       :equipment-id="detailEquipmentId"
       @update:open="showDetailSheet = $event"
+      @edit="handleEquipmentEdit"
+      @deleted="fetchBranchEquipment"
+    />
+
+    <EditEquipmentSheet
+      :open="showEditEquipmentSheet"
+      :equipment-id="editingEquipmentId"
+      @update:open="showEditEquipmentSheet = $event"
+      @updated="handleEquipmentUpdated"
     />
 
     <EditBranchSheet

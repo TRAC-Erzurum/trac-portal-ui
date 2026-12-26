@@ -114,7 +114,6 @@ const pageSize = 48
 const showCreateSheet = ref(false)
 const detailEquipmentId = ref<string | null>(null)
 const showDetailSheet = ref(false)
-const detailCanEdit = ref(false)
 const editingEquipmentId = ref<string | null>(null)
 const showEditSheet = ref(false)
 const showDeleteDialog = ref(false)
@@ -243,22 +242,18 @@ function loadMoreMember() {
 
 function handleBranchCardClick(id: string) {
   detailEquipmentId.value = id
-  detailCanEdit.value = isBranchAdmin.value
   showDetailSheet.value = true
 }
 
 function handleMemberCardClick(id: string) {
   detailEquipmentId.value = id
-  detailCanEdit.value = false
   showDetailSheet.value = true
 }
 
-function handleDetailEdit() {
+function handleDetailEdit(id: string) {
   showDetailSheet.value = false
-  if (detailEquipmentId.value) {
-    editingEquipmentId.value = detailEquipmentId.value
-    showEditSheet.value = true
-  }
+  editingEquipmentId.value = id
+  showEditSheet.value = true
 }
 
 function handleDetailDeleted() {
@@ -404,7 +399,6 @@ onMounted(loadPage)
       <EquipmentDetailSheet
         :open="showDetailSheet"
         :equipment-id="detailEquipmentId"
-        :can-edit="detailCanEdit"
         @update:open="showDetailSheet = $event"
         @edit="handleDetailEdit"
         @deleted="handleDetailDeleted"
