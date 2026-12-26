@@ -52,7 +52,7 @@ export interface NetReportFormatters {
 export interface NetReportLabels {
   other: string
   unspecified: string
-  districtsOther: string
+  otherDistricts: string
   noDistrict: string
 }
 
@@ -172,7 +172,7 @@ export function computeNetReportModel(
   attendees: readonly NetReportAttendeeInput[],
   formatters: NetReportFormatters,
   locale = 'tr',
-  labels: NetReportLabels = { other: OTHER, unspecified: UNSPECIFIED, districtsOther: 'Diğer ilçeler', noDistrict: 'İlçe yok' },
+  labels: NetReportLabels = { other: OTHER, unspecified: UNSPECIFIED, otherDistricts: 'Diğer ilçeler', noDistrict: 'İlçe yok' },
 ): NetReportModel {
   const callSign = net.callSign || (typeof net.branchCallSign === 'string' ? net.branchCallSign : net.branchCallSign?.callSign) || ''
   const branch = net.branchName || net.branch?.name || ''
@@ -236,7 +236,7 @@ export function computeNetReportModel(
   const retainedDistricts = hasMoreDistricts ? (noDistrictCount > 0 ? 3 : 4) : sortedDistricts.length
   const segments = [
     ...sortedDistricts.slice(0, retainedDistricts),
-    ...(hasMoreDistricts ? [{ name: labels.districtsOther, count: sortedDistricts.slice(retainedDistricts).reduce((sum, entry) => sum + entry.count, 0) }] : []),
+    ...(hasMoreDistricts ? [{ name: labels.otherDistricts, count: sortedDistricts.slice(retainedDistricts).reduce((sum, entry) => sum + entry.count, 0) }] : []),
   ]
   if (noDistrictCount > 0) segments.push({ name: labels.noDistrict, count: noDistrictCount })
   segments.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'tr'))
