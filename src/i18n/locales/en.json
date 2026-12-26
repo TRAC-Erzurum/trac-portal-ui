@@ -13,6 +13,7 @@
     "guestRestrictionNoOperator": "You need to set a call sign to access this feature.",
     "schedulerStartDateImmutable": "Start date cannot be changed. Delete and recreate the scheduler to change it.",
     "invalidFileType": "Invalid file type. Please upload JPG, PNG or WebP.",
+    "invalidCertificateImageType": "Invalid file type. Upload a PNG or JPG.",
     "categoryParentSelf": "A category cannot be its own parent.",
     "categoryParentDescendant": "A category cannot be moved under one of its subcategories.",
     "invalidMultiSelectValue": "Invalid value for multi-select property. Choose from the allowed options.",
@@ -797,6 +798,7 @@
     "changeAvatar": "Change photo",
     "deleteAvatar": "Delete photo",
     "invalidFileType": "Invalid file type. Please upload JPG, PNG or WebP.",
+    "invalidCertificateImageType": "Invalid file type. Upload a PNG or JPG.",
     "fileTooLarge": "File too large. Maximum size is 5 MB.",
     "certificatesEmpty": "No certificates yet",
     "viewNet": "View net"
@@ -1255,6 +1257,12 @@
     "selectBranchFirst": "Select a branch first"
   },
   "certificates": {
+    "copyName": "{name} - copy",
+    "sampleLong": {
+      "netName": "Eastern Anatolia Traditional Weekly Practice Net",
+      "contestName": "Republic Day Traditional Amateur Radio Contest",
+      "awardType": "Outstanding Achievement and Participation"
+    },
     "pageTitle": "Certificates",
     "searchPlaceholder": "Search call sign or operator name...",
     "searchHint": "Search with at least 2 characters.",
@@ -1311,6 +1319,8 @@
     "serialNoFixed": "Fixed",
     "serialNoCannotDelete": "Certificate serial number is added by default and cannot be removed.",
     "placeholders": {
+      "event_name": "Event name",
+      "event_date": "Event date",
       "operator_callsign": "Call sign",
       "operator_name": "Operator name",
       "operator_country": "Country",

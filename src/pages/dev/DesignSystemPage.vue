@@ -20,6 +20,8 @@ import {
   StatusDot,
   FormField,
   FormSheet,
+  FullScreenLayer,
+  LowSheet,
   IconButton,
   ImageViewer,
   LoadMoreButton,
@@ -204,6 +206,19 @@ const sheetSize = ref<SheetSize>('md')
 const sheetOpen = ref(false)
 const sheetDestructive = ref(false)
 const customFooterOpen = ref(false)
+const layerOpen = ref(false)
+const lowSheetOpen = ref(false)
+const lowSheetPanel = ref(false)
+const lowSheetChoice = ref('a')
+
+function openLowSheet(desktopPanel: boolean) {
+  lowSheetPanel.value = desktopPanel
+  lowSheetOpen.value = true
+}
+
+async function closeLayer() {
+  if (await confirm({ title: 'Katman kapatılsın mı?', confirmLabel: 'Kapat' })) layerOpen.value = false
+}
 const sheetHeaderActions = ref(false)
 const isSubmitting = ref(false)
 function openSheet(size: SheetSize, destructive = false, headerActions = false) {
@@ -760,6 +775,7 @@ const DEMO_WIDTHS = [
         </FormField>
         <Button type="button" variant="outline" @click="ask(true)">Sheet üstünde onay</Button>
         <Button type="button" variant="outline" @click="viewerIndex = 0">Sheet üstünde görsel</Button>
+        <Button type="button" variant="outline" @click="layerOpen = true">Sheet üstünde tam ekran katman</Button>
       </FormSheet>
       <FormSheet v-model:open="customFooterOpen" title="Özel alt bilgi">
         <p class="text-sm">Açıklamasız sheet.</p>
@@ -767,6 +783,42 @@ const DEMO_WIDTHS = [
           <Button type="button" variant="outline" @click="cancel">Kapat</Button>
         </template>
       </FormSheet>
+    </section>
+
+    <Separator class="my-8" />
+
+    <section>
+      <SectionHeader as="h2" title="FullScreenLayer ve LowSheet" />
+      <div class="flex flex-wrap items-center gap-2">
+        <Button variant="outline" @click="layerOpen = true">Tam ekran katman</Button>
+        <Button variant="outline" @click="openLowSheet(false)">Alçak sheet</Button>
+        <Button variant="outline" @click="openLowSheet(true)">desktopPanel</Button>
+      </div>
+      <FullScreenLayer :open="layerOpen" label="Örnek katman" @close-request="closeLayer">
+        <div class="flex flex-1 flex-col items-center justify-center gap-3 p-4">
+          <p class="text-sm text-muted-foreground">Escape kapatma ister; dışarı tıklamak bir şey yapmaz.</p>
+          <Button variant="outline" @click="openLowSheet(false)">Alçak sheet</Button>
+          <Button variant="outline" @click="closeLayer">Kapat</Button>
+        </div>
+      </FullScreenLayer>
+      <LowSheet
+        v-model:open="lowSheetOpen"
+        title="Stil"
+        description="İçeriği kadar yükselir."
+        :desktop-panel="lowSheetPanel"
+      >
+        <Select v-model="lowSheetChoice">
+          <SelectTrigger aria-label="Örnek seçim"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="a">Birinci</SelectItem>
+            <SelectItem value="b">İkinci</SelectItem>
+          </SelectContent>
+        </Select>
+        <template #footer>
+          <Button variant="outline" @click="ask(true)">Onay sor</Button>
+          <Button @click="lowSheetOpen = false">Kaydet</Button>
+        </template>
+      </LowSheet>
     </section>
 
     <Separator class="my-8" />
