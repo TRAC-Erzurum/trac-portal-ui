@@ -2,31 +2,33 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CertificateFilledPreview from '@/components/certificates/CertificateFilledPreview.vue'
-import type { CertificateTemplate } from '@/components/certificates/EditCertificateTemplateSheet.vue'
+import { getCertificateSampleValues } from '@/components/certificates/certificate-fields'
 import { normalizeCertificateTemplateElement } from '@/components/certificates/certificate-template-defaults'
 import { DetailSheet, EmptyState, ImageViewer, SectionHeader } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { getUploadedFileUrl, useFormat } from '@/composables'
+import { getUploadedFileUrl } from '@/composables'
 import { api } from '@/lib/api'
+import type { CertificateTemplate } from '@/types/certificate'
 
-/** What a certificate template looks like and where it is used, with delete and edit in the footer. */
+/** What a certificate template looks like and where it is used, with delete, copy and edit in the footer. */
 const props = defineProps<{
   /** `null` closes the sheet. */
   template: CertificateTemplate | null
   branchId: string
   branchName: string
   branchCallSign: string
+  duplicating?: boolean
 }>()
 
 const emit = defineEmits<{
   close: []
   edit: []
+  duplicate: []
   delete: []
 }>()
 
 const { t } = useI18n()
-const format = useFormat()
 
 interface Usage {
   id: string
@@ -77,30 +79,12 @@ watch(
 
 const elements = computed(() => (shown.value?.elements ?? []).map(normalizeCertificateTemplateElement))
 
-const sampleValues = computed<Record<string, string>>(() => {
-  const today = format.date(new Date())
-  return {
-    operator_callsign: 'TA0XXX',
-    operator_name: t('certificates.templateDetail.sampleOperatorName'),
-    operator_country: 'Türkiye',
-    operator_city: 'Erzurum',
-    operator_district: 'Yakutiye',
-    net_name: t('certificates.templateDetail.sampleNetName'),
-    net_date: today,
-    net_operator_callsign: 'TA0YYY',
-    net_operator_name: t('certificates.templateDetail.sampleOperatorName'),
-    branch_name: props.branchName,
-    branch_callsign: props.branchCallSign,
-    certificate_serial: 'TRAC-000001',
-    participant_number: '1',
-    issue_date: today,
-    contest_name: t('certificates.templateDetail.sampleContestName'),
-    contest_period: String(new Date().getFullYear()),
-    award_rank: '1',
-    award_score: '100',
-    award_type: t('certificates.templateDetail.sampleAwardType'),
-  }
-})
+const sampleValues = computed(() =>
+  getCertificateSampleValues(t, {
+    branchName: props.branchName,
+    branchCallSign: props.branchCallSign,
+  }),
+)
 
 const usageGroups = computed(() =>
   [
@@ -173,6 +157,9 @@ const viewerImages = computed(() =>
     <template #footer>
       <Button variant="destructive" @click="emit('delete')">
         {{ t('common.delete') }}
+      </Button>
+      <Button variant="outline" :loading="duplicating" @click="emit('duplicate')">
+        {{ t('certificates.duplicate') }}
       </Button>
       <Button variant="outline" @click="emit('edit')">
         {{ t('common.edit') }}

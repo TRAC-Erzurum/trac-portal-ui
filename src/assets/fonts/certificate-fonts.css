@@ -1,0 +1,108 @@
+/*
+ * Certificate fonts (templates only). Static faces of the files the API embeds in the PDF, so widths match;
+ * latin + latin-ext subset. The "Cert " family names keep them apart from app fonts. Licenses: OFL-<font>.txt.
+ */
+
+@font-face {
+  font-family: 'Cert Noto Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./cert-noto-sans-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Noto Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./cert-noto-sans-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Noto Serif';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./cert-noto-serif-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Noto Serif';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./cert-noto-serif-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Montserrat';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./cert-montserrat-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Montserrat';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./cert-montserrat-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Merriweather';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./cert-merriweather-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Merriweather';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./cert-merriweather-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Playfair Display';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./cert-playfair-display-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Playfair Display';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./cert-playfair-display-700.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Great Vibes';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./cert-great-vibes-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Dancing Script';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./cert-dancing-script-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Cert Dancing Script';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./cert-dancing-script-700.woff2') format('woff2');
+}

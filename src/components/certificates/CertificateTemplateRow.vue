@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Edit, Trash2 } from 'lucide-vue-next'
+import { Copy, Edit, Trash2 } from 'lucide-vue-next'
 import { ListRow, type ActionMenuItem } from '@/components/shared'
 import type { CertificateTemplate } from '@/types/certificate'
 
 const props = defineProps<{ template: CertificateTemplate; canManage: boolean }>()
-const emit = defineEmits<{ edit: [template: CertificateTemplate]; delete: [template: CertificateTemplate]; select: [template: CertificateTemplate] }>()
+const emit = defineEmits<{ edit: [template: CertificateTemplate]; duplicate: [template: CertificateTemplate]; delete: [template: CertificateTemplate]; select: [template: CertificateTemplate] }>()
 const { t } = useI18n()
 const imageUrl = computed(() => {
   if (!props.template.imagePath) return ''
@@ -15,6 +15,7 @@ const imageUrl = computed(() => {
 })
 const actions = computed<ActionMenuItem[]>(() => props.canManage ? [
   { key: 'edit', label: t('common.edit'), icon: Edit, onSelect: () => emit('edit', props.template) },
+  { key: 'duplicate', label: t('certificates.duplicate'), icon: Copy, onSelect: () => emit('duplicate', props.template) },
   { key: 'delete', label: t('common.delete'), icon: Trash2, destructive: true, onSelect: () => emit('delete', props.template) },
 ] : [])
 </script>

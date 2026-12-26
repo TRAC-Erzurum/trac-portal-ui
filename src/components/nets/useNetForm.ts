@@ -5,6 +5,7 @@ import { api } from '@/lib/api'
 import { isValidCallSignFormat } from '@/lib/callsign'
 import { debounce } from '@/lib/utils'
 import type { Branch } from '@/stores/branch'
+import type { CertificateTemplate } from '@/types/certificate'
 import type { CommunicationChannel } from '@/types/communication-channel'
 
 export interface NetFormOperator {
@@ -24,12 +25,7 @@ export interface NetFormCallSign {
   isDefault: boolean
 }
 
-export interface NetFormCertificateTemplate {
-  id: string
-  name: string
-  imagePath: string
-  elements: unknown[]
-}
+export type NetFormCertificateTemplate = CertificateTemplate
 
 export interface SimplexRow {
   checked: boolean

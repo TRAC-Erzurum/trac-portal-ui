@@ -297,7 +297,17 @@ async function handleSubmit() {
       />
     </FormField>
 
-    <NetFormFields :form="form" :error="errorOf" :touch="touchField" :has-branch="!!net.branch" :call-sign-locked="callSignLocked">
+    <NetFormFields
+      :form="form"
+      :error="errorOf"
+      :touch="touchField"
+      :has-branch="!!net.branch"
+      :call-sign-locked="callSignLocked"
+      :branch-id="net.branch?.id"
+      :branch-name="net.branch?.name"
+      :net-name="name"
+      :net-date="endedAtDate || dateTimeToDateStr(net.scheduledAt)"
+    >
       <template #name>
         <FormField id="name" v-slot="{ field }" :label="t('nets.netName')" required :error="errorOf('name')" @blur="touchField('name')">
           <Input v-bind="field" v-model="name" type="text" :placeholder="t('nets.netNamePlaceholder')" />

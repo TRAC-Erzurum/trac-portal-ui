@@ -429,7 +429,16 @@ onMounted(() => {
       </template>
     </FormField>
 
-    <NetFormFields :form="form" :error="errorOf" :touch="touchField" :has-branch="!!selectedBranchId">
+    <NetFormFields
+      :form="form"
+      :error="errorOf"
+      :touch="touchField"
+      :has-branch="!!selectedBranchId"
+      :branch-id="selectedBranchId"
+      :branch-name="availableBranches.find((b) => b.id === selectedBranchId)?.name"
+      :net-name="createMode === 'today' ? namePlain : undefined"
+      :net-date="createMode === 'today' ? istanbulDay() : undefined"
+    >
       <template #name>
         <FormField
           v-if="createMode === 'scheduled'"

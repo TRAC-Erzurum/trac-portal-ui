@@ -46,6 +46,8 @@ These come from `@/components/shared` unless noted. See them live at `/design-sy
 | Sections of a page (tabs with counts) | `PageTabs` (see Tabs) | `SegmentedControl`, a toolbar filter, a row of buttons |
 | One mode or view of one panel, widget or field | `SegmentedControl` (import from `SegmentedControl.vue`) | a row of toggle buttons; page sections |
 | Opening an image (certificate, photo, screenshot) | `ImageViewer` (full screen, at every width) | a hand-built overlay, a `Dialog`, or a link to the file in a new tab |
+| A full-screen working layer (certificate template editor) | `FullScreenLayer` | a hand-built overlay, `ui/dialog` |
+| Tool options that must leave the page behind visible; a short save choice over the editor | `LowSheet` (`desktopPanel` for a centered panel) | `DetailSheet`, `ui/dialog` |
 
 ```vue
 <StatusBadge :tone="CONTEST_PERIOD_STATUS_TONE[period.status]">{{ label }}</StatusBadge>
@@ -78,7 +80,29 @@ if (!(await confirm({ title: t('...'), confirmLabel: t('common.delete'), destruc
 - Props: `open` (`v-model:open`), `images: { src, alt }[]`, `index` (`v-model:index`), optional `title`, `description` and `loading`. Every image needs a real `alt`; it names the dialog when there is no `title`.
 - The image sits centered (`object-contain`) on a black full-screen layer, with a white close button ("Kapat") top right. Escape closes it. With several images it shows previous/next arrows and a counter, and the arrow keys and a horizontal swipe change the image.
 - `#actions` adds toolbar buttons next to close, for example a download `IconButton` with `variant="overlay"`. The default slot replaces the `<img>` (for example a certificate with its texts, see `CertificateViewer`); it is rendered in a box sized to the image's aspect ratio.
-- It is the one modal allowed on top of a sheet (`z-[950]`, above sheets at 900). A thumbnail or an inline preview in a form or editor stays at its own size; a click on it opens `ImageViewer`. Make the thumbnail a `<button>` with an `aria-label` and `cursor-zoom-in`.
+- It may open on top of a sheet (`z-[950]`, above sheets at 900); see Layers. A thumbnail or an inline preview in a form or editor stays at its own size; a click on it opens `ImageViewer`. Make the thumbnail a `<button>` with an `aria-label` and `cursor-zoom-in`.
+
+`FullScreenLayer` notes:
+- Props `open`, `label` (accessible name); emits `close-request` on Escape. It never closes itself and ignores outside clicks: the owner decides, for example after asking about unsaved changes. The slot is a flex column as tall as the screen, inside the safe areas.
+
+`LowSheet` notes:
+- Props `open` (`v-model:open`), `title`, `description`, `desktopPanel`; slots default and `#footer`. It is only as tall as its content, up to half the screen. Escape, the close button and a tap outside close it.
+- `resize` reports the height it covers at the bottom of the viewport, so the page behind can keep the selection visible.
+
+## Layers
+
+From bottom to top:
+
+| Layer | z |
+|---|---|
+| Form and detail sheets; a picker sheet opened over a form sheet (same value, later in the DOM) | 900 |
+| `FullScreenLayer` | 920 |
+| `LowSheet` | 930 |
+| `ImageViewer` | 950 |
+| Select, dropdown menu, popover | 1000 |
+| `ConfirmDialog` | 1100 |
+
+Sheets do not stack, with these approved exceptions in the certificate template flow: the template picker sheet and the template editor (`FullScreenLayer`) may open on top of a form sheet, and the editor opens `LowSheet` on top of itself. `ui/dialog` (`z-50`) is not used in this flow, because it would sit behind the sheets.
 
 ## Shell components
 

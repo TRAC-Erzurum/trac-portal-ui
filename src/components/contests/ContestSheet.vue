@@ -10,6 +10,8 @@ import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Textarea } from '@/components/ui/textarea'
+import CertificateTemplatePicker from '@/components/certificates/CertificateTemplatePicker.vue'
+import type { CertificateValues } from '@/components/certificates/certificate-fields'
 import { AlertBanner, FormField, FormSheet, SectionHeader } from '@/components/shared'
 import SegmentedControl from '@/components/shared/SegmentedControl.vue'
 import { translateError } from '@/i18n'
@@ -33,12 +35,8 @@ import {
 } from '@/constants/contest'
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore, type Branch, type UserBranchMembership } from '@/stores/branch'
+import type { CertificateTemplate } from '@/types/certificate'
 import type { ContestDetail, ContestMetric, ContestRecurrence } from '@/types/contest'
-
-interface CertificateTemplate {
-  id: string
-  name: string
-}
 
 type RecurringRecurrence = Exclude<ContestRecurrence, 'ONE_TIME'>
 
@@ -210,7 +208,6 @@ const pickDefaultOrganizer = (): string => {
 let templateRequest = 0
 const loadTemplates = async (branchId: string) => {
   const request = ++templateRequest
-  templates.value = []
   if (!branchId) return
   isLoadingTemplates.value = true
   try {
@@ -233,8 +230,32 @@ const loadTemplates = async (branchId: string) => {
 }
 
 watch(organizerId, (id, previous) => {
-  if (id !== previous) loadTemplates(id)
+  if (id === previous) return
+  // The other branch's templates must not stay on screen while loading.
+  templates.value = []
+  loadTemplates(id)
 })
+
+const organizerBranch = computed(() => organizers.value.find((b) => b.id === organizerId.value))
+const organizerBranchName = computed(() => organizerBranch.value?.name)
+const organizerCallSign = computed(() => {
+  const callSigns = organizerBranch.value?.callSigns ?? []
+  return (callSigns.find((c) => c.isDefault) ?? callSigns[0])?.callSign
+})
+
+/** The period label is formatted by the server, so it keeps its field label. */
+const certificateValues = computed<CertificateValues>(() =>
+  Object.fromEntries(
+    Object.entries({
+      event_name: name.value.trim(),
+      contest_name: name.value.trim(),
+      branch_name: organizerBranchName.value ?? '',
+      branch_callsign: organizerCallSign.value ?? '',
+    }).filter(([, value]) => value),
+  ),
+)
+
+const reloadTemplates = () => loadTemplates(organizerId.value)
 
 // --- Time ------------------------------------------------------------------
 
@@ -639,11 +660,6 @@ const submit = async () => {
       <section class="space-y-4">
       <SectionHeader size="sm" as="h3" :icon="Award" :title="t('contests.sectionCertificate')" />
 
-      <AlertBanner v-if="organizerId && !isLoadingTemplates && templates.length === 0" tone="warning" size="sm">
-        {{ t('contests.noTemplates') }}
-        <RouterLink :to="`/branches/${organizerId}`" class="underline underline-offset-2 hover:text-foreground">{{ t('contests.addTemplate') }}</RouterLink>
-      </AlertBanner>
-
       <div class="space-y-2">
         <div class="flex flex-wrap items-center gap-2 text-sm">
           <Checkbox id="contest-rank" v-model="rankEnabled" :disabled="locked" :aria-label="t('contests.rankAria')" />
@@ -663,14 +679,21 @@ const submit = async () => {
         </div>
         <p v-if="showError('rankCount')" class="text-xs text-destructive">{{ fieldError('rankCount') }}</p>
         <div v-if="rankEnabled" class="space-y-2 pl-6">
-          <Select v-model="rankTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
-            <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('rankTemplate') ? 'border-destructive' : ''">
-              <SelectValue :placeholder="t('contests.selectTemplate')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <CertificateTemplatePicker
+            :id="'contest-rank-template'"
+            v-model="rankTemplateId"
+            :templates="templates"
+            :branch-id="organizerId"
+            context="contest"
+            :reload="reloadTemplates"
+            :known-values="certificateValues"
+            :branch-name="organizerBranchName"
+            :branch-call-sign="organizerCallSign"
+            :disabled="!organizerId"
+            :loading="isLoadingTemplates"
+            :invalid="showError('rankTemplate')"
+            @blur="touchField('rankTemplate')"
+          />
           <p v-if="showError('rankTemplate')" class="text-xs text-destructive">{{ fieldError('rankTemplate') }}</p>
           <p class="text-xs text-muted-foreground">{{ t('contests.tieNote') }}</p>
         </div>
@@ -693,14 +716,21 @@ const submit = async () => {
         </div>
         <p v-if="showError('thresholdValue')" class="text-xs text-destructive">{{ fieldError('thresholdValue') }}</p>
         <div v-if="thresholdEnabled" class="space-y-2 pl-6">
-          <Select v-model="thresholdTemplateId" :disabled="isLoadingTemplates || templates.length === 0">
-            <SelectTrigger class="w-full" :aria-label="t('contests.template')" :class="showError('thresholdTemplate') ? 'border-destructive' : ''">
-              <SelectValue :placeholder="t('contests.selectTemplate')" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem v-for="tp in templates" :key="tp.id" :value="tp.id">{{ tp.name }}</SelectItem>
-            </SelectContent>
-          </Select>
+          <CertificateTemplatePicker
+            :id="'contest-threshold-template'"
+            v-model="thresholdTemplateId"
+            :templates="templates"
+            :branch-id="organizerId"
+            context="contest-threshold"
+            :reload="reloadTemplates"
+            :known-values="certificateValues"
+            :branch-name="organizerBranchName"
+            :branch-call-sign="organizerCallSign"
+            :disabled="!organizerId"
+            :loading="isLoadingTemplates"
+            :invalid="showError('thresholdTemplate')"
+            @blur="touchField('thresholdTemplate')"
+          />
           <p v-if="showError('thresholdTemplate')" class="text-xs text-destructive">{{ fieldError('thresholdTemplate') }}</p>
         </div>
       </div>

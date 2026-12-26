@@ -1,112 +1,114 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { certificateFontFamily, loadCertificateFonts } from '@/components/certificates/certificate-fonts'
+import type { CertificateValues } from '@/components/certificates/certificate-fields'
 import {
-  CERTIFICATE_PREVIEW_FONT_FAMILY,
   normalizeCertificateTemplateElement,
-  REFERENCE_HEIGHT,
   type CertificateTemplateElement,
 } from '@/components/certificates/certificate-template-defaults'
+import { layoutCertificateText } from '@/components/certificates/certificate-text-fit'
+import { getUploadedFileUrl } from '@/composables'
 
 const props = withDefaults(
   defineProps<{
     imagePath: string
     elements: CertificateTemplateElement[]
-    placeholders: Record<string, string>
-    /** Optional: max height in px for the preview container. */
+    placeholders: CertificateValues
+    /** Optional: max height in px; the width shrinks with it, the image is never cropped. */
     maxHeight?: number
   }>(),
-  { maxHeight: undefined }
+  { maxHeight: undefined },
 )
 
-const imageUrl = computed(() => {
-  const path = props.imagePath
-  if (!path) return ''
-  if (path.startsWith('http')) return path
-  const base = (import.meta.env.VITE_API_URL || '').replace(/\/api$/, '')
-  return `${base}${path}`
-})
+const emit = defineEmits<{
+  /** Natural size of the background image, in pixels. */
+  'image-load': [size: { width: number; height: number }]
+}>()
 
-const containerRef = ref<Element | null>(null)
-const containerHeight = ref(REFERENCE_HEIGHT)
+const slots = defineSlots<{
+  /** Overlay exactly over the image; position children in % of it. */
+  default?: () => unknown
+}>()
 
-let resizeObserver: ResizeObserver | null = null
-onMounted(() => {
-  if (!containerRef.value) return
-  const height = (containerRef.value as HTMLElement).offsetHeight
-  containerHeight.value = height || REFERENCE_HEIGHT
-  resizeObserver = new ResizeObserver((entries) => {
-    const el = entries[0]?.target as HTMLElement
-    if (el) containerHeight.value = el.offsetHeight || REFERENCE_HEIGHT
-  })
-  resizeObserver.observe(containerRef.value as any)
-})
-onUnmounted(() => {
-  resizeObserver?.disconnect()
-})
+const imageUrl = computed(() => getUploadedFileUrl(props.imagePath))
+const size = ref<{ width: number; height: number } | null>(null)
+watch(imageUrl, () => (size.value = null))
+
+function onImageLoad(event: Event) {
+  const image = event.target as HTMLImageElement
+  if (!image.naturalWidth || !image.naturalHeight) return
+  size.value = { width: image.naturalWidth, height: image.naturalHeight }
+  emit('image-load', size.value)
+}
+
+const normalizedElements = computed(() => props.elements.map((el) => normalizeCertificateTemplateElement(el)))
+
+// Text is measured with the loaded faces, so lay it out again when they arrive.
+const fontsLoaded = ref(0)
+watch(
+  () => normalizedElements.value.map((el) => `${el.fontFamily}:${el.bold}`).join(),
+  () => loadCertificateFonts(normalizedElements.value).then(() => fontsLoaded.value++),
+  { immediate: true },
+)
 
 function getText(el: CertificateTemplateElement): string {
-  if (el.type === 'placeholder' && el.placeholderKey)
-    return props.placeholders[el.placeholderKey] ?? el.placeholderKey
-  if (el.type === 'static' && el.content) return el.content
-  return ''
+  if (el.type === 'placeholder') return (el.placeholderKey && props.placeholders[el.placeholderKey]) || ''
+  return el.content ?? ''
 }
 
-function scaledFontSize(fontSize: number): number {
-  return Math.max(1, Math.round((fontSize * containerHeight.value) / REFERENCE_HEIGHT))
-}
+const texts = computed(() => {
+  const image = size.value
+  if (!image) return []
+  void fontsLoaded.value
+  return normalizedElements.value.map((el) => {
+    const text = getText(el)
+    return { el, text, ...layoutCertificateText(el, text, image.width, image.height) }
+  })
+})
 
-const normalizedElements = computed(() =>
-  props.elements.map((el) => normalizeCertificateTemplateElement(el))
+// 2px is the border of the frame.
+const frameStyle = computed(() =>
+  props.maxHeight != null && size.value
+    ? { maxWidth: `${(props.maxHeight * size.value.width) / size.value.height + 2}px` }
+    : undefined,
 )
-
-const getAlignmentClass = (align: CertificateTemplateElement['textAlign']) => {
-  if (align === 'left') return 'justify-start text-left'
-  if (align === 'right') return 'justify-end text-right'
-  return 'justify-center text-center'
-}
-
-const CERTIFICATE_BOX_CLASS = 'absolute'
 </script>
 
 <template>
   <div
-    ref="containerRef"
-    class="relative w-full overflow-hidden rounded-lg border bg-muted/30"
-    :style="maxHeight != null ? { maxHeight: `${maxHeight}px` } : undefined"
+    class="mx-auto w-full rounded-lg border bg-muted/30"
+    :class="{ 'overflow-hidden': !slots.default }"
+    :style="frameStyle"
   >
-    <img
-      v-if="imageUrl"
-      :src="imageUrl"
-      alt=""
-      class="block w-full h-auto min-w-0"
-    />
-    <div
-      v-if="imageUrl"
-      class="absolute inset-0 pointer-events-none"
-      aria-hidden="true"
-    >
-      <div
-        v-for="(el, idx) in normalizedElements"
-        :key="idx"
-        :class="CERTIFICATE_BOX_CLASS"
-        :style="{
-          left: `${el.x}%`,
-          top: `${el.y}%`,
-          width: `${el.boxWidth}%`,
-          height: `${el.boxHeight}%`,
-        }"
+    <div class="relative">
+      <img v-if="imageUrl" :src="imageUrl" alt="" class="block h-auto w-full min-w-0" @load="onImageLoad" />
+      <svg
+        v-if="size"
+        class="pointer-events-none absolute inset-0 size-full"
+        :viewBox="`0 0 ${size.width} ${size.height}`"
+        preserveAspectRatio="none"
+        aria-hidden="true"
       >
-        <div
-          class="flex size-full items-start whitespace-nowrap overflow-hidden"
-          :class="getAlignmentClass(el.textAlign)"
+        <text
+          v-for="(item, index) in texts"
+          :key="index"
+          xml:space="preserve"
+          :x="item.x"
+          :y="item.baselineY"
+          :font-size="item.fontSize"
+          :fill="item.el.color || '#000000'"
           :style="{
-            fontSize: `${scaledFontSize(el.fontSize || 12)}px`,
-            fontFamily: CERTIFICATE_PREVIEW_FONT_FAMILY,
-            color: el.color || '#000000',
+            fontFamily: certificateFontFamily(item.el.fontFamily),
+            fontWeight: item.el.bold ? 700 : 400,
+            fontKerning: 'none',
+            fontSynthesis: 'none',
+            whiteSpace: 'pre',
+            textRendering: 'geometricPrecision',
           }"
-        >
-          {{ getText(el) }}
-        </div>
+        >{{ item.text }}</text>
+      </svg>
+      <div v-if="size && slots.default" class="absolute inset-0">
+        <slot />
       </div>
     </div>
   </div>

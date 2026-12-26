@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, Search, X } from 'lucide-vue-next'
+import CertificateTemplatePicker from '@/components/certificates/CertificateTemplatePicker.vue'
+import type { CertificateValues } from '@/components/certificates/certificate-fields'
 import { FormField, IconButton } from '@/components/shared'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
@@ -27,6 +29,12 @@ const props = defineProps<{
   hasBranch: boolean
   /** The call sign can no longer change. */
   callSignLocked?: boolean
+  branchId?: string
+  branchName?: string
+  /** Shown in the certificate preview. Left out while the name is a template. */
+  netName?: string
+  /** `YYYY-MM-DD`, shown in the certificate preview. Left out while there is no single date. */
+  netDate?: string
 }>()
 
 defineSlots<{
@@ -56,11 +64,46 @@ const {
   certificateTemplates,
   selectedCertificateTemplateId,
   isLoadingCertificateTemplates,
+  loadCertificateTemplates,
   channels,
   selectedChannelIds,
   isLoadingChannels,
   simplexRows,
 } = props.form
+
+/** The picker uses `''` for no template, the form keeps `NO_TEMPLATE_VALUE`. */
+const pickerTemplateId = computed({
+  get: () =>
+    selectedCertificateTemplateId.value === NO_TEMPLATE_VALUE ? '' : selectedCertificateTemplateId.value,
+  set: (value) => { selectedCertificateTemplateId.value = value || NO_TEMPLATE_VALUE },
+})
+
+const branchCallSign = computed(() =>
+  isManualCallSign.value
+    ? manualCallSign.value.trim()
+    : branchCallSigns.value.find((cs) => cs.id === selectedCallSignId.value)?.callSign ?? '',
+)
+
+const certificateValues = computed<CertificateValues>(() => {
+  const [year, month, day] = props.netDate?.split('-') ?? []
+  // Same format as the date on the PDF.
+  const date = day ? `${day} ${month} ${year}` : ''
+  const name = props.netName?.trim() ?? ''
+  const values = {
+    event_name: name,
+    net_name: name,
+    branch_name: props.branchName ?? '',
+    branch_callsign: branchCallSign.value,
+    net_date: date,
+    event_date: date,
+  }
+  // Unknown values keep their field label.
+  return Object.fromEntries(Object.entries(values).filter(([, value]) => value))
+})
+
+const reloadTemplates = async () => {
+  if (props.branchId) await loadCertificateTemplates(props.branchId)
+}
 
 const toggleChannel = (channelId: string, checked: boolean) => {
   if (checked) {
@@ -163,22 +206,24 @@ const clearSimplexRow = (index: number) => {
   </FormField>
 
   <FormField
-    v-if="certificateTemplates.length > 0"
     id="certificateTemplate"
     v-slot="{ field }"
     :label="t('certificates.template')"
   >
-    <Select v-model="selectedCertificateTemplateId" :disabled="!hasBranch || isLoadingCertificateTemplates">
-      <SelectTrigger v-bind="field" class="w-full">
-        <SelectValue :placeholder="t('certificates.noTemplate')" />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem :value="NO_TEMPLATE_VALUE">{{ t('certificates.noTemplate') }}</SelectItem>
-        <SelectItem v-for="tpl in certificateTemplates" :key="tpl.id" :value="tpl.id">
-          {{ tpl.name }}
-        </SelectItem>
-      </SelectContent>
-    </Select>
+    <CertificateTemplatePicker
+      v-bind="field"
+      v-model="pickerTemplateId"
+      :templates="certificateTemplates"
+      :branch-id="branchId ?? ''"
+      context="net"
+      :reload="reloadTemplates"
+      allow-none
+      :known-values="certificateValues"
+      :branch-name="branchName"
+      :branch-call-sign="branchCallSign"
+      :disabled="!hasBranch"
+      :loading="isLoadingCertificateTemplates"
+    />
   </FormField>
 
   <slot name="name" />
