@@ -29,11 +29,14 @@ import { useConfirm, useFormat, type PageTab } from '@/composables'
 import { createReusableTemplate } from '@vueuse/core'
 import { istanbulDay } from '@/lib/istanbul-day'
 import { translateError } from '@/i18n'
-import { getReportExportStyles, getReportFontFaceStyles, loadReportFonts, REPORT_EXPORT_WIDTH } from '@/lib/reportExportStyles'
+import { getReportFontFaceStyles, loadReportFonts } from '@/lib/reportExportStyles'
+import { captureNetReportCanvas } from '@/lib/netReport/capture'
+import { computeNetReportModel } from '@/lib/netReport/model'
 import EditAttendeeSheet from '@/components/nets/EditAttendeeSheet.vue'
 import EditNetSheet from '@/components/nets/EditNetSheet.vue'
 import ShareReportSheet from '@/components/nets/ShareReportSheet.vue'
-import ExportReportTemplate from '@/components/nets/ExportReportTemplate.vue'
+import NetReportPdf from '@/components/nets/report/NetReportPdf.vue'
+import NetReportPng from '@/components/nets/report/NetReportPng.vue'
 import NetHeader from '@/components/nets/NetHeader.vue'
 import AddAttendeePanel from '@/components/nets/AddAttendeePanel.vue'
 import AttendeeList from '@/components/nets/AttendeeList.vue'
@@ -43,7 +46,6 @@ import NetSummaryCard from '@/components/nets/NetSummaryCard.vue'
 import NetStatsTab from '@/components/nets/NetStatsTab.vue'
 import type { NetSummary } from '@/types/stats-pages'
 import { Separator } from '@/components/ui/separator'
-import html2canvas from 'html2canvas'
 import { useReportShare } from '@/composables/useReportShare'
 import type { Map as LeafletMap } from 'leaflet'
 import { Card } from '@/components/ui/card'
@@ -133,8 +135,8 @@ interface CertificatePreview {
 // Shared by the active view and the completed "Katılımcılar" tab.
 const [DefineAttendees, ReuseAttendees] = createReusableTemplate()
 
-const { t } = useI18n()
-const { date, dateTime, time } = useFormat()
+const { locale, t } = useI18n()
+const { dateTime, longDate, time } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -153,9 +155,42 @@ const editingAttendee = ref<Attendee | null>(null)
 const isEditSheetOpen = ref(false)
 const isEditNetSheetOpen = ref(false)
 
-const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(null)
+const pdfReportRef = ref<InstanceType<typeof NetReportPdf> | null>(null)
+const isPdfLayoutReady = ref(false)
+const pngReportRef = ref<InstanceType<typeof NetReportPng> | null>(null)
 const exportAttendees = ref<Attendee[]>([])
 const isExporting = ref(false)
+const pdfReportModel = computed(() => {
+  if (!net.value) return null
+  return computeNetReportModel({
+    id: net.value.id,
+    name: net.value.name,
+    startedAt: net.value.startedAt,
+    endedAt: net.value.endedAt,
+    createdAt: net.value.createdAt,
+    operator: net.value.operator,
+    operatorCallSign: net.value.operatorCallSign,
+    callSign: net.value.callSign,
+    branch: net.value.branch,
+    branchCallSign: net.value.branchCallSign,
+    communicationChannels: net.value.communicationChannels,
+  }, exportAttendees.value.map(attendee => ({
+    id: attendee.id,
+    callSign: attendee.callSign,
+    name: attendee.name,
+    country: attendee.country,
+    city: attendee.city,
+    district: attendee.district,
+    readability: attendee.readability,
+    signalStrength: attendee.signalStrength,
+    createdAt: attendee.createdAt,
+  })), { dateLine: longDate, time }, locale.value, {
+    other: t('netReport.other'),
+    unspecified: t('netReport.cityNotSpecified'),
+    otherDistricts: t('netReport.otherDistricts'),
+    noDistrict: t('netReport.noDistrict'),
+  })
+})
 const netHeader = ref<InstanceType<typeof NetHeader> | null>(null)
 const { isSharing, shareDialogOpen, shareUrl, shareQrDataUrl, openShareFlow } = useReportShare(
   () => (net.value ? String(route.params.id) : undefined),
@@ -718,17 +753,6 @@ const fetchCertificatePreview = async () => {
   }
 }
 
-const getNetDateInfo = () => {
-  if (!net.value) return ''
-  const { startedAt, endedAt } = net.value
-  if (!startedAt) return '-'
-  if (!endedAt) return dateTime(startedAt)
-  const startDate = date(startedAt)
-  const endDate = date(endedAt)
-  if (startDate === endDate) return `${dateTime(startedAt)} - ${time(endedAt)}`
-  return `${dateTime(startedAt)} - ${dateTime(endedAt)}`
-}
-
 const formatReadabilitySignal = (a: Attendee) => {
   const r = a.readability
   const s = a.signalStrength
@@ -824,42 +848,11 @@ const prepareReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
 }
 
 const captureReportCanvas = async (): Promise<HTMLCanvasElement | null> => {
-  const templateEl = exportTemplateRef.value?.templateRef ?? null
-  if (!templateEl || !net.value) return null
-  const templateHtmlEl = templateEl as HTMLElement
-  const origLeft = templateHtmlEl.style.left
-  const origTop = templateHtmlEl.style.top
-  const origZIndex = templateHtmlEl.style.zIndex
-  templateHtmlEl.style.left = '0'
-  templateHtmlEl.style.top = '0'
-  templateHtmlEl.style.zIndex = '-1'
-  try {
-    await nextTick()
-    await new Promise(r => requestAnimationFrame(r))
-    await document.fonts.ready
-    const canvas = await html2canvas(templateHtmlEl, {
-      backgroundColor: '#ffffff',
-      onclone: (clonedDoc: Document, clonedNode: Element) => {
-        const head = clonedDoc.querySelector('head')
-        if (head) {
-          head.querySelectorAll('link[rel="stylesheet"], style').forEach(el => el.remove())
-          const style = clonedDoc.createElement('style')
-          style.textContent = getReportFontFaceStyles() + getReportExportStyles(REPORT_EXPORT_WIDTH)
-          head.appendChild(style)
-        }
-        const htmlEl = clonedNode as HTMLElement
-        htmlEl.style.width = `${REPORT_EXPORT_WIDTH}px`
-        htmlEl.style.minWidth = `${REPORT_EXPORT_WIDTH}px`
-        // html2canvas waits for this promise, so text is measured with the report fonts loaded.
-        return loadReportFonts(clonedDoc)
-      }
-    })
-    return canvas
-  } finally {
-    templateHtmlEl.style.left = origLeft
-    templateHtmlEl.style.top = origTop
-    templateHtmlEl.style.zIndex = origZIndex
-  }
+  const templateEl = pngReportRef.value?.templateRef ?? null
+  if (!net.value) return null
+  return captureNetReportCanvas(templateEl as HTMLElement | null, {
+    mapReady: pngReportRef.value?.mapReady,
+  })
 }
 
 const exportToPng = async () => {
@@ -883,15 +876,59 @@ const exportToPng = async () => {
   }
 }
 
-const REPORT_PRINT_STYLES = `
-@page { size: A4 portrait; margin: 12mm; }
-html, body { margin: 0; padding: 0; background: #ffffff; }
+const escapeCssString = (value: string) => value
+  .replace(/\\/g, '\\\\')
+  .replace(/"/g, '\\"')
+  .replace(/\r\n|\r|\n/g, '\\A ')
+  .replace(/</g, '\\3C ')
+
+const reportPrintStyles = (netName: string, dateLine: string, branchLine: string) => {
+  const runningTitle = [netName, dateLine].filter(Boolean).join(' · ')
+  const pageLabel = t('netReport.pageOf', { page: '__PAGE__', total: '__TOTAL__' })
+  const [pageBefore = '', pageAfterNumber = ''] = pageLabel.split('__PAGE__')
+  const [pageMiddle = '', pageAfterTotal = ''] = pageAfterNumber.split('__TOTAL__')
+  return `
+@page { size: A4 portrait; margin: 13mm 12mm 14mm; background: #fbf8f0;
+  @bottom-left { content: "${escapeCssString(branchLine)}"; color: #6b6a60; font: 10px 'IBM Plex Sans', sans-serif; }
+  @bottom-right { content: "${escapeCssString(pageBefore)}" counter(page) "${escapeCssString(pageMiddle)}" counter(pages) "${escapeCssString(pageAfterTotal)}"; color: #6b6a60; font: 10px 'IBM Plex Sans', sans-serif; }
+  @top-left { content: "${escapeCssString(runningTitle)}"; color: #6b6a60; font: 10px 'IBM Plex Sans', sans-serif; }
+}
+@page :first { @top-left { content: none; } }
+html, body { margin: 0; padding: 0; background: #fbf8f0; }
 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.report-container { position: static !important; width: 100% !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; }
-.attendees-table { min-width: 0 !important; }
-thead { display: table-header-group; }
-tr, .city-stats { break-inside: avoid; }
+.net-report-pdf { width: 100% !important; }
+.net-report-pdf { box-sizing: border-box; color: #1d201c; font-family: 'IBM Plex Sans', sans-serif; padding: 0 2px; }
+.pdf-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+.pdf-heading { display: flex; align-items: flex-start; gap: 14px; min-width: 0; }
+.pdf-logo { width: 74px; height: 74px; object-fit: contain; flex: none; }
+.pdf-heading-copy { min-width: 0; }.pdf-branch { color: #34472e; font: 700 16px/1.2 'Barlow Semi Condensed', sans-serif; margin: 0 0 4px; }
+.pdf-net-name { margin: 0 0 5px; font: 700 22px/1.12 'Barlow Semi Condensed', sans-serif; overflow-wrap: anywhere; }
+.pdf-date { color: #6b6a60; font-size: 11px; }.pdf-meta { flex: none; min-width: 170px; text-align: right; font-size: 11px; line-height: 1.55; }
+.pdf-meta-line { white-space: nowrap; }.pdf-mono { font-family: 'IBM Plex Mono', monospace; font-weight: 500; }
+.pdf-rule { height: 3px; background: #34472e; margin-bottom: 14px; }
+.pdf-summary { display: grid; grid-template-columns: minmax(0, 1fr) 170px; align-items: center; gap: 20px; margin-bottom: 12px; }
+.pdf-summary-no-map { grid-template-columns: 1fr; }.pdf-map-wrap { min-width: 0; }.pdf-map-wrap .report-map { display: block; max-width: 100%; height: auto; }
+.pdf-stats { display: flex; flex-direction: column; gap: 5px; }.pdf-stat { display: flex; align-items: baseline; gap: 8px; }
+.pdf-stat strong { font: 700 28px/1 'Barlow Semi Condensed', sans-serif; }.pdf-stat span { color: #6b6a60; font-size: 12px; }
+.pdf-summary-details { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 0 15px; }
+.pdf-detail-block h2 { margin: 0 0 7px; font: 700 13px/1.2 'Barlow Semi Condensed', sans-serif; }
+.pdf-segment-bar { display: flex; height: 12px; overflow: hidden; }.pdf-segment-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 9px; }
+.pdf-segment-legend span { display: inline-flex; align-items: center; gap: 4px; }.pdf-segment-legend i { width: 7px; height: 7px; flex: none; }
+.pdf-flow { position: relative; display: flex; align-items: flex-end; justify-content: space-between; height: 55px; border-bottom: 1px solid #d8ceb2; }
+.pdf-flow-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #34472e; transform: translateX(-50%); }
+.pdf-flow-bar { flex: 1; max-width: 9px; background: #34472e; margin: 0 1px; }.pdf-flow-axis { display: flex; justify-content: space-between; gap: 3px; margin-top: 4px; color: #6b6a60; font: 9px 'IBM Plex Mono', monospace; }
+.pdf-table-title { margin: 0 0 6px; font: 700 17px/1.2 'Barlow Semi Condensed', sans-serif; }.pdf-empty { margin: 20px 0; color: #6b6a60; }
+.pdf-attendees-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5px; }
+.pdf-col-index { width: 6%; }.pdf-col-call { width: 19%; }.pdf-col-name { width: 23%; }.pdf-col-qth { width: 25%; }.pdf-col-signal { width: 12%; }.pdf-col-time { width: 15%; }
+.pdf-attendees-table thead { display: table-header-group; }
+.pdf-attendees-table th { padding: 5px 6px; border-bottom: 1.5px solid #1d201c; text-align: left; font: 700 10px/1.2 'Barlow Semi Condensed', sans-serif; }
+.pdf-attendees-table th:last-child { text-align: right; }
+.pdf-attendees-table td { padding: 7px 6px; border-bottom: 1px solid #e2d9bd; vertical-align: middle; overflow-wrap: anywhere; }
+.pdf-row-number,.pdf-join-time { color: #6b6a60; font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; }.pdf-call-sign { font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 600; }
+.pdf-qth-province { color: #6b6a60; font-size: 9px; }.pdf-join-time { text-align: right; white-space: nowrap; }.pdf-table-total { margin: 8px 6px 0; text-align: right; font-size: 10px; }
+.pdf-attendees-table tr { break-inside: avoid; page-break-inside: avoid; }
 `
+}
 
 const exportToPdf = async () => {
   if (!net.value || isExporting.value) return
@@ -907,17 +944,36 @@ const exportToPdf = async () => {
   try {
     const sorted = await api.get<Attendee[]>(`/net/${route.params.id}/attendee?sort=ASC`)
     exportAttendees.value = sorted
+    isPdfLayoutReady.value = true
     await nextTick()
     await new Promise(r => requestAnimationFrame(r))
-    const templateEl = exportTemplateRef.value?.templateRef ?? null
+    const report = pdfReportRef.value
+    const mapReady = report?.loadedPromise
+    if (!mapReady) throw new Error('report map did not initialize')
+    await mapReady
+    await nextTick()
+    const templateEl = report.$el as HTMLElement | undefined
     if (!templateEl) throw new Error('report template is not rendered')
-    // The off-screen positioning classes are dropped so the report flows in the print document.
     const reportClone = templateEl.cloneNode(true) as HTMLElement
-    reportClone.className = 'report-container'
+    const liveMap = templateEl.querySelector('svg.report-map')
+    const clonedMap = reportClone.querySelector('svg.report-map')
+    if (report.available && liveMap && !clonedMap) {
+      const mapWrap = reportClone.querySelector('.pdf-map-wrap')
+      if (mapWrap) mapWrap.appendChild(liveMap.cloneNode(true))
+    }
+    reportClone.style.position = 'static'
+    reportClone.style.left = 'auto'
+    reportClone.style.top = 'auto'
     const title = escapeHtml(netName)
-    win.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportFontFaceStyles()}${getReportExportStyles(REPORT_EXPORT_WIDTH)}${REPORT_PRINT_STYLES}</style></head><body>${reportClone.outerHTML}</body></html>`)
+    const model = pdfReportModel.value
+    if (!model) throw new Error('report model is not available')
+    win.document.write(`<!DOCTYPE html><html lang="${escapeHtml(locale.value)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title}</title><style>${getReportFontFaceStyles()}${reportPrintStyles(model.header.netName, model.header.dateLine, model.header.branchLine)}</style></head><body>${reportClone.outerHTML}</body></html>`)
     win.addEventListener('load', async () => {
       await loadReportFonts(win.document)
+      await Promise.all(Array.from(win.document.images).map(image => image.complete ? Promise.resolve() : new Promise<void>(resolve => {
+        image.addEventListener('load', () => resolve(), { once: true })
+        image.addEventListener('error', () => resolve(), { once: true })
+      })))
       win.focus()
       win.print()
     }, { once: true })
@@ -1070,11 +1126,9 @@ const confirmDeleteNet = async () => {
     <EditNetSheet v-if="net" :open="isEditNetSheetOpen" :net="net as any" @update:open="isEditNetSheetOpen = $event"
       @updated="handleNetUpdated" />
 
-    <ExportReportTemplate v-if="net" ref="exportTemplateRef" :net-name="net.name"
-      :operator-call-sign="net.operatorCallSign ?? net.operator.callSign" :operator-name="net.operator.fullName"
-      :attendees="exportAttendees" :date-info="getNetDateInfo()" :branch-name="net.branch?.name"
-      :branch-call-sign="net.branchCallSign?.callSign" :call-sign="net.callSign"
-      :communication-channels="net.communicationChannels" />
+    <NetReportPdf v-if="net && pdfReportModel && isPdfLayoutReady" ref="pdfReportRef" :model="pdfReportModel" :locale="locale"
+      style="position: fixed; left: -10000px; top: 0; z-index: -1; width: 186mm" />
+    <NetReportPng v-if="net" ref="pngReportRef" :net="net" :attendees="exportAttendees" />
 
     <ConfirmDialog
       v-model:open="showDeleteNetDialog"

@@ -1,23 +1,15 @@
 <script setup lang="ts">
-import { ref, onMounted, nextTick, computed } from "vue";
+import { ref, onMounted, onUnmounted, nextTick } from "vue";
 import { useRoute } from "vue-router";
 import { useI18n } from "vue-i18n";
-import { useFormat } from "@/composables";
 import { Button } from "@/components/ui/button";
 import { Share2, Download } from "lucide-vue-next";
-import ExportReportTemplate from "@/components/nets/ExportReportTemplate.vue";
-import {
-  getReportExportStyles,
-  getReportFontFaceStyles,
-  loadReportFonts,
-  REPORT_EXPORT_WIDTH,
-} from "@/lib/reportExportStyles";
-import html2canvas from "html2canvas";
+import NetReportPng from "@/components/nets/report/NetReportPng.vue";
+import { captureNetReportCanvas } from "@/lib/netReport/capture";
 import { API_BASE } from "@/lib/api";
 
 const route = useRoute();
 const { t } = useI18n();
-const { date, dateTime, time } = useFormat();
 
 const status = ref<"loading" | "building" | "ready" | "error">("loading");
 const imageUrl = ref<string | null>(null);
@@ -50,6 +42,7 @@ const reportData = ref<{
     id: string;
     callSign: string;
     name?: string | null;
+    country?: string | null;
     city?: string | null;
     district?: string | null;
     readability?: number | null;
@@ -57,24 +50,16 @@ const reportData = ref<{
     createdAt: string;
   }>;
 } | null>(null);
-const exportTemplateRef = ref<InstanceType<typeof ExportReportTemplate> | null>(
-  null,
-);
+const pngReportRef = ref<InstanceType<typeof NetReportPng> | null>(null);
 
-function getNetDateInfo(net: { startedAt?: string; endedAt?: string }): string {
-  const { startedAt, endedAt } = net;
-  if (!startedAt) return "-";
-  if (!endedAt) return dateTime(startedAt);
-  const startDate = date(startedAt);
-  const endDate = date(endedAt);
-  if (startDate === endDate)
-    return `${dateTime(startedAt)} - ${time(endedAt)}`;
-  return `${dateTime(startedAt)} - ${dateTime(endedAt)}`;
+function revokeImageUrl() {
+  if (imageUrl.value) {
+    URL.revokeObjectURL(imageUrl.value);
+    imageUrl.value = null;
+  }
 }
 
-const dateInfo = computed(() =>
-  reportData.value ? getNetDateInfo(reportData.value.net) : "",
-);
+onUnmounted(revokeImageUrl);
 
 function downloadBlob() {
   if (!blob.value) return;
@@ -101,47 +86,12 @@ async function shareBlob() {
 }
 
 async function buildPngBlob(): Promise<Blob | null> {
-  const templateEl = exportTemplateRef.value?.templateRef ?? null;
+  const templateEl = pngReportRef.value?.templateRef ?? null;
   if (!templateEl || !reportData.value) return null;
-  const templateHtmlEl = templateEl as HTMLElement;
-  const origLeft = templateHtmlEl.style.left;
-  const origTop = templateHtmlEl.style.top;
-  const origZIndex = templateHtmlEl.style.zIndex;
-  templateHtmlEl.style.left = "0";
-  templateHtmlEl.style.top = "0";
-  templateHtmlEl.style.zIndex = "-1";
-  try {
-    await nextTick();
-    await new Promise((r) => requestAnimationFrame(r));
-    await document.fonts.ready;
-    const canvas = await html2canvas(templateHtmlEl, {
-      backgroundColor: "#ffffff",
-      onclone: (clonedDoc: Document, clonedNode: Element) => {
-        const head = clonedDoc.querySelector("head");
-        if (head) {
-          head
-            .querySelectorAll('link[rel="stylesheet"], style')
-            .forEach((el) => el.remove());
-          const style = clonedDoc.createElement("style");
-          style.textContent =
-            getReportFontFaceStyles() + getReportExportStyles(REPORT_EXPORT_WIDTH);
-          head.appendChild(style);
-        }
-        const htmlEl = clonedNode as HTMLElement;
-        htmlEl.style.width = `${REPORT_EXPORT_WIDTH}px`;
-        htmlEl.style.minWidth = `${REPORT_EXPORT_WIDTH}px`;
-        // html2canvas waits for this promise, so text is measured with the report fonts loaded.
-        return loadReportFonts(clonedDoc);
-      },
-    });
-    return new Promise<Blob | null>((resolve) => {
-      canvas.toBlob((b) => resolve(b ?? null), "image/png", 1);
-    });
-  } finally {
-    templateHtmlEl.style.left = origLeft;
-    templateHtmlEl.style.top = origTop;
-    templateHtmlEl.style.zIndex = origZIndex;
-  }
+  const canvas = await captureNetReportCanvas(templateEl as HTMLElement, {
+    mapReady: pngReportRef.value?.mapReady,
+  });
+  return canvas ? new Promise<Blob | null>((resolve) => canvas.toBlob((blob) => resolve(blob ?? null), "image/png", 1)) : null;
 }
 
 onMounted(async () => {
@@ -166,6 +116,7 @@ onMounted(async () => {
       return;
     }
     blob.value = pngBlob;
+    revokeImageUrl();
     imageUrl.value = URL.createObjectURL(pngBlob);
     status.value = "ready";
   } catch {
@@ -228,18 +179,11 @@ onMounted(async () => {
       </div>
     </div>
 
-    <ExportReportTemplate
+    <NetReportPng
       v-if="reportData"
-      ref="exportTemplateRef"
-      :net-name="reportData.net.name"
-      :operator-call-sign="reportData.net.operator.callSign"
-      :operator-name="reportData.net.operator.fullName"
+      ref="pngReportRef"
+      :net="reportData.net"
       :attendees="reportData.attendees"
-      :date-info="dateInfo"
-      :branch-name="reportData.net.branch?.name"
-      :branch-call-sign="reportData.net.branchCallSign?.callSign"
-      :call-sign="reportData.net.callSign"
-      :communication-channels="reportData.net.communicationChannels"
     />
   </div>
 </template>
