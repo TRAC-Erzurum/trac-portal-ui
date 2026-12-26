@@ -102,6 +102,13 @@ This repo currently has no test runner configured, so `yarn verify` is the autom
 - `yarn verify` output (pass/fail, and any warnings count) goes in the PR description.
 - A test is added only under the testing policy above; state the reason in one sentence if one is added.
 
+## User wiki
+
+- The user knowledge base is the GitHub Wiki of the root repo (https://github.com/TRAC-Erzurum/trac-portal/wiki), in Turkish, describing the released version. Full rules: `docs/workflow/wiki.md` in the root repo.
+- Every PR that changes user-visible behaviour, UI labels, flows or permissions adds a "Wiki" section to its description: affected wiki pages and draft Turkish text, or "none".
+- Whichever agent cuts a release tag (`v0.x.y`) updates the wiki in the same job: apply the Wiki sections of PRs merged since the previous tag and add a "Yenilikler" entry, following root `docs/workflow/wiki.md`.
+- Draft text: formal natural Turkish with "siz", TDK rules, "çevrim" not "net", UI labels in bold exactly as in `tr.json`; describe only what users can actually do; no super admin features, no security topics, no names or call signs.
+
 ## Git & PR workflow
 
 1. Start from up-to-date `main`: `git fetch origin && git checkout main && git pull --ff-only`.

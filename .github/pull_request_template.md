@@ -28,3 +28,7 @@ Closes TRAC-Erzurum/trac-portal#<!-- issue number -->
 ## Risk notes
 
 <!-- Behaviour changes, affected roles or branches, i18n keys added (tr + en), anything a reviewer should look at first. -->
+
+## Wiki
+
+<!-- User-visible or permission changes: affected wiki pages and draft Turkish text (rules in AGENTS.md). Otherwise write "none". -->
