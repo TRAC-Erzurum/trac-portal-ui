@@ -6,8 +6,12 @@ import IconButton from '@/components/shared/IconButton.vue'
 import { Input } from '@/components/ui/input'
 import type { AprsSelection, AprsStation } from '@/types/aprs'
 
-const props = defineProps<{ stations: AprsStation[] }>()
-const emit = defineEmits<{ select: [selection: AprsSelection] }>()
+const props = defineProps<{
+  stations: AprsStation[]
+  /** Name of what is followed; the field then only shows it and ends following. */
+  following?: string
+}>()
+const emit = defineEmits<{ select: [selection: AprsSelection]; stop: [] }>()
 
 const MAX_RESULTS = 8
 
@@ -55,27 +59,28 @@ function pickFirst() {
   <div class="relative" @keydown.esc="open = false">
     <Search class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
     <Input
-      v-model="query"
+      :model-value="props.following || query"
+      :readonly="!!props.following"
       type="text"
       class="w-full bg-background/90 pl-9 pr-9 font-mono text-sm shadow-md"
       :placeholder="t('aprs.map.search')"
       :aria-label="t('aprs.map.search')"
       @focus="open = true"
-      @update:model-value="open = true"
+      @update:model-value="(value) => { query = String(value); open = true }"
       @keydown.enter="pickFirst"
     />
     <IconButton
-      v-if="query"
-      :label="t('common.clear')"
+      v-if="props.following || query"
+      :label="props.following ? t('aprs.map.showAll') : t('common.clear')"
       size="icon-xs"
       class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
-      @click="query = ''"
+      @click="props.following ? emit('stop') : (query = '')"
     >
       <X class="size-4" aria-hidden="true" />
     </IconButton>
 
     <div
-      v-if="open && groups.length"
+      v-if="open && !props.following && groups.length"
       class="absolute inset-x-0 top-full mt-1 max-h-[40dvh] overflow-y-auto rounded-lg border bg-popover p-1 text-popover-foreground shadow-md"
     >
       <div v-for="group in groups" :key="group.title">
