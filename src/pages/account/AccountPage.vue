@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
 import { Calendar, Camera, Edit, History, Key, LogIn, Mail, Plus, RefreshCw, Radio, Trash2, UserCircle, Phone, MapPin, Briefcase, GraduationCap } from 'lucide-vue-next'
+import AprsTab from '@/components/aprs/AprsTab.vue'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import AddFormerCallSignSheet from '@/components/profile/AddFormerCallSignSheet.vue'
 import RenewCallSignSheet from '@/components/profile/RenewCallSignSheet.vue'
@@ -17,7 +18,7 @@ import EditExpertiseSheet from '@/components/profile/EditExpertiseSheet.vue'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { UserAvatar } from '@/components/ui/user-avatar'
-import { useFormat, type PageTab } from '@/composables'
+import { useAprs, useFormat, type PageTab } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { AlertBanner, IconButton, LocatorMapPreview, SectionHeader, StatusBadge, EmptyState, PageTabs } from '@/components/shared'
@@ -75,6 +76,8 @@ const { date } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const { me: aprs, refresh: refreshAprs } = useAprs()
+const aprsReady = ref(false)
 
 const profileUrl = computed(() => {
   const id = authStore.user?.operator?.id ?? profile.value?.operator?.id
@@ -190,6 +193,7 @@ const tabs = computed<PageTab[]>(() => [
   { value: 'call-sign', label: t('tabs.callSign') },
   { value: 'emergency', label: t('tabs.emergency') },
   { value: 'expertise', label: t('tabs.expertise') },
+  { value: 'aprs', label: t('aprs.title'), visible: !!aprs.value },
 ])
 
 // Without an operator the "set operator" call to action has to be the first thing seen.
@@ -300,10 +304,13 @@ async function deleteAvatar() {
 async function handleProfileUpdated() {
   await fetchProfile()
   await authStore.checkAuth()
+  await refreshAprs()
 }
 
-onMounted(() => {
+onMounted(async () => {
   fetchProfile()
+  await refreshAprs()
+  aprsReady.value = true
 })
 
 watch(
@@ -454,7 +461,7 @@ watch(
           </p>
         </AlertBanner>
 
-        <PageTabs :tabs="tabs" :default-value="defaultTab ?? 'personal'" :ready="defaultTab !== null">
+        <PageTabs :tabs="tabs" :default-value="defaultTab ?? 'personal'" :ready="defaultTab !== null && aprsReady">
           <template #personal>
             <div class="space-y-6">
               <AlertBanner
@@ -706,6 +713,9 @@ watch(
                 </div>
               </div>
             </div>
+          </template>
+          <template #aprs>
+            <AprsTab />
           </template>
         </PageTabs>
       </template>

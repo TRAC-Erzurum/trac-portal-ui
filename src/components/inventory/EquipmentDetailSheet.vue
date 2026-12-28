@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { Pencil, Trash2 } from 'lucide-vue-next'
+import { Pencil, Satellite, Trash2 } from 'lucide-vue-next'
+import AprsDeviceSheet from '@/components/aprs/AprsDeviceSheet.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import {
   ActionMenu,
@@ -12,11 +14,12 @@ import {
   EmptyState,
   ImageViewer,
   type ImageViewerImage,
+  StatusBadge,
 } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { EMPTY_VALUE, getUploadedFileUrl, useFormat } from '@/composables'
+import { EMPTY_VALUE, getUploadedFileUrl, useAprs, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
@@ -81,7 +84,10 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
-const { date } = useFormat()
+const { date, dateTime } = useFormat()
+const router = useRouter()
+const { me: aprs, refresh: refreshAprs, pairedDevice } = useAprs()
+const showAprsSheet = ref(false)
 const authStore = useAuthStore()
 
 const equipment = ref<Equipment | null>(null)
@@ -97,6 +103,24 @@ const canManage = computed(() => {
   if (item.ownerType === 'branch') return authStore.canLeadBranch(item.branchId ?? '')
   return !!item.operatorId && item.operatorId === authStore.user?.operator?.id
 })
+
+/** APRS is offered to the owner of personal equipment only. */
+const aprsAvailable = computed(
+  () =>
+    !!aprs.value &&
+    equipment.value?.ownerType === 'operator' &&
+    equipment.value.operatorId === authStore.user?.operator?.id,
+)
+const aprsDevice = computed(() => (equipment.value ? pairedDevice(equipment.value.id) : null))
+
+function pairWithAprs() {
+  if (aprs.value?.consentAcceptedAt) {
+    showAprsSheet.value = true
+    return
+  }
+  emit('update:open', false)
+  router.push({ path: '/account', query: { tab: 'aprs' } })
+}
 
 const showDeleteDialog = ref(false)
 const isDeleting = ref(false)
@@ -244,6 +268,7 @@ watch(
       currentEquipmentId.value = id as string
       equipment.value = null
       fetchEquipment()
+      refreshAprs()
     }
   },
   { immediate: true },
@@ -345,6 +370,21 @@ watch(
         </div>
       </div>
 
+      <div v-if="aprsAvailable" class="mt-4 flex flex-wrap items-center gap-2">
+        <template v-if="aprsDevice">
+          <StatusBadge>
+            {{ aprsDevice.ssid === '0' ? t('aprs.badge') : t('aprs.badgeSsid', { ssid: aprsDevice.ssid }) }}
+          </StatusBadge>
+          <span class="text-sm text-muted-foreground">
+            {{ aprsDevice.lastHeardAt ? `${t('aprs.lastHeard')}: ${dateTime(aprsDevice.lastHeardAt)}` : t('aprs.neverHeard') }}
+          </span>
+        </template>
+        <Button v-else variant="outline" size="sm" @click="pairWithAprs">
+          <Satellite class="size-4" />
+          {{ t('aprs.pair') }}
+        </Button>
+      </div>
+
       <!-- Özellikler: kart görünümü, max 2 per row -->
       <template v-if="propertiesInRows.length">
         <div class="mt-4 rounded-lg border bg-muted/20 p-3 space-y-2">
@@ -394,6 +434,11 @@ watch(
     destructive
     :loading="isDeleting"
     @confirm="confirmDelete"
+  />
+  <AprsDeviceSheet
+    v-if="aprsAvailable && equipment"
+    v-model:open="showAprsSheet"
+    :equipment-id="equipment.id"
   />
   <ImageViewer
     :open="photoViewerIndex !== null"

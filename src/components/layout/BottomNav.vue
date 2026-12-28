@@ -10,6 +10,8 @@ import { useNavItems } from '@/composables/useNavItems'
 const props = defineProps<{
   /** Shows a dot on "Menü" (requests are pending for a user who can see /admin/requests). */
   menuBadge?: boolean
+  /** What the dot stands for, for screen readers. */
+  menuBadgeLabel?: string
 }>()
 
 const { t } = useI18n()
@@ -108,7 +110,7 @@ const labelClass = computed(() => (shrunk.value ? 'sr-only' : 'text-xs mt-0.5'))
           />
         </span>
         <span :class="labelClass">{{ menuPanel.isOpen.value ? t('common.close') : t('nav.menu') }}</span>
-        <span v-if="props.menuBadge" class="sr-only">{{ t('admin.pendingRequests') }}</span>
+        <span v-if="props.menuBadge" class="sr-only">{{ props.menuBadgeLabel }}</span>
       </button>
     </nav>
     <!-- Using the dock action closes the Menü card. -->

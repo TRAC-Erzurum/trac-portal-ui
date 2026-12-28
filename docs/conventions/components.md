@@ -235,7 +235,7 @@ Every list is one column of labelled rows (#182, D54–D65), never a grid of car
 
 **Row click:** a row click never navigates to another page. A row is either not clickable, or clicking it (or Enter on its focused title) opens a detail Sheet, the same on mobile and desktop. A page is reached only through an explicit button on the right of the row: `<RowLinkButton :to :label />` in the `actions` slot. `ListRow` has no `to`/`href` prop and drops extra attributes and listeners; hand-built rows and cards in lists follow the same rule, with hover and pointer cursor only when they open a Sheet.
 
-Slots: `title-suffix` (hidden-item `EyeOff`, gözlem status dots), `actions` (icon buttons that stay on every screen: go to page, download and full-screen preview only), `media`.
+Slots: `title-suffix` (hidden-item `EyeOff`, gözlem status dots), `actions` (icon buttons that stay on every screen: go to page, download and full-screen preview only), `media`, `leading` (small icon before the title) and `meta` (line under the subtitle with its own links).
 
 - Below `lg` there is no "⋯": the actions go in the Sheet footer (or are on the detail page). An action the user may not perform is not passed.
 - Interactive content inside a row needs `relative z-10` (the `actions` and `menu` areas already have it).
