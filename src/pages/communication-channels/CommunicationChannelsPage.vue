@@ -43,11 +43,12 @@ const authStore = useAuthStore()
 const userMemberships = ref<UserMembership[]>([])
 
 const { state, applied, params, set } = useListQuery(
-  { search: '', type: '', city: '', district: '', active: '', sort: 'type' },
+  { search: '', type: '', city: '', district: '', active: '', includeInactive: '', sort: 'type' },
   {
     allowed: {
       type: ['vhf_uhf_repeater', 'echolink', 'aprs'],
       active: ['true', 'false'],
+      includeInactive: ['', 'true'],
       sort: ['type', 'name', 'city'],
     },
   },
@@ -139,7 +140,25 @@ const filters = computed<ListFilter[]>(() => [
       state.district,
     ),
   },
+  // The API lists other people's passive channels here to super admins only.
+  ...(authStore.isSuperAdmin
+    ? [{
+        key: 'includeInactive',
+        label: t('list.filter.status'),
+        value: state.includeInactive,
+        defaultValue: '',
+        options: [
+          { value: '', label: t('list.value.active') },
+          { value: 'true', label: t('list.all') },
+        ],
+      }]
+    : []),
 ])
+
+// Leaving "Tümü" also drops the passive-only shortcut, which would otherwise stay on with nothing to show.
+function applyFilters(changes: Record<string, string>) {
+  set(changes.includeInactive === '' ? { ...changes, active: '' } : changes)
+}
 
 const sortOptions = computed<FilterOption[]>(() => [
   { value: 'type', label: t('list.sortBy.type') },
@@ -358,7 +377,7 @@ watch(
         :filters="filters"
         :total="total"
         :entity="t('list.entity.channel')"
-        @change="set"
+        @change="applyFilters"
       />
 
       <ListCountLine
