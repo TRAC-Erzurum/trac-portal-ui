@@ -88,6 +88,10 @@ const slots = defineSlots<{
   actions?: () => unknown
   /** Replaces the `media` image */
   media?: () => unknown
+  /** Small icon before the title, e.g. an APRS symbol */
+  leading?: () => unknown
+  /** Line under the subtitle with its own links (`relative z-10` to sit above the row button) */
+  meta?: () => unknown
 }>()
 
 const isWide = useMediaQuery('(min-width: 1024px)')
@@ -130,6 +134,10 @@ const stretched =
         </slot>
       </div>
 
+      <div v-if="slots.leading" class="flex shrink-0 self-center">
+        <slot name="leading" />
+      </div>
+
       <div class="flex min-w-0 flex-1 flex-col gap-1.5 lg:@min-[560px]:flex-row lg:@min-[560px]:items-center lg:@min-[560px]:gap-4">
         <div class="min-w-0 flex-1">
           <div class="flex items-start gap-2">
@@ -150,6 +158,7 @@ const stretched =
           </div>
           <p v-if="props.subtitle" class="truncate text-sm text-muted-foreground">{{ props.subtitle }}</p>
           <p v-if="props.description" class="line-clamp-2 text-sm lg:@min-[560px]:line-clamp-1">{{ props.description }}</p>
+          <slot name="meta" />
         </div>
 
         <dl v-if="props.fields.length" class="flex flex-wrap gap-x-5 gap-y-1 lg:@min-[560px]:shrink-0 lg:@min-[560px]:flex-nowrap lg:@min-[560px]:gap-x-4">

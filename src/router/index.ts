@@ -236,6 +236,12 @@ const router = createRouter({
       meta: { requiresAuth: true, minRole: 'super_admin' as UserRole, titleKey: 'nav.auditLog' }
     },
     {
+      path: '/admin/aprs',
+      name: 'admin-aprs',
+      component: () => import('@/pages/admin/AprsAdminPage.vue'),
+      meta: { requiresAuth: true, minRole: 'super_admin' as UserRole, titleKey: 'aprs.title' }
+    },
+    {
       path: '/oidc/consent',
       name: 'oidc-consent',
       component: () => import('@/pages/oidc/OidcConsentPage.vue'),

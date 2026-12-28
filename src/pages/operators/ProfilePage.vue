@@ -30,7 +30,7 @@ import {
   ActionMenu,
   type ActionMenuItem,
 } from '@/components/shared'
-import { useAsyncStaleGuard, useFormat, useListQuery, type PageTab } from '@/composables'
+import { useAprs, useAsyncStaleGuard, useFormat, useListQuery, type PageTab } from '@/composables'
 import { Skeleton } from '@/components/ui/skeleton'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import ResetPasswordSheet from '@/components/admin/ResetPasswordSheet.vue'
@@ -112,6 +112,8 @@ const { date, monthYear } = useFormat()
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const { refresh: refreshAprs } = useAprs()
+refreshAprs()
 
 const operator = ref<Operator | null>(null)
 const profileStats = ref<ProfileStats | null>(null)

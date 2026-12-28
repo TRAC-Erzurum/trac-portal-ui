@@ -11,7 +11,7 @@ import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
-import { useAsyncStaleGuard, useListQuery } from '@/composables'
+import { useAprs, useAsyncStaleGuard, useListQuery } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
@@ -49,6 +49,8 @@ interface Equipment {
 const { t } = useI18n()
 const route = useRoute()
 const authStore = useAuthStore()
+const { refresh: refreshAprs } = useAprs()
+refreshAprs()
 const equipmentListGuard = useAsyncStaleGuard()
 
 const operatorId = computed(() => route.params.id as string)

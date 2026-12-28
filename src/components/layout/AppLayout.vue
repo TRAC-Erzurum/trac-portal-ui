@@ -4,7 +4,7 @@ import { computed, onMounted, onUnmounted, provide, ref, useSlots, useTemplateRe
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useIntersectionObserver, useLocalStorage, useMediaQuery } from '@vueuse/core'
-import { ChevronLeft, ClipboardList, PanelLeft, PanelLeftClose } from 'lucide-vue-next'
+import { ChevronLeft, ClipboardList, PanelLeft, PanelLeftClose, Satellite } from 'lucide-vue-next'
 import AppFooter from './AppFooter.vue'
 import Breadcrumb from './Breadcrumb.vue'
 import BottomNav from './BottomNav.vue'
@@ -15,6 +15,7 @@ import Sidebar from './Sidebar.vue'
 import { Button } from '@/components/ui/button'
 import StatusBadge from '@/components/shared/StatusBadge.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useAprsSettings } from '@/composables'
 import { api } from '@/lib/api'
 
 const props = defineProps<{
@@ -56,6 +57,8 @@ const pageTitle = computed(
 const showRequestsButton = computed(
   () => authStore.canManageRequestQueues && pendingRequestsCount.value > 0
 )
+
+const { missing: aprsMissing, refresh: refreshAprsSettings } = useAprsSettings()
 
 /** Matches the Tailwind `lg` breakpoint, where navigation switches. */
 const isWide = useMediaQuery('(min-width: 64rem)')
@@ -108,9 +111,12 @@ const goToRequests = () => {
 }
 
 onMounted(fetchPendingRequestsCount)
+onMounted(refreshAprsSettings)
 // Query-only navigations (filters, tabs) cannot change the count.
 const removeAfterEach = router.afterEach((to, from) => {
-  if (to.path !== from.path) fetchPendingRequestsCount()
+  if (to.path === from.path) return
+  fetchPendingRequestsCount()
+  refreshAprsSettings()
 })
 onUnmounted(removeAfterEach)
 provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
@@ -140,8 +146,13 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
               <PanelLeftClose v-else class="size-4" />
             </IconButton>
             <Breadcrumb :current-label="breadcrumbLabel" class="flex-1" />
+            <Button v-if="aprsMissing" variant="outline" size="sm" class="ml-auto"
+              @click="router.push('/admin/aprs')">
+              <Satellite class="size-4" />
+              <span>{{ t('aprs.notConfigured') }}</span>
+            </Button>
             <Button v-if="showRequestsButton" variant="outline" size="sm"
-              class="ml-auto"
+              :class="!aprsMissing && 'ml-auto'"
               @click="goToRequests">
               <ClipboardList class="size-4" />
               <span>{{ t('admin.pendingRequests') }}</span>
@@ -245,8 +256,11 @@ provide('refreshPendingRequestsCount', fetchPendingRequestsCount)
       </div>
     </div>
 
-    <MobileMenuPanel :pending-requests-count="pendingRequestsCount" />
-    <BottomNav :menu-badge="showRequestsButton" />
+    <MobileMenuPanel :pending-requests-count="pendingRequestsCount" :aprs-missing="aprsMissing" />
+    <BottomNav
+      :menu-badge="showRequestsButton || aprsMissing"
+      :menu-badge-label="showRequestsButton ? t('admin.pendingRequests') : t('aprs.notConfigured')"
+    />
     <CommandPalette />
   </div>
 </template>

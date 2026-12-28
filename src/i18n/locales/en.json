@@ -157,7 +157,13 @@
     "publishTargetRequired": "Choose a recipient before turning sharing on.",
     "publishingNotEnabled": "Enable sharing and save before sending.",
     "publishTargetKeyRequired": "Enter the key the recipient gave you.",
-    "publicationNotFailed": "Only a failed record can be retried."
+    "publicationNotFailed": "Only a failed record can be retried.",
+    "aprsCallSignUnverified": "You need a verified call sign to use APRS.",
+    "aprsConsentRequired": "Turn APRS on first.",
+    "aprsDeviceExists": "This SSID is already added.",
+    "aprsEquipmentNotOwned": "You can only pair your own equipment.",
+    "aprsEquipmentAlreadyPaired": "This equipment is already paired with another device.",
+    "aprsNoEquipmentStatus": "New equipment cannot be added because no equipment status is defined."
   },
   "auth": {
     "login": "Login",
@@ -546,12 +552,14 @@
         "equipment": "Equipment inventory: Items linked to an operator or branch (label, note, photos, custom properties), and who created or updated them. Visibility is limited by role and settings.",
         "reportShare": "Report share tokens: Time-limited links to net reports. The token does not contain personal data; access is limited to the report content.",
         "tech": "Technical data: Session cookie (authentication), optional local storage (cookie preference, map layer, city list cache), and server-side technical metadata (e.g. browser, IP) where applicable for security.",
+        "aprs": "APRS: when you turn APRS on, the position, speed, course, altitude, symbol, sending device and comment data transmitted on the APRS-IS network by the SSIDs of your call sign are stored.",
         "noMarketing": "We do not use marketing or advertising cookies and do not sell or rent your data."
       },
       "retention": {
         "title": "Retention & security logging",
         "security": "Security: Where implemented, IP addresses and timestamps may be logged for preventing abuse and ensuring platform integrity.",
-        "period": "Retention: Technical logs are retained for up to 2 years and then deleted, unless the law or an active investigation requires otherwise. Audit records are kept for the period set by the system administrator (180 days by default, at most 2 years) and then deleted automatically; even if your account is deleted, your call sign, name and IP address stay in these records as the person who made them until that period ends. Other data is kept while your account or the relevant record exists; on account deletion, personal identifiers are removed and net participation is anonymised as described in your rights."
+        "period": "Retention: Technical logs are retained for up to 2 years and then deleted, unless the law or an active investigation requires otherwise. Audit records are kept for the period set by the system administrator (180 days by default, at most 2 years) and then deleted automatically; even if your account is deleted, your call sign, name and IP address stay in these records as the person who made them until that period ends. Other data is kept while your account or the relevant record exists; on account deletion, personal identifiers are removed and net participation is anonymised as described in your rights.",
+        "aprs": "APRS position records are kept for 90 days. They are deleted immediately when you turn APRS off; copies in server backups are deleted when the backup retention period ends."
       },
       "purpose": {
         "title": "Purposes of processing",
@@ -572,6 +580,7 @@
         "superAdmin": "Platform (super) administrators: Have access to all data necessary to operate the platform (branches, users, settings).",
         "notPublic": "Not visible to the public: Your e-mail, phone, address, identity number, birth date, and other sensitive profile fields are not displayed publicly; they are used only for operations (e.g. contact by admins) or as you choose to show in your profile.",
         "thirdParty": "Third parties: We do not sell or rent your data. Data may be shared only if required by law (e.g. telecommunications regulations, court order) or with processors acting on our behalf (e.g. Google for sign-in and bot protection); such providers are bound by their own privacy policies.",
+        "aprs": "Your APRS position records are not shown to other users in the portal.",
         "mapTiles": "Maps: When you use the map, tile images may be loaded from third-party map providers; no personal data is sent to them beyond what is needed to display the map."
       },
       "rights": {
@@ -2885,5 +2894,37 @@
       "digital": "Digital · TG {id}",
       "echolink": "EchoLink · Node {node}"
     }
+  },
+  "aprs": {
+    "title": "APRS",
+    "consent": "I agree to my APRS data being stored",
+    "consentTooltip": "APRS data transmitted by all SSIDs of your call sign is stored in the portal for 90 days.",
+    "enable": "Turn APRS on",
+    "disable": "Turn APRS off",
+    "disableConfirm": "Turning APRS off deletes your devices, equipment pairings and your whole position history. Your equipment is not deleted. If you turn it on again you start from scratch.",
+    "connection": {
+      "connected": "Connected to the APRS server",
+      "disconnected": "No connection"
+    },
+    "addDevice": "Add device",
+    "noDevices": "No devices yet",
+    "deleteConfirm": "This device and its position history will be deleted. Your equipment record is not deleted. If the same SSID is heard again, the device is added again.",
+    "lastHeard": "Last heard",
+    "neverHeard": "Not heard yet",
+    "ssid": "SSID",
+    "otherSsid": "Another SSID",
+    "name": "Name",
+    "equipment": "Equipment",
+    "noEquipment": "Not paired",
+    "newEquipment": "Add new equipment",
+    "category": "Category",
+    "equipmentName": "Equipment name",
+    "pair": "Pair with APRS",
+    "badge": "APRS",
+    "badgeSsid": "APRS -{ssid}",
+    "notConfigured": "APRS is not set up",
+    "loginCallSign": "Call sign",
+    "loginSsidHint": "Choose an SSID that no other device uses.",
+    "userCount": "Users: {count}"
   }
 }

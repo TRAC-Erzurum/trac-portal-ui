@@ -157,7 +157,13 @@
     "publishTargetRequired": "Paylaşımı açmak için önce bir alıcı seçin.",
     "publishingNotEnabled": "Göndermek için önce paylaşımı etkinleştirip kaydedin.",
     "publishTargetKeyRequired": "Alıcının verdiği anahtarı girin.",
-    "publicationNotFailed": "Yalnızca başarısız olan kayıt yeniden denenebilir."
+    "publicationNotFailed": "Yalnızca başarısız olan kayıt yeniden denenebilir.",
+    "aprsCallSignUnverified": "APRS için onaylı bir çağrı işaretiniz olmalı.",
+    "aprsConsentRequired": "Önce APRS'i açmalısınız.",
+    "aprsDeviceExists": "Bu SSID zaten ekli.",
+    "aprsEquipmentNotOwned": "Yalnızca kendi ekipmanınızı eşleştirebilirsiniz.",
+    "aprsEquipmentAlreadyPaired": "Bu ekipman başka bir cihazla eşleştirilmiş.",
+    "aprsNoEquipmentStatus": "Ekipman durumu tanımlı olmadığı için yeni ekipman eklenemiyor."
   },
   "auth": {
     "login": "Giriş yap",
@@ -546,12 +552,14 @@
         "equipment": "Ekipman envanteri: Operatör veya şubeye bağlı kayıtlar (etiket, not, fotoğraflar, özel alanlar) ve oluşturan/güncelleyen. Görünürlük rol ve ayarlarla sınırlıdır.",
         "reportShare": "Rapor paylaşım token’ları: Çevrim raporlarına süre sınırlı bağlantılar. Token kişisel veri içermez; erişim yalnızca rapor içeriğiyle sınırlıdır.",
         "tech": "Teknik veriler: Oturum çerezi (kimlik doğrulama), isteğe bağlı yerel depolama (çerez tercihi, harita katmanı, il listesi önbelleği) ve güvenlik amacıyla sunucu tarafında teknik meta veri (örn. tarayıcı, IP) uygulandığı yerlerde.",
+        "aprs": "APRS: APRS'i açtığınızda, çağrı işaretinizin SSID'lerinden APRS-IS ağında yayınlanan konum, hız, yön, yükseklik, sembol, gönderen cihaz ve mesaj notu verileri saklanır.",
         "noMarketing": "Pazarlama veya reklam çerezleri kullanılmaz; verileriniz satılmaz veya kiralanmaz."
       },
       "retention": {
         "title": "Saklama ve güvenlik günlüğü",
         "security": "Güvenlik: Uygulandığı yerlerde, kötüye kullanımı önlemek ve platform bütünlüğünü sağlamak amacıyla IP adresleri ve zaman damgaları kaydedilebilir.",
-        "period": "Saklama: Teknik günlükler en fazla 2 yıl saklanır, ardından yasal zorunluluk veya aktif soruşturma yoksa silinir. Denetim kayıtları sistem yöneticisinin belirlediği süre kadar (varsayılan 180 gün, en fazla 2 yıl) saklanır ve sonra otomatik olarak silinir; hesabınız silinse de bu süre dolana kadar kaydı yapan olarak çağrı işaretiniz, adınız ve IP adresiniz bu kayıtlarda kalır. Diğer veriler hesabınız veya ilgili kayıt mevcut olduğu sürece tutulur; hesap silindiğinde kişisel tanımlayıcılar kaldırılır ve çevrim katılımları haklar bölümünde belirtildiği şekilde anonimleştirilir."
+        "period": "Saklama: Teknik günlükler en fazla 2 yıl saklanır, ardından yasal zorunluluk veya aktif soruşturma yoksa silinir. Denetim kayıtları sistem yöneticisinin belirlediği süre kadar (varsayılan 180 gün, en fazla 2 yıl) saklanır ve sonra otomatik olarak silinir; hesabınız silinse de bu süre dolana kadar kaydı yapan olarak çağrı işaretiniz, adınız ve IP adresiniz bu kayıtlarda kalır. Diğer veriler hesabınız veya ilgili kayıt mevcut olduğu sürece tutulur; hesap silindiğinde kişisel tanımlayıcılar kaldırılır ve çevrim katılımları haklar bölümünde belirtildiği şekilde anonimleştirilir.",
+        "aprs": "APRS konum kayıtları 90 gün saklanır. APRS'i kapattığınızda hemen silinir; sunucu yedeklerindeki kopyalar yedeğin saklama süresi sonunda silinir."
       },
       "purpose": {
         "title": "İşleme amaçları",
@@ -572,6 +580,7 @@
         "superAdmin": "Platform (süper) yöneticileri: Platformu işletmek için gerekli tüm verilere (şubeler, kullanıcılar, ayarlar) erişebilir.",
         "notPublic": "Herkese açık değil: E-posta, telefon, adres, kimlik numarası, doğum tarihi ve diğer hassas profil alanlarınız herkese gösterilmez; yalnızca işletme amaçları (örn. yöneticilerce iletişim) veya profilinizde göstermeyi seçtiğiniz ölçüde kullanılır.",
         "thirdParty": "Üçüncü taraflar: Verileriniz satılmaz veya kiralanmaz. Veri yalnızca yasanın gerektirdiği durumlarda (örn. telekomünikasyon düzenlemeleri, mahkeme kararı) veya adımıza işlem yapan hizmet sağlayıcılarla (örn. giriş ve bot koruması için Google) paylaşılabilir; bu sağlayıcılar kendi gizlilik politikalarına tabidir.",
+        "aprs": "APRS konum kayıtlarınız portalda başka kullanıcılara gösterilmez.",
         "mapTiles": "Haritalar: Haritayı kullandığınızda, üçüncü taraf harita sağlayıcılardan katman görselleri yüklenebilir; haritayı göstermek için gerekli olanın dışında kişisel veri gönderilmez."
       },
       "rights": {
@@ -2885,5 +2894,37 @@
       "digital": "Sayısal · TG {id}",
       "echolink": "EchoLink · Düğüm {node}"
     }
+  },
+  "aprs": {
+    "title": "APRS",
+    "consent": "APRS verilerimin saklanmasını onaylıyorum",
+    "consentTooltip": "Çağrı işaretinizin tüm SSID'lerinden yayınlanan APRS verileri portalda 90 gün saklanır.",
+    "enable": "APRS'i aç",
+    "disable": "APRS'i kapat",
+    "disableConfirm": "APRS'i kapattığınızda cihazlarınız, ekipman eşleştirmeleriniz ve tüm konum geçmişiniz silinir. Ekipmanlarınız silinmez. Yeniden açarsanız sıfırdan başlarsınız.",
+    "connection": {
+      "connected": "APRS sunucusuna bağlı",
+      "disconnected": "Bağlantı yok"
+    },
+    "addDevice": "Cihaz ekle",
+    "noDevices": "Henüz cihaz yok",
+    "deleteConfirm": "Bu cihaz ve konum geçmişi silinecek. Ekipman kaydınız silinmez. Aynı SSID yeniden duyulursa cihaz tekrar eklenir.",
+    "lastHeard": "Son duyulma",
+    "neverHeard": "Henüz duyulmadı",
+    "ssid": "SSID",
+    "otherSsid": "Başka SSID",
+    "name": "Ad",
+    "equipment": "Ekipman",
+    "noEquipment": "Eşleştirme yok",
+    "newEquipment": "Yeni ekipman ekle",
+    "category": "Kategori",
+    "equipmentName": "Ekipman adı",
+    "pair": "APRS ile eşleştir",
+    "badge": "APRS",
+    "badgeSsid": "APRS -{ssid}",
+    "notConfigured": "APRS ayarlanmadı",
+    "loginCallSign": "Çağrı işareti",
+    "loginSsidHint": "Başka hiçbir cihazda kullanılmayan bir SSID seçin.",
+    "userCount": "{count} kullanıcı"
   }
 }

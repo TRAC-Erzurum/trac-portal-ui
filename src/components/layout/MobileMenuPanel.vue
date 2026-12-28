@@ -40,6 +40,8 @@ import { HELP_URL } from '@/constants/links'
 const props = defineProps<{
   /** Pending request count from `AppLayout`. */
   pendingRequestsCount: number
+  /** Super admin: the APRS login is not set. */
+  aprsMissing?: boolean
 }>()
 
 const { t, locale } = useI18n()
@@ -332,6 +334,17 @@ onBeforeUnmount(() => {
         >
           <span class="min-w-0 flex-1 truncate">{{ t('admin.pendingRequests') }}</span>
           <StatusBadge tone="warning" size="sm" class="tabular-nums">{{ pendingRequestsCount }}</StatusBadge>
+        </a>
+
+        <a
+          v-if="aprsMissing"
+          :href="hrefOf('/admin/aprs')"
+          :aria-current="isActive({ route: '/admin/aprs' }) ? 'page' : undefined"
+          class="flex items-center gap-3 rounded-2xl px-4 py-2.5 transition-colors hover:bg-foreground/7"
+          @click.prevent="go('/admin/aprs')"
+        >
+          <span class="min-w-0 flex-1 truncate">{{ t('aprs.notConfigured') }}</span>
+          <ChevronRight class="size-4 shrink-0" aria-hidden="true" />
         </a>
 
         <!-- 4. Pinned -->
