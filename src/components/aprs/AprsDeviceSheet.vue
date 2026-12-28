@@ -186,9 +186,15 @@ const headerActions = computed<ActionMenuItem[]>(() => [
     <Skeleton v-else-if="!options" class="h-40 rounded-lg" />
 
     <template v-else>
-      <FormField v-if="unpairedDevices.length" v-slot="{ field }" :label="t('aprs.ssid')">
-        <Select v-model="existingId">
-          <SelectTrigger v-bind="field" class="w-full">
+      <FormField
+        v-if="unpairedDevices.length || needsSsid"
+        v-slot="{ field }"
+        :label="t('aprs.ssid')"
+        :required="needsSsid"
+        :error="needsSsid ? errorOf('ssid') : undefined"
+      >
+        <Select v-if="unpairedDevices.length" v-model="existingId">
+          <SelectTrigger :id="field.id" class="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -198,17 +204,18 @@ const headerActions = computed<ActionMenuItem[]>(() => [
             <SelectItem :value="OTHER_SSID">{{ t('aprs.otherSsid') }}</SelectItem>
           </SelectContent>
         </Select>
-      </FormField>
-
-      <FormField
-        v-if="needsSsid"
-        v-slot="{ field }"
-        :label="t('aprs.ssid')"
-        required
-        :error="errorOf('ssid')"
-        @blur="touchField('ssid')"
-      >
-        <Input v-bind="field" v-model="ssid" :maxlength="2" autocapitalize="characters" autocomplete="off" />
+        <!-- Below the Select the field's label points at the Select, so the input names itself. -->
+        <Input
+          v-if="needsSsid"
+          v-bind="field"
+          :id="unpairedDevices.length ? undefined : field.id"
+          :aria-label="unpairedDevices.length ? t('aprs.ssid') : undefined"
+          v-model="ssid"
+          :maxlength="2"
+          autocapitalize="characters"
+          autocomplete="off"
+          @blur="touchField('ssid')"
+        />
       </FormField>
 
       <FormField v-slot="{ field }" :label="t('aprs.name')">
