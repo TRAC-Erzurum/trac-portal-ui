@@ -1867,6 +1867,9 @@
       "invalidBoolean": "Geçersiz evet/hayır değeri"
     }
   },
+  "branchChannels": {
+    "empty": "Bu şubeye ait iletişim kanalı yok."
+  },
   "communicationChannels": {
     "title": "İletişim kanalları",
     "create": "İletişim kanalı oluştur",
