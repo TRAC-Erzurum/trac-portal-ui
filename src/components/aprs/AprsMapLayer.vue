@@ -1,25 +1,28 @@
 <script setup lang="ts">
 /**
- * The APRS layer of `/map`: markers, density cells, search and the station box. It exists only while
- * the layer is on, so nothing is fetched otherwise.
+ * The APRS layer of `/map`: markers, density cells, search, the station box and following with
+ * tracks. It exists only while the layer is on, so nothing is fetched otherwise and following ends
+ * with it.
  */
-import { computed, onUnmounted, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useMediaQuery } from '@vueuse/core'
-import { X } from 'lucide-vue-next'
 import L, { type Map as LeafletMap } from 'leaflet'
+import AprsMapPopup from '@/components/aprs/AprsMapPopup.vue'
 import AprsStationDetails from '@/components/aprs/AprsStationDetails.vue'
 import AprsStationSearch from '@/components/aprs/AprsStationSearch.vue'
 import { densityColor, hexCells } from '@/components/aprs/hexDensity'
 import { createStationIcon } from '@/components/aprs/stationStyle'
-import IconButton from '@/components/shared/IconButton.vue'
 import LowSheet from '@/components/shared/LowSheet.vue'
+import SegmentedControl from '@/components/shared/SegmentedControl.vue'
+import { Button } from '@/components/ui/button'
+import { APRS_TRACK_RANGES, matchesSelection, useAprsFollow } from '@/composables/useAprsFollow'
 import { useAprsStations } from '@/composables/useAprsStations'
 import type { AprsSelection, AprsStation } from '@/types/aprs'
 
 const props = defineProps<{
   map: LeafletMap
-  /** Classes that place the search field and, on desktop, the station box below it. */
+  /** Classes that place the search field and the following banner below it. */
   panelClass?: unknown
 }>()
 
@@ -33,22 +36,54 @@ const { t } = useI18n()
 const isDesktop = useMediaQuery('(min-width: 1024px)')
 const { stations, ownOlder } = useAprsStations()
 
+const { following, followed, range, follow, setRange, stop } = useAprsFollow(props.map, stations, ownOlder, PICK_ZOOM)
+
 const searchable = computed(() => [...stations.value, ...ownOlder.value])
+/** Everything a box can be open for, with followed stations that left the lists. */
+const known = computed(() => {
+  const listed = new Set(searchable.value.map((station) => station.callSign))
+  return [...searchable.value, ...followed.value.filter((station) => !listed.has(station.callSign))]
+})
 const selection = ref<AprsSelection | null>(null)
 const selected = computed<AprsStation[]>(() => {
   const current = selection.value
   if (!current) return []
-  return searchable.value.filter((station) =>
-    current.type === 'station'
-      ? station.callSign === current.callSign
-      : station.baseCallSign === current.baseCallSign,
+  return known.value.filter((station) => matchesSelection(current, station))
+})
+const nameOf = (target: AprsSelection | null) =>
+  !target ? '' : target.type === 'station' ? target.callSign : target.baseCallSign
+const title = computed(() => nameOf(selection.value))
+const followedName = computed(() => nameOf(following.value))
+const isFollowed = computed(
+  () => selection.value?.type === following.value?.type && title.value === followedName.value,
+)
+
+/** The desktop box sits at its station; a call sign's at the one heard last. */
+const anchor = computed<[number, number] | null>(() => {
+  const [first, ...rest] = selected.value
+  if (!first) return null
+  const newest = rest.reduce(
+    (best, station) => (Date.parse(station.lastHeardAt) > Date.parse(best.lastHeardAt) ? station : best),
+    first,
   )
+  return [newest.latitude, newest.longitude]
 })
-const title = computed(() => {
-  const current = selection.value
-  if (!current) return ''
-  return current.type === 'station' ? current.callSign : current.baseCallSign
-})
+
+const panel = useTemplateRef<HTMLElement>('panel')
+const coveredTop = () => panel.value?.getBoundingClientRect().bottom ?? 0
+
+/** Ranges are offered for the caller's own stations only. */
+const ownFollowed = computed(() => followed.value.length > 0 && followed.value.every((station) => station.own))
+const rangeOptions = computed(() =>
+  APRS_TRACK_RANGES.map((value) => ({ value, label: t(`aprs.map.range${value}`) })),
+)
+
+/** Closes the box so that the map is free. */
+function followSelection() {
+  if (!selection.value) return
+  follow(selection.value)
+  selection.value = null
+}
 
 const markerLayer = L.layerGroup().addTo(props.map)
 const cellLayer = L.layerGroup().addTo(props.map)
@@ -82,6 +117,11 @@ function render() {
   const drawn: AprsStation[] = []
   cellLayer.clearLayers()
 
+  if (following.value) {
+    renderMarkers(followed.value)
+    return
+  }
+
   if (zoom > CELLS_MAX_ZOOM) {
     drawn.push(...stations.value)
   } else {
@@ -108,7 +148,7 @@ function render() {
   renderMarkers(drawn)
 }
 
-watch([stations, ownOlder, selection], render, { immediate: true })
+watch([stations, ownOlder, selection, followed], render, { immediate: true })
 props.map.on('moveend', render)
 
 onUnmounted(() => {
@@ -122,39 +162,64 @@ function pick(next: AprsSelection) {
   selection.value = next
   const points = selected.value.map((station) => L.latLng(station.latitude, station.longitude))
   if (next.type === 'station' && points[0]) {
-    props.map.setView(points[0], Math.max(props.map.getZoom(), PICK_ZOOM))
+    props.map.setView(points[0], Math.max(props.map.getZoom(), PICK_ZOOM), { animate: false })
   } else if (points.length) {
-    props.map.fitBounds(L.latLngBounds(points), { padding: [60, 60], maxZoom: PICK_ZOOM })
+    props.map.fitBounds(L.latLngBounds(points), { padding: [60, 60], maxZoom: PICK_ZOOM, animate: false })
   }
 }
 </script>
 
 <template>
-  <div :class="['pointer-events-none absolute z-[600] flex flex-col items-start gap-2', props.panelClass]">
-    <AprsStationSearch class="pointer-events-auto w-full max-w-64" :stations="searchable" @select="pick" />
-    <section
-      v-if="isDesktop && selection && selected.length"
-      class="pointer-events-auto w-full max-w-72 rounded-lg border bg-background p-3 shadow-md"
-      :aria-label="title"
-    >
-      <div class="mb-2 flex items-center justify-between gap-2">
-        <h2 class="truncate font-mono text-sm font-semibold">{{ title }}</h2>
-        <IconButton :label="t('common.close')" size="icon-xs" @click="selection = null">
-          <X class="size-4" aria-hidden="true" />
-        </IconButton>
+  <div ref="panel" :class="['pointer-events-none absolute z-[600] flex flex-col items-start gap-2', props.panelClass]">
+    <AprsStationSearch
+      class="pointer-events-auto w-full max-w-64"
+      :stations="searchable"
+      :following="followedName"
+      @select="pick"
+      @stop="stop"
+    />
+    <div v-if="following" class="pointer-events-auto w-full max-w-72 space-y-2 rounded-lg border bg-background p-3 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <p class="min-w-0 text-sm font-medium" role="status">{{ t('aprs.map.following', { name: followedName }) }}</p>
+        <Button variant="outline" size="sm" class="shrink-0" @click="stop">{{ t('aprs.map.showAll') }}</Button>
       </div>
-      <!-- Follow (#214 3/4) goes into the `actions` slot of both boxes. -->
-      <AprsStationDetails :selection="selection" :stations="selected" />
-    </section>
+      <SegmentedControl
+        v-if="ownFollowed"
+        :model-value="range"
+        :options="rangeOptions"
+        :aria-label="t('aprs.map.following', { name: followedName })"
+        @update:model-value="setRange"
+      />
+    </div>
   </div>
 
+  <AprsMapPopup
+    v-if="isDesktop"
+    :map="props.map"
+    :target="selection"
+    :position="anchor"
+    :title="title"
+    :covered-top="coveredTop"
+    @close="selection = null"
+  >
+    <AprsStationDetails v-if="selection" :selection="selection" :stations="selected">
+      <template v-if="!isFollowed" #actions>
+        <Button size="sm" class="w-full" @click="followSelection">{{ t('aprs.map.follow') }}</Button>
+      </template>
+    </AprsStationDetails>
+  </AprsMapPopup>
+
   <LowSheet
-    v-if="!isDesktop"
+    v-else
     :open="!!selection && selected.length > 0"
     :title="title"
     @update:open="(open) => !open && (selection = null)"
   >
-    <AprsStationDetails v-if="selection" :selection="selection" :stations="selected" />
+    <AprsStationDetails v-if="selection" :selection="selection" :stations="selected">
+      <template v-if="!isFollowed" #actions>
+        <Button size="sm" class="w-full" @click="followSelection">{{ t('aprs.map.follow') }}</Button>
+      </template>
+    </AprsStationDetails>
   </LowSheet>
 </template>
 

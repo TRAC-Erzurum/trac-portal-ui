@@ -79,3 +79,19 @@ export interface AprsStations {
 export type AprsSelection =
   | { type: 'station'; callSign: string }
   | { type: 'callSign'; baseCallSign: string }
+
+export type AprsTrackRange = '24h' | '7d' | '30d' | '90d'
+
+export interface AprsTrackPoint {
+  latitude: number
+  longitude: number
+  at: string
+  /** Break the line before this point. */
+  gapBefore: boolean
+}
+
+/** `GET /aprs/stations/:callSign/track`, oldest point first. */
+export interface AprsTrack {
+  callSign: string
+  points: AprsTrackPoint[]
+}
