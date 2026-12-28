@@ -219,7 +219,7 @@ let snapshot: LandingSnapshot | null = null
 let pendingSnapshot: Promise<LandingSnapshot> | null = null
 
 async function fetchSnapshot(): Promise<LandingSnapshot> {
-  const response = await api.get<CommunicationChannelListResponse>('/communication-channel?pageSize=200')
+  const response = await api.get<CommunicationChannelListResponse>('/communication-channel?pageSize=200&excludePersonal=true')
   const list = (response.data ?? []).filter((channel) => channel.type in KINDS)
   const repeaters = list.filter((channel) => channel.type === 'vhf_uhf_repeater')
   return {

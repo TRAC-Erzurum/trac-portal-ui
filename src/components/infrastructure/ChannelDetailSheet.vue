@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 import { Edit, ExternalLink, MapPin, Mountain, Power, PowerOff, Trash2 } from 'lucide-vue-next'
 import { ActionMenu, DetailSheet, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
 import { Button } from '@/components/ui/button'
@@ -10,6 +10,7 @@ import { buildUsageBlock } from '@/lib/channel-usage'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { getMapLocatorUrl, WGS84ToMaidenhead } from '@/lib/maidenhead'
 import { useAprs } from '@/composables'
+import { stationActions, stationRoles } from '@/lib/station'
 import { INACTIVE_TONE } from '@/lib/status-tones'
 import type { Tone } from '@/lib/tone'
 import type { CommunicationChannel, CommunicationChannelType } from '@/types/communication-channel'
@@ -41,6 +42,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const router = useRouter()
 
 const TYPE_BADGE_TONE: Record<CommunicationChannelType, Tone> = {
   vhf_uhf_repeater: 'info',
@@ -64,6 +66,7 @@ const band = computed(() => {
 
 const aprsStationType = computed(() => {
   if (!c.value || c.value.type !== 'aprs') return null
+  if (c.value.isPersonal) return stationRoles(c.value.aprsIsIgate, c.value.aprsIsDigipeater) || null
   const types: string[] = []
   if (c.value.aprsIsIgate) types.push('IGate')
   if (c.value.aprsIsDigipeater) types.push(c.value.aprsDigipeaterType === 'wide' ? 'Digipeater (Wide)' : 'Digipeater (Fill-in)')
@@ -86,6 +89,7 @@ const typeLabel = computed(() => {
 
 const title = computed(() => {
   if (!c.value) return ''
+  if (c.value.isPersonal) return c.value.stationCallSign ?? ''
   if (c.value.type === 'echolink') {
     return (
       c.value.echolinkName?.trim() ||
@@ -103,6 +107,9 @@ const title = computed(() => {
 })
 
 const resolvedBranchName = computed(() => props.branchName ?? c.value?.branch?.name)
+const description = computed(() =>
+  c.value?.isPersonal ? `${typeLabel.value} · ${t('station.personal')}` : resolvedBranchName.value || undefined,
+)
 const resolvedBranchCity = computed(() => props.branchCity ?? c.value?.branch?.city)
 
 const repeaterMode = computed(() =>
@@ -154,6 +161,13 @@ const hasLocationSection = computed(
 )
 
 const headerActions = computed<ActionMenuItem[]>(() => {
+  const station = c.value
+  if (station?.isPersonal) {
+    return stationActions(station, t, router, () => {
+      emit('update:open', false)
+      emit('toggleStatus', station)
+    })
+  }
   if (!c.value || !props.canManage) return []
   const channel = c.value
   return [
@@ -204,7 +218,7 @@ const headerActions = computed<ActionMenuItem[]>(() => {
   <DetailSheet
     :open="props.open"
     :title="title"
-    :description="resolvedBranchName || undefined"
+    :description="description"
     size="md"
     @update:open="emit('update:open', $event)"
   >

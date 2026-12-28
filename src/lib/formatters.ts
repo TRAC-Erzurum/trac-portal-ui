@@ -71,6 +71,7 @@ export function formatCommunicationChannelLabel(channel: {
     txFrequency?: number | null
     echolinkNode?: string | null
     echolinkName?: string | null
+    stationCallSign?: string | null
   } | null
 }): string {
   const t = (key: string, params?: Record<string, string>) =>
@@ -102,7 +103,7 @@ export function formatCommunicationChannelLabel(channel: {
         : t('communicationChannels.channelLabelEcholinkOnly')
     }
     case 'aprs':
-      return t('communicationChannels.types.aprs')
+      return ch.stationCallSign || t('communicationChannels.types.aprs')
     default:
       return ch.type || ''
   }
