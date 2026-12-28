@@ -1872,6 +1872,9 @@
       "invalidBoolean": "Invalid yes/no value"
     }
   },
+  "branchChannels": {
+    "empty": "This branch has no communication channels."
+  },
   "communicationChannels": {
     "title": "Communication channels",
     "create": "Create communication channel",

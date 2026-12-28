@@ -7,6 +7,7 @@ import { Package, Plus } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { ConfirmDialog, EmptyState, ListCountLine, ListGroupHeader, ListToolbar, LoadMoreButton, MobileFab, PageTabs, ListRowSkeleton } from '@/components/shared'
+import BranchChannelsSection from '@/components/inventory/BranchChannelsSection.vue'
 import EquipmentRow from '@/components/inventory/EquipmentRow.vue'
 import CreateEquipmentSheet from '@/components/inventory/CreateEquipmentSheet.vue'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
@@ -21,6 +22,7 @@ import type { FacetedList, Facets } from '@/types/facets'
 interface Branch {
   id: string
   name: string
+  city?: string
   isHeadquarters?: boolean
 }
 
@@ -367,6 +369,8 @@ onMounted(loadPage)
           <div v-if="hasBranchMore && !isLoadingBranch_" class="pt-4">
             <LoadMoreButton :loading="isLoadingMoreBranch" @load-more="loadMoreBranch" />
           </div>
+
+          <BranchChannelsSection :key="branchId" :branch-id="branchId" :branch-name="branch?.name" :branch-city="branch?.city" />
         </template>
 
         <template #members>
