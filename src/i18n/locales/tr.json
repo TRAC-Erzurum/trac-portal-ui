@@ -585,7 +585,7 @@
         "superAdmin": "Platform (süper) yöneticileri: Platformu işletmek için gerekli tüm verilere (şubeler, kullanıcılar, ayarlar) erişebilir.",
         "notPublic": "Herkese açık değil: E-posta, telefon, adres, kimlik numarası, doğum tarihi ve diğer hassas profil alanlarınız herkese gösterilmez; yalnızca işletme amaçları (örn. yöneticilerce iletişim) veya profilinizde göstermeyi seçtiğiniz ölçüde kullanılır.",
         "thirdParty": "Üçüncü taraflar: Verileriniz satılmaz veya kiralanmaz. Veri yalnızca yasanın gerektirdiği durumlarda (örn. telekomünikasyon düzenlemeleri, mahkeme kararı) veya adımıza işlem yapan hizmet sağlayıcılarla (örn. giriş ve bot koruması için Google) paylaşılabilir; bu sağlayıcılar kendi gizlilik politikalarına tabidir.",
-        "aprs": "APRS konum kayıtlarınız portalda başka kullanıcılara gösterilmez.",
+        "aprs": "APRS'i açarsanız anlık konumunuz ve son 24 saatteki iziniz portal haritasında görünür.",
         "mapTiles": "Haritalar: Haritayı kullandığınızda, üçüncü taraf harita sağlayıcılardan katman görselleri yüklenebilir; haritayı göstermek için gerekli olanın dışında kişisel veri gönderilmez."
       },
       "rights": {
@@ -679,13 +679,16 @@
     "copyDMSA11y": "Derece dakika saniye kopyala",
     "shareMapA11y": "Harita linkini paylaş",
     "showOnMap": "Haritada göster",
-    "layerStandard": "Standart harita",
-    "layerSatellite": "Uydu görünümü",
-    "layerTerrain": "Arazi görünümü",
     "addressExpandA11y": "Tam adresi göster",
     "addressCollapseA11y": "Tam adresi gizle",
     "searchPlaceholder": "QTH locator ara",
-    "measureFromHere": "Buradan ölçüm başlat"
+    "measureFromHere": "Buradan ölçüm başlat",
+    "layers": "Katmanlar",
+    "channelsLayer": "Kanallar",
+    "baseMap": "Harita türü",
+    "baseStandard": "Standart",
+    "baseSatellite": "Uydu",
+    "baseTerrain": "Arazi"
   },
   "mapSearch": {
     "selectionBanner": "Haritada {point} noktasını seçin",
@@ -2883,8 +2886,8 @@
   },
   "aprs": {
     "title": "APRS",
-    "consent": "APRS verilerimin saklanmasını onaylıyorum",
-    "consentTooltip": "Çağrı işaretinizin tüm SSID'lerinden yayınlanan APRS verileri portalda 90 gün saklanır.",
+    "consent": "Konumumun haritada gösterilmesini kabul ediyorum",
+    "consentTooltip": "Konumunuz 90 gün saklanır. Anlık konumunuz ve son 24 saatteki iziniz haritada görünür.",
     "enable": "APRS'i aç",
     "disable": "APRS'i kapat",
     "disableConfirm": "APRS'i kapattığınızda cihazlarınız, ekipman eşleştirmeleriniz ve tüm konum geçmişiniz silinir. Ekipmanlarınız silinmez. Yeniden açarsanız sıfırdan başlarsınız.",
@@ -2911,7 +2914,36 @@
     "notConfigured": "APRS ayarlanmadı",
     "loginCallSign": "Çağrı işareti",
     "loginSsidHint": "Başka hiçbir cihazda kullanılmayan bir SSID seçin.",
-    "userCount": "{count} kullanıcı"
+    "userCount": "{count} kullanıcı",
+    "map": {
+      "layer": "APRS",
+      "colors": "Renkler",
+      "olderThanHour": "60 dk’dan eski",
+      "class": {
+        "app": "Telefon uygulaması",
+        "ht": "El telsizi",
+        "rig": "Araç/sabit telsiz",
+        "tracker": "Tracker",
+        "other": "Diğer"
+      },
+      "search": "Çağrı işareti ara",
+      "searchStation": "İstasyon",
+      "searchCallSign": "Çağrı işareti",
+      "allSsids": "tüm SSID’ler",
+      "heardMinutes": "{count} dk önce duyuldu",
+      "heardHours": "{count} saat önce duyuldu",
+      "heardDays": "{count} gün önce duyuldu",
+      "speed": "{speed} km/sa",
+      "follow": "Takip et",
+      "stationCount": "{count} istasyon",
+      "ssidList": "SSID: {list}",
+      "following": "{name} takip ediliyor",
+      "showAll": "Tümünü gör",
+      "range24h": "24 saat",
+      "range7d": "7 gün",
+      "range30d": "30 gün",
+      "range90d": "90 gün"
+    }
   },
   "station": {
     "register": "Ekipmanı iGate/Digipeater olarak kaydet",

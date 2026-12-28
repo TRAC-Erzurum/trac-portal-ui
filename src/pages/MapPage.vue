@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { DetailSheet, IconButton } from '@/components/shared'
-import { ref, computed, watch, nextTick, onMounted, onUnmounted, useTemplateRef } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onUnmounted, shallowRef, toRaw, useTemplateRef } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import {
@@ -10,7 +10,6 @@ import {
   Copy,
   Crosshair,
   Globe,
-  Layers,
   MapPin,
   Mountain,
   Ruler,
@@ -21,6 +20,8 @@ import {
 import L from 'leaflet'
 import { LMap, LTileLayer, LMarker, LPopup, LPolyline } from '@vue-leaflet/vue-leaflet'
 import MapCredit from '@/components/shared/MapCredit.vue'
+import MapLayerControl from '@/components/shared/MapLayerControl.vue'
+import AprsMapLayer from '@/components/aprs/AprsMapLayer.vue'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster'
@@ -34,10 +35,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
-import { useCookieConsentStore } from '@/stores/cookieConsent'
 import { useThemeStore } from '@/stores/theme'
 import { useAuthStore } from '@/stores/auth'
 import { withCartoApiKey } from '@/lib/carto'
+import { baseTileUrl } from '@/lib/map-base'
+import { useMapLayers } from '@/composables/useMapLayers'
 import { buildUsageBlock } from '@/lib/channel-usage'
 import { api } from '@/lib/api'
 import { usePlaceLookup } from '@/composables/usePlaceLookup'
@@ -59,8 +61,6 @@ import { toast } from 'vue-sonner'
 const TURKEY_CENTER: [number, number] = [39.93, 32.85]
 const TURKEY_ZOOM = 6
 
-const MAP_LAYER_STORAGE_KEY = 'trac-map-layer'
-const MAP_LAYER_TTL_MS = 60 * 60 * 1000
 const SEARCH_DEBOUNCE_MS = 400
 const LOCATOR_SEARCH_MIN_LEN = 2
 const LOCATOR_SEARCH_MAX_LEN = 10
@@ -126,70 +126,18 @@ const router = useRouter()
 const themeStore = useThemeStore()
 const authStore = useAuthStore()
 const { refresh: refreshAprs, lastHeardSquare } = useAprs()
-watch(() => authStore.user?.id, () => void refreshAprs(), { immediate: true })
+const { baseLayer: mapBaseLayer, channelsOn, aprsWanted, aprsAvailable, aprsOn } = useMapLayers()
+watch(
+  [() => authStore.user?.id, aprsOn],
+  ([, on]) => { if (on) void refreshAprs() },
+  { immediate: true },
+)
 /** Signed in, the map renders inside the app shell; signed out it keeps its own full-screen chrome. */
 const isSignedIn = computed(() => authStore.isAuthenticated)
 const shellProps = computed(() =>
   isSignedIn.value ? { fullBleed: true } : { class: 'fixed inset-0 z-0 flex flex-col bg-background' },
 )
-const cookieStore = useCookieConsentStore()
-
-type MapBaseLayer = 'standard' | 'satellite' | 'terrain'
-const LAYERS: MapBaseLayer[] = ['standard', 'satellite', 'terrain']
-
-function getStoredMapLayer(): MapBaseLayer | null {
-  if (!cookieStore.isAllAllowed) return null
-  try {
-    const raw = localStorage.getItem(MAP_LAYER_STORAGE_KEY)
-    if (!raw) return null
-    const { layer, expiresAt } = JSON.parse(raw) as { layer: string; expiresAt: number }
-    if (typeof expiresAt !== 'number' || Date.now() > expiresAt) return null
-    if (LAYERS.includes(layer as MapBaseLayer)) return layer as MapBaseLayer
-    return null
-  } catch {
-    return null
-  }
-}
-
-function setStoredMapLayer(layer: MapBaseLayer) {
-  if (!cookieStore.isAllAllowed) return
-  try {
-    localStorage.setItem(
-      MAP_LAYER_STORAGE_KEY,
-      JSON.stringify({ layer, expiresAt: Date.now() + MAP_LAYER_TTL_MS })
-    )
-  } catch {
-    // ignore
-  }
-}
-
-const storedLayer = getStoredMapLayer()
-const mapBaseLayer = ref<MapBaseLayer>(storedLayer ?? 'standard')
-if (storedLayer) setStoredMapLayer(storedLayer)
-
-function cycleMapBaseLayer() {
-  const i = LAYERS.indexOf(mapBaseLayer.value)
-  const next = LAYERS[(i + 1) % LAYERS.length]
-  if (next) {
-    mapBaseLayer.value = next
-    setStoredMapLayer(next)
-  }
-}
-
-const mapBaseLayerLabel = computed(() => t(`map.layer${mapBaseLayer.value === 'standard' ? 'Standard' : mapBaseLayer.value === 'satellite' ? 'Satellite' : 'Terrain'}`))
-
-const tileLayerUrl = computed(() => {
-  if (mapBaseLayer.value === 'satellite') {
-    return 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
-  }
-  if (mapBaseLayer.value === 'terrain') {
-    return 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png'
-  }
-  const isDark = themeStore.effectiveTheme === 'dark'
-  return isDark
-    ? withCartoApiKey('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png')
-    : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-})
+const tileLayerUrl = computed(() => baseTileUrl(mapBaseLayer.value, themeStore.effectiveTheme === 'dark'))
 const satelliteLabelsUrl = withCartoApiKey('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png')
 
 const center = ref<[number, number]>(TURKEY_CENTER)
@@ -200,6 +148,8 @@ const selectedLatLng = ref<[number, number] | null>(null)
 const locatorSetByClick = ref(false)
 const markerRef = ref<{ leafletObject: { openPopup: () => void } } | null>(null)
 const mapRef = ref<LeafletMap | null>(null)
+/** The raw map, for the APRS layer. */
+const readyMap = shallowRef<LeafletMap | null>(null)
 const elevationMeters = ref<number | null>(null)
 const addressPlace = ref<{
   country: string
@@ -347,7 +297,9 @@ function startMeasureFromPopup() {
 }
 
 const channelsWithLocation = ref<CommunicationChannel[]>([])
+let channelsRequested = false
 async function fetchChannelsWithLocation() {
+  channelsRequested = true
   try {
     const res = await api.get<{ data: CommunicationChannel[]; total: number }>(
       '/communication-channel?hasLocation=true&pageNumber=1&pageSize=500'
@@ -362,8 +314,16 @@ async function fetchChannelsWithLocation() {
     )
   } catch {
     channelsWithLocation.value = []
+    channelsRequested = false
   }
 }
+
+/** The channel layer is requested the first time it is on. */
+watch(channelsOn, async (on) => {
+  if (on && !channelsRequested) await fetchChannelsWithLocation()
+  await nextTick()
+  updateChannelCluster()
+}, { immediate: true })
 
 function channelMarkerIcon(channel: CommunicationChannel): L.DivIcon {
   return channel.type === 'aprs' ? aprsIcon.value : repeaterIcon.value
@@ -408,7 +368,7 @@ function usageHtml(ch: CommunicationChannel): string {
       .join('')
     return `<div class="space-y-0.5">${heading}${text}${list}</div>`
   }).join('')
-  const square = ch.type === 'aprs' ? lastHeardSquare.value : null
+  const square = ch.type === 'aprs' && aprsOn.value ? lastHeardSquare.value : null
   const link = square
     ? `<a class="block font-medium underline underline-offset-4" data-locator="${escapeHtml(square)}" href="${escapeHtml(router.resolve({ name: 'map', query: { locator: square } }).href)}">${escapeHtml(t('communicationChannels.usage.lastPosition'))}</a>`
     : ''
@@ -441,7 +401,7 @@ function updateChannelCluster() {
     channelClusterGroup = null
   }
   channelMarkers.clear()
-  if (!channelsWithLocation.value.length) return
+  if (!channelsOn.value || !channelsWithLocation.value.length) return
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- leaflet.markercluster extends L at runtime
   const markerClusterGroupFn = (L as any).markerClusterGroup
   if (!markerClusterGroupFn) return
@@ -581,6 +541,7 @@ function syncFromUrl() {
 
 function onMapReady(map: LeafletMap) {
   mapRef.value = map
+  readyMap.value = map
   map.setView(center.value, zoom.value)
   nextTick(updateChannelCluster)
 
@@ -611,8 +572,6 @@ function onMapReady(map: LeafletMap) {
     locatorSetByClick.value = true
     router.replace({ name: 'map', query: { locator } })
   })
-  map.on('moveend', () => setStoredMapLayer(mapBaseLayer.value))
-  map.on('zoomend', () => setStoredMapLayer(mapBaseLayer.value))
 }
 
 /** Popup kapatıldığında pin, query string ve search box temizle. Replace'ı nextTick ile yapıyoruz ki geri giderken unmount sırasında tetiklenen popupclose replace yapıp tekrar /map'e çekmesin. */
@@ -756,7 +715,6 @@ function shareMapLink() {
 syncFromUrl()
 onMounted(() => {
   setTimeout(syncFromUrl, 0)
-  fetchChannelsWithLocation().then(() => nextTick(updateChannelCluster))
 })
 
 // Geri/ileri veya harita tıklayınca URL değişir; state'i güncelle (parseLocatorForMap ile 2/4/6/8 destek)
@@ -883,14 +841,8 @@ watch(selectedLatLng, (latlng) => {
       <span class="text-sm font-medium text-muted-foreground truncate">
         {{ t('map.title') }}
       </span>
-      <div class="flex shrink-0 items-center gap-1">
-        <IconButton
-          :label="mapBaseLayerLabel"
-          @click="cycleMapBaseLayer"
-        >
-          <Layers class="size-4" aria-hidden="true" />
-        </IconButton>
-      </div>
+      <!-- Balances the back button so the title stays centred -->
+      <span class="w-16 shrink-0" aria-hidden="true" />
     </div>
 
     <div :class="['flex-1 min-h-0 relative flex', !isSignedIn && 'pt-14']">
@@ -938,14 +890,30 @@ watch(selectedLatLng, (latlng) => {
       >
         <Search class="size-4" />
       </IconButton>
-      <IconButton
-        v-if="isSignedIn"
-        :label="mapBaseLayerLabel"
-        class="trac-glass absolute top-3 right-3 z-[500] max-lg:hidden"
-        @click="cycleMapBaseLayer"
-      >
-        <Layers class="size-4" aria-hidden="true" />
-      </IconButton>
+      <!-- Base map and layers. Signed out on a phone it sits above the locator search. -->
+      <MapLayerControl
+        v-model:base-layer="mapBaseLayer"
+        v-model:channels="channelsOn"
+        v-model:aprs="aprsWanted"
+        :aprs-available="aprsAvailable"
+        :class="[
+          'absolute left-3 z-[500]',
+          isSignedIn
+            ? 'max-lg:bottom-[calc(6rem+env(safe-area-inset-bottom,0px))] lg:bottom-8'
+            : 'max-sm:bottom-20 sm:bottom-8',
+        ]"
+      />
+      <AprsMapLayer
+        v-if="aprsOn && readyMap"
+        :map="toRaw(readyMap)"
+        :panel-class="[
+          isSignedIn
+            ? 'left-3 right-3 max-lg:top-[calc(4.25rem+env(safe-area-inset-top,0px))] lg:left-16 lg:top-3'
+            : 'top-3 left-16 right-3',
+          // The point selection banner takes this place while picking A or B.
+          selectingPoint && 'hidden',
+        ]"
+      />
       <!-- A/B nokta seçim banner'ı (haritanın üstünde, header'ın altında) -->
       <div
         v-if="selectingPoint"
@@ -960,7 +928,7 @@ watch(selectedLatLng, (latlng) => {
           @cancel="cancelSelecting"
         />
       </div>
-      <!-- Alt orta: QTH bilgisi (fare üzerindeyken) + search box. Signed in on narrow: search and layer button at the top. -->
+      <!-- Alt orta: QTH bilgisi (fare üzerindeyken) + search box. Signed in on narrow: search at the top. -->
       <div
         :class="[
           'absolute z-[500] flex items-center gap-2',
@@ -1030,14 +998,6 @@ watch(selectedLatLng, (latlng) => {
             <X class="size-4" aria-hidden="true" />
           </IconButton>
         </div>
-        <IconButton
-          v-if="isSignedIn"
-          :label="mapBaseLayerLabel"
-          class="trac-glass size-12 shrink-0 rounded-full lg:hidden"
-          @click="cycleMapBaseLayer"
-        >
-          <Layers class="size-4" aria-hidden="true" />
-        </IconButton>
       </div>
 
       <LMap

@@ -17,6 +17,8 @@ const ROLE_HIERARCHY: Record<UserRole, number> = {
 export interface Operator {
   id: string
   callSign: string
+  /** Sent only for the user's own operator. */
+  callSignVerified?: boolean
   prefix?: string
   suffix?: string
   fullName?: string
