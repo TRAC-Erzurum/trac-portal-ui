@@ -42,6 +42,10 @@ function handleAllowNecessary() {
               <router-link to="/privacy" class="text-primary hover:underline font-medium ml-1">
                 {{ t('cookies.privacyPolicy') }}
               </router-link>
+              <span aria-hidden="true"> · </span>
+              <router-link to="/licenses" class="text-primary hover:underline font-medium">
+                {{ t('licenses.title') }}
+              </router-link>
             </p>
           </div>
         </div>

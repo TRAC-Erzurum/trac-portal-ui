@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { LMap, LMarker, LPopup, LTileLayer } from '@vue-leaflet/vue-leaflet'
+import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
 import { Search } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
@@ -216,11 +217,8 @@ const tileLayerUrl = computed(() =>
     : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 )
 
-const tileLayerAttribution = computed(() =>
-  themeStore.effectiveTheme === 'dark' ? '© OpenStreetMap © CARTO' : '© OpenStreetMap'
-)
-
 const mapOptions = {
+  attributionControl: false,
   dragging: true,
   scrollWheelZoom: true,
   doubleClickZoom: true,
@@ -452,7 +450,6 @@ onBeforeUnmount(() => {
             <LTileLayer
               :key="tileLayerUrl"
               :url="tileLayerUrl"
-              :attribution="tileLayerAttribution"
             />
             <LMarker
               v-if="markerLatLng"
@@ -507,6 +504,7 @@ onBeforeUnmount(() => {
                 </div>
               </LPopup>
             </LMarker>
+            <MapCredit :tile-url="tileLayerUrl" />
           </LMap>
           <div
             v-if="!markerLatLng && !pending"

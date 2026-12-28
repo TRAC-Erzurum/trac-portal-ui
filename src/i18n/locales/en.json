@@ -484,10 +484,6 @@
       "province": "Province",
       "fullMap": "Full-screen map"
     },
-    "mapSource": {
-      "label": "Map source",
-      "text": "Province borders come from the GADM dataset."
-    },
     "more": {
       "title": "What else is in the portal?",
       "operatorsTitle": "Operators and branches",
@@ -521,6 +517,17 @@
       "channels": "Communication channels",
       "privacy": "Privacy"
     }
+  },
+  "licenses": {
+    "title": "Open source licenses",
+    "intro": "This page lists the open source software, fonts, map layers and data sources used in the portal.",
+    "mapLayers": "Map layers",
+    "mapSoftware": "Map software",
+    "aprs": "APRS",
+    "fonts": "Fonts",
+    "fontsNote": "The fonts are licensed under the SIL Open Font License (OFL).",
+    "libraries": "Software libraries",
+    "librariesUnavailable": "The library list could not be loaded."
   },
   "privacy": {
     "title": "Privacy policy (KVKK & GDPR)",

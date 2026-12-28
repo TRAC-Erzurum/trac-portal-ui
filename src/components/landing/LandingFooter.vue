@@ -18,6 +18,7 @@ const { githubRepoUrl } = useAppVersion()
         <router-link to="/map">{{ t('landing.footer.map') }}</router-link> ·
         <router-link to="/communication-channels">{{ t('landing.footer.channels') }}</router-link> ·
         <router-link to="/privacy">{{ t('landing.footer.privacy') }}</router-link> ·
+        <router-link to="/licenses">{{ t('licenses.title') }}</router-link> ·
         <a :href="HELP_URL" target="_blank" rel="noopener noreferrer">{{ t('nav.help') }}</a>
         <template v-if="githubRepoUrl">
           · <a :href="githubRepoUrl" target="_blank" rel="noopener noreferrer">GitHub</a>

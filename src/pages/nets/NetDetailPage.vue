@@ -17,6 +17,7 @@ import L from 'leaflet'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
+import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import { api, API_BASE, loadFailureState, type LoadState } from '@/lib/api'
@@ -223,13 +224,6 @@ const tileLayerUrl = computed(() => {
     ? withCartoApiKey('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png')
     : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 })
-const tileLayerAttribution = computed(() => {
-  const isDark = themeStore.effectiveTheme === 'dark'
-  return isDark
-    ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
-    : undefined
-})
-
 /** The net's reference day (startedAt, else scheduledAt, else createdAt, else today) as YYYY-MM-DD in Europe/Istanbul. */
 const netDate = computed(() =>
   istanbulDay(net.value?.startedAt || net.value?.scheduledAt || net.value?.createdAt || new Date())
@@ -1092,9 +1086,10 @@ const confirmDeleteNet = async () => {
               <div class="relative isolate z-0 rounded-lg overflow-hidden border h-80 lg:h-128 bg-muted/30">
                 <Skeleton v-if="mapLoading" class="size-full rounded-none" />
                 <LMap v-else ref="mapRef" :use-global-leaflet="true" :center="MAP_DEFAULT_CENTER" :zoom="MAP_DEFAULT_ZOOM"
-                  class="size-full rounded-lg" :options="{ zoomControl: true }"
+                  class="size-full rounded-lg" :options="{ zoomControl: true, attributionControl: false }"
                   @ready="onMapReady">
-                  <LTileLayer :url="tileLayerUrl" :attribution="tileLayerAttribution" />
+                  <LTileLayer :url="tileLayerUrl" />
+                  <MapCredit :tile-url="tileLayerUrl" />
                 </LMap>
               </div>
             </Card>
