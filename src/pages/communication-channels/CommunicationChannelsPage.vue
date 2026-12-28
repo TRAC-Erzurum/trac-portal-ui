@@ -76,8 +76,8 @@ const isLoadingActiveNets = ref(false)
 
 const channelsListGuard = useAsyncStaleGuard()
 
-function canManageBranch(branchId: string): boolean {
-  if (!authStore.isAuthenticated) return false
+function canManageBranch(branchId: string | null): boolean {
+  if (!branchId || !authStore.isAuthenticated) return false
   if (authStore.isSuperAdmin) return true
   return userMemberships.value.some(
     (m) =>
@@ -295,7 +295,22 @@ async function confirmDeactivateChannel() {
   }
 }
 
+/** Stations have their own routes and cannot be used in a çevrim, so nothing is asked. */
+async function toggleStationStatus(channel: CommunicationChannel) {
+  try {
+    await api.patch(`/communication-channel/${channel.id}/${channel.isActive ? 'deactivate' : 'activate'}`)
+    await reloadFromStart()
+    toast.success(t(channel.isActive ? 'communicationChannels.deactivated' : 'communicationChannels.activated'))
+  } catch (e) {
+    toast.error(translateError((e as ApiError).message))
+  }
+}
+
 async function toggleChannelStatus(channel: CommunicationChannel) {
+  if (channel.isPersonal) {
+    await toggleStationStatus(channel)
+    return
+  }
   if (channel.isActive) {
     openDeactivateChannelDialog(channel)
     return

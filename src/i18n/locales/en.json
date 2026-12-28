@@ -159,6 +159,11 @@
     "publishTargetKeyRequired": "Enter the key the recipient gave you.",
     "publicationNotFailed": "Only a failed record can be retried.",
     "aprsCallSignUnverified": "You need a verified call sign to use APRS.",
+    "stationConsentRequired": "You must agree to show the station publicly.",
+    "stationCallSignInUse": "A station with this call sign and SSID already exists.",
+    "stationNotOwner": "You are not allowed to change this station.",
+    "stationManagedByEquipment": "This station is managed through its equipment.",
+    "netPersonalStationChannel": "Personal stations cannot be used in a net.",
     "aprsConsentRequired": "Turn APRS on first.",
     "aprsDeviceExists": "This SSID is already added.",
     "aprsEquipmentNotOwned": "You can only pair your own equipment.",
@@ -2904,5 +2909,25 @@
     "loginCallSign": "Call sign",
     "loginSsidHint": "Choose an SSID that no other device uses.",
     "userCount": "Users: {count}"
+  },
+  "station": {
+    "register": "Register this equipment as an iGate/Digipeater",
+    "callSign": "Call sign",
+    "ssid": "SSID",
+    "ssidPlaceholder": "Select SSID",
+    "ssidRequired": "Select an SSID.",
+    "roleRequired": "Select at least one.",
+    "locationRequired": "Select a location.",
+    "consent": "I have read and agree that my station is shown publicly",
+    "consentRequired": "Please give your consent.",
+    "consentTitle": "Public station",
+    "consentBody": "Your station's call sign, location and type are shown publicly.",
+    "consentAccept": "I agree",
+    "removeTitle": "Delete station",
+    "removeConfirm": "Delete station",
+    "removeBody": "The station on the map is deleted when you save.",
+    "deleteEquipmentBody": "Deleting this equipment also deletes the station on the map.",
+    "personal": "Personal station",
+    "editInEquipment": "Edit in equipment"
   }
 }

@@ -159,6 +159,11 @@
     "publishTargetKeyRequired": "Alıcının verdiği anahtarı girin.",
     "publicationNotFailed": "Yalnızca başarısız olan kayıt yeniden denenebilir.",
     "aprsCallSignUnverified": "APRS için onaylı bir çağrı işaretiniz olmalı.",
+    "stationConsentRequired": "İstasyonun herkese açık gösterilmesini onaylamalısınız.",
+    "stationCallSignInUse": "Bu çağrı işareti ve SSID ile kayıtlı bir istasyon var.",
+    "stationNotOwner": "Bu istasyon üzerinde işlem yapma yetkiniz yok.",
+    "stationManagedByEquipment": "Bu istasyon ekipman üzerinden yönetilir.",
+    "netPersonalStationChannel": "Kişisel istasyonlar çevrimde kullanılamaz.",
     "aprsConsentRequired": "Önce APRS'i açmalısınız.",
     "aprsDeviceExists": "Bu SSID zaten ekli.",
     "aprsEquipmentNotOwned": "Yalnızca kendi ekipmanınızı eşleştirebilirsiniz.",
@@ -2904,5 +2909,25 @@
     "loginCallSign": "Çağrı işareti",
     "loginSsidHint": "Başka hiçbir cihazda kullanılmayan bir SSID seçin.",
     "userCount": "{count} kullanıcı"
+  },
+  "station": {
+    "register": "Ekipmanı iGate/Digipeater olarak kaydet",
+    "callSign": "Çağrı işareti",
+    "ssid": "SSID",
+    "ssidPlaceholder": "SSID seçin",
+    "ssidRequired": "SSID seçin.",
+    "roleRequired": "En az birini seçin.",
+    "locationRequired": "Konum seçin.",
+    "consent": "Okudum, istasyonumun herkese açık gösterilmesini kabul ediyorum",
+    "consentRequired": "Onay verin.",
+    "consentTitle": "Herkese açık istasyon",
+    "consentBody": "İstasyonunuzun çağrı işareti, konumu ve tipi herkese açık gösterilir.",
+    "consentAccept": "Kabul ediyorum",
+    "removeTitle": "İstasyonu sil",
+    "removeConfirm": "İstasyonu sil",
+    "removeBody": "Kaydettiğinizde haritadaki istasyon silinir.",
+    "deleteEquipmentBody": "Bu ekipmanı silerseniz haritadaki istasyon da silinir.",
+    "personal": "Kişisel istasyon",
+    "editInEquipment": "Ekipmanda düzenle"
   }
 }

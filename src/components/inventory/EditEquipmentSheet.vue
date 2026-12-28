@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import { useEquipmentForm, type EquipmentPhoto } from '@/components/inventory/useEquipmentForm'
+import { baseCallSign, useStationForm } from '@/components/inventory/useStationForm'
 import { EmptyState, FormSheet } from '@/components/shared'
 import { Skeleton } from '@/components/ui/skeleton'
-import { requiredRule, useFormValidation } from '@/composables'
+import { requiredRule, useAprs, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
+import type { EquipmentStation } from '@/types/communication-channel'
 
 interface RelatedEquipment {
   id: string
@@ -36,6 +39,7 @@ interface Equipment {
   relationsAsSource?: Array<{ id: string; targetEquipment: RelatedEquipment; type: string }>
   relationsAsTarget?: Array<{ id: string; sourceEquipment: RelatedEquipment; type: string }>
   createdAt: string
+  station?: EquipmentStation | null
 }
 
 interface Props {
@@ -56,6 +60,18 @@ const equipment = ref<Equipment | null>(null)
 const isLoading = ref(false)
 const isSaving = ref(false)
 const storedPhotos = ref<EquipmentPhoto[]>([])
+
+const authStore = useAuthStore()
+const { me: aprs, refresh: refreshAprs } = useAprs()
+const station = useStationForm()
+const { existing: existingStation } = station
+/** Shown when there is a station, and on own equipment to those who can use APRS. */
+const stationCallSign = computed(() => {
+  if (existingStation.value) return baseCallSign(existingStation.value.stationCallSign)
+  const item = equipment.value
+  const own = item?.ownerType === 'operator' && item.operatorId === authStore.user?.operator?.id
+  return own ? (aprs.value?.callSign ?? '') : ''
+})
 
 const {
   categories,
@@ -119,6 +135,7 @@ async function fetchEquipment() {
     }))
     storedPhotos.value = [...(equipment.value.photos || [])]
     clearPhotos()
+    station.reset(equipment.value.station ?? null)
 
     relationSelection.value = buildRelationSelection(equipment.value)
 
@@ -186,7 +203,11 @@ const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
 )
 
 async function handleSave() {
-  if (isSaving.value || isLoading.value || !equipment.value || !submitForm()) return
+  if (isSaving.value || isLoading.value || !equipment.value) return
+  // Both run, so that every field error shows at once.
+  const formValid = submitForm()
+  const stationValid = !stationCallSign.value || station.validate()
+  if (!formValid || !stationValid) return
   if (!props.equipmentId) return
 
   isSaving.value = true
@@ -198,6 +219,7 @@ async function handleSave() {
       quantity: quantity.value,
       isVisible: isVisible.value,
       propertyValues: filledPropertyValues(),
+      ...(stationCallSign.value ? station.payload() : {}),
     }
 
     await api.patch(`/equipment/${props.equipmentId}`, payload)
@@ -235,6 +257,7 @@ watch(
       fetchCategories()
       fetchStatuses()
       fetchEquipment()
+      refreshAprs()
     }
   },
   { immediate: true },
@@ -279,6 +302,8 @@ watch(
         @remove-stored-photo="removeStoredPhoto"
         :errors="{ statusId: errorOf('statusId') }"
         @field-blur="touchField"
+        :station="station"
+        :station-call-sign="stationCallSign"
       />
 
       <EquipmentRelationsPanel

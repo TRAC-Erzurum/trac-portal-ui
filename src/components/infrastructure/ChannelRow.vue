@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRouter } from 'vue-router'
 import { Edit, Power, PowerOff, Trash2 } from 'lucide-vue-next'
 import { ListRow, type ActionMenuItem, type ListRowField, type ListRowStatus } from '@/components/shared'
 import { formatCommunicationChannelLabel, formatFrequency } from '@/lib/formatters'
+import { stationActions } from '@/lib/station'
 import { INACTIVE_TONE } from '@/lib/status-tones'
 import type { CommunicationChannel } from '@/types/communication-channel'
 import { DEFAULT_COUNTRY } from '@/types/location'
@@ -36,6 +38,7 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+const router = useRouter()
 
 const c = computed(() => props.channel)
 
@@ -81,6 +84,7 @@ const typeLabel = computed(() => {
 })
 
 const title = computed(() => {
+  if (c.value.isPersonal) return c.value.stationCallSign ?? ''
   if (c.value.type === 'echolink') {
     return (
       c.value.echolinkName?.trim() ||
@@ -98,6 +102,7 @@ const title = computed(() => {
 })
 
 const subtitle = computed(() => {
+  if (c.value.isPersonal) return `${typeLabel.value} · ${t('station.personal')}`
   const district = c.value.district?.trim()
   const channelCity = c.value.city?.trim()
   const country = c.value.country?.trim()
@@ -143,6 +148,7 @@ const status = computed<ListRowStatus[]>(() =>
 )
 
 const menu = computed<ActionMenuItem[]>(() => {
+  if (c.value.isPersonal) return stationActions(c.value, t, router, () => emit('toggleStatus', c.value))
   const items: ActionMenuItem[] = []
   if (props.canManage) {
     items.push({

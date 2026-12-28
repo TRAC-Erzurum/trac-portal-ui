@@ -374,6 +374,7 @@ const escapeHtml = (s: string) => String(s)
 
 function buildChannelPopupHtml(ch: CommunicationChannel): string {
   const name = escapeHtml(
+    ch.stationCallSign ||
     ch.description?.trim() ||
     ch.location?.trim() ||
     formatCommunicationChannelLabel({ communicationChannel: ch }) ||

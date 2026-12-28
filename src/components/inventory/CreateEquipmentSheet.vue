@@ -5,13 +5,15 @@ import { toast } from 'vue-sonner'
 import { Link2, Search } from 'lucide-vue-next'
 import EquipmentFormFields from '@/components/inventory/EquipmentFormFields.vue'
 import { useEquipmentForm } from '@/components/inventory/useEquipmentForm'
+import { useStationForm } from '@/components/inventory/useStationForm'
 import { EmptyState, FormSheet, SectionHeader } from '@/components/shared'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { requiredRule, useFormValidation } from '@/composables'
+import { requiredRule, useAprs, useFormValidation } from '@/composables'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 
 interface OwnerEquipmentItem {
   id: string
@@ -60,6 +62,16 @@ const {
   filledPropertyValues,
 } = useEquipmentForm()
 const isSaving = ref(false)
+
+const authStore = useAuthStore()
+const { me: aprs, refresh: refreshAprs } = useAprs()
+const station = useStationForm()
+/** Offered on the user's own equipment to those who can use APRS. */
+const stationCallSign = computed(() =>
+  props.ownerType === 'operator' && props.operatorId === authStore.user?.operator?.id
+    ? (aprs.value?.callSign ?? '')
+    : '',
+)
 
 const RELATION_TYPES = ['accessory', 'part', 'mounted', 'used_together'] as const
 const RELATION_NONE = 'none'
@@ -164,7 +176,11 @@ const { errorOf, touchField, submitForm, resetValidation } = useFormValidation(
 )
 
 async function handleSave() {
-  if (isSaving.value || !submitForm()) return
+  if (isSaving.value) return
+  // Both run, so that every field error shows at once.
+  const formValid = submitForm()
+  const stationValid = !stationCallSign.value || station.validate()
+  if (!formValid || !stationValid) return
 
   isSaving.value = true
   try {
@@ -177,6 +193,7 @@ async function handleSave() {
       quantity: quantity.value,
       isVisible: isVisible.value,
       propertyValues: filledPropertyValues(),
+      ...(stationCallSign.value ? station.payload() : {}),
     }
 
     if (props.ownerType === 'operator' && props.operatorId) {
@@ -223,6 +240,7 @@ function resetForm() {
   propertyValues.value = []
   effectiveProperties.value = []
   clearPhotos()
+  station.reset()
   relationSelection.value = {}
   relationSearchQuery.value = ''
   resetValidation()
@@ -239,6 +257,7 @@ watch(() => props.open, (val) => {
     fetchCategories()
     loadStatuses()
     fetchOwnerEquipment()
+    refreshAprs()
   }
 })
 
@@ -276,6 +295,8 @@ onMounted(() => {
       @remove-new-photo="removePhoto"
       :errors="{ categoryId: errorOf('categoryId'), statusId: errorOf('statusId') }"
       @field-blur="touchField"
+      :station="station"
+      :station-call-sign="stationCallSign"
     >
       <template #after-details>
         <section class="space-y-4">

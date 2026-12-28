@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
-import { Pencil, Satellite, Trash2 } from 'lucide-vue-next'
+import { Pencil, Power, PowerOff, Satellite, Trash2 } from 'lucide-vue-next'
 import AprsDeviceSheet from '@/components/aprs/AprsDeviceSheet.vue'
 import EquipmentRelationsPanel from '@/components/inventory/EquipmentRelationsPanel.vue'
 import {
@@ -21,8 +21,12 @@ import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EMPTY_VALUE, getUploadedFileUrl, useAprs, useFormat } from '@/composables'
 import { translateError } from '@/i18n'
+import { INACTIVE_TONE } from '@/lib/status-tones'
 import { api, type ApiError } from '@/lib/api'
+import { stationRoles } from '@/lib/station'
 import { useAuthStore } from '@/stores/auth'
+import type { EquipmentStation } from '@/types/communication-channel'
+import { DEFAULT_COUNTRY } from '@/types/location'
 
 interface EquipmentPhoto {
   id: string
@@ -68,6 +72,7 @@ interface Equipment {
   relationsAsSource: EquipmentRelation[]
   relationsAsTarget: EquipmentRelationTarget[]
   createdAt: string
+  station?: EquipmentStation | null
 }
 
 interface Props {
@@ -120,6 +125,48 @@ function pairWithAprs() {
   }
   emit('update:open', false)
   router.push({ path: '/account', query: { tab: 'aprs' } })
+}
+
+const station = computed(() => equipment.value?.station ?? null)
+
+/** Only the owner and super admins act on a station here. */
+const canToggleStation = computed(() => canManage.value && equipment.value?.ownerType === 'operator')
+
+const stationFacts = computed(() => {
+  const s = station.value
+  if (!s) return []
+  const abroad = s.country && s.country !== DEFAULT_COUNTRY ? s.country : null
+  const place = [s.district, s.city, abroad].filter(Boolean).join(', ')
+  return [
+    { label: t('station.callSign'), value: s.stationCallSign },
+    { label: t('communicationChannels.aprsStationType'), value: stationRoles(s.isIgate, s.isDigipeater) },
+    {
+      label: t('communicationChannels.aprsIgateMode'),
+      value: s.isIgate && s.igateMode ? t(`communicationChannels.aprsIgateModes.${s.igateMode}`) : '',
+    },
+    { label: t('communicationChannels.aprsFrequency'), value: '144.800' },
+    {
+      label: t('communicationChannels.location'),
+      value: place || `${Number(s.latitude).toFixed(5)}, ${Number(s.longitude).toFixed(5)}`,
+    },
+  ].filter((fact) => fact.value)
+})
+
+const isTogglingStation = ref(false)
+
+async function toggleStation() {
+  const s = station.value
+  if (!s || isTogglingStation.value) return
+  isTogglingStation.value = true
+  try {
+    await api.patch(`/communication-channel/${s.channelId}/${s.isActive ? 'deactivate' : 'activate'}`)
+    toast.success(t(s.isActive ? 'communicationChannels.deactivated' : 'communicationChannels.activated'))
+    s.isActive = !s.isActive
+  } catch (e) {
+    toast.error(translateError((e as ApiError).message))
+  } finally {
+    isTogglingStation.value = false
+  }
 }
 
 const showDeleteDialog = ref(false)
@@ -385,6 +432,29 @@ watch(
         </Button>
       </div>
 
+      <div v-if="station" class="mt-4 space-y-4 rounded-lg border bg-muted/20 p-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <StatusBadge tone="high">APRS</StatusBadge>
+          <StatusBadge v-if="!station.isActive" :tone="INACTIVE_TONE">{{ t('list.value.inactive') }}</StatusBadge>
+        </div>
+        <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          <div v-for="fact in stationFacts" :key="fact.label">
+            <dt class="text-xs text-muted-foreground">{{ fact.label }}</dt>
+            <dd class="font-medium tabular-nums wrap-anywhere">{{ fact.value }}</dd>
+          </div>
+        </dl>
+        <Button
+          v-if="canToggleStation"
+          variant="outline"
+          size="sm"
+          :loading="isTogglingStation"
+          @click="toggleStation"
+        >
+          <component :is="station.isActive ? PowerOff : Power" class="size-4" />
+          {{ t(station.isActive ? 'communicationChannels.deactivate' : 'communicationChannels.activate') }}
+        </Button>
+      </div>
+
       <!-- Özellikler: kart görünümü, max 2 per row -->
       <template v-if="propertiesInRows.length">
         <div class="mt-4 rounded-lg border bg-muted/20 p-3 space-y-2">
@@ -434,7 +504,9 @@ watch(
     destructive
     :loading="isDeleting"
     @confirm="confirmDelete"
-  />
+  >
+    <p v-if="station" class="text-sm">{{ t('station.deleteEquipmentBody') }}</p>
+  </ConfirmDialog>
   <AprsDeviceSheet
     v-if="aprsAvailable && equipment"
     v-model:open="showAprsSheet"

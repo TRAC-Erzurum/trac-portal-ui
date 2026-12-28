@@ -4,6 +4,8 @@ import { useI18n } from 'vue-i18n'
 import { ImagePlus, X } from 'lucide-vue-next'
 import CategoryTreeSelect from '@/components/inventory/CategoryTreeSelect.vue'
 import DynamicPropertyFields from '@/components/inventory/DynamicPropertyFields.vue'
+import StationFields from '@/components/inventory/StationFields.vue'
+import type { StationForm } from '@/components/inventory/useStationForm'
 import {
   MAX_EQUIPMENT_PHOTOS,
   type EquipmentCategoryNode,
@@ -35,8 +37,18 @@ const props = withDefaults(
     photoError?: string
     /** Errors of the required fields, by field name. */
     errors?: { categoryId?: string; statusId?: string }
+    station?: StationForm
+    /** Base call sign of the station; empty hides the station section. */
+    stationCallSign?: string
   }>(),
-  { categoryDisabled: false, storedPhotos: () => [], errors: () => ({}), photoError: undefined },
+  {
+    categoryDisabled: false,
+    storedPhotos: () => [],
+    errors: () => ({}),
+    photoError: undefined,
+    station: undefined,
+    stationCallSign: '',
+  },
 )
 
 const emit = defineEmits<{
@@ -142,6 +154,8 @@ function handlePhotoChange(event: Event) {
         />
       </FormField>
     </div>
+
+    <StationFields v-if="station && stationCallSign" :form="station" :call-sign="stationCallSign" />
 
     <slot name="after-details" />
 
