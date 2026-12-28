@@ -585,7 +585,7 @@
         "superAdmin": "Platform (super) administrators: Have access to all data necessary to operate the platform (branches, users, settings).",
         "notPublic": "Not visible to the public: Your e-mail, phone, address, identity number, birth date, and other sensitive profile fields are not displayed publicly; they are used only for operations (e.g. contact by admins) or as you choose to show in your profile.",
         "thirdParty": "Third parties: We do not sell or rent your data. Data may be shared only if required by law (e.g. telecommunications regulations, court order) or with processors acting on our behalf (e.g. Google for sign-in and bot protection); such providers are bound by their own privacy policies.",
-        "aprs": "Your APRS position records are not shown to other users in the portal.",
+        "aprs": "If you turn APRS on, your current position and your track for the last 24 hours are shown on the portal map.",
         "mapTiles": "Maps: When you use the map, tile images may be loaded from third-party map providers; no personal data is sent to them beyond what is needed to display the map."
       },
       "rights": {
@@ -679,13 +679,16 @@
     "copyDMSA11y": "Copy degrees minutes seconds",
     "shareMapA11y": "Share map link",
     "showOnMap": "Show on map",
-    "layerStandard": "Standard map",
-    "layerSatellite": "Satellite view",
-    "layerTerrain": "Terrain view",
     "addressExpandA11y": "Show full address",
     "addressCollapseA11y": "Hide full address",
     "searchPlaceholder": "Search QTH locator",
-    "measureFromHere": "Measure from here"
+    "measureFromHere": "Measure from here",
+    "layers": "Layers",
+    "channelsLayer": "Channels",
+    "baseMap": "Map type",
+    "baseStandard": "Standard",
+    "baseSatellite": "Satellite",
+    "baseTerrain": "Terrain"
   },
   "mapSearch": {
     "selectionBanner": "Select point {point} on the map",
@@ -2883,8 +2886,8 @@
   },
   "aprs": {
     "title": "APRS",
-    "consent": "I agree to my APRS data being stored",
-    "consentTooltip": "APRS data transmitted by all SSIDs of your call sign is stored in the portal for 90 days.",
+    "consent": "I agree to my position being shown on the map",
+    "consentTooltip": "Your position is stored for 90 days. Your current position and your track for the last 24 hours are shown on the map.",
     "enable": "Turn APRS on",
     "disable": "Turn APRS off",
     "disableConfirm": "Turning APRS off deletes your devices, equipment pairings and your whole position history. Your equipment is not deleted. If you turn it on again you start from scratch.",
@@ -2911,7 +2914,36 @@
     "notConfigured": "APRS is not set up",
     "loginCallSign": "Call sign",
     "loginSsidHint": "Choose an SSID that no other device uses.",
-    "userCount": "Users: {count}"
+    "userCount": "Users: {count}",
+    "map": {
+      "layer": "APRS",
+      "colors": "Colours",
+      "olderThanHour": "Older than 60 min",
+      "class": {
+        "app": "Phone app",
+        "ht": "Handheld radio",
+        "rig": "Mobile/base radio",
+        "tracker": "Tracker",
+        "other": "Other"
+      },
+      "search": "Search call sign",
+      "searchStation": "Station",
+      "searchCallSign": "Call sign",
+      "allSsids": "all SSIDs",
+      "heardMinutes": "Heard {count} min ago",
+      "heardHours": "Heard {count} h ago",
+      "heardDays": "Heard {count} d ago",
+      "speed": "{speed} km/h",
+      "follow": "Follow",
+      "stationCount": "Stations: {count}",
+      "ssidList": "SSID: {list}",
+      "following": "Following {name}",
+      "showAll": "Show all",
+      "range24h": "24 hours",
+      "range7d": "7 days",
+      "range30d": "30 days",
+      "range90d": "90 days"
+    }
   },
   "station": {
     "register": "Register this equipment as an iGate/Digipeater",

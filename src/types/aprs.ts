@@ -53,3 +53,29 @@ export interface AprsSettings {
     userCount: number
   }[]
 }
+
+/** A station of the map layer (`GET /aprs/stations`). */
+export interface AprsStation {
+  /** With SSID; bare for SSID 0 */
+  callSign: string
+  baseCallSign: string
+  own: boolean
+  latitude: number
+  longitude: number
+  positionAt: string
+  lastHeardAt: string
+  speedKmh: number | null
+  symbol: AprsSymbolCode | null
+  device: AprsSendingDevice | null
+}
+
+export interface AprsStations {
+  stations: AprsStation[]
+  /** The caller's own stations last heard 1 to 90 days ago; used by search only. */
+  ownOlder: AprsStation[]
+}
+
+/** What the station box is open for. */
+export type AprsSelection =
+  | { type: 'station'; callSign: string }
+  | { type: 'callSign'; baseCallSign: string }

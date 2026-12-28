@@ -2,10 +2,7 @@
 import { computed } from 'vue'
 import { MapPin } from 'lucide-vue-next'
 import TapTooltip from '@/components/aprs/TapTooltip.vue'
-// Symbol sheets from https://github.com/hessu/aprs-symbols, see COPYRIGHT.md next to them.
-import primarySheet from '@/assets/aprs-symbols/aprs-symbols-24-0@2x.png'
-import alternateSheet from '@/assets/aprs-symbols/aprs-symbols-24-1@2x.png'
-import overlaySheet from '@/assets/aprs-symbols/aprs-symbols-24-2@2x.png'
+import { aprsSymbolLayers, SYMBOL_BACKGROUND_SIZE } from '@/components/aprs/symbolSheet'
 import type { AprsSendingDevice, AprsSymbolCode } from '@/types/aprs'
 
 const props = defineProps<{
@@ -13,34 +10,13 @@ const props = defineProps<{
   device: AprsSendingDevice | null
 }>()
 
-const CELL = 24
-const COLUMNS = 16
-
-/** Position of a character's cell; `null` outside the sheet ('!' to '~'). */
-function cell(char: string): string | null {
-  const index = char.charCodeAt(0) - 33
-  if (char.length !== 1 || !(index >= 0 && index <= 93)) return null
-  return `-${(index % COLUMNS) * CELL}px -${Math.floor(index / COLUMNS) * CELL}px`
-}
-
 const style = computed(() => {
-  if (!props.symbol) return null
-  const { table, code } = props.symbol
-  const position = cell(code)
-  if (!position) return null
-
-  // The first layer is drawn on top.
-  let layers: [string, string][]
-  if (table === '/') layers = [[primarySheet, position]]
-  else if (table === '\\') layers = [[alternateSheet, position]]
-  else if (/^[0-9A-Za-z]$/.test(table)) {
-    layers = [[overlaySheet, cell(table)!], [alternateSheet, position]]
-  } else return null
-
+  const layers = aprsSymbolLayers(props.symbol)
+  if (!layers) return null
   return {
-    backgroundImage: layers.map(([sheet]) => `url("${sheet}")`).join(', '),
-    backgroundPosition: layers.map(([, at]) => at).join(', '),
-    backgroundSize: `${COLUMNS * CELL}px ${6 * CELL}px`,
+    backgroundImage: layers.map(({ sheet }) => `url("${sheet}")`).join(', '),
+    backgroundPosition: layers.map(({ position }) => position).join(', '),
+    backgroundSize: SYMBOL_BACKGROUND_SIZE,
   }
 })
 
