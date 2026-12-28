@@ -10,7 +10,7 @@ import {
   unproject,
   type Province,
 } from './turkeyMap'
-import MapSourceInfo from './MapSourceInfo.vue'
+import MapInfoButton from '@/components/shared/MapInfoButton.vue'
 
 const { t } = useI18n()
 
@@ -137,7 +137,7 @@ onMounted(async () => {
 
             <circle v-if="pin" pointer-events="none" :cx="pin.x" :cy="pin.y" r="6" style="fill: var(--lp-ink)" />
           </svg>
-          <MapSourceInfo />
+          <MapInfoButton class="lp-src lp-src-btn" />
         </div>
 
         <div class="lp-read" aria-live="polite">

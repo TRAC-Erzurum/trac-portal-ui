@@ -260,6 +260,12 @@ const router = createRouter({
       meta: { requiresAuth: false, titleKey: 'privacy.title' }
     },
     {
+      path: '/licenses',
+      name: 'licenses',
+      component: () => import('@/pages/LicensesPage.vue'),
+      meta: { requiresAuth: false, titleKey: 'licenses.title' }
+    },
+    {
       path: '/403',
       name: 'forbidden',
       component: () => import('@/pages/ForbiddenPage.vue'),

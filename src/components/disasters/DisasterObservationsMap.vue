@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useFormat, useTokenColor } from '@/composables'
 import L from 'leaflet'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
+import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster'
@@ -218,10 +219,6 @@ const tileLayerUrl = computed(() => {
     : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 })
 
-const tileLayerAttribution = computed(() =>
-  themeStore.effectiveTheme === 'dark' ? '© OpenStreetMap © CARTO' : undefined,
-)
-
 type LocatedObservation = RankedObservation & { lat: number; lng: number }
 
 function hasCoordinates(obs: RankedObservation): obs is LocatedObservation {
@@ -352,6 +349,7 @@ onBeforeUnmount(() => {
 })
 
 const mapOptions = {
+  attributionControl: false,
   dragging: true,
   scrollWheelZoom: true,
   doubleClickZoom: true,
@@ -375,7 +373,8 @@ const mapOptions = {
       :options="mapOptions"
       @ready="onMapReady"
     >
-      <LTileLayer :url="tileLayerUrl" :attribution="tileLayerAttribution" />
+      <LTileLayer :url="tileLayerUrl" />
+      <MapCredit :tile-url="tileLayerUrl" />
     </LMap>
   </div>
 </template>

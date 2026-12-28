@@ -164,6 +164,9 @@ function handleGoogleLogin() {
         {{ t('auth.privacyConsentPrefix') }}
         <router-link to="/privacy" class="text-primary hover:underline">{{ t('auth.privacyLink') }}</router-link>
         {{ t('auth.privacyConsentSuffix') }}
+        <span class="mt-1 block">
+          <router-link to="/licenses" class="text-primary hover:underline">{{ t('licenses.title') }}</router-link>
+        </span>
       </p>
     </div>
   </AuthLayout>

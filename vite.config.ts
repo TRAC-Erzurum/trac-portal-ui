@@ -29,6 +29,8 @@ export default defineConfig({
     }
   },
   build: {
+    // Read by the /licenses page
+    license: { fileName: 'licenses.json' },
     rollupOptions: {
       output: {
         manualChunks(id: string) {

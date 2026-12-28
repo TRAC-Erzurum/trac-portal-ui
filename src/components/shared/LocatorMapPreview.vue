@@ -3,6 +3,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import L from 'leaflet'
 import { LMap, LTileLayer, LMarker, LPopup } from '@vue-leaflet/vue-leaflet'
+import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
 import MapSelectionSummary from '@/components/shared/MapSelectionSummary.vue'
 import { useThemeStore } from '@/stores/theme'
@@ -165,18 +166,10 @@ const tileLayerUrl = computed(() => {
     : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 })
 
-const tileLayerAttribution = computed(() => {
-  if (props.variant === 'dashboard') {
-    return '© <a href="https://www.esri.com/">Esri</a> © <a href="https://carto.com/attributions">CARTO</a>'
-  }
-  return themeStore.effectiveTheme === 'dark'
-    ? '© OpenStreetMap © CARTO'
-    : undefined
-})
-
 const satelliteLabelsUrl = withCartoApiKey('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png')
 
 const mapOptions = {
+  attributionControl: false,
   dragging: false,
   scrollWheelZoom: false,
   doubleClickZoom: false,
@@ -229,12 +222,10 @@ const selectionSummary = computed(() => {
         >
           <LTileLayer
             :url="tileLayerUrl"
-            :attribution="tileLayerAttribution"
           />
           <LTileLayer
             v-if="variant === 'dashboard'"
             :url="satelliteLabelsUrl"
-            :attribution="undefined"
             :z-index="650"
           />
           <LMarker
@@ -263,6 +254,11 @@ const selectionSummary = computed(() => {
               </div>
             </LPopup>
           </LMarker>
+          <MapCredit
+            :tile-url="tileLayerUrl"
+            :labels-url="variant === 'dashboard' ? satelliteLabelsUrl : undefined"
+            :position="variant === 'dashboard' ? 'top-right' : 'bottom-right'"
+          />
         </LMap>
       </div>
       <div

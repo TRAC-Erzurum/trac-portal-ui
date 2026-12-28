@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import L from 'leaflet'
 import { LMap, LMarker, LPolyline, LTileLayer, LTooltip } from '@vue-leaflet/vue-leaflet'
+import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
 import { useTokenColor } from '@/composables'
 import { useThemeStore } from '@/stores/theme'
@@ -33,8 +34,6 @@ const tileUrl = computed(() =>
     ? withCartoApiKey('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png')
     : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
 )
-const attribution = computed(() => (isDark.value ? '© OpenStreetMap © CARTO' : '© OpenStreetMap'))
-
 const BASE = 'grid size-full place-items-center rounded-full border-2 shadow-md text-xs font-bold tabular-nums'
 function icon(marker: DashboardMapMarker): L.DivIcon {
   const size = marker.kind === 'own' || marker.kind === 'branch' ? 16 : 24
@@ -63,10 +62,10 @@ const boundsKey = computed(() => bounds.value.toBBoxString())
         :key="boundsKey"
         :use-global-leaflet="true"
         :bounds="bounds"
-        :options="{ scrollWheelZoom: false, boundsOptions: { padding: [28, 28], maxZoom: maxFitZoom } }"
+        :options="{ attributionControl: false, scrollWheelZoom: false, boundsOptions: { padding: [28, 28], maxZoom: maxFitZoom } }"
         class="absolute! inset-0"
       >
-        <LTileLayer :url="tileUrl" :attribution="attribution" />
+        <LTileLayer :url="tileUrl" />
         <LPolyline
           v-if="line"
           :lat-lngs="line"
@@ -83,6 +82,7 @@ const boundsKey = computed(() => bounds.value.toBBoxString())
         >
           <LTooltip v-if="marker.tooltip">{{ marker.tooltip }}</LTooltip>
         </LMarker>
+        <MapCredit :tile-url="tileUrl" />
       </LMap>
     </div>
     <p v-if="caption" class="border-t px-3 py-1.5 text-xs text-muted-foreground">{{ caption }}</p>

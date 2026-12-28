@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import L from 'leaflet'
 import type { Map as LeafletMap } from 'leaflet'
 import { LMap, LTileLayer } from '@vue-leaflet/vue-leaflet'
+import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
 import { useTokenColor } from '@/composables'
 import { useThemeStore } from '@/stores/theme'
@@ -105,10 +106,6 @@ const tileLabelLayerUrl = computed(() => {
   return isDark
     ? withCartoApiKey('https://{s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}{r}.png')
     : withCartoApiKey('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png')
-})
-
-const tileLayerAttribution = computed(() => {
-  return '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
 })
 
 function normalizedByLog(value: number, max: number): number {
@@ -332,6 +329,7 @@ onUnmounted(() => {
       :zoom="TURKEY_INIT_ZOOM"
       class="size-full min-h-55 sm:min-h-80 rounded-lg z-0"
       :options="{
+        attributionControl: false,
         zoomControl: false,
         dragging: false,
         scrollWheelZoom: false,
@@ -347,13 +345,12 @@ onUnmounted(() => {
     >
       <LTileLayer
         :url="tileLayerUrl"
-        :attribution="tileLayerAttribution"
       />
       <LTileLayer
         :url="tileLabelLayerUrl"
-        :attribution="undefined"
         :opacity="0.42"
       />
+      <MapCredit :tile-url="tileLayerUrl" :labels-url="tileLabelLayerUrl" position="bottom-left" />
     </LMap>
 
     <div v-if="!hideLegend" class="pointer-events-none absolute right-1.5 bottom-1.5 sm:right-2 sm:bottom-2 z-[1] rounded-md border bg-background/90 px-1.5 py-1 sm:px-2 sm:py-1.5 text-4xs sm:text-3xs text-foreground/85">

@@ -429,10 +429,7 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
 /* == map source == */
 
 .lp-root .lp-src { position: absolute; right: 8px; bottom: 8px; z-index: 2; }
-.lp-root .lp-src-btn { width: 28px; height: 28px; display: grid; place-items: center; border: 1.5px solid var(--lp-ink); border-radius: 50%; background: var(--lp-paper); font: italic 700 15px var(--lp-mono); cursor: pointer; }
-/* The bottom padding bridges the gap, so the pointer can reach the link. */
-.lp-root .lp-src-pop { position: absolute; right: 0; bottom: 100%; width: max-content; max-width: 240px; padding-bottom: 6px; }
-.lp-root .lp-src-pop p { padding: 8px 10px; border: 1.5px solid var(--lp-ink); border-radius: 4px; background: var(--lp-paper); color: var(--lp-ink); font-size: 13px; line-height: 1.4; }
+.lp-root .lp-src-btn { width: 28px; height: 28px; display: grid; place-items: center; border: 1.5px solid var(--lp-ink); border-radius: 50%; background: var(--lp-paper); font: italic 700 15px var(--lp-mono); color: var(--lp-ink); text-decoration: none; cursor: pointer; }
 
 /* == footer == */
 

@@ -20,6 +20,7 @@ import {
 } from 'lucide-vue-next'
 import L from 'leaflet'
 import { LMap, LTileLayer, LMarker, LPopup, LPolyline } from '@vue-leaflet/vue-leaflet'
+import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
 import 'leaflet.markercluster/dist/MarkerCluster.css'
 import 'leaflet.markercluster'
@@ -187,19 +188,6 @@ const tileLayerUrl = computed(() => {
     ? withCartoApiKey('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png')
     : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
 })
-const tileLayerAttribution = computed(() => {
-  if (mapBaseLayer.value === 'satellite') {
-    return '© <a href="https://www.esri.com/">Esri</a> © <a href="https://carto.com/attributions">CARTO</a>'
-  }
-  if (mapBaseLayer.value === 'terrain') {
-    return '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://opentopomap.org">OpenTopoMap</a>'
-  }
-  const isDark = themeStore.effectiveTheme === 'dark'
-  return isDark
-    ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'
-    : undefined
-})
-
 const satelliteLabelsUrl = withCartoApiKey('https://{s}.basemaps.cartocdn.com/light_only_labels/{z}/{x}/{y}{r}.png')
 
 const center = ref<[number, number]>(TURKEY_CENTER)
@@ -1028,18 +1016,16 @@ watch(selectedLatLng, (latlng) => {
         :center="center"
         :zoom="zoom"
         class="size-full"
-        :options="{ zoomControl: false }"
+        :options="{ zoomControl: false, attributionControl: false }"
         @update:zoom="(z) => (zoom = z)"
         @ready="onMapReady"
       >
         <LTileLayer
           :url="tileLayerUrl"
-          :attribution="tileLayerAttribution"
         />
         <LTileLayer
           v-if="mapBaseLayer === 'satellite'"
           :url="satelliteLabelsUrl"
-          :attribution="undefined"
           :z-index="650"
         />
         <!-- İletişim kanalları: programmatic cluster layer ile ekleniyor (onMapReady + updateChannelCluster) -->
@@ -1173,6 +1159,10 @@ watch(selectedLatLng, (latlng) => {
           :lat-lng="measureMidpoint"
           :icon="(measureDistanceLabelIcon as any)"
           :options="{ interactive: false, keyboard: false }"
+        />
+        <MapCredit
+          :tile-url="tileLayerUrl"
+          :labels-url="mapBaseLayer === 'satellite' ? satelliteLabelsUrl : undefined"
         />
       </LMap>
       </div><!-- /map inner -->

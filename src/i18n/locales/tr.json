@@ -484,10 +484,6 @@
       "province": "İl",
       "fullMap": "Tam ekran harita"
     },
-    "mapSource": {
-      "label": "Harita kaynağı",
-      "text": "İl sınırları GADM veri setinden alınmıştır."
-    },
     "more": {
       "title": "Portalda başka neler var?",
       "operatorsTitle": "Operatörler ve şubeler",
@@ -521,6 +517,17 @@
       "channels": "İletişim kanalları",
       "privacy": "Gizlilik"
     }
+  },
+  "licenses": {
+    "title": "Açık kaynak lisansları",
+    "intro": "Bu sayfada, portalda kullandığımız açık kaynak yazılımları, yazı tiplerini, harita katmanlarını ve veri kaynaklarını görebilirsiniz.",
+    "mapLayers": "Harita katmanları",
+    "mapSoftware": "Harita yazılımı",
+    "aprs": "APRS",
+    "fonts": "Yazı tipleri",
+    "fontsNote": "Yazı tipleri SIL Open Font License (OFL) ile lisanslanmıştır.",
+    "libraries": "Yazılım kütüphaneleri",
+    "librariesUnavailable": "Kütüphane listesi yüklenemedi."
   },
   "privacy": {
     "title": "Gizlilik politikası (KVKK ve GDPR)",

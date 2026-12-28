@@ -147,6 +147,10 @@ async function handleSubmit() {
         >
           {{ t('auth.completeSsoSubmit') }}
         </Button>
+
+        <p class="text-center text-xs">
+          <router-link to="/licenses" target="_blank" class="text-primary hover:underline">{{ t('licenses.title') }}</router-link>
+        </p>
       </form>
 
       <div v-else role="status" class="space-y-4">
