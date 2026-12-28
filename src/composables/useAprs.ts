@@ -35,7 +35,14 @@ export function useAprs() {
     return me.value?.devices.find((device) => device.equipment?.id === equipmentId) ?? null
   }
 
-  return { me, refresh, pairedDevice }
+  /** Grid square of the most recently heard device that has one. */
+  const lastHeardSquare = computed(() => {
+    const heard = (me.value?.devices ?? []).filter((device) => device.lastGridSquare && device.lastHeardAt)
+    heard.sort((a, b) => Date.parse(b.lastHeardAt!) - Date.parse(a.lastHeardAt!))
+    return heard[0]?.lastGridSquare ?? null
+  })
+
+  return { me, refresh, pairedDevice, lastHeardSquare }
 }
 
 const settings = shallowRef<AprsSettings | null>(null)

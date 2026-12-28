@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { BookOpen, Edit, Power, PowerOff, Trash2 } from 'lucide-vue-next'
+import { Edit, Power, PowerOff, Trash2 } from 'lucide-vue-next'
 import { ListRow, type ActionMenuItem, type ListRowField, type ListRowStatus } from '@/components/shared'
 import { formatCommunicationChannelLabel, formatFrequency } from '@/lib/formatters'
 import { INACTIVE_TONE } from '@/lib/status-tones'
@@ -33,7 +33,6 @@ const emit = defineEmits<{
   edit: [channel: CommunicationChannel]
   delete: [channel: CommunicationChannel]
   toggleStatus: [channel: CommunicationChannel]
-  openTutorial: [channel: CommunicationChannel]
 }>()
 
 const { t } = useI18n()
@@ -145,14 +144,6 @@ const status = computed<ListRowStatus[]>(() =>
 
 const menu = computed<ActionMenuItem[]>(() => {
   const items: ActionMenuItem[] = []
-  if (c.value.isActive) {
-    items.push({
-      key: 'tutorial',
-      label: t('list.howToConnect'),
-      icon: BookOpen,
-      onSelect: () => emit('openTutorial', c.value),
-    })
-  }
   if (props.canManage) {
     items.push({
       key: 'edit',

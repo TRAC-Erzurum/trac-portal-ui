@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, toRaw, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
@@ -28,7 +28,6 @@ import BranchCommunityTab from '@/components/branches/BranchCommunityTab.vue'
 import {
   AlertBanner,
   ConfirmDialog,
-  DetailSheet,
   EmptyState,
   FormField,
   ListCountLine,
@@ -51,9 +50,8 @@ import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, loadFailureState, type ApiError, type LoadState } from '@/lib/api'
 import { facetCount, facetOptions, groupConsecutive, withFacetCounts, type FilterOption, type ListFilter } from '@/lib/filters'
-import { formatCallSign, formatCommunicationChannelLabel } from '@/lib/formatters'
+import { formatCallSign } from '@/lib/formatters'
 import { INACTIVE_TONE, MEMBERSHIP_STATUS_TONE, NET_STATUS_TONE } from '@/lib/status-tones'
-import { buildTutorialContent } from '@/lib/tutorial-content'
 import type { CommunicationChannel } from '@/types/communication-channel'
 import type { FacetedList, Facets } from '@/types/facets'
 
@@ -162,9 +160,6 @@ const isEditChannelSheetOpen = ref(false)
 const selectedChannel = ref<CommunicationChannel | null>(null)
 const showDeleteChannelDialog = ref(false)
 const isDeletingChannel = ref(false)
-const showTutorialDialog = ref(false)
-const tutorialContent = ref({ title: '', content: '' })
-const tutorialTitle = ref('')
 const members = ref<BranchMember[]>([])
 const membersTotal = ref<number>()
 const membersPage = ref(1)
@@ -320,24 +315,6 @@ const branchCallSignsSorted = computed(() => {
   const list = [...branch.value.callSigns]
   return list.sort((a, b) => (b.isDefault ? 1 : 0) - (a.isDefault ? 1 : 0))
 })
-
-const renderMarkdown = (content: string) => {
-  if (!content) return ''
-  return content
-    .replace(/^### (.+)$/gm, '<h4 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h4>')
-    .replace(/^## (.+)$/gm, '<h3 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h3>')
-    // One level down: the page already has its h1.
-    .replace(/^# (.+)$/gm, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener" class="text-primary underline">$1</a>')
-    .replace(/^- (.+)$/gm, '<li class="ml-4 leading-relaxed">$1</li>')
-    .replace(/(<li.*<\/li>\n?)+/g, '<ul class="list-disc my-1 space-y-0">$&</ul>')
-    .replace(/^\d+\. (.+)$/gm, '<li class="ml-4 leading-relaxed">$1</li>')
-    .replace(/\n\n/g, '</p><p class="mt-2">')
-    .replace(/\n/g, ' ')
-}
 
 const fetchBranch = async () => {
   try {
@@ -674,13 +651,6 @@ const toggleChannelStatus = async (channel: CommunicationChannel) => {
 const openChannelDetail = (channel: CommunicationChannel) => {
   selectedChannel.value = channel
   isChannelDetailOpen.value = true
-}
-
-const openTutorial = (channel: CommunicationChannel) => {
-  const plain = JSON.parse(JSON.stringify(toRaw(channel))) as Record<string, unknown>
-  tutorialContent.value = buildTutorialContent(plain, t)
-  tutorialTitle.value = formatCommunicationChannelLabel({ communicationChannel: channel })
-  showTutorialDialog.value = true
 }
 
 const openEdit = () => {
@@ -1297,7 +1267,6 @@ onMounted(loadPage)
                   @edit="openEditChannel"
                   @delete="openDeleteChannelDialog"
                   @toggle-status="toggleChannelStatus"
-                  @open-tutorial="openTutorial"
                 />
               </template>
             </div>
@@ -1367,7 +1336,6 @@ onMounted(loadPage)
       @edit="openEditChannel"
       @delete="openDeleteChannelDialog"
       @toggle-status="toggleChannelStatus"
-      @open-tutorial="openTutorial"
     />
 
     <CertificateTemplateDetailSheet
@@ -1531,15 +1499,6 @@ onMounted(loadPage)
         :message="t('communicationChannels.activeNetsWarning', { count: activeNetsCount })"
       />
     </ConfirmDialog>
-
-    <DetailSheet v-model:open="showTutorialDialog" :title="tutorialTitle" size="md">
-      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
-      <template #footer="{ close }">
-        <Button variant="outline" @click="close">
-          {{ t('common.close') }}
-        </Button>
-      </template>
-    </DetailSheet>
 
     <ConfirmDialog
       v-model:open="showRemoveMemberDialog"

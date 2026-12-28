@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import { Edit, ExternalLink, MapPin, Mountain, Power, PowerOff, Trash2 } from 'lucide-vue-next'
 import { ActionMenu, DetailSheet, SectionHeader, StatusBadge, type ActionMenuItem } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import { formatCommunicationChannelLabel, formatFrequency } from '@/lib/formatters'
+import { buildUsageBlock } from '@/lib/channel-usage'
+import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { getMapLocatorUrl, WGS84ToMaidenhead } from '@/lib/maidenhead'
+import { useAprs } from '@/composables'
 import { INACTIVE_TONE } from '@/lib/status-tones'
 import type { Tone } from '@/lib/tone'
 import type { CommunicationChannel, CommunicationChannelType } from '@/types/communication-channel'
@@ -14,7 +17,7 @@ import { DEFAULT_COUNTRY } from '@/types/location'
 
 /**
  * Detail sheet for a communication channel (#182, D55, D67).
- * Shows all technical, location and description fields plus management and tutorial actions.
+ * Shows the channel facts, location and description, management actions and the usage block (#210).
  */
 interface Props {
   open: boolean
@@ -35,7 +38,6 @@ const emit = defineEmits<{
   edit: [channel: CommunicationChannel]
   delete: [channel: CommunicationChannel]
   toggleStatus: [channel: CommunicationChannel]
-  openTutorial: [channel: CommunicationChannel]
 }>()
 
 const { t } = useI18n()
@@ -44,14 +46,6 @@ const TYPE_BADGE_TONE: Record<CommunicationChannelType, Tone> = {
   vhf_uhf_repeater: 'info',
   echolink: 'success',
   aprs: 'high',
-}
-
-function formatTone(ctcss?: number | null, dcsCode?: string | null, dcsPolarity?: string | null): string | null {
-  if (ctcss != null) return `${Number(ctcss)} Hz`
-  const code = dcsCode?.trim()
-  if (!code) return null
-  const polarity = dcsPolarity?.trim()?.toUpperCase()
-  return `D${code}${polarity === 'N' || polarity === 'I' ? polarity : ''}`
 }
 
 const c = computed(() => props.channel)
@@ -71,7 +65,7 @@ const band = computed(() => {
 const aprsStationType = computed(() => {
   if (!c.value || c.value.type !== 'aprs') return null
   const types: string[] = []
-  if (c.value.aprsIsIgate) types.push(c.value.aprsIgateMode === 'tx_rx' ? 'IGate (TX/RX)' : 'IGate (RX)')
+  if (c.value.aprsIsIgate) types.push('IGate')
   if (c.value.aprsIsDigipeater) types.push(c.value.aprsDigipeaterType === 'wide' ? 'Digipeater (Wide)' : 'Digipeater (Fill-in)')
   return types.length > 0 ? types.join(' · ') : null
 })
@@ -111,32 +105,26 @@ const title = computed(() => {
 const resolvedBranchName = computed(() => props.branchName ?? c.value?.branch?.name)
 const resolvedBranchCity = computed(() => props.branchCity ?? c.value?.branch?.city)
 
-const isDigital = computed(() => c.value?.repeaterMode === 'digital' || c.value?.repeaterMode === 'mixed')
+const repeaterMode = computed(() =>
+  c.value?.repeaterMode ? t(`communicationChannels.repeaterModes.${c.value.repeaterMode}`) : null,
+)
 
-const dmrNetworkLabel = computed(() => {
-  const network = c.value?.dmrNetwork
-  if (!network) return null
-  const labels: Record<string, string> = {
-    brandmeister: 'BrandMeister',
-    tgif: 'TGIF',
-    freedmr: 'FreeDMR',
-    other: t('common.other'),
-  }
-  return labels[network] || network
+const aprsIgateMode = computed(() => {
+  const mode = c.value?.aprsIsIgate ? c.value.aprsIgateMode : null
+  return mode === 'rx_only' || mode === 'tx_rx' ? t(`communicationChannels.aprsIgateModes.${mode}`) : null
 })
 
-const repeaterDetails = computed(() => {
-  if (!c.value || c.value.type !== 'vhf_uhf_repeater') return null
-  const txFreq = formatFrequency(c.value.txFrequency)
-  const rxFreq = formatFrequency(c.value.rxFrequency)
-  const txTone = formatTone(c.value.txCtcssTone, c.value.txDcsCode, c.value.txDcsPolarity)
-  const rxTone = formatTone(c.value.rxCtcssTone, c.value.rxDcsCode, c.value.rxDcsPolarity)
-  const offset = c.value.offset?.trim() || null
-  const brand = c.value.brand?.trim() || null
-  const mode = c.value.repeaterMode ? t(`communicationChannels.repeaterModes.${c.value.repeaterMode}`) : null
+const usage = computed(() => (c.value ? buildUsageBlock(c.value, t) : []))
 
-  return { txFreq, rxFreq, txTone, rxTone, offset, brand, mode }
-})
+const { refresh: refreshAprs, lastHeardSquare } = useAprs()
+
+watch(
+  () => props.open && c.value?.type === 'aprs',
+  (show) => {
+    if (show) void refreshAprs()
+  },
+  { immediate: true },
+)
 
 const locationText = computed(() => {
   if (!c.value) return ''
@@ -210,13 +198,6 @@ const headerActions = computed<ActionMenuItem[]>(() => {
     },
   ]
 })
-
-function handleOpenTutorial() {
-  if (!c.value) return
-  const channel = c.value
-  emit('update:open', false)
-  emit('openTutorial', channel)
-}
 </script>
 
 <template>
@@ -237,97 +218,36 @@ function handleOpenTutorial() {
         <StatusBadge v-if="!c.isActive" :tone="INACTIVE_TONE">{{ t('list.value.inactive') }}</StatusBadge>
       </div>
 
-      <template v-if="c.type === 'vhf_uhf_repeater' && repeaterDetails">
-        <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          <div v-if="repeaterDetails.txFreq">
-            <dt class="text-xs text-muted-foreground">TX · {{ t('communicationChannels.txLabel') }}</dt>
-            <dd class="font-medium tabular-nums">
-              {{ repeaterDetails.txFreq }} MHz
-              <span v-if="repeaterDetails.txTone" class="text-sm font-normal text-muted-foreground">
-                · {{ repeaterDetails.txTone }}
-              </span>
-            </dd>
-          </div>
-          <div v-if="repeaterDetails.rxFreq">
-            <dt class="text-xs text-muted-foreground">RX · {{ t('communicationChannels.rxLabel') }}</dt>
-            <dd class="font-medium tabular-nums">
-              {{ repeaterDetails.rxFreq }} MHz
-              <span v-if="repeaterDetails.offset" class="text-sm font-normal text-muted-foreground">
-                ({{ repeaterDetails.offset }})
-              </span>
-              <span v-if="repeaterDetails.rxTone" class="text-sm font-normal text-muted-foreground">
-                · {{ repeaterDetails.rxTone }}
-              </span>
-            </dd>
-          </div>
-          <div v-if="repeaterDetails.mode">
-            <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.repeaterMode') }}</dt>
-            <dd class="font-medium">{{ repeaterDetails.mode }}</dd>
-          </div>
-          <div v-if="repeaterDetails.brand">
-            <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.brand') }}</dt>
-            <dd class="font-medium">{{ repeaterDetails.brand }}</dd>
-          </div>
-        </dl>
-
-        <template v-if="isDigital && (dmrNetworkLabel || c.dmrColorCode != null || c.dmrRepeaterId != null || c.talkgroups?.length)">
-          <Separator />
-          <div class="space-y-3">
-            <SectionHeader size="sm" as="h3" :title="t('communicationChannels.dmrSection')" class="mb-0" />
-            <dl class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-              <div v-if="dmrNetworkLabel">
-                <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.dmrNetwork') }}</dt>
-                <dd class="font-medium">{{ dmrNetworkLabel }}</dd>
-              </div>
-              <div v-if="c.dmrColorCode != null">
-                <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.dmrColorCode') }}</dt>
-                <dd class="font-medium tabular-nums">CC {{ c.dmrColorCode }}</dd>
-              </div>
-              <div v-if="c.dmrRepeaterId != null">
-                <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.dmrRepeaterId') }}</dt>
-                <dd class="font-medium tabular-nums">{{ c.dmrRepeaterId }}</dd>
-              </div>
-            </dl>
-
-            <div v-if="c.talkgroups?.length" class="space-y-2">
-              <p class="text-xs text-muted-foreground">{{ t('communicationChannels.talkgroups') }}</p>
-              <div class="flex flex-wrap gap-1.5">
-                <StatusBadge v-for="tg in c.talkgroups" :key="`${tg.talkgroupId}-${tg.timeslot}`" tone="neutral" size="sm">
-                  TG{{ tg.talkgroupId }}{{ tg.talkgroupName ? ` · ${tg.talkgroupName}` : '' }} · TS{{ tg.timeslot }}
-                </StatusBadge>
-              </div>
-            </div>
-          </div>
-        </template>
-      </template>
-
-      <dl v-else-if="c.type === 'echolink'" class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-        <div v-if="c.echolinkNode?.trim()">
-          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.echolinkNode') }}</dt>
-          <dd class="font-medium tabular-nums">{{ c.echolinkNode.trim() }}</dd>
+      <dl v-if="c.type === 'vhf_uhf_repeater'" class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+        <div v-if="repeaterMode">
+          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.repeaterMode') }}</dt>
+          <dd class="font-medium">{{ repeaterMode }}</dd>
         </div>
-        <div v-if="c.echolinkName?.trim()">
+        <div v-if="c.brand?.trim()">
+          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.brand') }}</dt>
+          <dd class="font-medium">{{ c.brand.trim() }}</dd>
+        </div>
+        <div v-if="c.dmrRepeaterId != null && c.repeaterMode !== 'analog'">
+          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.dmrRepeaterId') }}</dt>
+          <dd class="font-medium tabular-nums">{{ c.dmrRepeaterId }}</dd>
+        </div>
+      </dl>
+
+      <dl v-else-if="c.type === 'echolink' && c.echolinkName?.trim()" class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+        <div>
           <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.echolinkName') }}</dt>
           <dd class="font-medium wrap-anywhere">{{ c.echolinkName.trim() }}</dd>
         </div>
       </dl>
 
       <dl v-else-if="c.type === 'aprs'" class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-        <div v-if="c.aprsFrequency != null">
-          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.frequency') }}</dt>
-          <dd class="font-medium tabular-nums">{{ formatFrequency(c.aprsFrequency) ?? c.aprsFrequency }} MHz</dd>
-        </div>
         <div v-if="aprsStationType">
           <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.aprsStationType') }}</dt>
           <dd class="font-medium">{{ aprsStationType }}</dd>
         </div>
-        <div v-if="c.aprsPath?.trim()">
-          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.aprsPath') }}</dt>
-          <dd class="font-mono text-sm font-medium wrap-anywhere">{{ c.aprsPath.trim() }}</dd>
-        </div>
-        <div v-if="c.aprsServer?.trim()">
-          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.aprsServer') }}</dt>
-          <dd class="text-sm font-medium wrap-anywhere">{{ c.aprsServer.trim() }}</dd>
+        <div v-if="aprsIgateMode">
+          <dt class="text-xs text-muted-foreground">{{ t('communicationChannels.aprsIgateMode') }}</dt>
+          <dd class="font-medium">{{ aprsIgateMode }}</dd>
         </div>
       </dl>
 
@@ -370,12 +290,32 @@ function handleOpenTutorial() {
           </div>
         </dl>
       </template>
+
+      <template v-if="usage.length">
+        <Separator />
+        <div class="space-y-4">
+          <div v-for="(section, index) in usage" :key="index" class="space-y-3">
+            <SectionHeader v-if="section.heading" size="sm" as="h3" :title="section.heading" class="mb-0" />
+            <p v-if="section.text" class="text-sm">{{ section.text }}</p>
+            <dl v-if="section.rows.length" class="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+              <div v-for="row in section.rows" :key="row.label">
+                <dt class="text-xs text-muted-foreground">{{ row.label }}</dt>
+                <dd class="font-medium tabular-nums wrap-anywhere">{{ row.value }}</dd>
+              </div>
+            </dl>
+          </div>
+          <RouterLink
+            v-if="c.type === 'aprs' && lastHeardSquare"
+            :to="{ name: 'map', query: { locator: lastHeardSquare } }"
+            class="inline-block text-sm font-medium text-primary underline underline-offset-4"
+          >
+            {{ t('communicationChannels.usage.lastPosition') }}
+          </RouterLink>
+        </div>
+      </template>
     </template>
 
     <template #footer="{ close }">
-      <Button v-if="c?.isActive" variant="outline" @click="handleOpenTutorial">
-        {{ t('list.howToConnect') }}
-      </Button>
       <Button variant="outline" @click="close">
         {{ t('common.close') }}
       </Button>
