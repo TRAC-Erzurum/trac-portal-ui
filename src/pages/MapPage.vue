@@ -38,10 +38,10 @@ import { useCookieConsentStore } from '@/stores/cookieConsent'
 import { useThemeStore } from '@/stores/theme'
 import { useAuthStore } from '@/stores/auth'
 import { withCartoApiKey } from '@/lib/carto'
-import { buildTutorialContent } from '@/lib/tutorial-content'
+import { buildUsageBlock } from '@/lib/channel-usage'
 import { api } from '@/lib/api'
 import { usePlaceLookup } from '@/composables/usePlaceLookup'
-import { useFormat, useTokenColor } from '@/composables'
+import { useAprs, useFormat, useTokenColor } from '@/composables'
 import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import {
   getZoomForLocatorLength,
@@ -125,6 +125,8 @@ const route = useRoute()
 const router = useRouter()
 const themeStore = useThemeStore()
 const authStore = useAuthStore()
+const { refresh: refreshAprs, lastHeardSquare } = useAprs()
+watch(() => authStore.user?.id, () => void refreshAprs(), { immediate: true })
 /** Signed in, the map renders inside the app shell; signed out it keeps its own full-screen chrome. */
 const isSignedIn = computed(() => authStore.isAuthenticated)
 const shellProps = computed(() =>
@@ -377,17 +379,50 @@ function buildChannelPopupHtml(ch: CommunicationChannel): string {
     formatCommunicationChannelLabel({ communicationChannel: ch }) ||
     t('communicationChannels.types.' + ch.type)
   )
-  const typeName = escapeHtml(t('communicationChannels.types.' + ch.type))
+  const typeName = escapeHtml(channelTypeName(ch))
   const location = ch.location ? `<span class="block mt-0.5">${escapeHtml(ch.location)}</span>` : ''
-  const tutorial = getChannelTutorial(ch)
-  const howTo = escapeHtml(t('communicationChannels.howToConnect'))
   return `<div class="channel-popup min-w-[16rem] max-w-[20rem] rounded-md border bg-background py-2 px-3 shadow-md">
     <div class="font-medium text-sm mb-1">${name}</div>
-    <div class="text-xs text-muted-foreground mb-2">${typeName}${location}</div>
-    <hr class="my-2" />
-    <p class="text-xs font-medium text-muted-foreground mb-1">${howTo}</p>
-    <div class="text-xs whitespace-pre-line leading-snug">${tutorial.content}</div>
+    <div class="text-xs text-muted-foreground">${typeName}${location}</div>
+    ${usageHtml(ch)}
   </div>`
+}
+
+function channelTypeName(ch: CommunicationChannel): string {
+  if (ch.type === 'aprs') {
+    const roles = [ch.aprsIsIgate ? 'IGate' : null, ch.aprsIsDigipeater ? 'Digipeater' : null].filter(Boolean)
+    if (roles.length) return `APRS ${roles.join(' + ')}`
+  }
+  return t('communicationChannels.types.' + ch.type)
+}
+
+function usageHtml(ch: CommunicationChannel): string {
+  const sections = buildUsageBlock(ch, t)
+  if (!sections.length) return ''
+  const body = sections.map((section) => {
+    const heading = section.heading ? `<div class="font-medium">${escapeHtml(section.heading)}</div>` : ''
+    const text = section.text ? `<div>${escapeHtml(section.text)}</div>` : ''
+    const list = section.rows
+      .map((row) => `<div><span class="text-muted-foreground">${escapeHtml(row.label)}:</span> ${escapeHtml(row.value)}</div>`)
+      .join('')
+    return `<div class="space-y-0.5">${heading}${text}${list}</div>`
+  }).join('')
+  const square = ch.type === 'aprs' ? lastHeardSquare.value : null
+  const link = square
+    ? `<a class="block font-medium underline underline-offset-4" data-locator="${escapeHtml(square)}" href="${escapeHtml(router.resolve({ name: 'map', query: { locator: square } }).href)}">${escapeHtml(t('communicationChannels.usage.lastPosition'))}</a>`
+    : ''
+  return `<hr class="my-2" /><div class="space-y-2 text-xs leading-snug">${body}${link}</div>`
+}
+
+/** The popup is plain HTML, so its link is routed here to avoid a full page load. */
+function bindPopupLink(popup: L.Popup) {
+  const anchor = popup.getElement()?.querySelector<HTMLAnchorElement>('a[data-locator]')
+  if (!anchor) return
+  anchor.onclick = (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return
+    event.preventDefault()
+    void router.push({ name: 'map', query: { locator: anchor.dataset.locator } })
+  }
 }
 
 const channelMarkers = new Map<L.Marker, CommunicationChannel>()
@@ -422,21 +457,14 @@ function updateChannelCluster() {
     const lng = Number(ch.longitude)
     if (!Number.isFinite(lat) || !Number.isFinite(lng)) continue
     const marker = L.marker([lat, lng], { icon: channelMarkerIcon(ch) })
-    marker.bindPopup(buildChannelPopupHtml(ch), { closeButton: true })
+    // Built on each open, so late APRS data and locale changes are picked up.
+    marker.bindPopup(() => buildChannelPopupHtml(ch), { closeButton: true })
+    marker.on('popupopen', (event) => bindPopupLink(event.popup))
     group.addLayer(marker)
     channelMarkers.set(marker, ch)
   }
   group.addTo(map)
   channelClusterGroup = group
-}
-
-function getChannelTutorial(channel: CommunicationChannel): { title: string; content: string } {
-  const name =
-    channel.description?.trim() ||
-    channel.location?.trim() ||
-    formatCommunicationChannelLabel({ communicationChannel: channel }) ||
-    t('communicationChannels.types.' + channel.type)
-  return buildTutorialContent({ ...channel, name }, t)
 }
 
 /** Rakım API'den async gelir; popup zaten açık, cevap gelince güncellenir. */

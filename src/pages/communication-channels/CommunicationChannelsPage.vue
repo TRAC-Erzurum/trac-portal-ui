@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, toRaw, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { toast } from 'vue-sonner'
 import { createReusableTemplate } from '@vueuse/core'
@@ -12,7 +12,6 @@ import PublicPageLayout from '@/components/layout/PublicPageLayout.vue'
 import {
   AlertBanner,
   ConfirmDialog,
-  DetailSheet,
   EmptyState,
   ListCountLine,
   ListGroupHeader,
@@ -21,16 +20,13 @@ import {
   LoadMoreButton,
   type ListShortcut,
 } from '@/components/shared'
-import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAsyncStaleGuard, useListQuery } from '@/composables'
 import { useAuthStore } from '@/stores/auth'
 import { translateError } from '@/i18n'
 import { api, type ApiError } from '@/lib/api'
 import { facetCount, facetOptions, groupConsecutive, withFacetCounts, type FilterOption, type ListFilter } from '@/lib/filters'
-import { formatCommunicationChannelLabel } from '@/lib/formatters'
 import { INACTIVE_TONE } from '@/lib/status-tones'
-import { buildTutorialContent } from '@/lib/tutorial-content'
 import type { CommunicationChannel, CommunicationChannelListResponse } from '@/types/communication-channel'
 import type { Facets } from '@/types/facets'
 
@@ -73,9 +69,6 @@ const isDetailSheetOpen = ref(false)
 const isEditSheetOpen = ref(false)
 const showDeleteDialog = ref(false)
 const showDeactivateDialog = ref(false)
-const showTutorialDialog = ref(false)
-const tutorialContent = ref({ title: '', content: '' })
-const tutorialTitle = ref('')
 const isDeleting = ref(false)
 const isDeactivating = ref(false)
 const activeNetsCount = ref(0)
@@ -320,29 +313,6 @@ function handleChannelUpdated() {
   void reloadFromStart()
 }
 
-function openTutorial(channel: CommunicationChannel) {
-  const plain = JSON.parse(JSON.stringify(toRaw(channel))) as Record<string, unknown>
-  tutorialContent.value = buildTutorialContent(plain, t)
-  tutorialTitle.value = formatCommunicationChannelLabel({ communicationChannel: channel })
-  showTutorialDialog.value = true
-}
-
-const renderMarkdown = (content: string) => {
-  if (!content) return ''
-  return content
-    .replace(/^### (.+)$/gm, '<h4 class="text-sm font-medium text-muted-foreground mt-3 mb-1">$1</h4>')
-    .replace(/^## (.+)$/gm, '<h3 class="text-base font-semibold text-foreground mt-4 mb-1">$1</h3>')
-    // One level down: the page already has its h1.
-    .replace(/^# (.+)$/gm, '<h2 class="text-lg font-bold mt-4 mb-2">$1</h2>')
-    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code class="bg-muted px-1 py-0.5 rounded-md text-xs">$1</code>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" target="_blank" rel="noopener" class="text-primary underline">$1</a>')
-    .replace(/^- (.+)$/gm, '<li class="ml-4 leading-relaxed">$1</li>')
-    .replace(/\n\n/g, '</p><p class="mt-2">')
-    .replace(/\n/g, ' ')
-}
-
 watch(
   () => authStore.isAuthenticated,
   () => {
@@ -407,7 +377,6 @@ watch(
             @edit="openEditChannel"
             @delete="openDeleteChannelDialog"
             @toggle-status="toggleChannelStatus"
-            @open-tutorial="openTutorial"
           />
         </template>
       </div>
@@ -422,7 +391,6 @@ watch(
           @edit="openEditChannel"
           @delete="openDeleteChannelDialog"
           @toggle-status="toggleChannelStatus"
-          @open-tutorial="openTutorial"
         />
       </div>
 
@@ -439,22 +407,7 @@ watch(
       v-model:open="isDetailSheetOpen"
       :channel="selectedChannel"
       :can-manage="false"
-      @open-tutorial="openTutorial"
     />
-
-    <DetailSheet
-      v-model:open="showTutorialDialog"
-      :title="tutorialTitle"
-      :description="t('communicationChannels.tutorialDescription')"
-      size="md"
-    >
-      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
-      <template #footer="{ close }">
-        <Button variant="outline" @click="close">
-          {{ t('common.close') }}
-        </Button>
-      </template>
-    </DetailSheet>
   </PublicPageLayout>
 
   <AppLayout v-else :title="t('nav.communicationChannels')">
@@ -467,7 +420,6 @@ watch(
       @edit="openEditChannel"
       @delete="openDeleteChannelDialog"
       @toggle-status="toggleChannelStatus"
-      @open-tutorial="openTutorial"
     />
 
     <EditCommChannelSheet
@@ -514,19 +466,5 @@ watch(
         :message="t('communicationChannels.activeNetsWarning', { count: activeNetsCount })"
       />
     </ConfirmDialog>
-
-    <DetailSheet
-      v-model:open="showTutorialDialog"
-      :title="tutorialTitle"
-      :description="t('communicationChannels.tutorialDescription')"
-      size="md"
-    >
-      <div class="tutorial-content text-sm text-foreground wrap-anywhere" v-html="renderMarkdown(tutorialContent.content)" />
-      <template #footer="{ close }">
-        <Button variant="outline" @click="close">
-          {{ t('common.close') }}
-        </Button>
-      </template>
-    </DetailSheet>
   </AppLayout>
 </template>

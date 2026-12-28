@@ -1892,43 +1892,22 @@
     "filterAllTypes": "Tüm türler",
     "filterAllCities": "Tüm iller",
     "filterAllDistricts": "Tüm ilçeler",
-    "howToConnect": "Nasıl bağlanırım?",
-    "tutorialDescription": "Bağlantı talimatları ve teknik detaylar.",
-    "tutorials": {
-      "vhf_uhf_repeater": {
-        "title": "Bağlantı talimatları",
-        "listen": "Telsizinizin alma frekansını [[tx]] MHz yapın.",
-        "transmitShift": "Gönderme frekansınız [[rx]] MHz olmalı; shift'i [[shift]] olarak ayarlayın.",
-        "simplex": "Simpleks çalışır; gönderme ve alma aynı frekanstır.",
-        "encodeTone": "Gönderme tonu (CTCSS/DCS) olarak [[rxTone]] ayarlayın; röle bu ton olmadan açılmaz.",
-        "noTone": "Röle ton gerektirmez.",
-        "decodeTone": "İsteğe bağlı: yalnızca bu röleyi duymak için alma tonunu [[txTone]] yapın.",
-        "dmr": "DMR: [[details]].",
-        "dmrColorCode": "renk kodu CC[[cc]]",
-        "dmrNetwork": "ağ [[network]]",
-        "dmrRepeaterId": "röle ID [[id]]",
-        "talkgroup": "TG [[id]][[name]] — TS[[timeslot]][[kind]]",
-        "talkgroupStatic": "statik",
-        "talkgroupDynamic": "dinamik",
-        "test": "Kısa bir çağrıyla (çağrı işaretinizi söyleyerek) bağlantıyı test edin."
-      },
-      "echolink": {
-        "title": "EchoLink bağlantısı",
-        "connectHintNodeAndName": "EchoLink uygulamasında node [[node]] ([[name]]) bağlantısını açın.",
-        "connectHintNodeOnly": "Node [[node]] ile bağlanın.",
-        "connectHintNameOnly": "Ad [[name]] ile bağlanın.",
-        "step4Body": "Bağlantı başarılı olduğundan emin olun."
-      },
-      "aprs": {
-        "title": "APRS talimatları",
-        "step1FreqBody": "APRS cihazınızı [[freq]] MHz'e ayarlayın.",
-        "step3PathBody": "Digipeater path olarak [[path]] kullanın.",
-        "igateStep": "Bu istasyon IGate'tir ([[mode]]); paketleriniz APRS-IS'e ([[server]]) aktarılır.",
-        "igateStepNoServer": "Bu istasyon IGate'tir ([[mode]]); paketleriniz APRS-IS'e aktarılır.",
-        "igateRxOnlyNote": "RX-only modda yalnızca yukarı yükleme yapar, iletim yapmaz.",
-        "digipeaterStep": "Bu istasyon [[type]] digipeater'dır.",
-        "step4Body": "Cihazınızı test edin ve APRS verisi gönderin."
-      }
+    "usage": {
+      "setupRadio": "Telsizinizi ayarlayın",
+      "listen": "Dinleme (RX)",
+      "transmit": "Gönderme (TX)",
+      "shift": "Shift",
+      "encodeTone": "Gönderme tonu",
+      "decodeTone": "Alma tonu",
+      "colorCode": "Renk kodu",
+      "network": "Ağ",
+      "talkgroup": "Talkgroup",
+      "igate": "Bu istasyon, duyduğu APRS yayınlarını internete aktarır.",
+      "digipeater": "Bu istasyon yayınınızı tekrarlayarak daha uzağa ulaşmasını sağlar.",
+      "frequency": "Frekans",
+      "aprsPath": "APRS Path",
+      "echolink": "EchoLink'te {node} numaralı node'a bağlanın.",
+      "lastPosition": "Son konumunuzu haritada görün"
     },
     "type": "İletişim kanalı türü",
     "description": "Açıklama",
@@ -1975,7 +1954,7 @@
       "fill_in": "Fill-in (yerel/düşük güç)",
       "wide": "Wide (geniş alan/yüksek güç)"
     },
-    "aprsPath": "Digipeater path",
+    "aprsPath": "APRS Path",
     "aprsPathHint": "Örn: WIDE1-1, WIDE2-2",
     "typeAll": "Tüm türler",
     "vhf_uhf_repeater": "VHF/UHF röle",
@@ -2471,7 +2450,6 @@
     "download": "İndir",
     "downloadAll": "Tümünü indir",
     "downloadAllShort": "Tümü",
-    "howToConnect": "Nasıl bağlanılır",
     "observation": {
       "seenToo": "Ben de gördüm · {count}",
       "different": "Farklı · {count}",

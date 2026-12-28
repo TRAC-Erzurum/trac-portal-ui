@@ -1892,43 +1892,22 @@
     "filterAllTypes": "All types",
     "filterAllCities": "All cities",
     "filterAllDistricts": "All districts",
-    "howToConnect": "How to connect?",
-    "tutorialDescription": "Connection instructions and technical details.",
-    "tutorials": {
-      "vhf_uhf_repeater": {
-        "title": "Connection instructions",
-        "listen": "Set your radio's receive frequency to [[tx]] MHz.",
-        "transmitShift": "Your transmit frequency must be [[rx]] MHz; set the shift to [[shift]].",
-        "simplex": "Simplex: transmit and receive use the same frequency.",
-        "encodeTone": "Set the transmit tone (CTCSS/DCS) to [[rxTone]]; the repeater will not open without it.",
-        "noTone": "The repeater needs no tone.",
-        "decodeTone": "Optional: set the receive tone to [[txTone]] to hear only this repeater.",
-        "dmr": "DMR: [[details]].",
-        "dmrColorCode": "color code CC[[cc]]",
-        "dmrNetwork": "network [[network]]",
-        "dmrRepeaterId": "repeater ID [[id]]",
-        "talkgroup": "TG [[id]][[name]] — TS[[timeslot]][[kind]]",
-        "talkgroupStatic": "static",
-        "talkgroupDynamic": "dynamic",
-        "test": "Test with a short call (say your call sign)."
-      },
-      "echolink": {
-        "title": "EchoLink connection",
-        "connectHintNodeAndName": "Open node [[node]] ([[name]]) in the EchoLink app.",
-        "connectHintNodeOnly": "Connect using node [[node]].",
-        "connectHintNameOnly": "Connect using name [[name]].",
-        "step4Body": "Ensure the connection is successful."
-      },
-      "aprs": {
-        "title": "APRS instructions",
-        "step1FreqBody": "Set your APRS device to [[freq]] MHz.",
-        "step3PathBody": "Use [[path]] as the digipeater path.",
-        "igateStep": "This station is an IGate ([[mode]]); your packets are forwarded to APRS-IS ([[server]]).",
-        "igateStepNoServer": "This station is an IGate ([[mode]]); your packets are forwarded to APRS-IS.",
-        "igateRxOnlyNote": "In RX-only mode it only uploads and does not transmit.",
-        "digipeaterStep": "This station is a [[type]] digipeater.",
-        "step4Body": "Test your device and send APRS data."
-      }
+    "usage": {
+      "setupRadio": "Set up your radio",
+      "listen": "Receive (RX)",
+      "transmit": "Transmit (TX)",
+      "shift": "Shift",
+      "encodeTone": "Transmit tone",
+      "decodeTone": "Receive tone",
+      "colorCode": "Color code",
+      "network": "Network",
+      "talkgroup": "Talkgroup",
+      "igate": "This station forwards the APRS transmissions it hears to the internet.",
+      "digipeater": "This station repeats your transmission so that it reaches further.",
+      "frequency": "Frequency",
+      "aprsPath": "APRS Path",
+      "echolink": "Connect to node number {node} in EchoLink.",
+      "lastPosition": "See your last position on the map"
     },
     "type": "Communication channel type",
     "description": "Description",
@@ -1975,7 +1954,7 @@
       "fill_in": "Fill-in (local/low power)",
       "wide": "Wide (wide area/high power)"
     },
-    "aprsPath": "Digipeater path",
+    "aprsPath": "APRS Path",
     "aprsPathHint": "E.g.: WIDE1-1, WIDE2-2",
     "typeAll": "All types",
     "vhf_uhf_repeater": "VHF/UHF repeater",
@@ -2471,7 +2450,6 @@
     "download": "Download",
     "downloadAll": "Download all",
     "downloadAllShort": "All",
-    "howToConnect": "How to connect",
     "observation": {
       "seenToo": "I saw it too · {count}",
       "different": "Different · {count}",
