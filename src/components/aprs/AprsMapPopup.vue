@@ -68,7 +68,9 @@ onUnmounted(() => {
 
 <template>
   <Teleport :to="element">
-    <section v-if="props.target && props.position" class="w-60 p-3" :aria-label="props.title">
+    <!-- A button that removes the box leaves its click target detached, so Leaflet no longer sees it came
+         from a popup and would select a locator. The click has to stop here. -->
+    <section v-if="props.target && props.position" class="w-60 p-3" :aria-label="props.title" @click.stop>
       <div class="mb-2 flex items-center justify-between gap-2">
         <h2 class="truncate font-mono text-sm font-semibold">{{ props.title }}</h2>
         <IconButton :label="t('common.close')" size="icon-xs" @click="emit('close')">
