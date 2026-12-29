@@ -16,7 +16,7 @@ const message = computed(() => {
 const selectedId = computed(() => selected.value?.id ?? null)
 
 function details(station: LandingChannelView): string {
-  const parts = [`RX ${station.rxText} · TX ${station.txText}`]
+  const parts = [`RX ${station.txText} · TX ${station.rxText}`]
   if (station.tone) parts.push(station.tone)
   if (station.isDmr && station.colorCode != null) parts.push(`CC ${station.colorCode}`)
   return parts.join(' · ')
@@ -63,6 +63,8 @@ function pick(id: string | number) {
         </ul>
         <ChannelsMap :stations="message ? [] : stations" :selected-id="selectedId" @pick="pick" />
       </div>
+
+      <router-link class="lp-btn" style="margin-top: 24px" to="/communication-channels">{{ t('landing.channels.allChannels') }}</router-link>
     </div>
   </section>
 </template>

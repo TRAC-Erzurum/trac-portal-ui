@@ -424,6 +424,7 @@
     "logbook": {
       "text1": "Enter contacts one by one or import your ADIF file. Contacts that match the other station's log or a net record count as confirmed.",
       "text2": "You can also follow how many nets you joined and ran. Only signed-in members can see this.",
+      "sampleTitle": "Sample Logbook",
       "date": "Date",
       "band": "Band",
       "mode": "Mode",
@@ -485,7 +486,8 @@
     "channels": {
       "title": "Communication channels",
       "text": "Frequency, tone and location of repeaters, EchoLink nodes and APRS stations are public; you can view them without an account.",
-      "mapName": "Station map"
+      "mapName": "Station map",
+      "allChannels": "Open all communication channels"
     },
     "qth": {
       "title": "QTH map",
@@ -1900,6 +1902,7 @@
     "activated": "Communication channel activated",
     "deactivated": "Communication channel deactivated",
     "noInfrastructure": "No communication channel added yet",
+    "noResults": "No channels match your search",
     "nameEntity": "communication channel",
     "searchPlaceholder": "Search communication channel...",
     "filterAllTypes": "All types",

@@ -54,6 +54,8 @@ const { state, applied, params, set } = useListQuery(
   },
 )
 
+const channelQueryActive = computed(() => Object.keys(params.value).some((key) => key !== 'sort'))
+
 const channels = ref<CommunicationChannel[]>([])
 const facets = ref<Facets>({})
 const total = ref(0)
@@ -394,7 +396,7 @@ watch(
       <ListRowSkeleton v-if="isLoading" :count="6" />
 
       <EmptyState v-else-if="loadFailed" variant="error" @retry="reloadFromStart()" />
-      <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="t('communicationChannels.noInfrastructure')" />
+      <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="channelQueryActive ? t('communicationChannels.noResults') : t('communicationChannels.noInfrastructure')" />
 
       <div v-else-if="isGrouped" class="flex flex-col">
         <template v-for="group in groupedChannels" :key="group.key">

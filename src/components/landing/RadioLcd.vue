@@ -83,7 +83,7 @@ const annunciators = computed(() => {
       </div>
       <div class="lp-freq">
         <span><RadioSevenSeg :value="frequency" /></span>
-        <small>{{ held ? 'RX' : 'TX' }}<br />MHz</small>
+        <small>{{ held ? 'TX' : 'RX' }}<br />MHz</small>
       </div>
       <div :aria-live="announce ? 'polite' : 'off'">
         <div class="lp-name">

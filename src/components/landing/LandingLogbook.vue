@@ -6,11 +6,11 @@ import { useIntersectionObserver } from '@vueuse/core'
 const { t } = useI18n()
 
 const ROWS = [
-  { band: '2 m', mode: 'FM', status: 'confirmed' },
-  { band: '70 cm', mode: 'FM', status: 'netRecord' },
-  { band: '20 m', mode: 'SSB', status: 'pending' },
-  { band: '40 m', mode: 'CW', status: 'confirmed' },
-  { band: '15 m', mode: 'SSB', status: 'confirmed' },
+  { date: '03.11.26', utc: '18:42', band: '2 m', mode: 'FM', rst: '59', status: 'confirmed' },
+  { date: '05.11.26', utc: '19:05', band: '70 cm', mode: 'FM', rst: '57', status: 'netRecord' },
+  { date: '08.11.26', utc: '11:20', band: '20 m', mode: 'SSB', rst: '55', status: 'pending' },
+  { date: '12.11.26', utc: '06:15', band: '40 m', mode: 'CW', rst: '599', status: 'confirmed' },
+  { date: '15.11.26', utc: '14:30', band: '15 m', mode: 'SSB', rst: '59', status: 'confirmed' },
 ]
 const INITIAL_ROWS = 2
 const ROW_MS = 350
@@ -55,7 +55,7 @@ onBeforeUnmount(stop)
   <section id="logbook" class="lp-band-dark">
     <div class="lp-wrap lp-two">
       <div ref="page" class="lp-card lp-paper">
-        <h3 style="border-bottom: 2px solid; padding-bottom: 6px">Logbook</h3>
+        <h3 style="border-bottom: 2px solid; padding-bottom: 6px">{{ t('landing.logbook.sampleTitle') }}</h3>
         <table style="margin-top: 12px">
           <thead>
             <tr>
@@ -63,17 +63,17 @@ onBeforeUnmount(stop)
               <th class="lp-opt">UTC</th>
               <th>{{ t('landing.logbook.band') }}</th>
               <th>{{ t('landing.logbook.mode') }}</th>
-              <th>RS</th>
+              <th>RST</th>
               <th>{{ t('landing.logbook.status') }}</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="(row, i) in lines" :key="i">
-              <td><i v-if="row" class="lp-ph"></i></td>
-              <td class="lp-opt"><i v-if="row" class="lp-ph"></i></td>
+              <td>{{ row?.date }}</td>
+              <td class="lp-opt">{{ row?.utc }}</td>
               <td>{{ row?.band }}</td>
               <td>{{ row?.mode }}</td>
-              <td><i v-if="row" class="lp-ph"></i></td>
+              <td>{{ row?.rst }}</td>
               <td>
                 <template v-if="row">
                   <span v-if="row.status === 'confirmed'" class="lp-stamp">{{ t('landing.logbook.confirmed') }}</span>

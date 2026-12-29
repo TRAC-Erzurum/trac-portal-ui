@@ -424,6 +424,7 @@
     "logbook": {
       "text1": "Görüşmelerinizi tek tek girebilir ya da ADIF dosyanızı aktarabilirsiniz. Karşı tarafın kaydıyla veya çevrim kaydıyla eşleşen görüşmeler doğrulanmış sayılır.",
       "text2": "Katıldığınız ve yönettiğiniz çevrimlerin sayısını da buradan takip edebilirsiniz. Bu bilgiler yalnızca giriş yapan üyelere açıktır.",
+      "sampleTitle": "Örnek Logbook",
       "date": "Tarih",
       "band": "Bant",
       "mode": "Mod",
@@ -485,7 +486,8 @@
     "channels": {
       "title": "İletişim kanalları",
       "text": "Röleler, EchoLink düğümleri ve APRS istasyonlarının frekans, ton ve konum bilgileri herkese açıktır; üye olmadan da bakabilirsiniz.",
-      "mapName": "İstasyon haritası"
+      "mapName": "İstasyon haritası",
+      "allChannels": "Tüm iletişim kanallarını aç"
     },
     "qth": {
       "title": "QTH haritası",
@@ -1900,6 +1902,7 @@
     "activated": "İletişim kanalı aktif edildi",
     "deactivated": "İletişim kanalı pasif edildi",
     "noInfrastructure": "Henüz iletişim kanalı eklenmemiş",
+    "noResults": "Aramanıza uygun kanal bulunamadı",
     "nameEntity": "iletişim kanalı",
     "searchPlaceholder": "İletişim kanalı ara...",
     "filterAllTypes": "Tüm türler",

@@ -43,7 +43,7 @@ const vfoAngle = computed(() => (channels.value.length ? vfo.angle.value : 0))
 
 const channel = computed(() => (state.value === 'ready' ? selected.value : null))
 const position = computed(() => (channel.value ? selectedIndex.value + 1 : null))
-const channelLabel = (view: { name: string; txText: string }) => `${view.name}, TX ${view.txText} MHz`
+const channelLabel = (view: { name: string; txText: string }) => `${view.name}, RX ${view.txText} MHz`
 const lcdName = computed(() => {
   if (channel.value) return channel.value.name
   if (state.value === 'loading') return t('landing.radio.loading')

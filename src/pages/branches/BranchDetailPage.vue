@@ -1248,7 +1248,7 @@ onMounted(loadPage)
             />
             <ListRowSkeleton v-if="isLoadingChannels" />
             <EmptyState v-else-if="channelsFailed" variant="error" @retry="fetchChannels()" />
-            <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="channelQueryActive ? t('common.noResults') : t('communicationChannels.noInfrastructure')" />
+            <EmptyState v-else-if="channels.length === 0" :icon="TowerControl" :message="channelQueryActive ? t('communicationChannels.noResults') : t('communicationChannels.noInfrastructure')" />
             <div v-else>
               <template v-for="group in channelGroups" :key="group.key">
                 <ListGroupHeader
