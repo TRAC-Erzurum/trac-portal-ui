@@ -6,7 +6,7 @@
 import { useI18n } from 'vue-i18n'
 import { Cloud, Network, RadioTower, Router } from 'lucide-vue-next'
 import HandheldIcon from '@/components/aprs/HandheldIcon'
-import TapTooltip from '@/components/aprs/TapTooltip.vue'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import type { AprsHop } from '@/types/aprs'
 
 defineProps<{ hops: AprsHop[] }>()
@@ -30,22 +30,25 @@ function describe(hop: AprsHop): string {
         :class="hop.role === 'internet' ? 'border-t opacity-70' : 'border-t-2 border-dotted'"
         aria-hidden="true"
       />
-      <TapTooltip :text="describe(hop)">
-        <button
-          type="button"
-          class="flex flex-col items-center gap-0.5 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-          :aria-label="describe(hop)"
-        >
-          <span class="flex size-6.5 items-center justify-center rounded-full bg-muted">
-            <component :is="ICONS[hop.role]" class="size-4" aria-hidden="true" />
-          </span>
-          <span
-            v-if="hop.callSign"
-            class="text-xs font-medium whitespace-nowrap"
-            :class="hop.role !== 'dmr' && 'font-mono'"
-          >{{ hop.callSign }}</span>
-        </button>
-      </TapTooltip>
+      <Tooltip tap disable-closing-trigger>
+        <TooltipTrigger as-child>
+          <button
+            type="button"
+            class="flex flex-col items-center gap-0.5 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+            :aria-label="describe(hop)"
+          >
+            <span class="flex size-6.5 items-center justify-center rounded-full bg-muted">
+              <component :is="ICONS[hop.role]" class="size-4" aria-hidden="true" />
+            </span>
+            <span
+              v-if="hop.callSign"
+              class="text-xs font-medium whitespace-nowrap"
+              :class="hop.role !== 'dmr' && 'font-mono'"
+            >{{ hop.callSign }}</span>
+          </button>
+        </TooltipTrigger>
+        <TooltipContent class="max-w-64">{{ describe(hop) }}</TooltipContent>
+      </Tooltip>
     </li>
   </ol>
 </template>
