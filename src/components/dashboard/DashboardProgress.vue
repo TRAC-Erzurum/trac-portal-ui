@@ -181,7 +181,7 @@ const sessionLabel = (session: { date: string; attended: boolean }) =>
         </div>
         <ul v-if="streak.recent?.length" class="flex gap-1">
           <li v-for="session in streak.recent" :key="session.netId" class="min-w-0 flex-1">
-            <Tooltip>
+            <Tooltip tap>
               <TooltipTrigger as-child>
                 <span
                   role="img"

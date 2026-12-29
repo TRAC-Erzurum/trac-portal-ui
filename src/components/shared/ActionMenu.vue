@@ -63,7 +63,7 @@ const menuDestructive = computed(() => menuItems.value.filter((a) => a.destructi
   <div v-if="props.actions.length" class="flex shrink-0 items-center gap-2">
     <template v-for="action in buttons" :key="action.key">
       <!-- A disabled button gets no pointer events, so the wrapper is the tooltip trigger. -->
-      <Tooltip v-if="action.disabledReason">
+      <Tooltip v-if="action.disabledReason" tap>
         <TooltipTrigger as-child>
           <span class="inline-flex" tabindex="0">
             <Button type="button" :variant="action.destructive ? 'destructive' : 'outline'" :size="props.size" disabled>

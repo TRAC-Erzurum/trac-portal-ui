@@ -106,7 +106,7 @@ const LEGEND = [
       :style="{ gridTemplateColumns: `repeat(${perRow}, minmax(0, 1fr))` }"
     >
       <template v-for="cell in cells" :key="cell.key">
-        <Tooltip v-if="cell.day && !cell.outside">
+        <Tooltip v-if="cell.day && !cell.outside" :tap="!props.selectable">
           <TooltipTrigger as-child>
             <component
               :is="props.selectable ? 'button' : 'span'"

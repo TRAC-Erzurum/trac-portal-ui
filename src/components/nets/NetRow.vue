@@ -36,7 +36,7 @@ const status = computed(() => props.status === 'completed' ? [] : [{
     ]"
   >
     <template v-if="certified" #title-suffix>
-      <Tooltip>
+      <Tooltip tap>
         <TooltipTrigger as-child>
           <button
             type="button"
