@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { TowerControl } from 'lucide-vue-next'
+import ChannelDetailSheet from '@/components/infrastructure/ChannelDetailSheet.vue'
 import { EmptyState, ListRowSkeleton } from '@/components/shared'
 import { api } from '@/lib/api'
 import { formatFrequency } from '@/lib/formatters'
@@ -97,12 +98,21 @@ const rows = computed(() => {
     ]
     return {
       id: c.id,
+      channel: c,
       frequency: formatFrequency(frequency),
       location,
       subline: parts.filter(Boolean).join(' · '),
     }
   })
 })
+
+const selectedChannel = ref<CommunicationChannel | null>(null)
+const isDetailSheetOpen = ref(false)
+
+function openChannel(channel: CommunicationChannel) {
+  selectedChannel.value = channel
+  isDetailSheetOpen.value = true
+}
 
 const action = computed(() => ({ to: '/communication-channels', text: t('inventory.viewAll') }))
 const visible = computed(() => !!branch.value && (loading.value || failed.value || rows.value.length > 0))
@@ -114,15 +124,29 @@ const visible = computed(() => !!branch.value && (loading.value || failed.value 
       <ListRowSkeleton v-if="loading" :count="3" />
       <EmptyState v-else-if="failed" variant="error" compact @retry="load" />
       <ul v-else>
-        <li v-for="row in rows" :key="row.id" class="border-b border-border px-1.5 py-3 last:border-b-0">
-          <p class="font-semibold">
-            <span v-if="row.frequency" class="tabular-nums select-all">{{ row.frequency }}</span>
-            <template v-if="row.frequency && row.location"> · </template>
-            {{ row.location }}
-          </p>
-          <p v-if="row.subline" class="text-sm text-muted-foreground">{{ row.subline }}</p>
+        <li v-for="row in rows" :key="row.id" class="border-b border-border last:border-b-0">
+          <button
+            type="button"
+            class="block w-full px-1.5 py-3 text-left hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
+            @click="openChannel(row.channel)"
+          >
+            <span class="block font-semibold">
+              <span v-if="row.frequency" class="tabular-nums">{{ row.frequency }}</span>
+              <template v-if="row.frequency && row.location"> · </template>
+              {{ row.location }}
+            </span>
+            <span v-if="row.subline" class="block text-sm text-muted-foreground">{{ row.subline }}</span>
+          </button>
         </li>
       </ul>
     </div>
+
+    <ChannelDetailSheet
+      v-model:open="isDetailSheetOpen"
+      :channel="selectedChannel"
+      :branch-name="branch?.name"
+      :branch-city="city"
+      :can-manage="false"
+    />
   </DashboardWidget>
 </template>

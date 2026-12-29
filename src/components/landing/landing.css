@@ -283,7 +283,6 @@ html:has(.lp-root) body { overflow-x: clip; overscroll-behavior-x: none; }
 .lp-root table { width: 100%; border-collapse: collapse; }
 .lp-root .lp-paper th, .lp-root .lp-paper td { border: 1px solid color-mix(in srgb, var(--lp-forest) 35%, #0000); padding: 0 7px; height: 38px; text-align: left; font: 500 12px var(--lp-mono); white-space: nowrap; }
 .lp-root .lp-paper th { font: 600 11px var(--lp-cond); letter-spacing: .1em; text-transform: uppercase; }
-.lp-root .lp-ph { display: inline-block; height: 8px; width: 100%; max-width: 40px; background: currentColor; opacity: .3; }
 .lp-root .lp-stamp { display: inline-block; border: 2px solid var(--lp-red); color: var(--lp-red); padding: 0 5px; font: 700 11px var(--lp-cond); text-transform: uppercase; letter-spacing: .05em; transform: rotate(-4deg); }
 
 @media (max-width: 640px) {
