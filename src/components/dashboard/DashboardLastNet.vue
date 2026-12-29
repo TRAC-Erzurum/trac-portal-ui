@@ -107,7 +107,7 @@ const { isSharing, shareDialogOpen, shareUrl, shareQrDataUrl, openShareFlow } = 
         <div v-if="bars.length" class="space-y-1.5">
           <ul class="flex h-16 items-end gap-1">
             <li v-for="bar in bars" :key="bar.id" class="flex h-full min-w-0 flex-1 items-end">
-              <Tooltip>
+              <Tooltip tap>
                 <TooltipTrigger as-child>
                   <span
                     role="img"

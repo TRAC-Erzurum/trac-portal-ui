@@ -5,7 +5,7 @@ import { toast } from 'vue-sonner'
 import { Plus, Satellite } from 'lucide-vue-next'
 import AprsDeviceSheet from '@/components/aprs/AprsDeviceSheet.vue'
 import AprsSymbol from '@/components/aprs/AprsSymbol.vue'
-import TapTooltip from '@/components/aprs/TapTooltip.vue'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import EditEquipmentSheet from '@/components/inventory/EditEquipmentSheet.vue'
 import EquipmentDetailSheet from '@/components/inventory/EquipmentDetailSheet.vue'
 import { EmptyState, FormField, ListRow, StatusDot } from '@/components/shared'
@@ -82,9 +82,12 @@ async function equipmentChanged() {
   <template v-if="me">
     <div v-if="!me.consentAcceptedAt" class="space-y-4">
       <FormField v-slot="{ field }" :label="t('aprs.consent')" inline>
-        <TapTooltip :text="t('aprs.consentTooltip')">
-          <Checkbox v-bind="field" v-model="accepted" />
-        </TapTooltip>
+        <Tooltip tap disable-closing-trigger>
+          <TooltipTrigger as-child>
+            <Checkbox v-bind="field" v-model="accepted" />
+          </TooltipTrigger>
+          <TooltipContent class="max-w-64">{{ t('aprs.consentTooltip') }}</TooltipContent>
+        </Tooltip>
       </FormField>
       <Button :disabled="!accepted" :loading="isSaving" @click="enable">{{ t('aprs.enable') }}</Button>
     </div>
