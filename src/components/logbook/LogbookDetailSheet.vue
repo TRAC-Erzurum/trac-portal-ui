@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { DetailSheet, StatusBadge } from '@/components/shared'
 import { Button } from '@/components/ui/button'
 import { LOGBOOK_ENTRY_STATUS_TONE } from '@/lib/status-tones'
+import { formatFrequency } from '@/lib/formatters'
 import type { LogbookItem } from '@/types/logbook'
 
 const props = defineProps<{ open: boolean; item: LogbookItem | null; dateTime: (value: string) => string; statusLabel: (status: LogbookItem['status']) => string }>()
@@ -20,7 +21,7 @@ const title = computed(() => props.item?.counterpartCallSign ?? t('nav.logbook')
         <div><dt class="text-muted-foreground">{{ t('logbook.colTime') }}</dt><dd>{{ dateTime(item.qsoAt) }}</dd></div>
         <div><dt class="text-muted-foreground">BANT</dt><dd>{{ item.band || '—' }}</dd></div>
         <div><dt class="text-muted-foreground">MOD</dt><dd>{{ item.mode || '—' }}<span v-if="item.submode"> ({{ item.submode }})</span></dd></div>
-        <div><dt class="text-muted-foreground">FREKANS</dt><dd>{{ item.frequencyMhz ?? '—' }}<span v-if="item.frequencyMhz != null"> MHz</span></dd></div>
+        <div><dt class="text-muted-foreground">FREKANS</dt><dd>{{ formatFrequency(item.frequencyMhz) ?? '—' }}<span v-if="item.frequencyMhz != null"> MHz</span></dd></div>
         <div><dt class="text-muted-foreground">RST</dt><dd>{{ item.rstSent || '—' }} / {{ item.rstRcvd || '—' }}</dd></div>
         <div v-if="item.netName"><dt class="text-muted-foreground">{{ t('logbook.colNet') }}</dt><dd>{{ item.netName }}</dd></div>
       </dl>

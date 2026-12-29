@@ -79,7 +79,7 @@ export function formatCommunicationChannelLabel(channel: {
 
   if (channel.isSimplexAdHoc && channel.simplexFrequency?.trim()) {
     return t('communicationChannels.channelLabelSimplex', {
-      frequency: channel.simplexFrequency.trim()
+      frequency: formatFrequency(channel.simplexFrequency) ?? channel.simplexFrequency.trim()
     })
   }
   const ch = channel.communicationChannel
