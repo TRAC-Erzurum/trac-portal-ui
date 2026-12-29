@@ -683,7 +683,7 @@
     "addressCollapseA11y": "Hide full address",
     "search": "Search",
     "searchLocator": "QTH locator",
-    "goToLocator": "Go on map",
+    "goToLocator": "Show on map",
     "measureFromHere": "Measure from here",
     "layers": "Layers",
     "channelsLayer": "Channels",
