@@ -17,7 +17,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: [] }>()
 
-defineSlots<{ default?: () => unknown }>()
+defineSlots<{
+  /** Replaces the plain title. */
+  heading?: () => unknown
+  default?: () => unknown
+}>()
 
 const { t } = useI18n()
 
@@ -27,8 +31,8 @@ const popup = L.popup({
   closeButton: false,
   className: 'aprs-popup',
   offset: [0, -14],
-  minWidth: 240,
-  maxWidth: 240,
+  minWidth: 272,
+  maxWidth: 272,
 })
 let shown: object | null = null
 // Closed by the map (a click elsewhere, another popup), not by the watcher below.
@@ -70,9 +74,11 @@ onUnmounted(() => {
   <Teleport :to="element">
     <!-- A button that removes the box leaves its click target detached, so Leaflet no longer sees it came
          from a popup and would select a locator. The click has to stop here. -->
-    <section v-if="props.target && props.position" class="w-60 p-3" :aria-label="props.title" @click.stop>
-      <div class="mb-2 flex items-center justify-between gap-2">
-        <h2 class="truncate font-mono text-sm font-semibold">{{ props.title }}</h2>
+    <section v-if="props.target && props.position" class="w-68 p-3" :aria-label="props.title" @click.stop>
+      <div class="mb-2 flex items-start justify-between gap-2">
+        <slot name="heading">
+          <h2 class="truncate font-mono text-sm font-semibold">{{ props.title }}</h2>
+        </slot>
         <IconButton :label="t('common.close')" size="icon-xs" @click="emit('close')">
           <X class="size-4" aria-hidden="true" />
         </IconButton>

@@ -20,7 +20,7 @@ const style = computed(() => {
   }
 })
 
-const deviceName = computed(() => [props.device?.vendor, props.device?.model].filter(Boolean).join(' '))
+const deviceName = computed(() => props.device?.model ?? '')
 </script>
 
 <template>

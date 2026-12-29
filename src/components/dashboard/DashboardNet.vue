@@ -29,12 +29,16 @@ const props = defineProps<{
   clockOffset: number
   /** While the disaster block is shown, this block has no map and is one column. */
   hideMap: boolean
+  /** The viewer's APRS devices, added to the map when there is one */
+  deviceMarkers: DashboardMapMarker[]
 }>()
 
 const emit = defineEmits<{
   /** Refetch `GET /dashboard/operations` */
   refresh: []
   'create-net': [mode: 'today' | 'scheduled']
+  /** Whether the block shows its map */
+  map: [shown: boolean]
 }>()
 
 const { t } = useI18n()
@@ -253,6 +257,11 @@ const mapMarkers = computed<DashboardMapMarker[]>(() => {
 })
 
 const showMap = computed(() => !props.hideMap && mapMarkers.value.length > 0)
+watch(
+  () => !props.isLoading && !props.loadFailed && !!featured.value && showMap.value,
+  (shown) => emit('map', shown),
+  { immediate: true },
+)
 
 const distanceLine = computed<[number, number][] | null>(() => {
   const r = repeater.value
@@ -404,7 +413,7 @@ const mapCaption = computed(() => {
       <DashboardMap
         v-if="showMap"
         class="h-52 border-t lg:h-auto lg:border-t-0 lg:border-l"
-        :markers="mapMarkers"
+        :markers="[...mapMarkers, ...deviceMarkers]"
         :line="distanceLine"
         :caption="mapCaption"
       />

@@ -10,7 +10,8 @@ import { withCartoApiKey } from '@/lib/carto'
 
 export interface DashboardMapMarker {
   key: string
-  kind: 'repeater' | 'place' | 'branch' | 'own'
+  /** `aprs`: one of the viewer's own APRS devices */
+  kind: 'repeater' | 'place' | 'branch' | 'own' | 'aprs'
   lat: number
   lng: number
   /** Number inside a `place` marker */
@@ -36,10 +37,11 @@ const tileUrl = computed(() =>
 )
 const BASE = 'grid size-full place-items-center rounded-full border-2 shadow-md text-xs font-bold tabular-nums'
 function icon(marker: DashboardMapMarker): L.DivIcon {
-  const size = marker.kind === 'own' || marker.kind === 'branch' ? 16 : 24
+  const size = marker.kind === 'repeater' || marker.kind === 'place' ? 24 : 16
   const html = {
     own: `<div class="${BASE} border-card bg-primary"></div>`,
     branch: `<div class="${BASE} border-card bg-muted-foreground"></div>`,
+    aprs: `<div class="${BASE} border-primary bg-card"></div>`,
     repeater: `<div class="${BASE} border-card bg-foreground text-background">R</div>`,
     place: `<div class="${BASE} border-foreground bg-card text-foreground">${Number(marker.count ?? 0)}</div>`,
   }[marker.kind]

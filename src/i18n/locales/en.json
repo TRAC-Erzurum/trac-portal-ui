@@ -2930,19 +2930,42 @@
       "searchStation": "Station",
       "searchCallSign": "Call sign",
       "allSsids": "all SSIDs",
-      "heardMinutes": "Heard {count} min ago",
-      "heardHours": "Heard {count} h ago",
-      "heardDays": "Heard {count} d ago",
       "speed": "{speed} km/h",
       "follow": "Follow",
-      "stationCount": "Stations: {count}",
-      "ssidList": "SSID: {list}",
       "following": "Following {name}",
       "showAll": "Show all",
       "range24h": "24 hours",
       "range7d": "7 days",
       "range30d": "30 days",
-      "range90d": "90 days"
+      "range90d": "90 days",
+      "unfollow": "Stop following",
+      "center": "Center",
+      "route": "Packet route",
+      "heardRange": "First – last heard",
+      "positionAt": "Position: {time}",
+      "link": {
+        "dmr": "DMR",
+        "rf": "RF",
+        "internet": "Internet"
+      },
+      "hop": {
+        "radio": "Radio",
+        "digipeater": "Digipeater",
+        "igate": "iGate",
+        "dmr": "DMR network",
+        "internet": "APRS-IS (internet)"
+      },
+      "stat": {
+        "speed": "Speed",
+        "course": "Course",
+        "altitude": "Altitude",
+        "locator": "Locator"
+      }
+    },
+    "dashboard": {
+      "off": "APRS is off",
+      "turnOn": "Turn on",
+      "showOnMap": "Show on map"
     }
   },
   "station": {
