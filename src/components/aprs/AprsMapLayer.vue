@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * The APRS layer of `/map`: markers, density cells, search, the station box and following with
+ * The APRS layer of `/map`: markers, density cells, the station box and following with
  * tracks. It exists only while the layer is on, so nothing is fetched otherwise and following ends
  * with it.
  */
@@ -12,7 +12,6 @@ import AprsMapPopup from '@/components/aprs/AprsMapPopup.vue'
 import AprsStationActions from '@/components/aprs/AprsStationActions.vue'
 import AprsStationDetails from '@/components/aprs/AprsStationDetails.vue'
 import AprsStationHeader from '@/components/aprs/AprsStationHeader.vue'
-import AprsStationSearch from '@/components/aprs/AprsStationSearch.vue'
 import { densityColor, hexCells } from '@/components/aprs/hexDensity'
 import { createStationIcon } from '@/components/aprs/stationStyle'
 import LowSheet from '@/components/shared/LowSheet.vue'
@@ -24,7 +23,7 @@ import type { AprsSelection, AprsStation } from '@/types/aprs'
 
 const props = defineProps<{
   map: LeafletMap
-  /** Classes that place the search field and the following banner below it. */
+  /** Classes that place the following banner. */
   panelClass?: unknown
   /** Call sign with SSID whose box opens once it is known. */
   focusStation?: string | null
@@ -188,21 +187,17 @@ function pick(next: AprsSelection) {
     props.map.fitBounds(L.latLngBounds(points), { padding: [60, 60], maxZoom: PICK_ZOOM, animate: false })
   }
 }
+
+/** For the map's search field. */
+defineExpose({ searchable, followedName, pick, stop })
 </script>
 
 <template>
   <div ref="panel" :class="['pointer-events-none absolute z-[600] flex flex-col items-start gap-2', props.panelClass]">
-    <AprsStationSearch
-      class="pointer-events-auto w-full max-w-64"
-      :stations="searchable"
-      :following="followedName"
-      @select="pick"
-      @stop="stop"
-    />
     <div v-if="following" class="pointer-events-auto w-full max-w-72 space-y-2 rounded-lg border bg-background p-3 shadow-md">
       <div class="flex items-center justify-between gap-2">
         <p class="min-w-0 text-sm font-medium" role="status">{{ t('aprs.map.following', { name: followedName }) }}</p>
-        <Button variant="outline" size="sm" class="shrink-0" @click="stop">{{ t('aprs.map.showAll') }}</Button>
+        <Button variant="outline" size="sm" class="shrink-0" @click="stop">{{ t('aprs.map.stopFollowing') }}</Button>
       </div>
       <SegmentedControl
         v-if="ownFollowed"
@@ -260,3 +255,45 @@ function pick(next: AprsSelection) {
     </template>
   </LowSheet>
 </template>
+
+<!-- Marker HTML is built by `stationStyle.ts`, outside any scoped component. -->
+<style>
+.aprs-marker {
+  background: none;
+  border: none;
+}
+.aprs-dot {
+  position: relative;
+  display: block;
+  width: 32px;
+  height: 32px;
+  border-width: 2px;
+  border-style: solid;
+  border-radius: 9999px;
+}
+.aprs-glyph {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  background-repeat: no-repeat;
+}
+.aprs-label {
+  position: absolute;
+  top: 33px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  border-radius: 4px;
+  background: var(--background);
+  color: var(--foreground);
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+}
+</style>

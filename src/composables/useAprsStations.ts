@@ -5,6 +5,18 @@ import type { AprsStation, AprsStations } from '@/types/aprs'
 
 const POLL_MS = 30_000
 
+/** The caller's most recently heard station, asked once; used to place the map while it opens. */
+export async function fetchLatestOwnStation(): Promise<AprsStation | null> {
+  try {
+    const { stations, ownOlder } = await api.get<AprsStations>('/aprs/stations')
+    const own = [...stations, ...ownOlder].filter((station) => station.own)
+    own.sort((a, b) => Date.parse(b.lastHeardAt) - Date.parse(a.lastHeardAt))
+    return own[0] ?? null
+  } catch {
+    return null
+  }
+}
+
 /**
  * Stations of the map layer (`GET /aprs/stations`), fetched at once and every 30 s while the tab is
  * visible. Use it only in a component that exists while the APRS layer is on.

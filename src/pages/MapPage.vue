@@ -30,9 +30,9 @@ import AppLayout from '@/components/layout/AppLayout.vue'
 import { useResizeObserver } from '@vueuse/core'
 import MapSearchPanel from '@/components/shared/MapSearchPanel.vue'
 import MapSelectionBanner from '@/components/shared/MapSelectionBanner.vue'
+import MapSearchField from '@/components/shared/MapSearchField.vue'
 import { useMapMeasurement, formatDistance } from '@/composables/useMapMeasurement'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useThemeStore } from '@/stores/theme'
@@ -40,6 +40,7 @@ import { useAuthStore } from '@/stores/auth'
 import { withCartoApiKey } from '@/lib/carto'
 import { baseTileUrl } from '@/lib/map-base'
 import { useMapLayers } from '@/composables/useMapLayers'
+import { fetchLatestOwnStation } from '@/composables/useAprsStations'
 import { buildUsageBlock } from '@/lib/channel-usage'
 import { api } from '@/lib/api'
 import { usePlaceLookup } from '@/composables/usePlaceLookup'
@@ -54,16 +55,14 @@ import {
   formatLatLngDMS,
   approximateUtcOffsetFromLng
 } from '@/lib/maidenhead'
+import type { AprsSelection } from '@/types/aprs'
 import type { CommunicationChannel } from '@/types/communication-channel'
 import type { Map as LeafletMap } from 'leaflet'
 import { toast } from 'vue-sonner'
 
 const TURKEY_CENTER: [number, number] = [39.93, 32.85]
 const TURKEY_ZOOM = 6
-
-const SEARCH_DEBOUNCE_MS = 400
-const LOCATOR_SEARCH_MIN_LEN = 2
-const LOCATOR_SEARCH_MAX_LEN = 10
+const OWN_STATION_ZOOM = 11
 
 /** Röle: küçük kule ikonu, 16x16 — yakınlaştırınca görünür */
 const REPEATER_ICON_SVG =
@@ -167,8 +166,8 @@ const elevationLoading = ref(false)
 const coordModeDMS = ref(false)
 const elevationCache = new Map<string, number>()
 const mouseMapLatLng = ref<[number, number] | null>(null)
-const locatorSearchQuery = ref('')
-let searchDebounceTimer: ReturnType<typeof setTimeout> | null = null
+const searchQuery = ref('')
+const aprsLayer = useTemplateRef<InstanceType<typeof AprsMapLayer>>('aprsLayer')
 
 /* ---- Search panel state ---- */
 const mobileSheetOpen = ref(false)
@@ -260,7 +259,7 @@ function openPopupAtMeasurePoint(latlng: [number, number]) {
   const locator = nativeWGS84ToMaidenhead({ lat, lng }, 10)
   selectedLatLng.value = [lat, lng]
   selectedLocator.value = locator
-  locatorSearchQuery.value = locator
+  searchQuery.value = locator
   locatorSetByClick.value = true
   router.replace({ name: 'map', query: { locator } })
 }
@@ -271,7 +270,7 @@ function handleSearchGoTo(lat: number, lng: number, _label: string) {
   const locator = nativeWGS84ToMaidenhead({ lat, lng }, 10)
   selectedLatLng.value = [lat, lng]
   selectedLocator.value = locator
-  locatorSearchQuery.value = locator
+  searchQuery.value = locator
   locatorSetByClick.value = true
   router.replace({ name: 'map', query: { locator } })
   nextTick(() => mapRef.value?.setView(center.value, zoom.value))
@@ -521,7 +520,7 @@ function syncFromUrl() {
     zoom.value = getZoomForLocatorLength(parsed.forConversion.length as 2 | 4 | 6 | 8 | 10)
     selectedLocator.value = parsed.display
     selectedLatLng.value = [parsed.wgs84.lat, parsed.wgs84.lng]
-    locatorSearchQuery.value = parsed.display
+    searchQuery.value = parsed.display
     nextTick(() => mapRef.value?.setView(center.value, zoom.value))
     return
   }
@@ -530,16 +529,30 @@ function syncFromUrl() {
   zoom.value = TURKEY_ZOOM
   selectedLocator.value = null
   selectedLatLng.value = null
-  locatorSearchQuery.value = ''
-  if (typeof navigator !== 'undefined' && navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        center.value = [pos.coords.latitude, pos.coords.longitude]
-        zoom.value = 15
-      },
-      () => {}
-    )
+  searchQuery.value = ''
+}
+
+/** Without `locator` or `station`: the own last APRS position, else the browser's, else Turkey. */
+async function openAtStart() {
+  if (route.query.locator || focusStation) return
+  const own = aprsAvailable.value ? await fetchLatestOwnStation() : null
+  // The user may have picked a place or left while the position was on its way.
+  const moved = () => route.name !== 'map' || !!selectedLatLng.value
+  if (moved()) return
+  if (own) {
+    center.value = [own.latitude, own.longitude]
+    zoom.value = OWN_STATION_ZOOM
+    mapRef.value?.setView(center.value, zoom.value)
+    return
   }
+  navigator.geolocation?.getCurrentPosition(
+    (pos) => {
+      if (moved()) return
+      center.value = [pos.coords.latitude, pos.coords.longitude]
+      zoom.value = 15
+    },
+    () => {}
+  )
 }
 
 function onMapReady(map: LeafletMap) {
@@ -571,7 +584,7 @@ function onMapReady(map: LeafletMap) {
     const locator = nativeWGS84ToMaidenhead({ lat, lng }, 10)
     selectedLatLng.value = [lat, lng]
     selectedLocator.value = locator
-    locatorSearchQuery.value = locator
+    searchQuery.value = locator
     locatorSetByClick.value = true
     router.replace({ name: 'map', query: { locator } })
   })
@@ -581,7 +594,7 @@ function onMapReady(map: LeafletMap) {
 function clearSelection() {
   selectedLatLng.value = null
   selectedLocator.value = null
-  locatorSearchQuery.value = ''
+  searchQuery.value = ''
   nextTick(() => {
     if (route.name === 'map') {
       router.replace({ name: 'map', query: {} })
@@ -621,16 +634,15 @@ function goBack() {
   }
 }
 
-/** Search box'tan girilen QTH ile haritaya git; zoom değişmez, sadece merkez ve pin. */
-function goToLocatorFromSearch(raw: string) {
-  const s = raw.trim().toUpperCase()
-  if (s.length < LOCATOR_SEARCH_MIN_LEN || s.length > LOCATOR_SEARCH_MAX_LEN) return
-  const parsed = parseLocatorForMap(s)
+/** Arama sonucundaki QTH'ye git; zoom değişmez, sadece merkez ve pin. */
+function goToLocatorFromSearch(locator: string) {
+  const parsed = parseLocatorForMap(locator)
   if (!parsed) return
   const [a, b] = parsed.bounds
   center.value = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
   selectedLocator.value = parsed.display
   selectedLatLng.value = [parsed.wgs84.lat, parsed.wgs84.lng]
+  searchQuery.value = parsed.display
   router.replace({ name: 'map', query: { locator: parsed.display } })
   nextTick(() => mapRef.value?.setView(center.value, zoom.value))
 }
@@ -718,6 +730,7 @@ function shareMapLink() {
 syncFromUrl()
 onMounted(() => {
   setTimeout(syncFromUrl, 0)
+  void openAtStart()
 })
 
 // Geri/ileri veya harita tıklayınca URL değişir; state'i güncelle (parseLocatorForMap ile 2/4/6/8 destek)
@@ -742,24 +755,15 @@ watch(
   { immediate: false }
 )
 
-// Search box: en az 2 karakter girilince debounce ile QTH araması yap.
-// Yalnızca kullanıcının yazması bu fonksiyonu çağırır; harita tıklaması / arama sonucu gibi
-// programatik güncellemeler locatorSearchQuery'yi değiştirir ama arama tetiklemez (M6).
-function onLocatorInput(raw: string | number) {
-  const val = String(raw ?? '')
-  locatorSearchQuery.value = val
-  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
-  const s = val.trim().toUpperCase()
-  if (s === '' && (selectedLatLng.value || selectedLocator.value)) {
-    clearSelection()
-    return
-  }
-  if (s.length >= LOCATOR_SEARCH_MIN_LEN && s.length <= LOCATOR_SEARCH_MAX_LEN) {
-    searchDebounceTimer = setTimeout(() => {
-      goToLocatorFromSearch(val)
-      searchDebounceTimer = null
-    }, SEARCH_DEBOUNCE_MS)
-  }
+/** Yazmak haritayı oynatmaz; alanı silmek pini kaldırır. */
+function onSearchInput(value: string) {
+  searchQuery.value = value
+  if (!value.trim() && (selectedLatLng.value || selectedLocator.value)) clearSelection()
+}
+
+function pickAprsResult(selection: AprsSelection) {
+  searchQuery.value = selectedLocator.value ?? ''
+  aprsLayer.value?.pick(selection)
 }
 
 // Dil değişince kanal popup'ları yeniden üretilsin (popup HTML'i locale'e bağlı)
@@ -768,7 +772,6 @@ watch(locale, () => nextTick(updateChannelCluster))
 onMounted(() => window.addEventListener('keydown', onMeasureSelectionKeydown))
 onUnmounted(() => {
   window.removeEventListener('keydown', onMeasureSelectionKeydown)
-  if (searchDebounceTimer) clearTimeout(searchDebounceTimer)
   // Ölçüm durumu yalnızca bu sayfadan çıkınca temizlenir
   resetMeasurement()
 })
@@ -893,7 +896,7 @@ watch(selectedLatLng, (latlng) => {
       >
         <Search class="size-4" />
       </IconButton>
-      <!-- Base map and layers. Signed out on a phone it sits above the locator search. -->
+      <!-- Base map and layers. Signed out on a phone it sits above the search field. -->
       <MapLayerControl
         v-model:base-layer="mapBaseLayer"
         v-model:channels="channelsOn"
@@ -908,6 +911,7 @@ watch(selectedLatLng, (latlng) => {
       />
       <AprsMapLayer
         v-if="aprsOn && readyMap"
+        ref="aprsLayer"
         :map="toRaw(readyMap)"
         :focus-station="focusStation"
         :panel-class="[
@@ -932,10 +936,11 @@ watch(selectedLatLng, (latlng) => {
           @cancel="cancelSelecting"
         />
       </div>
-      <!-- Alt orta: QTH bilgisi (fare üzerindeyken) + search box. Signed in on narrow: search at the top. -->
+      <!-- Alt orta: QTH bilgisi (fare üzerindeyken) + arama alanı. Signed in on narrow: search at the top. -->
       <div
         :class="[
-          'absolute z-[500] flex items-center gap-2',
+          // Above the markers and the APRS banner: the search results drop from here.
+          'absolute z-[800] flex items-center gap-2',
           isSignedIn
             ? 'max-lg:inset-x-3 max-lg:top-[calc(0.75rem+env(safe-area-inset-top,0px))] lg:left-1/2 lg:-translate-x-1/2 lg:bottom-4 lg:px-2'
             : 'left-1/2 -translate-x-1/2 bottom-4 px-2',
@@ -955,53 +960,18 @@ watch(selectedLatLng, (latlng) => {
             {{ mousePositionDisplay.qth }}
           </span>
         </div>
-        <div
-          :class="[
-            'relative w-full',
-            isSignedIn ? 'trac-glass max-lg:h-12 max-lg:flex max-lg:items-center rounded-full lg:max-w-xs' : 'max-w-xs',
-          ]"
-        >
-          <!-- Signed in on narrow, the leading icon opens the search and measure sheet -->
-          <IconButton
-            v-if="isSignedIn"
-            :label="t('mapSearch.openSearch')"
-            class="absolute left-1.5 top-1/2 -translate-y-1/2 rounded-full lg:hidden"
-            @click="openSearchPanel"
-          >
-            <Search class="size-4" aria-hidden="true" />
-          </IconButton>
-          <Search
-            :class="[
-              'pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground',
-              isSignedIn && 'max-lg:hidden',
-            ]"
-            aria-hidden="true"
-          />
-          <Input
-            :model-value="locatorSearchQuery"
-            type="text"
-            @update:model-value="onLocatorInput"
-            :placeholder="t('map.searchPlaceholder')"
-            :maxlength="LOCATOR_SEARCH_MAX_LEN"
-            :class="[
-              'w-full font-mono text-sm placeholder:text-muted-foreground/50',
-              isSignedIn
-                ? 'rounded-full border-0 bg-transparent dark:bg-transparent shadow-none pl-9 max-lg:h-full max-lg:pl-12'
-                : 'pl-9 bg-background/90 border shadow-md',
-              locatorSearchQuery ? 'pr-9' : ''
-            ]"
-            :aria-label="t('map.searchPlaceholder')"
-          />
-          <IconButton
-            v-if="locatorSearchQuery"
-            :label="t('common.clear')"
-            size="icon-xs"
-            class="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground"
-            @click="clearSelection"
-          >
-            <X class="size-4" aria-hidden="true" />
-          </IconButton>
-        </div>
+        <MapSearchField
+          :model-value="searchQuery"
+          :signed-in="isSignedIn"
+          :stations="aprsLayer?.searchable ?? []"
+          :following="aprsLayer?.followedName"
+          @update:model-value="onSearchInput"
+          @locator="goToLocatorFromSearch"
+          @select="pickAprsResult"
+          @clear="clearSelection"
+          @stop="aprsLayer?.stop()"
+          @open-panel="openSearchPanel"
+        />
       </div>
 
       <LMap
