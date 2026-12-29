@@ -75,7 +75,7 @@ function setInitialView(map: LeafletMap) {
 
 <template>
   <div class="flex flex-col">
-    <div ref="box" data-grow class="relative isolate min-h-52 flex-1">
+    <div ref="box" class="relative isolate min-h-52 flex-1">
       <LMap
         :key="boundsKey"
         :use-global-leaflet="true"

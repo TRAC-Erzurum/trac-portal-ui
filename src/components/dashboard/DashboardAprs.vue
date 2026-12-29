@@ -35,7 +35,7 @@ const off = computed(() => !!me.value && !me.value.consentAcceptedAt)
           <RouterLink :to="{ path: '/account', query: { tab: 'aprs' } }">{{ t('aprs.dashboard.turnOn') }}</RouterLink>
         </Button>
       </div>
-      <div data-grow class="flex-1" />
+      <div class="flex-1" />
     </Card>
     <DashboardAprsDevices
       v-else

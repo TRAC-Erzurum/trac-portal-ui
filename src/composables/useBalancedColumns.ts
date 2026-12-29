@@ -1,9 +1,6 @@
 import { onBeforeUnmount, onMounted, watch, type Ref } from 'vue'
 import { useMediaQuery, useMutationObserver } from '@vueuse/core'
 
-/** Elements that take a stretched card's extra height; their natural height is their `min-height`. */
-const GROW = '[data-grow]'
-
 /**
  * Two gapless columns on wide screens. Each child of `board` goes, in DOM order, to the shorter
  * column; the last card of each column stretches to the common bottom. Cards are only placed with
@@ -15,15 +12,6 @@ export function useBalancedColumns(board: Readonly<Ref<HTMLElement | null>>, gap
   let frame = 0
   let resizes: ResizeObserver | undefined
 
-  function naturalHeight(card: HTMLElement) {
-    let height = card.offsetHeight
-    for (const grow of card.querySelectorAll<HTMLElement>(GROW)) {
-      resizes?.observe(grow)
-      height -= Math.max(0, grow.offsetHeight - (parseFloat(getComputedStyle(grow).minHeight) || 0))
-    }
-    return height
-  }
-
   function place() {
     const cards = Array.from(board.value?.children ?? []) as HTMLElement[]
     for (const card of cards) resizes?.observe(card)
@@ -31,10 +19,16 @@ export function useBalancedColumns(board: Readonly<Ref<HTMLElement | null>>, gap
       for (const card of cards) card.style.gridArea = card.style.alignSelf = ''
       return
     }
-    // Measured before any placement changes; empty cards are hidden and take no part.
+    // Measured unstretched: a stretched box keeps its old height and clips content that grew.
+    for (const card of cards) card.style.alignSelf = 'start'
+    // Empty cards are hidden and take no part.
     const measured = cards
       .filter((card) => card.firstElementChild)
-      .map((card) => ({ card, height: naturalHeight(card) }))
+      .map((card) => {
+        // A stretched card does not resize when its content does, so watch the content too.
+        for (const part of card.querySelectorAll(':scope > * > *, :scope > * > * > *')) resizes?.observe(part)
+        return { card, height: card.offsetHeight }
+      })
     const bottoms = [0, 0]
     const placed = measured.map(({ card, height }) => {
       const column = bottoms[0]! <= bottoms[1]! ? 0 : 1

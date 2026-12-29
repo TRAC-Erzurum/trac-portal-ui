@@ -56,6 +56,6 @@ defineSlots<{
     </div>
     <slot name="footer" />
     <!-- Takes the extra height of a stretched card, unless the footer does. -->
-    <div v-if="!$slots.footer" data-grow class="flex-1" />
+    <div v-if="!$slots.footer" class="flex-1" />
   </Card>
 </template>
