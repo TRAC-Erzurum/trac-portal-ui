@@ -87,8 +87,8 @@ const { isSharing, shareDialogOpen, shareUrl, shareQrDataUrl, openShareFlow } = 
 </script>
 
 <template>
-  <div v-if="visible">
-    <DashboardWidget :icon="Radio" :title="t('home.last.title')" :action="action">
+  <div v-if="visible" class="flex flex-col">
+    <DashboardWidget :icon="Radio" :title="t('home.last.title')" :action="action" class="flex-1">
       <ListRowSkeleton v-if="loading" :count="3" class="px-2" />
       <EmptyState v-else-if="failed" variant="error" compact @retry="load" />
       <div v-else-if="net" class="space-y-3 p-3">

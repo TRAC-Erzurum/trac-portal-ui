@@ -74,7 +74,7 @@ const showOnMap = (callSign: string) => void router.push({ name: 'map', query: {
       </li>
     </ul>
     <template v-if="!props.hideMap && markers.length" #footer>
-      <DashboardMap class="h-52 border-t" :markers="markers" />
+      <DashboardMap class="flex-1 border-t" :markers="markers" />
     </template>
   </DashboardWidget>
 </template>

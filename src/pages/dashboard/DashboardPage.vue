@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import AppLayout from '@/components/layout/AppLayout.vue'
 import DashboardAprs from '@/components/dashboard/DashboardAprs.vue'
@@ -13,6 +13,7 @@ import DashboardQuickActions from '@/components/dashboard/DashboardQuickActions.
 import DashboardTasks from '@/components/dashboard/DashboardTasks.vue'
 import type { DashboardMapMarker } from '@/components/dashboard/DashboardMap.vue'
 import CreateNetSheet from '@/components/nets/CreateNetSheet.vue'
+import { useBalancedColumns } from '@/composables/useBalancedColumns'
 import { useDashboardOperations } from '@/composables/useDashboardOperations'
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
@@ -35,6 +36,11 @@ function openCreateNet(mode: 'today' | 'scheduled') {
   createNetMode.value = mode
   showCreateNet.value = true
 }
+
+const board = useTemplateRef<HTMLElement>('board')
+useBalancedColumns(board)
+/** A card's place on the board; a card that renders nothing takes none. */
+const CARD = 'flex min-w-0 flex-col empty:hidden *:flex-1 lg:min-h-max'
 
 onMounted(() => {
   void branchStore.fetchUserBranches()
@@ -62,21 +68,25 @@ onMounted(() => {
 
       <DashboardQuickActions :has-featured-net="!!data?.featured" @create-net="openCreateNet('today')" />
 
-      <!-- Narrow: one column ordered by `order-*`; wide: two columns. -->
-      <div class="flex flex-col gap-4 lg:grid lg:grid-cols-5 lg:items-start lg:gap-6">
-        <div class="contents lg:col-span-3 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <DashboardTasks class="order-1" />
-          <DashboardLastNet class="order-4" />
+      <!-- One column in DOM order; wide screens: two balanced columns (useBalancedColumns). -->
+      <div
+        ref="board"
+        class="flex flex-col gap-4 lg:grid lg:auto-rows-[1px] lg:grid-cols-[3fr_2fr] lg:gap-x-6 lg:gap-y-0"
+      >
+        <div :class="CARD">
+          <DashboardTasks />
         </div>
-        <div class="contents lg:col-span-2 lg:flex lg:min-w-0 lg:flex-col lg:gap-6">
-          <DashboardAprs
-            v-if="authStore.hasOperator && authStore.hasRole('volunteer')"
-            class="order-2"
-            :hide-map="netMapShown"
-            @markers="deviceMarkers = $event"
-          />
-          <DashboardProgress class="order-3" />
-          <DashboardBranchFrequencies class="order-5" />
+        <div v-if="authStore.hasOperator && authStore.hasRole('volunteer')" :class="CARD">
+          <DashboardAprs :hide-map="netMapShown" @markers="deviceMarkers = $event" />
+        </div>
+        <div :class="CARD">
+          <DashboardProgress />
+        </div>
+        <div :class="CARD">
+          <DashboardLastNet />
+        </div>
+        <div :class="CARD">
+          <DashboardBranchFrequencies />
         </div>
       </div>
     </div>
