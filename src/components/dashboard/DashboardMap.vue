@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import L from 'leaflet'
+import { computed, shallowRef, useTemplateRef } from 'vue'
+import { useResizeObserver } from '@vueuse/core'
+import L, { type Map as LeafletMap } from 'leaflet'
 import { LMap, LMarker, LPolyline, LTileLayer, LTooltip } from '@vue-leaflet/vue-leaflet'
 import MapCredit from '@/components/shared/MapCredit.vue'
 import 'leaflet/dist/leaflet.css'
@@ -55,17 +56,32 @@ const bounds = computed(() =>
 const maxFitZoom = computed(() => (props.markers.some((m) => m.kind === 'branch') ? 9 : 13))
 // The map is rebuilt only when the points move, so a silent refresh keeps the user's view.
 const boundsKey = computed(() => bounds.value.toBBoxString())
+/** City scale: a single point has no area to fit. */
+const SINGLE_MARKER_ZOOM = 11
+
+// Leaflet only follows window resizes; the box also grows with a stretched card.
+const leaflet = shallowRef<LeafletMap>()
+useResizeObserver(useTemplateRef<HTMLElement>('box'), () => leaflet.value?.invalidateSize())
+
+// `LMap` does not apply its `bounds` prop when it creates the map, so the view is set here.
+function setInitialView(map: LeafletMap) {
+  leaflet.value = map
+  const [first, ...rest] = props.markers
+  if (!first) return
+  if (!rest.length) map.setView([first.lat, first.lng], SINGLE_MARKER_ZOOM)
+  else map.fitBounds(bounds.value, { padding: [28, 28], maxZoom: maxFitZoom.value })
+}
 </script>
 
 <template>
   <div class="flex flex-col">
-    <div class="relative isolate min-h-52 flex-1">
+    <div ref="box" class="relative isolate min-h-52 flex-1">
       <LMap
         :key="boundsKey"
         :use-global-leaflet="true"
-        :bounds="bounds"
-        :options="{ attributionControl: false, scrollWheelZoom: false, boundsOptions: { padding: [28, 28], maxZoom: maxFitZoom } }"
+        :options="{ attributionControl: false, scrollWheelZoom: false }"
         class="absolute! inset-0"
+        @ready="setInitialView"
       >
         <LTileLayer :url="tileUrl" />
         <LPolyline

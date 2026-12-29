@@ -24,15 +24,18 @@ const off = computed(() => !!me.value && !me.value.consentAcceptedAt)
 
 <template>
   <!-- `me` stays null for those who cannot use APRS. -->
-  <div v-if="me">
-    <Card v-if="off" class="flex-row items-center justify-between gap-2 px-3 py-2">
-      <p class="flex min-w-0 items-center gap-2 text-sm font-medium">
-        <Satellite class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        {{ t('aprs.dashboard.off') }}
-      </p>
-      <Button as-child variant="outline" size="sm">
-        <RouterLink :to="{ path: '/account', query: { tab: 'aprs' } }">{{ t('aprs.dashboard.turnOn') }}</RouterLink>
-      </Button>
+  <div v-if="me" class="flex flex-col *:flex-1">
+    <Card v-if="off" class="gap-0 px-3 py-2">
+      <div class="flex items-center justify-between gap-2">
+        <p class="flex min-w-0 items-center gap-2 text-sm font-medium">
+          <Satellite class="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          {{ t('aprs.dashboard.off') }}
+        </p>
+        <Button as-child variant="outline" size="sm">
+          <RouterLink :to="{ path: '/account', query: { tab: 'aprs' } }">{{ t('aprs.dashboard.turnOn') }}</RouterLink>
+        </Button>
+      </div>
+      <div class="flex-1" />
     </Card>
     <DashboardAprsDevices
       v-else

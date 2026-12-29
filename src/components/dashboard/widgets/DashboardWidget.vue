@@ -51,9 +51,11 @@ defineSlots<{
         </Button>
       </div>
     </div>
-    <div class="flex-1 min-h-0 overflow-hidden">
+    <div class="min-h-0 overflow-hidden">
       <slot />
     </div>
     <slot name="footer" />
+    <!-- Takes the extra height of a stretched card, unless the footer does. -->
+    <div v-if="!$slots.footer" class="flex-1" />
   </Card>
 </template>

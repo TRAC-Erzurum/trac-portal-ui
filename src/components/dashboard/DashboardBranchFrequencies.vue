@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { TowerControl } from 'lucide-vue-next'
 import { EmptyState, ListRowSkeleton } from '@/components/shared'
 import { api } from '@/lib/api'
+import { formatFrequency } from '@/lib/formatters'
 import { distanceKm } from '@/lib/maidenhead'
 import { useAuthStore } from '@/stores/auth'
 import { useBranchStore } from '@/stores/branch'
@@ -96,7 +97,7 @@ const rows = computed(() => {
     ]
     return {
       id: c.id,
-      frequency: frequency != null ? `${Number(frequency)}` : null,
+      frequency: formatFrequency(frequency),
       location,
       subline: parts.filter(Boolean).join(' · '),
     }
