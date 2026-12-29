@@ -2930,19 +2930,42 @@
       "searchStation": "İstasyon",
       "searchCallSign": "Çağrı işareti",
       "allSsids": "tüm SSID’ler",
-      "heardMinutes": "{count} dk önce duyuldu",
-      "heardHours": "{count} saat önce duyuldu",
-      "heardDays": "{count} gün önce duyuldu",
       "speed": "{speed} km/sa",
       "follow": "Takip et",
-      "stationCount": "{count} istasyon",
-      "ssidList": "SSID: {list}",
       "following": "{name} takip ediliyor",
       "showAll": "Tümünü gör",
       "range24h": "24 saat",
       "range7d": "7 gün",
       "range30d": "30 gün",
-      "range90d": "90 gün"
+      "range90d": "90 gün",
+      "unfollow": "Takibi bırak",
+      "center": "Ortala",
+      "route": "Paket yolu",
+      "heardRange": "İlk – son duyulma",
+      "positionAt": "Konum: {time}",
+      "link": {
+        "dmr": "DMR",
+        "rf": "RF",
+        "internet": "İnternet"
+      },
+      "hop": {
+        "radio": "Telsiz",
+        "digipeater": "Digipeater",
+        "igate": "iGate",
+        "dmr": "DMR ağı",
+        "internet": "APRS-IS (internet)"
+      },
+      "stat": {
+        "speed": "Hız",
+        "course": "Yön",
+        "altitude": "Rakım",
+        "locator": "Locator"
+      }
+    },
+    "dashboard": {
+      "off": "APRS kapalı",
+      "turnOn": "Aç",
+      "showOnMap": "Haritada göster"
     }
   },
   "station": {

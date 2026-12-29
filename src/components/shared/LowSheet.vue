@@ -29,6 +29,8 @@ const emit = defineEmits<{
 }>()
 
 const slots = defineSlots<{
+  /** Shown instead of the title, which stays for screen readers. */
+  heading?: () => unknown
   default?: () => unknown
   footer?: () => unknown
 }>()
@@ -77,7 +79,10 @@ function onOpenAutoFocus(event: Event) {
       >
         <div ref="content" class="flex min-h-0 flex-col">
           <SheetHeader>
-            <SheetTitle>{{ props.title }}</SheetTitle>
+            <SheetTitle :class="slots.heading && 'sr-only'">{{ props.title }}</SheetTitle>
+            <div v-if="slots.heading" class="pr-8 text-left">
+              <slot name="heading" />
+            </div>
             <SheetDescription v-if="props.description">{{ props.description }}</SheetDescription>
           </SheetHeader>
           <IconButton

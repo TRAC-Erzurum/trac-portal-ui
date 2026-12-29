@@ -67,6 +67,26 @@ export interface AprsStation {
   speedKmh: number | null
   symbol: AprsSymbolCode | null
   device: AprsSendingDevice | null
+  link: AprsLink | null
+  /** Start of the current continuous run of positions; `null` when it has ended. */
+  heardSince: string | null
+  courseDeg: number | null
+  altitudeM: number | null
+  /** Above 0 the position is deliberately imprecise. */
+  ambiguity: number
+  /** In travel order; empty for internet-only and unknown packets. */
+  hops: AprsHop[]
+  comment: string | null
+  label: string | null
+  /** Sent only when the caller may open it. */
+  equipment: { id: string; label: string; operatorId: string } | null
+}
+
+export type AprsLink = 'dmr' | 'rf' | 'internet'
+
+export interface AprsHop {
+  role: 'radio' | 'digipeater' | 'igate' | 'dmr' | 'internet'
+  callSign: string | null
 }
 
 export interface AprsStations {

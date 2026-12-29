@@ -127,6 +127,9 @@ const themeStore = useThemeStore()
 const authStore = useAuthStore()
 const { refresh: refreshAprs, lastHeardSquare } = useAprs()
 const { baseLayer: mapBaseLayer, channelsOn, aprsWanted, aprsAvailable, aprsOn } = useMapLayers()
+// `?station=` (from the dashboard) turns the APRS layer on and opens that station.
+const focusStation = typeof route.query.station === 'string' ? route.query.station : null
+if (focusStation) aprsWanted.value = true
 watch(
   [() => authStore.user?.id, aprsOn],
   ([, on]) => { if (on) void refreshAprs() },
@@ -906,6 +909,7 @@ watch(selectedLatLng, (latlng) => {
       <AprsMapLayer
         v-if="aprsOn && readyMap"
         :map="toRaw(readyMap)"
+        :focus-station="focusStation"
         :panel-class="[
           isSignedIn
             ? 'left-3 right-3 max-lg:top-[calc(4.25rem+env(safe-area-inset-top,0px))] lg:left-16 lg:top-3'

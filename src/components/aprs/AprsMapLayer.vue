@@ -9,7 +9,9 @@ import { useI18n } from 'vue-i18n'
 import { useMediaQuery } from '@vueuse/core'
 import L, { type Map as LeafletMap } from 'leaflet'
 import AprsMapPopup from '@/components/aprs/AprsMapPopup.vue'
+import AprsStationActions from '@/components/aprs/AprsStationActions.vue'
 import AprsStationDetails from '@/components/aprs/AprsStationDetails.vue'
+import AprsStationHeader from '@/components/aprs/AprsStationHeader.vue'
 import AprsStationSearch from '@/components/aprs/AprsStationSearch.vue'
 import { densityColor, hexCells } from '@/components/aprs/hexDensity'
 import { createStationIcon } from '@/components/aprs/stationStyle'
@@ -24,6 +26,8 @@ const props = defineProps<{
   map: LeafletMap
   /** Classes that place the search field and the following banner below it. */
   panelClass?: unknown
+  /** Call sign with SSID whose box opens once it is known. */
+  focusStation?: string | null
 }>()
 
 /** Up to this zoom only density cells are drawn. */
@@ -53,6 +57,7 @@ const selected = computed<AprsStation[]>(() => {
 const nameOf = (target: AprsSelection | null) =>
   !target ? '' : target.type === 'station' ? target.callSign : target.baseCallSign
 const title = computed(() => nameOf(selection.value))
+const single = computed(() => (selection.value?.type === 'station' ? selected.value[0] : undefined))
 const followedName = computed(() => nameOf(following.value))
 const isFollowed = computed(
   () => selection.value?.type === following.value?.type && title.value === followedName.value,
@@ -157,6 +162,22 @@ onUnmounted(() => {
   cellLayer.remove()
 })
 
+/** The sheet covers the bottom of a phone's map. */
+const sheetHeight = ref(0)
+
+function center() {
+  if (!anchor.value) return
+  props.map.panTo(anchor.value, { animate: false })
+  if (!isDesktop.value) props.map.panBy([0, sheetHeight.value / 2], { animate: false })
+}
+
+const stopWaiting = watch(searchable, (list) => {
+  const wanted = props.focusStation?.toUpperCase()
+  if (!wanted || !list.some((station) => station.callSign === wanted)) return
+  pick({ type: 'station', callSign: wanted })
+  stopWaiting()
+})
+
 /** A search result: move to it and open its box. */
 function pick(next: AprsSelection) {
   selection.value = next
@@ -202,11 +223,19 @@ function pick(next: AprsSelection) {
     :covered-top="coveredTop"
     @close="selection = null"
   >
-    <AprsStationDetails v-if="selection" :selection="selection" :stations="selected">
-      <template v-if="!isFollowed" #actions>
-        <Button size="sm" class="w-full" @click="followSelection">{{ t('aprs.map.follow') }}</Button>
-      </template>
-    </AprsStationDetails>
+    <template v-if="single" #heading>
+      <AprsStationHeader :station="single" />
+    </template>
+    <template v-if="selection && selected.length">
+      <AprsStationDetails :selection="selection" :stations="selected" />
+      <AprsStationActions
+        class="mt-3"
+        :followed="isFollowed"
+        @follow="followSelection"
+        @unfollow="stop"
+        @center="center"
+      />
+    </template>
   </AprsMapPopup>
 
   <LowSheet
@@ -214,52 +243,20 @@ function pick(next: AprsSelection) {
     :open="!!selection && selected.length > 0"
     :title="title"
     @update:open="(open) => !open && (selection = null)"
+    @resize="(height) => (sheetHeight = height || sheetHeight)"
   >
-    <AprsStationDetails v-if="selection" :selection="selection" :stations="selected">
-      <template v-if="!isFollowed" #actions>
-        <Button size="sm" class="w-full" @click="followSelection">{{ t('aprs.map.follow') }}</Button>
-      </template>
-    </AprsStationDetails>
+    <template v-if="single" #heading>
+      <AprsStationHeader :station="single" />
+    </template>
+    <AprsStationDetails v-if="selection && selected.length" :selection="selection" :stations="selected" />
+    <template #footer>
+      <AprsStationActions
+        class="w-full"
+        :followed="isFollowed"
+        @follow="followSelection"
+        @unfollow="stop"
+        @center="center"
+      />
+    </template>
   </LowSheet>
 </template>
-
-<style>
-.aprs-marker {
-  background: none;
-  border: none;
-}
-.aprs-dot {
-  position: relative;
-  display: block;
-  width: 32px;
-  height: 32px;
-  border-width: 2px;
-  border-style: solid;
-  border-radius: 9999px;
-}
-.aprs-glyph {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  display: flex;
-  width: 24px;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  background-repeat: no-repeat;
-}
-.aprs-label {
-  position: absolute;
-  top: 33px;
-  left: 50%;
-  transform: translateX(-50%);
-  white-space: nowrap;
-  border-radius: 4px;
-  background: var(--background);
-  color: var(--foreground);
-  padding: 0 4px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 16px;
-}
-</style>
