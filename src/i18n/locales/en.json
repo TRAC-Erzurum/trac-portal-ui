@@ -884,23 +884,178 @@
       "saved": "Retention period saved"
     },
     "actions": {
+      "aprs": {
+        "acceptConsent": "APRS consent given",
+        "createDevice": "APRS device creation",
+        "deleteConsent": "APRS consent withdrawal",
+        "deleteDevice": "APRS device deletion",
+        "updateDevice": "APRS device update"
+      },
+      "aprsSettings": {
+        "update": "APRS settings update"
+      },
+      "attendee": {
+        "addAttendeeToNet": "Attendee added to net",
+        "deleteAttendee": "Attendee deletion",
+        "importAttendees": "Attendee import",
+        "updateAttendee": "Attendee update"
+      },
+      "auditLog": {
+        "updateSettings": "Retention period change"
+      },
       "auth": {
-        "login": "Sign-in",
-        "register": "Registration",
-        "googleLogin": "Sign-in with Google",
-        "ssoRegister": "Registration with SSO",
-        "googleLinkWithPassword": "Google account link (existing password)",
+        "approvePasswordResetRequest": "Password reset request approval",
         "googleLinkWithNewPassword": "Google account link (new password)",
+        "googleLinkWithPassword": "Google account link (existing password)",
+        "googleLogin": "Sign-in with Google",
+        "login": "Sign-in",
         "logout": "Sign-out",
-        "passwordResetRequest": "Password reset request"
+        "passwordResetRequest": "Password reset request",
+        "register": "Registration",
+        "rejectPasswordResetRequest": "Password reset request rejection",
+        "ssoRegister": "Registration with SSO"
+      },
+      "branch": {
+        "create": "Branch creation",
+        "delete": "Branch deletion",
+        "update": "Branch update",
+        "updateStatus": "Branch status update"
+      },
+      "branchCommunicationChannel": {
+        "create": "Communication channel added to branch"
+      },
+      "callSignRequest": {
+        "approve": "Call sign request approval",
+        "reject": "Call sign request rejection"
+      },
+      "certificateTemplate": {
+        "copy": "Certificate template copy",
+        "create": "Certificate template creation",
+        "remove": "Certificate template deletion",
+        "update": "Certificate template update",
+        "uploadImage": "Certificate template image upload"
+      },
+      "communicationChannel": {
+        "activate": "Communication channel activation",
+        "create": "Communication channel creation",
+        "deactivate": "Communication channel deactivation",
+        "delete": "Communication channel deletion",
+        "update": "Communication channel update"
+      },
+      "contestManagement": {
+        "cancel": "Contest cancellation",
+        "create": "Contest creation",
+        "remove": "Contest deletion",
+        "update": "Contest update"
+      },
+      "disaster": {
+        "archive": "Disaster archiving",
+        "assignMember": "Disaster team member assignment",
+        "create": "Disaster creation",
+        "createObservation": "Disaster observation creation",
+        "reactivate": "Disaster reactivation",
+        "removeMember": "Disaster team member removal",
+        "retryPublication": "Disaster publication retry",
+        "savePublishing": "Disaster publishing settings save",
+        "syncPublishing": "Disaster publishing sync",
+        "update": "Disaster update",
+        "updateMember": "Disaster team member update"
+      },
+      "equipment": {
+        "addRelation": "Equipment relation addition",
+        "create": "Equipment creation",
+        "delete": "Equipment deletion",
+        "deletePhoto": "Equipment photo deletion",
+        "removeRelation": "Equipment relation removal",
+        "update": "Equipment update",
+        "uploadPhotos": "Equipment photo upload"
+      },
+      "equipmentCategory": {
+        "addProperty": "Equipment category property addition",
+        "create": "Equipment category creation",
+        "delete": "Equipment category deletion",
+        "deleteProperty": "Equipment category property deletion",
+        "update": "Equipment category update",
+        "updateProperty": "Equipment category property update",
+        "uploadPhoto": "Equipment category photo upload"
+      },
+      "equipmentStatus": {
+        "create": "Equipment status creation",
+        "delete": "Equipment status deletion",
+        "update": "Equipment status update"
+      },
+      "feedback": {
+        "submit": "Feedback submission"
+      },
+      "feedbackAdmin": {
+        "forwardPending": "Pending feedback forwarding",
+        "retry": "Feedback forwarding retry"
+      },
+      "logbook": {
+        "create": "Logbook entry creation",
+        "import": "Logbook import",
+        "remove": "Logbook entry deletion",
+        "update": "Logbook entry update"
+      },
+      "membership": {
+        "addMember": "Branch member addition",
+        "approve": "Membership approval",
+        "join": "Branch join request",
+        "reject": "Membership rejection",
+        "remove": "Branch membership removal",
+        "updateRole": "Branch membership role update"
+      },
+      "myCallSign": {
+        "cancel": "Call sign cancellation",
+        "create": "Call sign request creation"
+      },
+      "net": {
+        "changeOperator": "Net operator change",
+        "createReportShare": "Net report share creation",
+        "deleteNet": "Net deletion",
+        "endNet": "Net end",
+        "startNet": "Net start",
+        "updateNet": "Net update"
+      },
+      "netScheduler": {
+        "create": "Net scheduler creation",
+        "delete": "Net scheduler deletion",
+        "end": "Net scheduler end",
+        "update": "Net scheduler update"
+      },
+      "observation": {
+        "removeFeedback": "Observation feedback removal",
+        "uploadPhotos": "Observation photo upload",
+        "upsertFeedback": "Observation feedback save"
       },
       "oidc": {
         "consentApprove": "App access approved",
         "consentDeny": "App access denied",
         "silentSignIn": "Automatic sign-in to an app"
       },
-      "auditLog": {
-        "updateSettings": "Retention period change"
+      "oidcAdmin": {
+        "createClient": "Connected app creation",
+        "deactivate": "Connected app deactivation",
+        "rotateKey": "Connected app key rotation",
+        "rotateSecret": "Connected app secret rotation"
+      },
+      "operator": {
+        "deleteOperator": "Operator deletion",
+        "importOperators": "Operator import",
+        "updateOperator": "Operator update"
+      },
+      "user": {
+        "adminResetPassword": "Password reset by administrator",
+        "changePassword": "Password change",
+        "createOperator": "Operator creation",
+        "deleteProfilePicture": "Profile picture deletion",
+        "setPassword": "Password set",
+        "updateCurrentBranch": "Active branch change",
+        "updateOperator": "Operator information update",
+        "updateOperatorByUserId": "User's operator information update",
+        "updateUser": "User update",
+        "updateUserRole": "User role update",
+        "uploadProfilePicture": "Profile picture upload"
       }
     }
   },

@@ -884,23 +884,178 @@
       "saved": "Saklama süresi kaydedildi"
     },
     "actions": {
+      "aprs": {
+        "acceptConsent": "APRS onayı verme",
+        "createDevice": "APRS cihazı ekleme",
+        "deleteConsent": "APRS onayını geri alma",
+        "deleteDevice": "APRS cihazı silme",
+        "updateDevice": "APRS cihazı güncelleme"
+      },
+      "aprsSettings": {
+        "update": "APRS ayarları güncelleme"
+      },
+      "attendee": {
+        "addAttendeeToNet": "Çevrime katılımcı ekleme",
+        "deleteAttendee": "Katılımcı silme",
+        "importAttendees": "Katılımcı içe aktarma",
+        "updateAttendee": "Katılımcı güncelleme"
+      },
+      "auditLog": {
+        "updateSettings": "Saklama süresi değişikliği"
+      },
       "auth": {
-        "login": "Giriş",
-        "register": "Kayıt",
-        "googleLogin": "Google ile giriş",
-        "ssoRegister": "SSO ile kayıt",
-        "googleLinkWithPassword": "Google hesabı bağlama (mevcut parola)",
+        "approvePasswordResetRequest": "Parola sıfırlama isteğini onaylama",
         "googleLinkWithNewPassword": "Google hesabı bağlama (yeni parola)",
+        "googleLinkWithPassword": "Google hesabı bağlama (mevcut parola)",
+        "googleLogin": "Google ile giriş",
+        "login": "Giriş",
         "logout": "Çıkış",
-        "passwordResetRequest": "Parola sıfırlama isteği"
+        "passwordResetRequest": "Parola sıfırlama isteği",
+        "register": "Kayıt",
+        "rejectPasswordResetRequest": "Parola sıfırlama isteğini reddetme",
+        "ssoRegister": "SSO ile kayıt"
+      },
+      "branch": {
+        "create": "Şube ekleme",
+        "delete": "Şube silme",
+        "update": "Şube güncelleme",
+        "updateStatus": "Şube durumu güncelleme"
+      },
+      "branchCommunicationChannel": {
+        "create": "Şubeye iletişim kanalı ekleme"
+      },
+      "callSignRequest": {
+        "approve": "Çağrı işareti talebini onaylama",
+        "reject": "Çağrı işareti talebini reddetme"
+      },
+      "certificateTemplate": {
+        "copy": "Sertifika şablonu kopyalama",
+        "create": "Sertifika şablonu ekleme",
+        "remove": "Sertifika şablonu silme",
+        "update": "Sertifika şablonu güncelleme",
+        "uploadImage": "Sertifika şablonu görseli yükleme"
+      },
+      "communicationChannel": {
+        "activate": "İletişim kanalı etkinleştirme",
+        "create": "İletişim kanalı ekleme",
+        "deactivate": "İletişim kanalı devre dışı bırakma",
+        "delete": "İletişim kanalı silme",
+        "update": "İletişim kanalı güncelleme"
+      },
+      "contestManagement": {
+        "cancel": "Yarışma iptali",
+        "create": "Yarışma ekleme",
+        "remove": "Yarışma silme",
+        "update": "Yarışma güncelleme"
+      },
+      "disaster": {
+        "archive": "Afet arşivleme",
+        "assignMember": "Afet ekibine üye atama",
+        "create": "Afet ekleme",
+        "createObservation": "Afet gözlemi ekleme",
+        "reactivate": "Afet yeniden etkinleştirme",
+        "removeMember": "Afet ekibinden üye çıkarma",
+        "retryPublication": "Afet yayınını yeniden deneme",
+        "savePublishing": "Afet yayın ayarlarını kaydetme",
+        "syncPublishing": "Afet yayınını eşitleme",
+        "update": "Afet güncelleme",
+        "updateMember": "Afet ekibi üyesini güncelleme"
+      },
+      "equipment": {
+        "addRelation": "Ekipman ilişkisi ekleme",
+        "create": "Ekipman ekleme",
+        "delete": "Ekipman silme",
+        "deletePhoto": "Ekipman fotoğrafı silme",
+        "removeRelation": "Ekipman ilişkisini kaldırma",
+        "update": "Ekipman güncelleme",
+        "uploadPhotos": "Ekipman fotoğrafı yükleme"
+      },
+      "equipmentCategory": {
+        "addProperty": "Ekipman kategorisine özellik ekleme",
+        "create": "Ekipman kategorisi ekleme",
+        "delete": "Ekipman kategorisi silme",
+        "deleteProperty": "Ekipman kategorisi özelliğini silme",
+        "update": "Ekipman kategorisi güncelleme",
+        "updateProperty": "Ekipman kategorisi özelliğini güncelleme",
+        "uploadPhoto": "Ekipman kategorisi fotoğrafı yükleme"
+      },
+      "equipmentStatus": {
+        "create": "Ekipman durumu ekleme",
+        "delete": "Ekipman durumu silme",
+        "update": "Ekipman durumu güncelleme"
+      },
+      "feedback": {
+        "submit": "Geri bildirim gönderme"
+      },
+      "feedbackAdmin": {
+        "forwardPending": "Bekleyen geri bildirimleri iletme",
+        "retry": "Geri bildirim iletimini yeniden deneme"
+      },
+      "logbook": {
+        "create": "Logbook kaydı ekleme",
+        "import": "Logbook içe aktarma",
+        "remove": "Logbook kaydı silme",
+        "update": "Logbook kaydı güncelleme"
+      },
+      "membership": {
+        "addMember": "Şubeye üye ekleme",
+        "approve": "Üyelik onaylama",
+        "join": "Şubeye katılma isteği",
+        "reject": "Üyelik reddetme",
+        "remove": "Şube üyeliğini silme",
+        "updateRole": "Şube üyeliği rolü güncelleme"
+      },
+      "myCallSign": {
+        "cancel": "Çağrı işareti iptali",
+        "create": "Çağrı işareti talebi ekleme"
+      },
+      "net": {
+        "changeOperator": "Çevrim operatörü değiştirme",
+        "createReportShare": "Çevrim raporu paylaşımı oluşturma",
+        "deleteNet": "Çevrim silme",
+        "endNet": "Çevrim sonlandırma",
+        "startNet": "Çevrim başlatma",
+        "updateNet": "Çevrim güncelleme"
+      },
+      "netScheduler": {
+        "create": "Çevrim planlayıcısı ekleme",
+        "delete": "Çevrim planlayıcısı silme",
+        "end": "Çevrim planlayıcısını sonlandırma",
+        "update": "Çevrim planlayıcısı güncelleme"
+      },
+      "observation": {
+        "removeFeedback": "Gözlem geri bildirimini kaldırma",
+        "uploadPhotos": "Gözlem fotoğrafı yükleme",
+        "upsertFeedback": "Gözlem geri bildirimi kaydetme"
       },
       "oidc": {
         "consentApprove": "Uygulama izni onayı",
         "consentDeny": "Uygulama izni reddi",
         "silentSignIn": "Uygulamaya otomatik giriş"
       },
-      "auditLog": {
-        "updateSettings": "Saklama süresi değişikliği"
+      "oidcAdmin": {
+        "createClient": "Bağlı uygulama ekleme",
+        "deactivate": "Bağlı uygulamayı devre dışı bırakma",
+        "rotateKey": "Bağlı uygulama anahtarını yenileme",
+        "rotateSecret": "Bağlı uygulama gizli anahtarını yenileme"
+      },
+      "operator": {
+        "deleteOperator": "Operatör silme",
+        "importOperators": "Operatör içe aktarma",
+        "updateOperator": "Operatör güncelleme"
+      },
+      "user": {
+        "adminResetPassword": "Yönetici tarafından parola sıfırlama",
+        "changePassword": "Parola değiştirme",
+        "createOperator": "Operatör ekleme",
+        "deleteProfilePicture": "Profil fotoğrafını silme",
+        "setPassword": "Parola belirleme",
+        "updateCurrentBranch": "Aktif şube değiştirme",
+        "updateOperator": "Operatör bilgisi güncelleme",
+        "updateOperatorByUserId": "Kullanıcının operatör bilgisini güncelleme",
+        "updateUser": "Kullanıcı güncelleme",
+        "updateUserRole": "Kullanıcı rolü güncelleme",
+        "uploadProfilePicture": "Profil fotoğrafı yükleme"
       }
     }
   },
