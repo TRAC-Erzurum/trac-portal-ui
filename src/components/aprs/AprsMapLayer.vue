@@ -226,6 +226,7 @@ defineExpose({ searchable, followedName, pick, stop })
       <AprsStationActions
         class="mt-3"
         :followed="isFollowed"
+        :equipment="single?.equipment"
         @follow="followSelection"
         @unfollow="stop"
         @center="center"
@@ -248,6 +249,7 @@ defineExpose({ searchable, followedName, pick, stop })
       <AprsStationActions
         class="w-full"
         :followed="isFollowed"
+        :equipment="single?.equipment"
         @follow="followSelection"
         @unfollow="stop"
         @center="center"

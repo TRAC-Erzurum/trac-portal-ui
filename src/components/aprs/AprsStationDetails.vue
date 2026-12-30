@@ -2,7 +2,7 @@
 /** Body of the station box: one station, or all SSIDs of a call sign. Empty values are left out. */
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Clock, Gauge, Grid2x2, MessageSquare, Mountain, Navigation2, Package } from 'lucide-vue-next'
+import { Clock, Gauge, Grid2x2, MapPin, MessageSquare, Mountain, Navigation2 } from 'lucide-vue-next'
 import AprsLinkBadge from '@/components/aprs/AprsLinkBadge.vue'
 import AprsRoute from '@/components/aprs/AprsRoute.vue'
 import AprsSymbol from '@/components/aprs/AprsSymbol.vue'
@@ -38,7 +38,9 @@ const positionAt = computed(() => {
   const current = station.value
   if (!current) return null
   const behind = Date.parse(current.lastHeardAt) - Date.parse(current.positionAt)
-  return behind > 60_000 ? dateTime(current.positionAt) : null
+  if (behind <= 60_000) return null
+  const sameDay = date(current.positionAt) === date(current.lastHeardAt)
+  return sameDay ? time(current.positionAt) : dateTime(current.positionAt)
 })
 
 const stats = computed(() => {
@@ -72,7 +74,10 @@ const comment = computed(() => {
           <span class="sr-only">{{ t('aprs.map.heardRange') }}:</span>
           {{ heard }}
         </p>
-        <p v-if="positionAt" class="text-muted-foreground">{{ t('aprs.map.positionAt', { time: positionAt }) }}</p>
+        <p v-if="positionAt" class="flex items-center gap-1.5 text-muted-foreground">
+          <MapPin class="size-3.5 shrink-0" aria-hidden="true" />
+          {{ t('aprs.map.positionAt', { time: positionAt }) }}
+        </p>
         <ul class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5">
           <li
             v-for="stat in stats"
@@ -91,15 +96,6 @@ const comment = computed(() => {
         <MessageSquare class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
         <p class="line-clamp-2 min-w-0 [overflow-wrap:anywhere]">{{ comment }}</p>
       </div>
-      <p v-if="station.equipment" class="mt-2 flex items-center gap-1.5 text-[13px]">
-        <Package class="size-3.5 shrink-0" aria-hidden="true" />
-        <RouterLink
-          class="min-w-0 truncate text-primary underline underline-offset-4"
-          :to="{ path: `/operators/${station.equipment.operatorId}/inventory`, query: { equipment: station.equipment.id } }"
-        >
-          {{ station.equipment.label }}
-        </RouterLink>
-      </p>
     </template>
     <ul v-else>
       <li v-for="item in stations" :key="item.callSign" class="flex items-center gap-2 border-t py-1.5 first:border-t-0">

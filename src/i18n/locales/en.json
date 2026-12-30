@@ -3101,7 +3101,7 @@
       "center": "Center",
       "route": "Packet route",
       "heardRange": "First – last heard",
-      "positionAt": "Position: {time}",
+      "positionAt": "Last position: {time}",
       "link": {
         "dmr": "DMR",
         "rf": "RF",
