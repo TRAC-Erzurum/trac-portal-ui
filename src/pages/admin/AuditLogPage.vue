@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { RouterLink } from 'vue-router'
 import { useDebounceFn } from '@vueuse/core'
 import { toast } from 'vue-sonner'
 import AppLayout from '@/components/layout/AppLayout.vue'
@@ -177,9 +178,12 @@ function time(value: string): string {
   return timeFormat.format(new Date(value))
 }
 
+/** Unknown action (no label yet): `equipmentCategory.create` → "Equipment category · create". */
 function actionLabel(action: string): string {
   const key = `auditLog.actions.${action}`
-  return te(key) ? t(key) : action
+  if (te(key)) return t(key)
+  const readable = action.replace(/([a-z])([A-Z])/g, '$1 $2').replace('.', ' · ').toLowerCase()
+  return readable.charAt(0).toUpperCase() + readable.slice(1)
 }
 
 function actorLabel(actor: AuditLogRecord['actor']): string {
@@ -187,8 +191,35 @@ function actorLabel(actor: AuditLogRecord['actor']): string {
   return [actor.callSign, actor.name].filter(Boolean).join(' · ') || EMPTY_VALUE
 }
 
+/** Detail page of an action's resource, and the target key that holds the id it opens with. */
+const TARGET_PAGES: Record<string, { path: string; idKey: string } | undefined> = {
+  net: { path: '/nets', idKey: 'id' },
+  attendee: { path: '/nets', idKey: 'netId' },
+  operator: { path: '/operators', idKey: 'id' },
+  branch: { path: '/branches', idKey: 'id' },
+  membership: { path: '/branches', idKey: 'branchId' },
+  disaster: { path: '/disasters', idKey: 'id' },
+  contestManagement: { path: '/contests', idKey: 'id' },
+  feedbackAdmin: { path: '/admin/feedback', idKey: 'id' },
+}
+
+function text(value: unknown): string | null {
+  if (typeof value !== 'string' && typeof value !== 'number') return null
+  return value === '' ? null : String(value)
+}
+
+/** The target's label, else its id, else the raw key: value pairs. */
 function targetLabel(target: AuditLogRecord['target']): string {
+  const shown = text(target.label) ?? text(target.id)
+  if (shown) return shown
   return Object.entries(target).map(([key, value]) => `${key}: ${value}`).join(', ') || EMPTY_VALUE
+}
+
+/** Path of the target's detail page, or null when the resource has none. */
+function targetPath(item: AuditLogRecord): string | null {
+  const page = TARGET_PAGES[item.action.split('.')[0] ?? '']
+  const id = page ? text(item.target[page.idKey]) : null
+  return page && id ? `${page.path}/${encodeURIComponent(id)}` : null
 }
 
 function resultLabel(item: AuditLogRecord): string {
@@ -208,7 +239,7 @@ const details = computed(() => {
     { key: 'actor', value: actorLabel(item.actor) },
     { key: 'role', value: item.actor.role ? roleLabel(item.actor.role) : EMPTY_VALUE },
     { key: 'action', value: actionLabel(item.action) },
-    { key: 'target', value: targetLabel(item.target) },
+    { key: 'target', value: targetLabel(item.target), to: targetPath(item) },
     { key: 'result', value: resultLabel(item) },
     { key: 'ip', value: item.ip ?? EMPTY_VALUE },
     { key: 'request', value: `${item.method} ${item.route}` },
@@ -282,7 +313,6 @@ onMounted(() => {
       <form class="max-w-md" novalidate @submit.prevent="saveRetention">
         <FormField
           :label="`${t('auditLog.retention.label')} (${t('auditLog.retention.unit')})`"
-          :hint="t('auditLog.retention.help')"
           :error="retentionError"
         >
           <template #default="{ field }">
@@ -327,14 +357,22 @@ onMounted(() => {
           :key="item.id"
           :title="actionLabel(item.action)"
           :subtitle="`${time(item.createdAt)} · ${actorLabel(item.actor)}`"
-          :fields="[
-            { label: t('auditLog.field.target'), value: targetLabel(item.target), width: 'lg', priority: 2 },
-            { label: t('auditLog.field.ip'), value: item.ip ?? EMPTY_VALUE },
-          ]"
+          :fields="[{ label: t('auditLog.field.ip'), value: item.ip ?? EMPTY_VALUE }]"
           :status="[{ label: resultLabel(item), tone: item.success ? 'success' : 'danger' }]"
           clickable
           @select="selected = item"
-        />
+        >
+          <template #meta>
+            <p v-if="targetLabel(item.target) !== EMPTY_VALUE" class="truncate text-sm">
+              <RouterLink
+                v-if="targetPath(item)"
+                :to="targetPath(item)!"
+                class="relative z-10 text-primary hover:underline"
+              >{{ targetLabel(item.target) }}</RouterLink>
+              <span v-else>{{ targetLabel(item.target) }}</span>
+            </p>
+          </template>
+        </ListRow>
       </div>
 
       <div v-if="nextCursor && !isLoading" class="pt-4 pb-16 lg:pb-0">
@@ -349,7 +387,10 @@ onMounted(() => {
         <dl class="space-y-3">
           <div v-for="detail in details" :key="detail.key">
             <dt class="text-xs tracking-wide text-muted-foreground uppercase">{{ t(`auditLog.field.${detail.key}`) }}</dt>
-            <dd class="text-sm wrap-anywhere">{{ detail.value }}</dd>
+            <dd class="text-sm wrap-anywhere">
+              <RouterLink v-if="detail.to" :to="detail.to" class="text-primary hover:underline" @click="selected = null">{{ detail.value }}</RouterLink>
+              <template v-else>{{ detail.value }}</template>
+            </dd>
           </div>
         </dl>
       </DetailSheet>
