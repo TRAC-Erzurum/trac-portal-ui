@@ -3101,7 +3101,7 @@
       "center": "Ortala",
       "route": "Paket yolu",
       "heardRange": "İlk – son duyulma",
-      "positionAt": "Konum: {time}",
+      "positionAt": "Son konum: {time}",
       "link": {
         "dmr": "DMR",
         "rf": "RF",
